@@ -133,7 +133,7 @@
 <span class="w-2 h-2 rounded-full bg-maroon-700"></span>
             Edisi Rasmi Paroki Kota Belud · Siri Vol. 2
           </div>
-<h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-maroon-900 leading-tight">
+<h2 id="campaignHeading" class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-maroon-900 leading-tight">
             TEMPAHAN BAJU DIVINE MERCY VOL. 2
           </h2>
 <p class="text-sm text-neutral-600 leading-relaxed font-normal">
@@ -1070,9 +1070,7 @@
         document.getElementById('paymentSection').classList.add('hidden');
         document.getElementById('receiptUploadSection').classList.remove('hidden');
         document.getElementById('slipStatus').innerText = 'Status: Baharu';
-        window.google.script.run.withSuccessHandler(open => {
-          if (!open) showOrdersClosed();
-        }).getOrderAvailability();
+        loadPublicCampaign();
       }
       generateRequestToken();
       renderSizeButtons();
@@ -1471,8 +1469,19 @@
     // =========================================================================
     // PENGHANTARAN BORANG TEMPAHAN
     // =========================================================================
-    function showOrdersClosed() {
-      document.getElementById('orderAvailabilityMessage').classList.remove('hidden');
+    function loadPublicCampaign() {
+      window.google.script.run.withSuccessHandler(campaign => {
+        document.getElementById('campaignHeading').textContent = campaign.title;
+        document.getElementById('pickupLocation').value = campaign.pickup;
+        document.title = campaign.title;
+        if (!campaign.acceptOrders) showOrdersClosed(campaign.notice);
+      }).getPublicCampaign();
+    }
+
+    function showOrdersClosed(notice) {
+      const message = document.getElementById('orderAvailabilityMessage');
+      if (notice) message.textContent = notice;
+      message.classList.remove('hidden');
       document.getElementById('btnSubmitOrder').disabled = true;
     }
 
@@ -1548,6 +1557,7 @@
         const message = String(error?.message || '').replace(/^Error: /, '');
         if (message === 'Tempahan sedang ditutup.') {
           showOrdersClosed();
+          loadPublicCampaign();
           return;
         }
         showError(/^Sila |^Varian |^Sesi borang/.test(message)

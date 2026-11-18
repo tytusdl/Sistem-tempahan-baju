@@ -392,7 +392,7 @@ function listSupplierSummary() {
 
 
 function getOrderAvailability() {
-  return PropertiesService.getScriptProperties().getProperty('ORDERS_CLOSED') !== 'true';
+  return campaignAvailability_(campaignSettings_()).acceptOrders;
 }
 
 function setOrderAvailability(expectedOpen, open) {
@@ -403,11 +403,94 @@ function setOrderAvailability(expectedOpen, open) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    const current = getOrderAvailability();
+    const settings = campaignSettings_();
+    const current = settings.open;
     if (current === open) return current;
     if (current !== expectedOpen) throw new Error('Tetapan sudah berubah. Muat semula dan cuba lagi.');
-    PropertiesService.getScriptProperties().setProperty('ORDERS_CLOSED', String(!open));
+    const properties = PropertiesService.getScriptProperties();
+    if (settings.revision) {
+      properties.setProperty('CAMPAIGN_SETTINGS', JSON.stringify({ ...settings, open, revision: Utilities.getUuid() }));
+    } else {
+      properties.setProperty('ORDERS_CLOSED', String(!open));
+    }
     return open;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+const CAMPAIGN_DEFAULTS = {
+  title: 'TEMPAHAN BAJU DIVINE MERCY VOL. 2',
+  pickup: 'Foyer Gereja St. Edmund Kota Belud',
+  start: '',
+  end: '',
+  closedMessage: 'Tempahan sedang ditutup.'
+};
+
+function campaignSettings_() {
+  const properties = PropertiesService.getScriptProperties();
+  const saved = JSON.parse(properties.getProperty('CAMPAIGN_SETTINGS') || '{}');
+  return {
+    ...CAMPAIGN_DEFAULTS,
+    open: properties.getProperty('ORDERS_CLOSED') !== 'true',
+    revision: '',
+    ...saved
+  };
+}
+
+function campaignAvailability_(settings) {
+  if (!settings.open) return { acceptOrders: false, notice: settings.closedMessage };
+  const today = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd');
+  if (settings.start && today < settings.start) {
+    const [year, month, day] = settings.start.split('-');
+    return { acceptOrders: false, notice: 'Tempahan bermula pada ' + day + '/' + month + '/' + year + '.' };
+  }
+  if (settings.end && today > settings.end) return { acceptOrders: false, notice: settings.closedMessage };
+  return { acceptOrders: true, notice: '' };
+}
+
+function getPublicCampaign() {
+  const settings = campaignSettings_();
+  return { title: settings.title, pickup: settings.pickup, ...campaignAvailability_(settings) };
+}
+
+function getAdminCampaign() {
+  if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
+  const settings = campaignSettings_();
+  return { ...settings, ...campaignAvailability_(settings) };
+}
+
+function validCampaignDate_(value) {
+  if (value === '') return true;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + 'T00:00:00Z');
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function saveAdminCampaign(input) {
+  if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
+  if (!input || typeof input.open !== 'boolean' || typeof input.revision !== 'string' ||
+      !validCampaignDate_(input.start) || !validCampaignDate_(input.end) ||
+      (input.start && input.end && input.start > input.end)) {
+    throw new Error('Semak tarikh mula dan tutup tempahan.');
+  }
+  const next = {
+    title: requiredText_(input.title, 'tajuk kempen', 120),
+    pickup: requiredText_(input.pickup, 'lokasi pengambilan', 180),
+    start: input.start,
+    end: input.end,
+    closedMessage: requiredText_(input.closedMessage, 'mesej penutupan', 450),
+    open: input.open,
+    revision: Utilities.getUuid()
+  };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    if (campaignSettings_().revision !== input.revision) {
+      throw new Error('Tetapan sudah berubah. Tekan Pulihkan Asal dan cuba lagi.');
+    }
+    PropertiesService.getScriptProperties().setProperty('CAMPAIGN_SETTINGS', JSON.stringify(next));
+    return { ...next, ...campaignAvailability_(next) };
   } finally {
     lock.releaseLock();
   }

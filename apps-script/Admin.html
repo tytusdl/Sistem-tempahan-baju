@@ -148,6 +148,9 @@
     #auditDialog table { min-width:720px; background:white }
     #auditMessage { padding:12px 16px }
     #auditMessage:empty { display:none }
+    .campaign-fields input,.campaign-fields textarea { width:100%; border:1px solid #d9cbba; background:#fffdf9; border-radius:5px; padding:8px 10px; font:inherit; color:var(--ink) }
+    .campaign-fields textarea { resize:vertical }
+    .campaign-message { grid-column:1/-1 }
   </style>
 </head>
 <body>
@@ -254,12 +257,14 @@
             <label><input type="checkbox" class="switch" id="ordersOpen" disabled> Terima tempahan baharu</label>
             <span class="badge" id="availabilityBadge" hidden></span>
           </div>
-          <div class="config-grid">
-            <div><h3>Nama Kempen</h3><p>Tempahan Baju Divine Mercy Vol. 2</p></div>
-            <div><h3>Lokasi Pengambilan</h3><p>Foyer Gereja St. Edmund Kota Belud</p></div>
-            <div><h3>Tarikh Mula Tempahan</h3><p>Belum ditetapkan.</p></div>
-            <div><h3>Tarikh Tutup Tempahan</h3><p>Belum ditetapkan.</p></div>
+          <div class="config-grid campaign-fields">
+            <label>Tajuk Kempen <input id="campaignTitle" type="text" maxlength="120" required></label>
+            <label>Lokasi Pengambilan <input id="campaignPickup" type="text" maxlength="180" required></label>
+            <label>Tarikh Mula Tempahan <input id="campaignStart" type="date"></label>
+            <label>Tarikh Tutup Tempahan <input id="campaignEnd" type="date"></label>
+            <label class="campaign-message">Mesej Penutupan <textarea id="campaignMessage" rows="3" maxlength="450" required></textarea></label>
           </div>
+          <p class="settings-note">Tarikh ikut waktu Malaysia. Tempahan diterima sehingga akhir tarikh tutup. Kosongkan tarikh untuk kawalan manual.</p>
           <p id="availabilityMessage" role="status"></p>
         </div>
       </section>
@@ -675,21 +680,37 @@
       message.className = error ? 'error' : '';
     }
 
+    const campaignFields = {
+      title: 'campaignTitle', pickup: 'campaignPickup', start: 'campaignStart',
+      end: 'campaignEnd', closedMessage: 'campaignMessage'
+    };
+
+    function readCampaign() {
+      return {
+        open: get('ordersOpen').checked,
+        ...Object.fromEntries(Object.entries(campaignFields).map(([key, id]) => [key, get(id).value.trim()]))
+      };
+    }
+
     function availabilityBusy(busy) {
-      get('ordersOpen').disabled = busy || savedAvailability === null;
-      get('saveAvailability').disabled = busy || savedAvailability === null ||
-        get('ordersOpen').checked === savedAvailability;
+      const disabled = busy || savedAvailability === null;
+      get('ordersOpen').disabled = disabled;
+      for (const id of Object.values(campaignFields)) get(id).disabled = disabled;
+      const draft = readCampaign();
+      get('saveAvailability').disabled = disabled ||
+        !Object.keys(draft).some(key => draft[key] !== savedAvailability[key]);
       get('reloadAvailability').disabled = busy;
     }
 
-    function showAvailability(open) {
-      savedAvailability = open;
-      get('ordersOpen').checked = open;
+    function showAvailability(settings) {
+      savedAvailability = settings;
+      get('ordersOpen').checked = settings.open;
+      for (const [key, id] of Object.entries(campaignFields)) get(id).value = settings[key];
       const status = get('availabilityBadge');
-      status.textContent = open ? 'Aktif / Buka' : 'Ditutup';
-      status.className = open ? 'badge done' : 'badge wait';
+      status.textContent = settings.acceptOrders ? 'Aktif / Buka' : 'Ditutup';
+      status.className = settings.acceptOrders ? 'badge done' : 'badge wait';
       status.hidden = false;
-      availabilityMessage(open ? 'Tempahan dibuka.' : 'Tempahan ditutup.');
+      availabilityMessage(settings.acceptOrders ? 'Tempahan dibuka.' : settings.notice);
       availabilityBusy(false);
     }
 
@@ -701,17 +722,25 @@
       google.script.run.withSuccessHandler(showAvailability).withFailureHandler(error => {
         availabilityMessage(error.message || 'Tetapan gagal dimuatkan.', true);
         availabilityBusy(false);
-      }).getOrderAvailability();
+      }).getAdminCampaign();
     }
 
     function saveAvailability() {
-      const open = get('ordersOpen').checked;
+      const draft = readCampaign();
+      for (const id of Object.values(campaignFields)) if (!get(id).reportValidity()) return;
+      if (draft.start && draft.end && draft.start > draft.end) {
+        availabilityMessage('Tarikh tutup mesti pada atau selepas tarikh mula.', true);
+        return;
+      }
       availabilityBusy(true);
       availabilityMessage('Menyimpan tetapan…');
-      google.script.run.withSuccessHandler(showAvailability).withFailureHandler(error => {
+      google.script.run.withSuccessHandler(settings => {
+        showAvailability(settings);
+        availabilityMessage('Tetapan kempen disimpan.');
+      }).withFailureHandler(error => {
         availabilityMessage(error.message || 'Tetapan gagal disimpan.', true);
         availabilityBusy(false);
-      }).setOrderAvailability(savedAvailability, open);
+      }).saveAdminCampaign({ ...draft, revision: savedAvailability.revision });
     }
 
     function renderSupplierMatrix(rows) {
@@ -893,6 +922,7 @@
     get('showSupplier').addEventListener('click', () => showWorkspace('supplier'));
     get('showSettings').addEventListener('click', () => showWorkspace('settings'));
     get('ordersOpen').addEventListener('change', () => availabilityBusy(false));
+    for (const id of Object.values(campaignFields)) get(id).addEventListener('input', () => availabilityBusy(false));
     get('saveAvailability').addEventListener('click', saveAvailability);
     get('reloadAvailability').addEventListener('click', loadAvailability);
     get('supplierReload').addEventListener('click', loadSupplier);

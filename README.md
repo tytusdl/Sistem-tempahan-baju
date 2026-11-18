@@ -56,9 +56,9 @@ Dalam **Panel Admin**, pilih **Pesanan Pembekal** untuk melihat jumlah helai men
 
 ## Buka dan tutup penerimaan tempahan
 
-Dalam **Panel Admin → Tetapan Sistem**, ubah pilihan **Terima tempahan baharu** dan pilih **Simpan Semua Tetapan**. Apabila ditutup, borang memaparkan mesej penutupan dan pelayan menyekat tempahan baharu, termasuk daripada borang yang sudah terbuka. Tempahan terdahulu masih boleh disemak dalam panel admin. Tetapan ini menggunakan sifat skrip `ORDERS_CLOSED`. Aplikasi menerima tempahan secara lalai.
+Dalam **Panel Admin → Tetapan Sistem**, ubah pilihan **Terima tempahan baharu** dan pilih **Simpan Semua Tetapan**. Apabila ditutup, borang memaparkan mesej penutupan dan pelayan menyekat tempahan baharu, termasuk daripada borang yang sudah terbuka. Tempahan terdahulu masih boleh disemak dalam panel admin. Tajuk, lokasi pengambilan, tarikh mula dan tutup serta mesej penutupan juga boleh disimpan. Tarikh menggunakan waktu Malaysia dan tarikh tutup dikira hingga akhir hari. Tarikh kosong membolehkan kawalan manual. Tetapan disimpan dalam sifat skrip `CAMPAIGN_SETTINGS`.
 
-Skrin Tetapan turut memaparkan harga dan varian yang sedang digunakan, mockup dan carta saiz, zon dan gereja, serta status kaedah bayaran. Bahagian rujukan ini belum mempunyai kawalan suntingan. Suis penerimaan tempahan boleh disimpan daripada panel.
+Skrin Tetapan turut memaparkan harga dan varian yang sedang digunakan, mockup dan carta saiz, zon dan gereja, serta status kaedah bayaran. Bahagian varian, harga, mockup, zon dan bayaran masih paparan rujukan.
 
 ## Sejarah status dan buat asal
 
