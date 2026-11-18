@@ -157,15 +157,15 @@ function isAdmin_() {
   return Boolean(email) && configured.split(',').some(value => value.trim().toLowerCase() === email);
 }
 
-function openAdminOrders_() {
+function openAdminSpreadsheet_() {
   if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
   const id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
   if (!id) throw new Error('Google Sheets belum dikonfigurasi.');
-  return getOrderSheet_(SpreadsheetApp.openById(id), 'Tempahan', ORDER_COLUMNS);
+  return SpreadsheetApp.openById(id);
 }
 
 function listAdminOrders() {
-  const sheet = openAdminOrders_();
+  const sheet = getOrderSheet_(openAdminSpreadsheet_(), 'Tempahan', ORDER_COLUMNS);
   const count = sheet.getLastRow() - 1;
   if (count < 1) return { orders: [], statuses: ADMIN_STATUSES };
   const notes = sheet.getRange(2, 1, count, 1).getNotes();
@@ -181,7 +181,7 @@ function listAdminOrders() {
 }
 
 function updateAdminOrderStatus(id, expectedStatus, nextStatus) {
-  const sheet = openAdminOrders_();
+  const sheet = getOrderSheet_(openAdminSpreadsheet_(), 'Tempahan', ORDER_COLUMNS);
   if (typeof id !== 'string' || !id.trim() || id.length > 100 ||
       typeof expectedStatus !== 'string' || !ADMIN_STATUSES.includes(nextStatus)) {
     throw new Error('Tempahan atau status tidak sah.');
@@ -265,4 +265,43 @@ function saveReceipt_(orderId, receipt) {
     appProperties: { orderId }
   }, Utilities.newBlob(receipt.bytes, receipt.mimeType, name), { fields: 'id' });
   return 'https://drive.google.com/file/d/' + file.id + '/view';
+}
+
+
+function listSupplierSummary() {
+  const spreadsheet = openAdminSpreadsheet_();
+  const orders = getOrderSheet_(spreadsheet, 'Tempahan', ORDER_COLUMNS);
+  const items = getOrderSheet_(spreadsheet, 'Item Tempahan', ITEM_COLUMNS);
+  const orderCount = orders.getLastRow() - 1;
+  const itemCount = items.getLastRow() - 1;
+  if (orderCount < 1) return { rows: [], pieces: 0, orders: 0 };
+
+  const eligible = new Set(orders.getRange(2, 1, orderCount, ORDER_COLUMNS.length).getDisplayValues()
+    .filter(row => row[0] && row[8] === 'Disahkan' && !/^UJIAN\b/i.test(row[2].trim()))
+    .map(row => row[0]));
+
+  const variants = new Map();
+  const included = new Set();
+  let pieces = 0;
+  const sizes = ['24', '26', '28', '30', '32', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'];
+  const itemRows = itemCount > 0 ? items.getRange(2, 1, itemCount, 4).getValues() : [];
+  for (const [id, type, rawSize, quantity] of itemRows) {
+    if (!eligible.has(id)) continue;
+    const size = String(rawSize).trim();
+    if (!type || !sizes.includes(size) || !Number.isSafeInteger(quantity) || quantity < 1) {
+      throw new Error('Semak varian atau kuantiti bagi tempahan ' + id + ' dalam Item Tempahan.');
+    }
+    const key = JSON.stringify([type, size]);
+    const variant = variants.get(key) || { type, size, quantity: 0 };
+    variant.quantity += quantity;
+    variants.set(key, variant);
+    included.add(id);
+    pieces += quantity;
+  }
+  if (included.size !== eligible.size) {
+    throw new Error('Ada tempahan disahkan tanpa item. Semak tab Item Tempahan.');
+  }
+  const rows = [...variants.values()].sort((a, b) =>
+    a.type.localeCompare(b.type) || sizes.indexOf(a.size) - sizes.indexOf(b.size));
+  return { rows, pieces, orders: included.size };
 }

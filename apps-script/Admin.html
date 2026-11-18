@@ -25,12 +25,21 @@
     td small { display: block; color: #655258 }
     .actions { display: flex; align-items: center; gap: 7px }
     .amount { white-space: nowrap; font-variant-numeric: tabular-nums }
+    #workspaces { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px }
+    #workspaces button[aria-pressed=false] { background: white; color: #671c2a }
+    #supplier table { min-width: 420px }
+    #supplier-total { font-weight: 650 }
     .pager { display: flex; align-items: center; gap: 12px; margin: 12px 0 }
   </style>
 </head>
 <body>
   <header><div><h1>Panel Admin Tempahan</h1><p>Divine Mercy Vol. 2 · Kota Belud</p></div></header>
   <main>
+    <nav id="workspaces" aria-label="Modul urus setia">
+      <button type="button" id="showOrders" aria-controls="order-panel" aria-pressed="true">Tempahan</button>
+      <button type="button" id="showSupplier" aria-controls="supplier" aria-pressed="false">Pesanan Kilang</button>
+    </nav>
+    <section id="order-panel" aria-label="Pengurusan tempahan">
     <div class="toolbar">
       <label>Zon <select id="zone"></select></label>
       <label>Gereja / Chapel <select id="church"></select></label>
@@ -49,6 +58,20 @@
       <span id="paging"></span>
       <button type="button" id="next">Seterusnya</button>
     </div>
+    </section>
+    <section id="supplier" aria-labelledby="supplier-title" hidden>
+      <h2 id="supplier-title">Pesanan Kilang</h2>
+      <p>Ringkasan tempahan disahkan mengikut jenis baju dan saiz. Rekod bertanda UJIAN dikecualikan.</p>
+      <button type="button" id="supplierReload">Muat semula ringkasan</button>
+      <button type="button" id="supplierCsv" disabled>Muat turun CSV</button>
+      <p id="supplier-total" role="status"></p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Pecahan saiz pesanan kilang">
+        <table>
+          <thead><tr><th>Jenis Baju</th><th>Saiz</th><th>Kuantiti (helai)</th></tr></thead>
+          <tbody id="supplierRows"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
   <script>
     const get = id => document.getElementById(id);
@@ -56,6 +79,7 @@
     let orders = [];
     let statuses = [];
     let page = 0;
+    let supplierRows = [];
 
     function report(text, error = false) {
       get('notice').textContent = text;
@@ -176,6 +200,65 @@
         render();
       });
     }
+    function showWorkspace(isSupplier) {
+      get('order-panel').hidden = isSupplier;
+      get('supplier').hidden = !isSupplier;
+      get('showOrders').setAttribute('aria-pressed', String(!isSupplier));
+      get('showSupplier').setAttribute('aria-pressed', String(isSupplier));
+      if (isSupplier && !get('supplierReload').disabled) loadSupplier();
+    }
+
+    function loadSupplier() {
+      const summary = get('supplier-total');
+      get('supplierReload').disabled = true;
+      get('supplierCsv').disabled = true;
+      get('supplierRows').replaceChildren();
+      summary.textContent = 'Memuatkan ringkasan…';
+      summary.className = '';
+      google.script.run.withSuccessHandler(data => {
+        supplierRows = data.rows;
+        get('supplierRows').replaceChildren(...data.rows.map(item => {
+          const row = document.createElement('tr');
+          for (const value of [item.type, item.size, item.quantity]) {
+            row.insertCell().textContent = value;
+          }
+          return row;
+        }));
+        summary.textContent = data.rows.length
+          ? `${data.pieces} helai daripada ${data.orders} tempahan disahkan`
+          : 'Tiada item tempahan disahkan untuk kilang.';
+        get('supplierCsv').disabled = !data.rows.length;
+        get('supplierReload').disabled = false;
+      }).withFailureHandler(error => {
+        summary.textContent = error.message || 'Ringkasan gagal dimuatkan.';
+        summary.className = 'error';
+        get('supplierReload').disabled = false;
+      }).listSupplierSummary();
+    }
+
+    function downloadSupplierCsv() {
+      const csvCell = value => {
+        let text = String(value);
+        if (/^[\s]*[=+@-]/.test(text) || /^[\t\r\n]/.test(text)) text = "'" + text;
+        return '"' + text.replaceAll('"', '""') + '"';
+      };
+      const lines = [['Jenis Baju', 'Saiz', 'Kuantiti (helai)'],
+        ...supplierRows.map(({ type, size, quantity }) => [type, size, quantity])];
+      const url = URL.createObjectURL(new Blob(['\uFEFF', lines.map(row => row.map(csvCell).join(',')).join('\r\n')],
+        { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'pesanan-kilang.csv';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    get('showOrders').addEventListener('click', () => showWorkspace(false));
+    get('showSupplier').addEventListener('click', () => showWorkspace(true));
+    get('supplierReload').addEventListener('click', loadSupplier);
+    get('supplierCsv').addEventListener('click', downloadSupplierCsv);
     get('reload').addEventListener('click', loadOrders);
     get('previous').addEventListener('click', () => { page--; render(); });
     get('next').addEventListener('click', () => { page++; render(); });

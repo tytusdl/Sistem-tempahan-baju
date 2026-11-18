@@ -48,6 +48,10 @@ Fail dinamakan dengan ID tempahan. Pautannya disimpan sebagai nota pada sel ID T
 
 Ujian terus daripada borang pembeli lulus. Fail PNG dipilih dalam pelayar, tempahan dan item disimpan dalam Google Sheets, dan pautan pada panel admin membuka fail yang sepadan dalam Google Drive. Rekod contoh ditanda UJIAN.
 
+## Pesanan kilang
+
+Dalam **Panel Admin**, pilih **Pesanan Kilang** untuk melihat jumlah helai mengikut jenis baju dan saiz. Kiraan menggunakan item bagi tempahan berstatus **Disahkan** dan mengecualikan nama pembeli yang bermula dengan **UJIAN**. Pilih **Muat turun CSV** untuk mendapatkan senarai kuantiti yang boleh disemak sebelum dikongsi dengan kilang.
+
 ## Simpan perubahan
 
 Ambil perubahan terbaru dengan `git pull` sebelum mula mengedit. Selepas menyemak perubahan, buat commit dan push ke GitHub supaya versi terkini tersedia dalam repositori. Simpan rekod pembeli dan sebarang kelayakan akses di luar repositori.
