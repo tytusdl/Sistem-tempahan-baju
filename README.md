@@ -58,6 +58,8 @@ Dalam **Panel Admin**, pilih **Pesanan Kilang** untuk melihat jumlah helai mengi
 
 Dalam **Panel Admin → Tetapan**, ubah pilihan **Terima tempahan baharu** dan pilih **Simpan tetapan**. Apabila ditutup, borang memaparkan mesej penutupan dan pelayan menyekat tempahan baharu, termasuk daripada borang yang sudah terbuka. Tempahan terdahulu masih boleh disemak dalam panel admin. Tetapan ini menggunakan sifat skrip `ORDERS_CLOSED`. Aplikasi menerima tempahan secara lalai.
 
+Skrin Tetapan turut memaparkan harga dan varian yang sedang digunakan, mockup dan carta saiz, zon dan gereja, serta status kaedah bayaran. Bahagian rujukan ini belum mempunyai kawalan suntingan. Suis penerimaan tempahan boleh disimpan daripada panel.
+
 ## Simpan perubahan
 
 Ambil perubahan terbaru dengan `git pull` sebelum mula mengedit. Selepas menyemak perubahan, buat commit dan push ke GitHub supaya versi terkini tersedia dalam repositori. Simpan rekod pembeli dan sebarang kelayakan akses di luar repositori.

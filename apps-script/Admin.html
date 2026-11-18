@@ -125,6 +125,22 @@
     .switch:disabled { opacity:.55; cursor:default }
     @media(max-width:900px) { .supplier-metrics { grid-template-columns:repeat(3,minmax(0,1fr)) } }
     @media(max-width:560px) { .supplier-metrics { grid-template-columns:repeat(2,minmax(0,1fr)) } .config-grid { grid-template-columns:1fr } }
+    .variant-grid,.parish-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+    .config-grid .zone-card { border-left:4px solid var(--wine) }
+    .settings-tags { display:flex; gap:5px; flex-wrap:wrap; margin-top:9px }
+    .settings-tags span { color:white; background:var(--wine); border-radius:4px; padding:3px 7px; font-size:12px; font-weight:700 }
+    .settings-tags span.extra { background:#8c4b0e }
+    .settings-tags.children span { background:#27344a }
+    .settings-note { color:var(--muted); font-size:13px; margin-top:10px }
+    .configuration-row { align-items:start; margin-top:12px }
+    .preview-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:12px }
+    .preview-tile { padding:14px; background:#f4efe7; text-align:center; border-radius:7px }
+    .settings-preview { display:block; width:min(100%,255px); height:auto; margin:auto }
+    .size-reference { border:1px solid var(--line); border-radius:7px; overflow:auto }
+    .size-reference table { min-width:560px }
+    .size-reference caption { color:var(--deep); text-align:left; padding:10px 14px; font-weight:700 }
+    @media(max-width:850px) { .variant-grid,.parish-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } .preview-grid { grid-template-columns:1fr } }
+    @media(max-width:560px) { .variant-grid,.parish-grid { grid-template-columns:1fr } }
   </style>
 </head>
 <body>
@@ -220,7 +236,7 @@
     </section>
     <section id="settings" aria-labelledby="settings-title" hidden>
       <div class="module-heading">
-        <div><h2 id="settings-title">Tetapan Sistem &amp; Konfigurasi Kempen</h2><p class="section-lead">Urus penerimaan tempahan dan semak sambungan data kempen.</p></div>
+        <div><h2 id="settings-title">Tetapan Sistem &amp; Konfigurasi Kempen</h2><p class="section-lead">Semak kempen, pilihan baju, zon, kaedah bayaran dan sambungan data.</p></div>
         <div class="config-actions">
           <button class="quiet" type="button" id="reloadAvailability"><span class="icon" aria-hidden="true">refresh</span> Muat semula tetapan</button>
           <button type="button" id="saveAvailability" disabled><span class="icon" aria-hidden="true">save</span> Simpan tetapan</button>
@@ -236,8 +252,110 @@
           <div class="config-grid">
             <div><h3>Nama Kempen</h3><p>Tempahan Baju Divine Mercy Vol. 2</p></div>
             <div><h3>Lokasi Pengambilan</h3><p>Foyer Gereja St. Edmund Kota Belud</p></div>
+            <div><h3>Tarikh Mula Tempahan</h3><p>Belum ditetapkan.</p></div>
+            <div><h3>Tarikh Tutup Tempahan</h3><p>Belum ditetapkan.</p></div>
           </div>
           <p id="availabilityMessage" role="status"></p>
+        </div>
+      </section>
+      <section class="card config-card" aria-labelledby="variants-title">
+        <div class="card-head"><span class="icon" aria-hidden="true">apparel</span><div><h2 id="variants-title">Varian Baju, Kolar, Lengan &amp; Saiz</h2><p>Pilihan dan harga yang digunakan oleh borang sekarang.</p></div></div>
+        <div class="config-body">
+          <div class="config-grid variant-grid">
+            <div><h3>Kategori</h3><p>Dewasa · Kanak-kanak</p></div>
+            <div><h3>Jenis Kolar</h3><p>Round Neck · Polo (+RM5.00)</p></div>
+            <div><h3>Panjang Lengan</h3><p>Pendek · Panjang (+RM5.00)</p></div>
+          </div>
+          <div class="config-grid configuration-row">
+            <div><h3>Harga Asas</h3><p>RM30.00 sehelai untuk dewasa dan kanak-kanak.</p></div>
+            <div><h3>Surcaj Saiz Besar</h3><p>+RM5.00 sehelai untuk saiz 5XL hingga 8XL.</p></div>
+            <div><h3>Saiz Dewasa</h3><div class="settings-tags"><span>S</span><span>M</span><span>L</span><span>XL</span><span>2XL</span><span>3XL</span><span>4XL</span><span class="extra">5XL</span><span class="extra">6XL</span><span class="extra">7XL</span><span class="extra">8XL</span></div></div>
+            <div><h3>Saiz Kanak-kanak</h3><div class="settings-tags children"><span>24</span><span>26</span><span>28</span><span>30</span><span>32</span></div></div>
+          </div>
+        </div>
+      </section>
+      <section class="card config-card" aria-labelledby="preview-title">
+        <div class="card-head"><span class="icon" aria-hidden="true">straighten</span><div><h2 id="preview-title">Mockup T-Shirt &amp; Panduan Ukuran Saiz</h2><p>Ilustrasi dan ukuran rujukan daripada borang pembeli.</p></div></div>
+        <div class="config-body preview-grid">
+          <div class="preview-tile"><strong>Pandangan Hadapan</strong><svg class="settings-preview" role="img" aria-label="Ilustrasi hadapan baju Divine Mercy Vol. 2" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="maroonShade" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#8A192B"></stop>
+<stop offset="60%" stop-color="#6B1A24"></stop>
+<stop offset="100%" stop-color="#4D0211"></stop>
+</linearGradient>
+<linearGradient id="redRay" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#FF5C5C" stop-opacity="0.85"></stop>
+<stop offset="100%" stop-color="#8A192B" stop-opacity="0"></stop>
+</linearGradient>
+<linearGradient id="blueRay" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.9"></stop>
+<stop offset="100%" stop-color="#0284C7" stop-opacity="0"></stop>
+</linearGradient>
+</defs>
+<g id="shirtBody">
+<!-- Lengan Pendek Default -->
+<path d="M120 78 L55 135 L88 165 L140 130 Z" fill="url(#maroonShade)" stroke="#4D0211" stroke-width="2"></path>
+<path d="M280 78 L345 135 L312 165 L260 130 Z" fill="url(#maroonShade)" stroke="#4D0211" stroke-width="2"></path>
+<!-- Torso -->
+<path d="M120 78 L160 90 C180 98 220 98 240 90 L280 78 L262 135 L266 385 C266 390 262 395 256 395 L144 395 C138 395 134 390 134 385 L138 135 Z" fill="url(#maroonShade)" stroke="#4D0211" stroke-width="2"></path>
+<!-- Kolar Round Neck -->
+<path d="M160 90 C175 125 225 125 240 90 C220 102 180 102 160 90 Z" fill="#FAF6EE" stroke="#C59B27" stroke-width="1.5"></path>
+<line opacity="0.6" stroke="#C59B27" stroke-dasharray="3,3" stroke-width="1" x1="136" x2="264" y1="388" y2="388"></line>
+</g>
+<!-- Corak Hadapan Lambang Kerahiman Ilahi -->
+<g id="frontDesign" transform="translate(200, 205)">
+<path d="M-2 -55 H2 V-15 H15 V-11 H2 V55 H-2 V-11 H-15 V-15 H-2 Z" fill="#FAF6EE" opacity="0.95"></path>
+<polygon fill="url(#redRay)" points="0,-12 40,85 10,95 0,-10"></polygon>
+<polygon fill="url(#blueRay)" points="0,-12 -10,95 -40,85 0,-10"></polygon>
+<text fill="#FAF6EE" font-family="'Newsreader', serif" font-size="12" font-weight="bold" letter-spacing="2" text-anchor="middle" x="0" y="115">
+                      DIVINE MERCY
+                    </text>
+<text fill="#E2BF65" font-family="'Plus Jakarta Sans', sans-serif" font-size="8" font-weight="700" letter-spacing="3" text-anchor="middle" x="0" y="128">
+                      VOLUME 2
+                    </text>
+</g>
+</svg></div>
+          <div class="size-reference" tabindex="0" role="region" aria-label="Carta ukuran baju">
+            <table>
+              <caption>Carta Ukuran · Dewasa &amp; Kanak-kanak</caption>
+              <thead><tr><th>Saiz</th><th>Varian</th><th>Lebar Dada</th><th>Labuh</th><th>Bahu</th></tr></thead>
+              <tbody><tr><td>24 (3-4 thn)</td><td>Round Neck / Pendek</td><td>33 cm</td><td>45 cm</td><td>29 cm</td></tr>
+<tr><td>26 (5-6 thn)</td><td>Round Neck / Pendek</td><td>36 cm</td><td>49 cm</td><td>31 cm</td></tr>
+<tr><td>28 (7-8 thn)</td><td>Round Neck / Pendek</td><td>39 cm</td><td>53 cm</td><td>33 cm</td></tr>
+<tr><td>30 (9-10 thn)</td><td>Round Neck / Pendek</td><td>42 cm</td><td>57 cm</td><td>35 cm</td></tr>
+<tr><td>32 (11-12 thn)</td><td>Round Neck / Pendek</td><td>44 cm</td><td>61 cm</td><td>37 cm</td></tr>
+<tr><td>S</td><td>Round Neck / Polo</td><td>48 cm</td><td>68 cm</td><td>41 cm</td></tr>
+<tr><td>M</td><td>Round Neck / Polo</td><td>50 cm</td><td>70 cm</td><td>43 cm</td></tr>
+<tr><td>L</td><td>Round Neck / Polo</td><td>53 cm</td><td>73 cm</td><td>45 cm</td></tr>
+<tr><td>XL</td><td>Round Neck / Polo</td><td>56 cm</td><td>75 cm</td><td>48 cm</td></tr>
+<tr><td>2XL - 4XL</td><td>Round Neck / Polo</td><td>58 - 63 cm</td><td>77 - 81 cm</td><td>50 - 54 cm</td></tr>
+<tr><td>5XL - 8XL (+RM5)</td><td>Round Neck / Polo</td><td>66 - 74 cm</td><td>83 - 87 cm</td><td>56 - 60 cm</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section class="card config-card" aria-labelledby="parish-title">
+        <div class="card-head"><span class="icon" aria-hidden="true">location_on</span><div><h2 id="parish-title">Pengurusan Borang &amp; Senarai Zon Paroki</h2><p>Senarai gereja dan chapel yang tersedia mengikut zon.</p></div></div>
+        <div class="config-body">
+          <div class="config-grid parish-grid"><div class="zone-card"><h3>ZON PEKAN</h3><p>St Edmund Kota Belud, St Cecelia Piasau, St Anastasia Ratau, St Flora Lasau Tintapon</p></div>
+<div class="zone-card"><h3>ZON TAMBULION</h3><p>St Dominic Tambulion, St William Tempasuk 1, St Augustine Tempasuk 2</p></div>
+<div class="zone-card"><h3>ZON TIMBANG</h3><p>St Joseph Mantanau, St Alphonsus Ulu Kukut, St Hilary Timbang, Salib Suci Dudar</p></div>
+<div class="zone-card"><h3>ZON KELAWAT</h3><p>St Thomas Kelawat, St Raphael Pompod, St John Vianney, St Anthony Pituru, St Francis Assisi</p></div>
+<div class="zone-card"><h3>ZON PURAK OGIS</h3><p>St William Purak Ogis, St Nancy Melangkap, St Cathrine Kebayau, St Martin Sogoh</p></div>
+<div class="zone-card"><h3>ZON BANGKAHAK</h3><p>Santa Maria Ratu Bangkahak, St John of the Cross Gonok, St Theresa Kalibungan, St Francis Xavier Sumsum</p></div></div>
+          <div class="config-grid configuration-row"><div><h3>Luar Paroki Kota Belud</h3><p>Pembeli mengisi nama paroki asal dan nama gereja atau chapel dalam medan berasingan.</p></div></div>
+        </div>
+      </section>
+      <section class="card config-card" aria-labelledby="payment-title">
+        <div class="card-head"><span class="icon" aria-hidden="true">payments</span><div><h2 id="payment-title">Kaedah Pembayaran &amp; Butiran Bank</h2><p>Semak pilihan bayaran yang menunggu konfigurasi dan cara resit diterima.</p></div></div>
+        <div class="config-body">
+          <div class="config-grid">
+            <div><h3>Pindahan Bank / DuitNow QR</h3><p>Arahan bayaran dan butiran akaun belum diaktifkan dalam borang.</p></div>
+            <div><h3>Bayaran Tunai</h3><p>Aliran bayaran tunai belum diaktifkan dalam borang.</p></div>
+            <div><h3>Lampiran Resit</h3><p>Pilihan aktif. Satu fail PDF, JPG atau PNG sehingga 5 MB.</p></div>
+          </div>
+          <p class="settings-note">Butiran penerima bayaran perlu disahkan sebelum digunakan oleh pembeli.</p>
         </div>
       </section>
       <section class="card config-card" aria-labelledby="data-title">
