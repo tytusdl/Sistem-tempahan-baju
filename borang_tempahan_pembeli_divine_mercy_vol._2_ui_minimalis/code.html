@@ -145,7 +145,7 @@
 <span class="material-symbols-outlined text-maroon-700 text-lg flex-shrink-0">sell</span>
 <div>
 <strong class="text-maroon-900 block font-semibold">Harga Rasmi:</strong>
-<span>Standard RM30.00 / Lengan Panjang RM35.00 (+RM5 saiz 5XL-8XL).</span>
+<span id="campaignPriceSummary">Harga asas dewasa RM30.00 · Kanak-kanak RM30.00.</span>
 </div>
 </div>
 <div class="flex items-start gap-2 bg-[#FAF7F2] p-3 rounded-xl border border-neutral-200/70">
@@ -340,7 +340,7 @@
 </div>
 <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="sizeButtonsGrid"><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>S</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-maroon-700 text-white border-maroon-700 shadow-xs ring-2 ring-gold/40"><span>M</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>L</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>XL</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>2XL</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>3XL</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>4XL</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>5XL</span><span class="text-[9px] font-normal text-amber-300">+RM5</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>6XL</span><span class="text-[9px] font-normal text-amber-300">+RM5</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>7XL</span><span class="text-[9px] font-normal text-amber-300">+RM5</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>8XL</span><span class="text-[9px] font-normal text-amber-300">+RM5</span></button></div>
 <div class="flex items-center justify-between text-[11px] text-neutral-500 pt-1"><span>• Kanak-kanak: 24 (1-2 thn), 26 (3-4 thn), 28 (5-6 thn), 30 (7-8 thn), 32 (9-10 thn)</span>
-<span class="text-amber-800 font-semibold">• Saiz Khas Dewasa 5XL - 8XL: +RM5.00</span></div>
+<span id="badgePriceLarge" class="text-amber-800 font-semibold">• Saiz Khas Dewasa 5XL - 8XL: +RM5.00</span></div>
 </div>
 <!-- Pemilih Kuantiti & Butang Tambah Pesanan -->
 <div class="pt-3 border-t border-neutral-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -1005,6 +1005,7 @@
 <!-- JAVASCRIPT FRONTEND LENGKAP & PENGURUSAN DATA                             -->
 <!-- ========================================================================= -->
 <script>
+    let campaignPrices = { adult: 3000, kids: 3000, polo: 500, longSleeve: 500, large: 500 };
     const ADULT_SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'];
     const KIDS_SIZES = ['24', '26', '28', '30', '32'];
 
@@ -1187,7 +1188,9 @@
         
         let extraNote = '';
         if (['5XL', '6XL', '7XL', '8XL'].includes(sz)) {
-          extraNote = '<span class="text-[9px] font-normal text-amber-300">+RM5</span>';
+          extraNote = campaignPrices.large
+            ? '<span class="text-[9px] font-normal text-amber-300">+' + displayCampaignPrice(campaignPrices.large) + '</span>'
+            : '';
         }
 
         btn.innerHTML = `<span>${sz}</span>${extraNote}`;
@@ -1243,10 +1246,7 @@
       const size = appState.selectedSize;
       const qty = appState.pickerQty;
 
-      let unitPrice = 3000; // Asas RM 30.00
-      if (sleeve === 'LONG') unitPrice += 500; // +RM5 lengan panjang
-      if (collar === 'POLO') unitPrice += 500; // +RM5 berkolar
-      if (['5XL', '6XL', '7XL', '8XL'].includes(size)) unitPrice += 500; // +RM5 saiz besar
+      const unitPrice = configuredUnitPrice(cat, collar, sleeve, size);
 
       const existingIndex = appState.cart.findIndex(i => 
         i.category === cat && i.collarType === collar && i.sleeveType === sleeve && i.size === size
@@ -1490,12 +1490,40 @@
       else help.removeAttribute('href');
     }
 
+    function displayCampaignPrice(cents) {
+      return 'RM' + (cents / 100).toFixed(2);
+    }
+
+    function configuredUnitPrice(category, collar, sleeve, size) {
+      return (category === 'ADULT' ? campaignPrices.adult : campaignPrices.kids) +
+        (collar === 'POLO' ? campaignPrices.polo : 0) +
+        (sleeve === 'LONG' ? campaignPrices.longSleeve : 0) +
+        (category === 'ADULT' && ['5XL','6XL','7XL','8XL'].includes(size) ? campaignPrices.large : 0);
+    }
+
+    function applyCampaignPrices(prices) {
+      campaignPrices = prices;
+      const show = displayCampaignPrice;
+      document.getElementById('campaignPriceSummary').textContent =
+        'Harga asas dewasa ' + show(prices.adult) + ' · Kanak-kanak ' + show(prices.kids) + '.';
+      document.getElementById('badgePricePolo').textContent = 'Berkolar (Polo) +' + show(prices.polo);
+      document.getElementById('badgePriceLong').textContent = 'Lengan Panjang +' + show(prices.longSleeve);
+      document.getElementById('badgePriceLarge').textContent = '• Saiz Khas Dewasa 5XL - 8XL: +' + show(prices.large);
+      for (const item of appState.cart) {
+        item.unitPrice = configuredUnitPrice(item.category, item.collarType, item.sleeveType, item.size);
+        item.subtotal = item.unitPrice * item.quantity;
+      }
+      renderSizeButtons();
+      renderCartUI();
+    }
+
     function loadPublicCampaign() {
       window.google.script.run.withSuccessHandler(campaign => {
         document.getElementById('campaignHeading').textContent = campaign.title;
         document.getElementById('pickupLocation').value = campaign.pickup;
         document.title = campaign.title;
         renderCampaignContacts(campaign.contacts, campaign.title);
+        applyCampaignPrices(campaign.prices);
         if (!campaign.acceptOrders) showOrdersClosed(campaign.notice);
       }).getPublicCampaign();
     }
@@ -1542,8 +1570,8 @@
         zone,
         parish: isOutside ? value('customParishName') : '',
         church: value(isOutside ? 'customChurchName' : 'selectChurch'),
-        items: appState.cart.map(({ category, collarType, sleeveType, size, quantity }) =>
-          ({ category, collarType, sleeveType, size, quantity }))
+        items: appState.cart.map(({ category, collarType, sleeveType, size, quantity, unitPrice }) =>
+          ({ category, collarType, sleeveType, size, quantity, quotedUnitPrice: unitPrice }))
       };
 
       const fileInput = document.getElementById('liveReceiptInput');
@@ -1580,6 +1608,11 @@
         if (message === 'Tempahan sedang ditutup.') {
           showOrdersClosed();
           loadPublicCampaign();
+          return;
+        }
+        if (message === 'Harga tempahan sudah berubah.') {
+          loadPublicCampaign();
+          showError('Harga sudah berubah. Semak jumlah baharu dalam troli sebelum menghantar semula.');
           return;
         }
         showError(/^Sila |^Varian |^Sesi borang/.test(message)
@@ -1660,7 +1693,7 @@
           <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">L</td><td class="p-2.5">Round Neck / Polo</td><td class="p-2.5">53 cm</td><td class="p-2.5">73 cm</td><td class="p-2.5">45 cm</td></tr>
           <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">XL</td><td class="p-2.5">Round Neck / Polo</td><td class="p-2.5">56 cm</td><td class="p-2.5">75 cm</td><td class="p-2.5">48 cm</td></tr>
           <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">2XL - 4XL</td><td class="p-2.5">Round Neck / Polo</td><td class="p-2.5">58 - 63 cm</td><td class="p-2.5">77 - 81 cm</td><td class="p-2.5">50 - 54 cm</td></tr>
-          <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">5XL - 8XL (+RM5)</td><td class="p-2.5">Round Neck / Polo</td><td class="p-2.5">66 - 74 cm</td><td class="p-2.5">83 - 87 cm</td><td class="p-2.5">56 - 60 cm</td></tr>
+          <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">5XL - 8XL</td><td class="p-2.5">Round Neck / Polo</td><td class="p-2.5">66 - 74 cm</td><td class="p-2.5">83 - 87 cm</td><td class="p-2.5">56 - 60 cm</td></tr>
         `;
       }
     }

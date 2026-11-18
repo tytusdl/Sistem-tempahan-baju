@@ -43,7 +43,13 @@ function saveOrder(input, receipt) {
     const totalAmountCents = order.items.reduce((sum, item) => sum + item.subtotal, 0);
 
     if (!previous) {
-      if (!getOrderAvailability()) throw new Error('Tempahan sedang ditutup.');
+      const settings = campaignSettings_();
+      if (!campaignAvailability_(settings).acceptOrders) throw new Error('Tempahan sedang ditutup.');
+      if (order.items.some(item => item.unitPrice !== priceForItem_(
+        item.type.startsWith('Dewasa') ? 'ADULT' : 'KIDS', item.collarType, item.sleeveType, item.size, settings.prices
+      ))) {
+        throw new Error('Harga tempahan sudah berubah.');
+      }
       const orderRow = [id, timestamp, order.fullName, order.phone, order.zone,
         order.parish, order.church, totalAmountCents / 100, 'Baharu'];
       const itemRows = order.items.map(item => [
@@ -138,8 +144,10 @@ function validateItem_(item) {
     throw new Error('Varian atau kuantiti baju tidak sah.');
   }
 
-  const unitPrice = 3000 + (collarType === 'POLO' ? 500 : 0) +
-    (sleeveType === 'LONG' ? 500 : 0) + (['5XL', '6XL', '7XL', '8XL'].includes(size) ? 500 : 0);
+  const unitPrice = item.quotedUnitPrice ?? priceForItem_(category, collarType, sleeveType, size, PRICE_DEFAULTS);
+  if (!Number.isSafeInteger(unitPrice) || unitPrice < 0 || unitPrice > 400000) {
+    throw new Error('Harga item tempahan tidak sah.');
+  }
   const type = [
     category === 'ADULT' ? 'Dewasa' : 'Kanak-kanak',
     collarType === 'POLO' ? 'Polo' : 'Round Neck',
@@ -419,7 +427,25 @@ function setOrderAvailability(expectedOpen, open) {
   }
 }
 
+const PRICE_DEFAULTS = { adult: 3000, kids: 3000, polo: 500, longSleeve: 500, large: 500 };
+
+function priceForItem_(category, collarType, sleeveType, size, prices) {
+  return (category === 'ADULT' ? prices.adult : prices.kids) +
+    (collarType === 'POLO' ? prices.polo : 0) +
+    (sleeveType === 'LONG' ? prices.longSleeve : 0) +
+    (category === 'ADULT' && ['5XL', '6XL', '7XL', '8XL'].includes(size) ? prices.large : 0);
+}
+
+function validateCampaignPrices_(prices) {
+  if (!prices || Object.keys(PRICE_DEFAULTS).some(key =>
+    !Number.isSafeInteger(prices[key]) || prices[key] < 0 || prices[key] > 100000)) {
+    throw new Error('Semak harga dan surcaj. Masukkan nilai antara RM0.00 dan RM1,000.00.');
+  }
+  return Object.fromEntries(Object.keys(PRICE_DEFAULTS).map(key => [key, prices[key]]));
+}
+
 const CAMPAIGN_DEFAULTS = {
+  prices: PRICE_DEFAULTS,
   title: 'TEMPAHAN BAJU DIVINE MERCY VOL. 2',
   pickup: 'Foyer Gereja St. Edmund Kota Belud',
   start: '',
@@ -455,7 +481,7 @@ function campaignAvailability_(settings) {
 
 function getPublicCampaign() {
   const settings = campaignSettings_();
-  return { title: settings.title, pickup: settings.pickup, contacts: settings.contacts, ...campaignAvailability_(settings) };
+  return { title: settings.title, pickup: settings.pickup, contacts: settings.contacts, prices: settings.prices, ...campaignAvailability_(settings) };
 }
 
 function getAdminCampaign() {
@@ -508,10 +534,12 @@ function saveAdminCampaign(input) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    if (campaignSettings_().revision !== input.revision) {
+    const current = campaignSettings_();
+    if (current.revision !== input.revision) {
       throw new Error('Tetapan sudah berubah. Tekan Pulihkan Asal dan cuba lagi.');
     }
-    next.contacts = input.contacts === undefined ? campaignSettings_().contacts : validateCampaignContacts_(input.contacts);
+    next.contacts = input.contacts === undefined ? current.contacts : validateCampaignContacts_(input.contacts);
+    next.prices = input.prices === undefined ? current.prices : validateCampaignPrices_(input.prices);
     PropertiesService.getScriptProperties().setProperty('CAMPAIGN_SETTINGS', JSON.stringify(next));
     return { ...next, ...campaignAvailability_(next) };
   } finally {

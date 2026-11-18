@@ -26,7 +26,7 @@ Repositori ini bermula dengan prototaip HTML daripada Stitch. Untuk melihat reka
 1. Buka **Extensions → Apps Script** daripada Google Sheet projek. Salin [Code.gs](apps-script/Code.gs) ke fail skrip. Cipta fail HTML bernama **Borang** dan salin kod daripada [borang pembeli](borang_tempahan_pembeli_divine_mercy_vol._2_ui_minimalis/code.html).
 2. Di **Project Settings**, masukkan sifat skrip `SPREADSHEET_ID` dengan ID Google Sheet projek. Paparkan fail manifes dan salin [appsscript.json](apps-script/appsscript.json) untuk mengaktifkan perkhidmatan Google Sheets.
 3. Gunakan **Deploy → Test deployments** untuk menguji sebagai editor. Buka URL ujian dan hantar dua tempahan contoh, satu untuk Zon Pekan dan satu untuk luar paroki. Pastikan akaun yang menjalankan skrip boleh mengedit Google Sheet.
-4. Semak bahawa setiap penghantaran menambah satu baris dalam **Tempahan** dan satu baris setiap varian dalam **Item Tempahan** dengan ID yang sama. Harga dikira di pelayan dalam sen. Dua baju dewasa Round Neck Pendek berharga RM60.00. Satu baju Polo Panjang saiz 5XL berharga RM45.00.
+4. Semak bahawa setiap penghantaran menambah satu baris dalam **Tempahan** dan satu baris setiap varian dalam **Item Tempahan** dengan ID yang sama. Harga disahkan di pelayan dalam sen. Pada kadar lalai, dua baju dewasa Round Neck Pendek berharga RM60.00. Satu baju Polo Panjang saiz 5XL berharga RM45.00.
 5. Untuk keluaran kepada pembeli, sahkan harga dan butiran urus setia terlebih dahulu. Terbitkan sebagai aplikasi web dengan skop akses yang sesuai apabila ujian lulus. Kekalkan Google Sheet untuk urus setia.
 
 Susunan tab **Tempahan** ialah ID Tempahan, Tarikh, Nama Pembeli, Nombor Telefon, Zon, Nama Paroki Asal, Nama Gereja / Chapel, Jumlah Bayaran (RM), Status. Untuk pembeli tempatan, Nama Paroki Asal dibiarkan kosong. Tempahan baharu bermula dengan status **Baharu**.
@@ -58,7 +58,7 @@ Dalam **Panel Admin**, pilih **Pesanan Pembekal** untuk melihat jumlah helai men
 
 Dalam **Panel Admin → Tetapan Sistem**, ubah pilihan **Terima tempahan baharu** dan pilih **Simpan Semua Tetapan**. Apabila ditutup, borang memaparkan mesej penutupan dan pelayan menyekat tempahan baharu, termasuk daripada borang yang sudah terbuka. Tempahan terdahulu masih boleh disemak dalam panel admin. Tajuk, lokasi pengambilan, tarikh mula dan tutup serta mesej penutupan juga boleh disimpan. Tarikh menggunakan waktu Malaysia dan tarikh tutup dikira hingga akhir hari. Tarikh kosong membolehkan kawalan manual. Tetapan disimpan dalam sifat skrip `CAMPAIGN_SETTINGS`.
 
-Skrin Tetapan turut memaparkan harga dan varian yang sedang digunakan, mockup dan carta saiz, zon dan gereja, serta status kaedah bayaran. Bahagian varian, harga, mockup, zon dan bayaran masih paparan rujukan.
+Dalam bahagian **Varian Baju, Kolar, Lengan & Saiz**, admin boleh menyimpan harga asas dewasa dan kanak-kanak serta surcaj Polo, lengan panjang dan saiz 5XL–8XL. Harga baharu terpakai pada tempahan baharu. Jika harga berubah ketika pelanggan mengisi borang, pelanggan diminta menyemak jumlah troli yang dikemas kini sebelum menghantar semula. Senarai varian, mockup, zon dan bayaran masih paparan rujukan.
 
 ## Sejarah status dan buat asal
 

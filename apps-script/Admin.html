@@ -289,16 +289,19 @@
         </div>
       </section>
       <section class="card config-card" aria-labelledby="variants-title">
-        <div class="card-head"><span class="icon" aria-hidden="true">apparel</span><div><h2 id="variants-title">Varian Baju, Kolar, Lengan &amp; Saiz</h2><p>Pilihan dan harga yang digunakan oleh borang sekarang.</p></div></div>
+        <div class="card-head"><span class="icon" aria-hidden="true">apparel</span><div><h2 id="variants-title">Varian Baju, Kolar, Lengan &amp; Saiz</h2><p>Tetapkan harga asas dan surcaj yang digunakan oleh borang.</p></div></div>
         <div class="config-body">
           <div class="config-grid variant-grid">
             <div><h3>Kategori</h3><p>Dewasa · Kanak-kanak</p></div>
-            <div><h3>Jenis Kolar</h3><p>Round Neck · Polo (+RM5.00)</p></div>
-            <div><h3>Panjang Lengan</h3><p>Pendek · Panjang (+RM5.00)</p></div>
+            <div><h3>Jenis Kolar</h3><p>Round Neck · Polo</p></div>
+            <div><h3>Panjang Lengan</h3><p>Pendek · Panjang</p></div>
           </div>
           <div class="config-grid configuration-row">
-            <div><h3>Harga Asas</h3><p>RM30.00 sehelai untuk dewasa dan kanak-kanak.</p></div>
-            <div><h3>Surcaj Saiz Besar</h3><p>+RM5.00 sehelai untuk saiz 5XL hingga 8XL.</p></div>
+            <div class="campaign-fields"><label>Harga Asas Dewasa (RM) <input type="number" id="priceAdult" min="0" max="1000" step="0.01" required disabled></label></div>
+            <div class="campaign-fields"><label>Harga Asas Kanak-kanak (RM) <input type="number" id="priceKids" min="0" max="1000" step="0.01" required disabled></label></div>
+            <div class="campaign-fields"><label>Surcaj Kolar Polo (RM) <input type="number" id="pricePolo" min="0" max="1000" step="0.01" required disabled></label></div>
+            <div class="campaign-fields"><label>Surcaj Lengan Panjang (RM) <input type="number" id="priceLong" min="0" max="1000" step="0.01" required disabled></label></div>
+            <div class="campaign-fields"><label>Surcaj Dewasa 5XL–8XL (RM) <input type="number" id="priceLarge" min="0" max="1000" step="0.01" required disabled></label></div>
             <div><h3>Saiz Dewasa</h3><div class="settings-tags"><span>S</span><span>M</span><span>L</span><span>XL</span><span>2XL</span><span>3XL</span><span>4XL</span><span class="extra">5XL</span><span class="extra">6XL</span><span class="extra">7XL</span><span class="extra">8XL</span></div></div>
             <div><h3>Saiz Kanak-kanak</h3><div class="settings-tags children"><span>24</span><span>26</span><span>28</span><span>30</span><span>32</span></div></div>
           </div>
@@ -360,7 +363,7 @@
 <tr><td>L</td><td>Round Neck / Polo</td><td>53 cm</td><td>73 cm</td><td>45 cm</td></tr>
 <tr><td>XL</td><td>Round Neck / Polo</td><td>56 cm</td><td>75 cm</td><td>48 cm</td></tr>
 <tr><td>2XL - 4XL</td><td>Round Neck / Polo</td><td>58 - 63 cm</td><td>77 - 81 cm</td><td>50 - 54 cm</td></tr>
-<tr><td>5XL - 8XL (+RM5)</td><td>Round Neck / Polo</td><td>66 - 74 cm</td><td>83 - 87 cm</td><td>56 - 60 cm</td></tr></tbody>
+<tr><td>5XL - 8XL</td><td>Round Neck / Polo</td><td>66 - 74 cm</td><td>83 - 87 cm</td><td>56 - 60 cm</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -705,6 +708,12 @@
       end: 'campaignEnd', closedMessage: 'campaignMessage'
     };
 
+    const priceFields = {
+      adult: 'priceAdult', kids: 'priceKids', polo: 'pricePolo',
+      longSleeve: 'priceLong', large: 'priceLarge'
+    };
+    const campaignInputs = [...Object.values(campaignFields), ...Object.values(priceFields)];
+
     function addCampaignPic(contact = {}) {
       const row = get('campaignPicTemplate').content.firstElementChild.cloneNode(true);
       for (const input of row.querySelectorAll('input')) input.value = contact[input.dataset.field] || '';
@@ -719,6 +728,9 @@
     function readCampaign() {
       return {
         open: get('ordersOpen').checked,
+        prices: Object.fromEntries(Object.entries(priceFields).map(([key, id]) =>
+          [key, Math.round(get(id).valueAsNumber * 100)]
+        )),
         contacts: [...get('campaignPics').children].map(row => Object.fromEntries(
           [...row.querySelectorAll('input')].map(input => [input.dataset.field, input.value.trim()])
         )),
@@ -729,7 +741,7 @@
     function availabilityBusy(busy) {
       const disabled = busy || savedAvailability === null;
       get('ordersOpen').disabled = disabled;
-      for (const id of Object.values(campaignFields)) get(id).disabled = disabled;
+      for (const id of campaignInputs) get(id).disabled = disabled;
       for (const control of get('campaignPics').querySelectorAll('input,button')) control.disabled = disabled;
       get('addCampaignPic').disabled = disabled || get('campaignPics').children.length >= 8;
       const draft = readCampaign();
@@ -744,6 +756,7 @@
       get('campaignPics').replaceChildren();
       for (const contact of settings.contacts) addCampaignPic(contact);
       for (const [key, id] of Object.entries(campaignFields)) get(id).value = settings[key];
+      for (const [key, id] of Object.entries(priceFields)) get(id).value = (settings.prices[key] / 100).toFixed(2);
       const status = get('availabilityBadge');
       status.textContent = settings.acceptOrders ? 'Aktif / Buka' : 'Ditutup';
       status.className = settings.acceptOrders ? 'badge done' : 'badge wait';
@@ -765,7 +778,7 @@
 
     function saveAvailability() {
       const draft = readCampaign();
-      const inputs = [...Object.values(campaignFields).map(get), ...get('campaignPics').querySelectorAll('input')];
+      const inputs = [...campaignInputs.map(get), ...get('campaignPics').querySelectorAll('input')];
       for (const input of inputs) if (!input.reportValidity()) return;
       if (draft.start && draft.end && draft.start > draft.end) {
         availabilityMessage('Tarikh tutup mesti pada atau selepas tarikh mula.', true);
@@ -967,7 +980,7 @@
       availabilityBusy(false);
       row.querySelector('input').focus();
     });
-    for (const id of Object.values(campaignFields)) get(id).addEventListener('input', () => availabilityBusy(false));
+    for (const id of campaignInputs) get(id).addEventListener('input', () => availabilityBusy(false));
     get('saveAvailability').addEventListener('click', saveAvailability);
     get('reloadAvailability').addEventListener('click', loadAvailability);
     get('supplierReload').addEventListener('click', loadSupplier);
