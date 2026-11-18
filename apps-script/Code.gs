@@ -158,6 +158,12 @@ function isAdmin_() {
   return Boolean(email) && configured.split(',').some(value => value.trim().toLowerCase() === email);
 }
 
+function getAdminPanelUrl() {
+  if (!isAdmin_()) return '';
+  const url = ScriptApp.getService().getUrl();
+  return url ? url + '?page=admin' : '';
+}
+
 function openAdminSpreadsheet_() {
   if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
   const id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');

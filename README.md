@@ -38,6 +38,8 @@ Susunan tab **Tempahan** ialah ID Tempahan, Tarikh, Nama Pembeli, Nombor Telefon
 3. Terbitkan versi baharu dengan akses pemilik sahaja untuk ujian. Tambah `?page=admin` pada URL aplikasi web dan buka dengan akaun admin yang dibenarkan.
 4. Panel memerlukan alamat e-mel pengguna aktif daripada Google. Jika tetapan deployment menyembunyikan identiti pengguna, akses panel ditolak. Sahkan laluan admin dengan setiap akaun yang akan menggunakannya sebelum mengubah akses aplikasi.
 
+Akaun admin yang dibenarkan boleh membuka **Panel Admin** daripada header borang pembeli.
+
 Panel menyokong penapisan zon, gereja dan status. Tekan **Simpan** pada baris yang diubah untuk mengemas kini statusnya dalam Google Sheets.
 
 ## Lampiran resit Google Drive
