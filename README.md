@@ -52,11 +52,11 @@ Ujian terus daripada borang pembeli lulus. Fail PNG dipilih dalam pelayar, tempa
 
 ## Pesanan kilang
 
-Dalam **Panel Admin**, pilih **Pesanan Kilang** untuk melihat jumlah helai mengikut jenis baju dan saiz. Kiraan menggunakan item bagi tempahan berstatus **Disahkan** dan mengecualikan nama pembeli yang bermula dengan **UJIAN**. Pilih **Muat turun CSV** untuk mendapatkan senarai kuantiti yang boleh disemak sebelum dikongsi dengan kilang.
+Dalam **Panel Admin**, pilih **Pesanan Pembekal** untuk melihat jumlah helai mengikut jenis baju dan saiz. Kiraan menggunakan item bagi tempahan berstatus **Disahkan** dan mengecualikan nama pembeli yang bermula dengan **UJIAN**. Pilih **Eksport CSV Kilang** untuk mendapatkan senarai kuantiti yang boleh disemak sebelum dikongsi dengan kilang.
 
 ## Buka dan tutup penerimaan tempahan
 
-Dalam **Panel Admin → Tetapan**, ubah pilihan **Terima tempahan baharu** dan pilih **Simpan tetapan**. Apabila ditutup, borang memaparkan mesej penutupan dan pelayan menyekat tempahan baharu, termasuk daripada borang yang sudah terbuka. Tempahan terdahulu masih boleh disemak dalam panel admin. Tetapan ini menggunakan sifat skrip `ORDERS_CLOSED`. Aplikasi menerima tempahan secara lalai.
+Dalam **Panel Admin → Tetapan Sistem**, ubah pilihan **Terima tempahan baharu** dan pilih **Simpan Semua Tetapan**. Apabila ditutup, borang memaparkan mesej penutupan dan pelayan menyekat tempahan baharu, termasuk daripada borang yang sudah terbuka. Tempahan terdahulu masih boleh disemak dalam panel admin. Tetapan ini menggunakan sifat skrip `ORDERS_CLOSED`. Aplikasi menerima tempahan secara lalai.
 
 Skrin Tetapan turut memaparkan harga dan varian yang sedang digunakan, mockup dan carta saiz, zon dan gereja, serta status kaedah bayaran. Bahagian rujukan ini belum mempunyai kawalan suntingan. Suis penerimaan tempahan boleh disimpan daripada panel.
 

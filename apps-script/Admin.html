@@ -24,8 +24,9 @@
     .brand small { display:block; color:var(--muted); font-size:11px }
     .edition { color:var(--wine); background:var(--sand); border:1px solid var(--line); padding:2px 8px; border-radius:999px; font-size:11px; margin-left:5px }
     .head-nav { display:flex; align-items:center; flex-wrap:wrap; gap:3px; border:1px solid var(--line); background:#f5f0e8; border-radius:999px; padding:4px }
-    .head-nav a,.head-nav span { text-decoration:none; padding:6px 13px; border-radius:999px }
-    .head-nav [aria-current] { color:#fff; background:var(--wine); font-weight:700 }
+    .head-nav a,.head-nav button { text-decoration:none; padding:6px 13px; border-radius:999px; font-size:14px; border:1px solid transparent; background:transparent; color:var(--muted); font-weight:600 }
+    .head-nav a:hover,.head-nav button:hover { background:var(--sand); color:var(--deep) }
+    .head-nav [aria-pressed=true],.head-nav [aria-pressed=true]:hover { color:#fff; background:var(--wine); font-weight:700 }
     .sync { background:var(--sand); border-bottom:1px solid var(--line); color:var(--muted) }
     .sync .wrap { padding-block:8px }
     .sync-status,.controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
@@ -34,8 +35,6 @@
     main { padding-top:30px; padding-bottom:56px }
     .intro { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; padding-bottom:23px; border-bottom:1px solid var(--line); margin-bottom:27px }
     .intro p,.section-lead { color:var(--muted) }
-    #workspaces { display:flex; flex-wrap:wrap; gap:4px; padding:4px; background:var(--sand); border:1px solid var(--line); border-radius:8px }
-    #workspaces button[aria-pressed=false] { background:transparent; color:var(--muted); border-color:transparent }
     .metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-bottom:26px }
     .metric { border:1px solid var(--line); border-radius:10px; padding:15px; background:var(--panel); min-width:0 }
     .metric span:first-child { display:flex; align-items:center; justify-content:space-between; gap:5px; font-weight:600 }
@@ -97,7 +96,8 @@
     @media(max-width:900px) { .metrics { grid-template-columns:repeat(3,minmax(0,1fr)) } }
     @media(max-width:560px) { .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px } .metric { padding:11px } .metric.total { grid-column:span 2 } .toolbar label { flex:1 1 135px; min-width:0 } .toolbar .search { flex-basis:100% } .topbar .wrap { gap:8px } }
     .module-heading { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:18px }
-    .module-heading h2 { font-size:clamp(27px,4vw,41px); margin-bottom:5px }
+    .module-heading h1 { margin-bottom:5px }
+    .module-heading .section-lead { max-width:64ch }
     .module-heading .controls { margin:0 }
     .sync-banner { display:flex; align-items:center; gap:12px; background:#252f40; color:#fff; border-radius:8px; padding:13px 16px; margin-bottom:18px }
     .sync-banner .icon { color:#e0c69c }
@@ -152,7 +152,9 @@
       </div>
       <nav class="head-nav" aria-label="Navigasi utama">
         <a id="buyerLink" target="_top" hidden>Borang Tempahan</a>
-        <span aria-current="page">Panel Admin</span>
+        <button type="button" id="showOrders" aria-controls="order-panel" aria-pressed="true">Panel Admin</button>
+        <button type="button" id="showSupplier" aria-controls="supplier" aria-pressed="false">Pesanan Pembekal</button>
+        <button type="button" id="showSettings" aria-controls="settings" aria-pressed="false">Tetapan Sistem</button>
       </nav>
     </div>
   </header>
@@ -163,15 +165,10 @@
     </div>
   </div>
   <main class="wrap">
-    <div class="intro">
-      <div><h1>Panel Pentadbir &amp; Senarai Tempahan</h1><p>Semak tempahan, bukti bayaran dan pecahan baju mengikut zon.</p></div>
-      <nav id="workspaces" aria-label="Modul urus setia">
-        <button type="button" id="showOrders" aria-controls="order-panel" aria-pressed="true"><span class="icon" aria-hidden="true">list_alt</span> Tempahan</button>
-        <button type="button" id="showSupplier" aria-controls="supplier" aria-pressed="false"><span class="icon" aria-hidden="true">inventory_2</span> Pesanan Kilang</button>
-        <button type="button" id="showSettings" aria-controls="settings" aria-pressed="false"><span class="icon" aria-hidden="true">settings</span> Tetapan</button>
-      </nav>
-    </div>
     <section id="order-panel" aria-label="Pengurusan tempahan">
+      <div class="intro">
+        <div><h1>Panel Pentadbir &amp; Senarai Tempahan</h1><p>Semak tempahan, bukti bayaran dan pecahan baju mengikut zon.</p></div>
+      </div>
       <div class="metrics" aria-label="Ringkasan keseluruhan">
         <div class="metric"><span>Jumlah Tempahan <span class="icon" aria-hidden="true">receipt_long</span></span><strong id="metricOrders">—</strong></div>
         <div class="metric wait"><span>Menunggu Semakan <span class="icon" aria-hidden="true">pending_actions</span></span><strong id="metricPending">—</strong></div>
@@ -215,10 +212,11 @@
     </section>
     <section id="supplier" aria-labelledby="supplier-title" hidden>
       <div class="module-heading">
-        <div><h2 id="supplier-title">Pesanan Pembekal (Kilang) &amp; Pecahan Saiz</h2><p class="section-lead">Kuantiti tempahan disahkan untuk semakan sebelum dihantar ke kilang.</p></div>
+        <div><h1 id="supplier-title">Pesanan Pembekal (Kilang) &amp; Pecahan Saiz</h1><p class="section-lead">Kuantiti tempahan disahkan untuk semakan sebelum dihantar ke kilang.</p></div>
         <div class="controls">
+          <button class="quiet" type="button" id="supplierCopy" disabled><span class="icon" aria-hidden="true">content_copy</span> Salin Format WhatsApp Kilang</button>
           <button class="quiet" type="button" id="supplierReload"><span class="icon" aria-hidden="true">refresh</span> Muat semula ringkasan</button>
-          <button type="button" id="supplierCsv" disabled><span class="icon" aria-hidden="true">download</span> Muat turun CSV</button>
+          <button type="button" id="supplierCsv" disabled><span class="icon" aria-hidden="true">download</span> Eksport CSV Kilang</button>
         </div>
       </div>
       <div class="sync-banner"><span class="icon" aria-hidden="true">sync</span><span id="supplierSource">Sumber data: Google Sheets · Item Tempahan</span></div>
@@ -236,10 +234,10 @@
     </section>
     <section id="settings" aria-labelledby="settings-title" hidden>
       <div class="module-heading">
-        <div><h2 id="settings-title">Tetapan Sistem &amp; Konfigurasi Kempen</h2><p class="section-lead">Semak kempen, pilihan baju, zon, kaedah bayaran dan sambungan data.</p></div>
+        <div><h1 id="settings-title">Tetapan Sistem &amp; Konfigurasi Kempen</h1><p class="section-lead">Semak kempen, pilihan baju, zon, kaedah bayaran dan sambungan data.</p></div>
         <div class="config-actions">
-          <button class="quiet" type="button" id="reloadAvailability"><span class="icon" aria-hidden="true">refresh</span> Muat semula tetapan</button>
-          <button type="button" id="saveAvailability" disabled><span class="icon" aria-hidden="true">save</span> Simpan tetapan</button>
+          <button class="quiet" type="button" id="reloadAvailability"><span class="icon" aria-hidden="true">refresh</span> Pulihkan Asal</button>
+          <button type="button" id="saveAvailability" disabled><span class="icon" aria-hidden="true">save</span> Simpan Semua Tetapan</button>
         </div>
       </div>
       <section class="card config-card" aria-labelledby="campaign-title">
@@ -638,6 +636,7 @@
     }
     function showWorkspace(section) {
       const panels = { 'order-panel': 'showOrders', supplier: 'showSupplier', settings: 'showSettings' };
+      get('reload').hidden = section !== 'order-panel';
       for (const [id, button] of Object.entries(panels)) {
         get(id).hidden = id !== section;
         get(button).setAttribute('aria-pressed', String(id === section));
@@ -746,6 +745,7 @@
       const summary = get('supplier-total');
       get('supplierReload').disabled = true;
       get('supplierCsv').disabled = true;
+      get('supplierCopy').disabled = true;
       get('supplierMatrix').replaceChildren();
       for (const id of ['supplierPieces','supplierAdult','supplierKids','supplierShort','supplierLong']) get(id).textContent = '—';
       summary.textContent = 'Memuatkan ringkasan…';
@@ -758,6 +758,7 @@
           ? `${data.pieces} helai daripada ${data.orders} tempahan disahkan`
           : 'Tiada item tempahan disahkan untuk kilang.';
         get('supplierCsv').disabled = !data.rows.length;
+        get('supplierCopy').disabled = !data.rows.length;
         get('supplierReload').disabled = false;
       }).withFailureHandler(error => {
         summary.textContent = error.message || 'Ringkasan gagal dimuatkan.';
@@ -766,6 +767,25 @@
       }).listSupplierSummary();
     }
 
+    async function copySupplierText() {
+      if (!supplierRows.length) return;
+      const lines = supplierRows.map(({ type, size, quantity }) => type + ' | ' + size + ' | ' + quantity + ' helai');
+      const text = ['Pesanan Kilang · Divine Mercy Vol. 2', ...lines].join('\n');
+      const message = get('supplier-total');
+      try {
+        await navigator.clipboard.writeText(text);
+        message.textContent = 'Ringkasan kilang disalin.';
+      } catch (error) {
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.readOnly = true;
+        field.setAttribute('aria-label', 'Ringkasan untuk disalin');
+        field.style.width = '100%';
+        message.replaceChildren(field);
+        field.focus();
+        field.select();
+      }
+    }
     function downloadSupplierCsv() {
       const csvCell = value => {
         let text = String(value);
@@ -793,6 +813,7 @@
     get('reloadAvailability').addEventListener('click', loadAvailability);
     get('supplierReload').addEventListener('click', loadSupplier);
     get('supplierCsv').addEventListener('click', downloadSupplierCsv);
+    get('supplierCopy').addEventListener('click', copySupplierText);
     get('search').addEventListener('input', () => { page = 0; render(); });
     get('reload').addEventListener('click', loadOrders);
     google.script.run.withSuccessHandler(adminUrl => {
