@@ -16,8 +16,9 @@ function doGet(event) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
-function saveOrder(input) {
+function saveOrder(input, receipt) {
   const order = validateOrder_(input);
+  const attachment = validateReceipt_(receipt);
   const spreadsheetId = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
   if (!spreadsheetId) throw new Error('Google Sheets belum dikonfigurasi.');
 
@@ -28,7 +29,7 @@ function saveOrder(input) {
     const orders = getOrderSheet_(spreadsheet, 'Tempahan', ORDER_COLUMNS);
     const items = getOrderSheet_(spreadsheet, 'Item Tempahan', ITEM_COLUMNS);
 
-    const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(order));
+    const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(attachment ? [order, attachment.hash] : order));
     const id = 'DM2-' + digest.slice(0, 12).map(byte =>
       (byte & 255).toString(16).padStart(2, '0')
     ).join('').toUpperCase();
@@ -47,8 +48,13 @@ function saveOrder(input) {
       const itemRows = order.items.map(item => [
         id, item.type, item.size, item.quantity, item.unitPrice / 100
       ]);
+      const orderWrite = appendRows_(orders.getSheetId(), [orderRow]);
+      if (attachment) {
+        orderWrite.appendCells.rows[0].values[0].note = saveReceipt_(id, attachment);
+        orderWrite.appendCells.fields += ',note';
+      }
       Sheets.Spreadsheets.batchUpdate({ requests: [
-        appendRows_(orders.getSheetId(), [orderRow]),
+        orderWrite,
         appendRows_(items.getSheetId(), itemRows)
       ] }, spreadsheetId);
     }
@@ -162,11 +168,15 @@ function listAdminOrders() {
   const sheet = openAdminOrders_();
   const count = sheet.getLastRow() - 1;
   if (count < 1) return { orders: [], statuses: ADMIN_STATUSES };
+  const notes = sheet.getRange(2, 1, count, 1).getNotes();
   const orders = sheet.getRange(2, 1, count, ORDER_COLUMNS.length).getDisplayValues()
-    .filter(row => row[0])
-    .reverse()
-    .map(([id, date, name, phone, zone, parish, church, total, status]) =>
-      ({ id, date, name, phone, zone, parish, church, total, status }));
+    .map(([id, date, name, phone, zone, parish, church, total, status], index) => {
+      const note = notes[index][0];
+      const receiptUrl = /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(note) ? note : '';
+      return { id, date, name, phone, zone, parish, church, total, status, receiptUrl };
+    })
+    .filter(order => order.id)
+    .reverse();
   return { orders, statuses: ADMIN_STATUSES };
 }
 
@@ -197,4 +207,62 @@ function updateAdminOrderStatus(id, expectedStatus, nextStatus) {
   } finally {
     lock.releaseLock();
   }
+}
+
+
+const RECEIPT_LIMIT = 5 * 1024 * 1024;
+const RECEIPT_FORMATS = {
+  'image/jpeg': { extension: 'jpg', signature: [255, 216, 255] },
+  'image/png': { extension: 'png', signature: [137, 80, 78, 71, 13, 10, 26, 10] },
+  'application/pdf': { extension: 'pdf', signature: [37, 80, 68, 70, 45] }
+};
+
+function validateReceipt_(receipt) {
+  if (receipt == null) return null;
+  const format = RECEIPT_FORMATS[receipt.mimeType];
+  if (!format?.signature || typeof receipt.base64 !== 'string' ||
+      receipt.base64.length > Math.ceil(RECEIPT_LIMIT / 3) * 4) {
+    throw new Error('Sila pilih resit PDF, JPG atau PNG sehingga 5 MB.');
+  }
+  let bytes;
+  try {
+    bytes = Utilities.base64Decode(receipt.base64);
+  } catch (error) {
+    throw new Error('Sila pilih semula fail resit.');
+  }
+  if (bytes.length > RECEIPT_LIMIT ||
+      !format.signature.every((byte, index) => index < bytes.length && (bytes[index] & 255) === byte)) {
+    throw new Error('Sila pilih fail resit yang sah sehingga 5 MB.');
+  }
+  const hash = Utilities.base64EncodeWebSafe(
+    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes)
+  );
+  return { bytes, hash, mimeType: receipt.mimeType, extension: format.extension };
+}
+
+function saveReceipt_(orderId, receipt) {
+  const properties = PropertiesService.getScriptProperties();
+  let folderId = properties.getProperty('RECEIPTS_FOLDER_ID');
+  if (!folderId) {
+    const folder = Drive.Files.create({
+      name: 'Resit Tempahan Baju Divine Mercy',
+      mimeType: 'application/vnd.google-apps.folder'
+    });
+    folderId = folder.id;
+    properties.setProperty('RECEIPTS_FOLDER_ID', folderId);
+  }
+
+  const existing = Drive.Files.list({
+    q: "'" + folderId + "' in parents and trashed = false and appProperties has { key='orderId' and value='" + orderId + "' }",
+    fields: 'files(id)',
+    pageSize: 1
+  }).files?.[0];
+  const name = orderId + '.' + receipt.extension;
+  const file = existing || Drive.Files.create({
+    name,
+    mimeType: receipt.mimeType,
+    parents: [folderId],
+    appProperties: { orderId }
+  }, Utilities.newBlob(receipt.bytes, receipt.mimeType, name), { fields: 'id' });
+  return 'https://drive.google.com/file/d/' + file.id + '/view';
 }

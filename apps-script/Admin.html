@@ -40,7 +40,7 @@
     <p id="notice" role="status"></p>
     <div class="scroll" tabindex="0" role="region" aria-label="Senarai tempahan">
       <table>
-        <thead><tr><th>ID dan tarikh</th><th>Pembeli</th><th>Zon</th><th>Gereja / Chapel</th><th>Jumlah</th><th>Status</th></tr></thead>
+        <thead><tr><th>ID dan tarikh</th><th>Pembeli</th><th>Zon</th><th>Gereja / Chapel</th><th>Jumlah</th><th>Resit</th><th>Status</th></tr></thead>
         <tbody id="orders"></tbody>
       </table>
     </div>
@@ -126,6 +126,17 @@
         }
       }
       row.cells[4].className = 'amount';
+      const receipt = row.insertCell();
+      if (order.receiptUrl) {
+        const link = document.createElement('a');
+        link.href = order.receiptUrl;
+        link.textContent = 'Lihat resit';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        receipt.append(link);
+      } else {
+        receipt.textContent = '—';
+      }
 
       const controls = document.createElement('div');
       controls.className = 'actions';

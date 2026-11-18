@@ -633,6 +633,12 @@
 </div>
 </div>
 <!-- =============================================================== -->
+<section id="receiptUploadSection" class="hidden bg-white rounded-2xl border border-neutral-200 p-5 space-y-2">
+  <label for="liveReceiptInput" class="block font-serif font-bold text-maroon-900">Resit bayaran (pilihan)</label>
+  <p id="receiptHelp" class="text-xs text-neutral-600">Lampirkan satu fail PDF, JPG atau PNG sehingga 5 MB jika anda sudah membuat bayaran.</p>
+  <input id="liveReceiptInput" type="file" accept="application/pdf,image/jpeg,image/png" aria-describedby="receiptHelp"
+    class="block w-full text-xs text-neutral-700 file:mr-3 file:rounded-lg file:border-0 file:bg-maroon-50 file:px-3 file:py-2">
+</section>
 <!-- 7. BAHAGIAN 5: HUBUNGI PIC (WHATSAPP HUB) & BUTANG HANTAR       -->
 <!-- =============================================================== -->
 <div class="bg-white rounded-2xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs space-y-4">
@@ -1051,6 +1057,7 @@
       if (window.google?.script?.run) {
         document.getElementById('navBtnAdmin').classList.add('hidden');
         document.getElementById('paymentSection').classList.add('hidden');
+        document.getElementById('receiptUploadSection').classList.remove('hidden');
         document.getElementById('slipStatus').innerText = 'Status: Baharu';
       }
       generateRequestToken();
@@ -1271,6 +1278,7 @@
 
     function clearCart() {
       if (confirm('Kosongkan semua item dalam senarai tempahan?')) {
+        fileInput.value = '';
         appState.cart = [];
         renderCartUI();
       }
@@ -1488,13 +1496,31 @@
           ({ category, collarType, sleeveType, size, quantity }))
       };
 
+      const fileInput = document.getElementById('liveReceiptInput');
+      const file = fileInput.files[0];
+      if (file && (!['image/jpeg', 'image/png', 'application/pdf'].includes(file.type) ||
+          file.size < 1 || file.size > 5 * 1024 * 1024)) {
+        showError('Sila pilih resit PDF, JPG atau PNG sehingga 5 MB.');
+        return;
+      }
+
       button.disabled = true;
       form.inert = true;
       buttonText.innerText = 'Menyimpan tempahan…';
       try {
+        const attachment = file ? {
+          mimeType: file.type,
+          base64: await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',', 2)[1]);
+            reader.onerror = () => reject(new Error('Sila pilih semula fail resit.'));
+            reader.readAsDataURL(file);
+          })
+        } : null;
         const receipt = await new Promise((resolve, reject) => {
-          runner.withSuccessHandler(resolve).withFailureHandler(reject).saveOrder(payload);
+          runner.withSuccessHandler(resolve).withFailureHandler(reject).saveOrder(payload, attachment);
         });
+        fileInput.value = '';
         appState.cart = [];
         renderCartUI();
         generateRequestToken();

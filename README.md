@@ -19,7 +19,7 @@ Projek sistem tempahan T-shirt Divine Mercy Vol. 2 untuk Paroki Divine Mercy Kot
 
 ## Status pembangunan
 
-Repositori ini bermula dengan prototaip HTML daripada Stitch. Untuk melihat reka bentuk, buka salah satu fail `code.html` dalam pelayar. Borang pembeli sudah ada kod sambungan Google Sheets melalui Apps Script. Borang sudah dipasang sebagai aplikasi web peribadi untuk pemilik. Ujian melalui borang untuk Zon Pekan dan luar paroki berjaya menyimpan tempahan dan item dalam Google Sheets. Rekod contoh ditandakan dengan awalan nama UJIAN. Panel admin membaca data daripada Google Sheets dan menyimpan status terus ke tab **Tempahan**. Bayaran dan lampiran Google Drive masih dalam fasa prototaip.
+Repositori ini bermula dengan prototaip HTML daripada Stitch. Untuk melihat reka bentuk, buka salah satu fail `code.html` dalam pelayar. Borang pembeli sudah ada kod sambungan Google Sheets melalui Apps Script. Borang sudah dipasang sebagai aplikasi web peribadi untuk pemilik. Ujian melalui borang untuk Zon Pekan dan luar paroki berjaya menyimpan tempahan dan item dalam Google Sheets. Rekod contoh ditandakan dengan awalan nama UJIAN. Panel admin membaca data daripada Google Sheets dan menyimpan status terus ke tab **Tempahan**. Borang menyokong lampiran resit pilihan. Fungsi bayaran masih dalam fasa prototaip.
 
 ## Jalankan borang dengan Google Sheets
 
@@ -39,6 +39,12 @@ Susunan tab **Tempahan** ialah ID Tempahan, Tarikh, Nama Pembeli, Nombor Telefon
 4. Panel memerlukan alamat e-mel pengguna aktif daripada Google. Jika tetapan deployment menyembunyikan identiti pengguna, akses panel ditolak. Sahkan laluan admin dengan setiap akaun yang akan menggunakannya sebelum mengubah akses aplikasi.
 
 Panel menyokong penapisan zon, gereja dan status. Tekan **Simpan** pada baris yang diubah untuk mengemas kini statusnya dalam Google Sheets.
+
+## Lampiran resit Google Drive
+
+Borang menerima satu fail PDF, JPG atau PNG sehingga 5 MB. Pada muat naik pertama, skrip mencipta folder **Resit Tempahan Baju Divine Mercy** dalam Drive akaun yang menjalankan aplikasi. Google mungkin meminta kebenaran tambahan untuk fail Drive yang digunakan oleh aplikasi.
+
+Fail dinamakan dengan ID tempahan. Pautannya disimpan sebagai nota pada sel ID Tempahan dan dipaparkan dalam panel admin. Akses fail ikut perkongsian folder Drive. Dengan tetapan asal, hanya pemilik boleh membuka resit.
 
 ## Simpan perubahan
 
