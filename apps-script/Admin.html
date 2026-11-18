@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #fdf9f3; color: #291d1f; font: 15px/1.5 system-ui, sans-serif }
+    header { border-bottom: 1px solid #e7ded5; background: #fffdf9 }
+    main, header > div { max-width: 1260px; margin: auto; padding: 20px clamp(16px, 4vw, 42px) }
+    h1 { margin: 0; color: #571421; font: bold clamp(25px, 4vw, 35px)/1.15 Georgia, serif }
+    header p { margin: 5px 0 0; color: #685459 }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 12px }
+    label { display: grid; gap: 4px; font-weight: 650 }
+    select, button { padding: 8px 10px; border: 1px solid #c9b8b8; border-radius: 7px; font: inherit; background: white; color: inherit }
+    button { cursor: pointer; color: #fff; background: #671c2a; border-color: #671c2a }
+    button:disabled { opacity: .55; cursor: default }
+    #notice { min-height: 24px; margin: 6px 0 12px }
+    .error { color: #9b1630 }
+    .scroll { overflow: auto; border: 1px solid #e7ded5; border-radius: 12px; background: #fff }
+    table { border-collapse: collapse; width: 100%; min-width: 890px; text-align: left }
+    th, td { padding: 11px 12px; border-bottom: 1px solid #eee8e2; vertical-align: top }
+    th { background: #f4ece6; color: #521822 }
+    tr:last-child td { border-bottom: 0 }
+    td small { display: block; color: #655258 }
+    .actions { display: flex; align-items: center; gap: 7px }
+    .amount { white-space: nowrap; font-variant-numeric: tabular-nums }
+    .pager { display: flex; align-items: center; gap: 12px; margin: 12px 0 }
+  </style>
+</head>
+<body>
+  <header><div><h1>Panel Admin Tempahan</h1><p>Divine Mercy Vol. 2 · Kota Belud</p></div></header>
+  <main>
+    <div class="toolbar">
+      <label>Zon <select id="zone"></select></label>
+      <label>Gereja / Chapel <select id="church"></select></label>
+      <label>Status <select id="status"></select></label>
+      <button type="button" id="reload">Muat semula</button>
+    </div>
+    <p id="notice" role="status"></p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Senarai tempahan">
+      <table>
+        <thead><tr><th>ID dan tarikh</th><th>Pembeli</th><th>Zon</th><th>Gereja / Chapel</th><th>Jumlah</th><th>Status</th></tr></thead>
+        <tbody id="orders"></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button type="button" id="previous">Sebelum</button>
+      <span id="paging"></span>
+      <button type="button" id="next">Seterusnya</button>
+    </div>
+  </main>
+  <script>
+    const get = id => document.getElementById(id);
+    const pageSize = 25;
+    let orders = [];
+    let statuses = [];
+    let page = 0;
+
+    function report(text, error = false) {
+      get('notice').textContent = text;
+      get('notice').className = error ? 'error' : '';
+    }
+
+    function setOptions(select, all, values) {
+      const previous = select.value;
+      select.replaceChildren(new Option(all, ''), ...values.map(value => new Option(value, value)));
+      if (values.includes(previous)) select.value = previous;
+    }
+
+    function distinct(values) {
+      return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ms'));
+    }
+
+    function refreshChurches() {
+      const zone = get('zone').value;
+      const eligible = orders.filter(order => !zone || order.zone === zone);
+      setOptions(get('church'), 'Semua gereja', distinct(eligible.map(order => order.church)));
+    }
+
+    function loadOrders() {
+      const button = get('reload');
+      button.disabled = true;
+      report('Memuatkan tempahan…');
+      google.script.run.withSuccessHandler(data => {
+        orders = data.orders;
+        statuses = data.statuses;
+        setOptions(get('zone'), 'Semua zon', distinct(orders.map(order => order.zone)));
+        setOptions(get('status'), 'Semua status', distinct([...statuses, ...orders.map(order => order.status)]));
+        refreshChurches();
+        page = 0;
+        render();
+        report('');
+        button.disabled = false;
+      }).withFailureHandler(error => {
+        report(error.message || 'Tempahan gagal dimuatkan.', true);
+        button.disabled = false;
+      }).listAdminOrders();
+    }
+
+    function render() {
+      const filters = ['zone', 'church', 'status'];
+      const filtered = orders.filter(order => filters.every(key => !get(key).value || order[key] === get(key).value));
+      const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      page = Math.min(page, pages - 1);
+      get('orders').replaceChildren(...filtered.slice(page * pageSize, (page + 1) * pageSize).map(makeRow));
+      get('paging').textContent = filtered.length
+        ? `${filtered.length} tempahan · Halaman ${page + 1}/${pages}`
+        : 'Tiada tempahan sepadan';
+      get('previous').disabled = page === 0;
+      get('next').disabled = page + 1 >= pages;
+    }
+
+    function makeRow(order) {
+      const row = document.createElement('tr');
+      for (const [value, detail] of [
+        [order.id, order.date], [order.name, order.phone],
+        [order.zone, order.parish], [order.church], [order.total ? `RM ${order.total}` : '—']
+      ]) {
+        const cell = row.insertCell();
+        cell.textContent = value || '—';
+        if (detail) {
+          const small = document.createElement('small');
+          small.textContent = detail;
+          cell.append(small);
+        }
+      }
+      row.cells[4].className = 'amount';
+
+      const controls = document.createElement('div');
+      controls.className = 'actions';
+      const select = document.createElement('select');
+      select.setAttribute('aria-label', `Status ${order.id}`);
+      select.replaceChildren(...[...new Set([order.status, ...statuses])]
+        .map(value => new Option(value || 'Pilih status', value)));
+      select.value = order.status;
+      const save = document.createElement('button');
+      save.type = 'button';
+      save.textContent = 'Simpan';
+      save.disabled = true;
+      select.addEventListener('change', () => {
+        save.disabled = !statuses.includes(select.value) || select.value === order.status;
+      });
+      save.addEventListener('click', () => {
+        save.disabled = select.disabled = true;
+        report('Menyimpan status…');
+        google.script.run.withSuccessHandler(status => {
+          order.status = status;
+          render();
+          report(`Status ${order.id} disimpan.`);
+        }).withFailureHandler(error => {
+          save.disabled = select.disabled = false;
+          report(error.message || 'Status gagal disimpan.', true);
+        }).updateAdminOrderStatus(order.id, order.status, select.value);
+      });
+      controls.append(select, save);
+      row.insertCell().append(controls);
+      return row;
+    }
+
+    for (const id of ['zone', 'church', 'status']) {
+      get(id).addEventListener('change', () => {
+        if (id === 'zone') refreshChurches();
+        page = 0;
+        render();
+      });
+    }
+    get('reload').addEventListener('click', loadOrders);
+    get('previous').addEventListener('click', () => { page--; render(); });
+    get('next').addEventListener('click', () => { page++; render(); });
+    loadOrders();
+  </script>
+</body>
+</html>

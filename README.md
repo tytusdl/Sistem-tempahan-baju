@@ -19,7 +19,7 @@ Projek sistem tempahan T-shirt Divine Mercy Vol. 2 untuk Paroki Divine Mercy Kot
 
 ## Status pembangunan
 
-Repositori ini bermula dengan prototaip HTML daripada Stitch. Untuk melihat reka bentuk, buka salah satu fail `code.html` dalam pelayar. Borang pembeli sudah ada kod sambungan Google Sheets melalui Apps Script. Borang sudah dipasang sebagai aplikasi web peribadi untuk pemilik. Ujian melalui borang untuk Zon Pekan dan luar paroki berjaya menyimpan tempahan dan item dalam Google Sheets. Rekod contoh ditandakan dengan awalan nama UJIAN. Panel admin, bayaran dan lampiran Google Drive masih dalam fasa prototaip.
+Repositori ini bermula dengan prototaip HTML daripada Stitch. Untuk melihat reka bentuk, buka salah satu fail `code.html` dalam pelayar. Borang pembeli sudah ada kod sambungan Google Sheets melalui Apps Script. Borang sudah dipasang sebagai aplikasi web peribadi untuk pemilik. Ujian melalui borang untuk Zon Pekan dan luar paroki berjaya menyimpan tempahan dan item dalam Google Sheets. Rekod contoh ditandakan dengan awalan nama UJIAN. Panel admin membaca data daripada Google Sheets dan menyimpan status terus ke tab **Tempahan**. Bayaran dan lampiran Google Drive masih dalam fasa prototaip.
 
 ## Jalankan borang dengan Google Sheets
 
@@ -30,6 +30,15 @@ Repositori ini bermula dengan prototaip HTML daripada Stitch. Untuk melihat reka
 5. Untuk keluaran kepada pembeli, sahkan harga dan butiran urus setia terlebih dahulu. Terbitkan sebagai aplikasi web dengan skop akses yang sesuai apabila ujian lulus. Kekalkan Google Sheet untuk urus setia.
 
 Susunan tab **Tempahan** ialah ID Tempahan, Tarikh, Nama Pembeli, Nombor Telefon, Zon, Nama Paroki Asal, Nama Gereja / Chapel, Jumlah Bayaran (RM), Status. Untuk pembeli tempatan, Nama Paroki Asal dibiarkan kosong. Tempahan baharu bermula dengan status **Baharu**.
+
+## Panel admin
+
+1. Dalam Apps Script, tambah fail HTML bernama **Admin** dan salin [Admin.html](apps-script/Admin.html).
+2. Di **Project Settings → Script properties**, tetapkan **ADMIN_EMAILS** kepada alamat akaun admin. Asingkan beberapa alamat dengan koma.
+3. Terbitkan versi baharu dengan akses pemilik sahaja untuk ujian. Tambah `?page=admin` pada URL aplikasi web dan buka dengan akaun admin yang dibenarkan.
+4. Panel memerlukan alamat e-mel pengguna aktif daripada Google. Jika tetapan deployment menyembunyikan identiti pengguna, akses panel ditolak. Sahkan laluan admin dengan setiap akaun yang akan menggunakannya sebelum mengubah akses aplikasi.
+
+Panel menyokong penapisan zon, gereja dan status. Tekan **Simpan** pada baris yang diubah untuk mengemas kini statusnya dalam Google Sheets.
 
 ## Simpan perubahan
 

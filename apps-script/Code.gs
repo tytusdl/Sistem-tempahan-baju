@@ -5,9 +5,14 @@ const ORDER_COLUMNS = [
 ];
 const ITEM_COLUMNS = ['ID Tempahan', 'Jenis Baju', 'Saiz', 'Kuantiti', 'Harga Seunit (RM)'];
 
-function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Borang')
-    .setTitle('Sistem Tempahan Baju Divine Mercy')
+function doGet(event) {
+  const isAdmin = event?.parameter?.page === 'admin';
+  if (isAdmin && !isAdmin_()) {
+    return HtmlService.createHtmlOutput('<h1>Akses panel admin ditolak</h1>')
+      .setTitle('Akses ditolak');
+  }
+  return HtmlService.createHtmlOutputFromFile(isAdmin ? 'Admin' : 'Borang')
+    .setTitle(isAdmin ? 'Panel Admin Tempahan' : 'Sistem Tempahan Baju Divine Mercy')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -135,4 +140,61 @@ function validateItem_(item) {
   ].join(' · ');
 
   return { type, collarType, sleeveType, size, quantity, unitPrice, subtotal: unitPrice * quantity };
+}
+
+
+const ADMIN_STATUSES = ['Baharu', 'Pending', 'Disahkan', 'Ditolak'];
+
+function isAdmin_() {
+  const email = Session.getActiveUser().getEmail().trim().toLowerCase();
+  const configured = PropertiesService.getScriptProperties().getProperty('ADMIN_EMAILS') || '';
+  return Boolean(email) && configured.split(',').some(value => value.trim().toLowerCase() === email);
+}
+
+function openAdminOrders_() {
+  if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
+  const id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
+  if (!id) throw new Error('Google Sheets belum dikonfigurasi.');
+  return getOrderSheet_(SpreadsheetApp.openById(id), 'Tempahan', ORDER_COLUMNS);
+}
+
+function listAdminOrders() {
+  const sheet = openAdminOrders_();
+  const count = sheet.getLastRow() - 1;
+  if (count < 1) return { orders: [], statuses: ADMIN_STATUSES };
+  const orders = sheet.getRange(2, 1, count, ORDER_COLUMNS.length).getDisplayValues()
+    .filter(row => row[0])
+    .reverse()
+    .map(([id, date, name, phone, zone, parish, church, total, status]) =>
+      ({ id, date, name, phone, zone, parish, church, total, status }));
+  return { orders, statuses: ADMIN_STATUSES };
+}
+
+function updateAdminOrderStatus(id, expectedStatus, nextStatus) {
+  const sheet = openAdminOrders_();
+  if (typeof id !== 'string' || !id.trim() || id.length > 100 ||
+      typeof expectedStatus !== 'string' || !ADMIN_STATUSES.includes(nextStatus)) {
+    throw new Error('Tempahan atau status tidak sah.');
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const count = sheet.getLastRow() - 1;
+    const match = count > 0 && sheet.getRange(2, 1, count, 1).createTextFinder(id)
+      .matchEntireCell(true).matchCase(true).findNext();
+    if (!match) throw new Error('Tempahan tidak ditemui.');
+
+    const cell = sheet.getRange(match.getRow(), ORDER_COLUMNS.length);
+    const current = cell.getDisplayValue();
+    if (current === nextStatus) return current;
+    if (current !== expectedStatus) {
+      throw new Error('Status sudah berubah. Muat semula senarai dan cuba lagi.');
+    }
+    cell.setValue(nextStatus);
+    SpreadsheetApp.flush();
+    return nextStatus;
+  } finally {
+    lock.releaseLock();
+  }
 }
