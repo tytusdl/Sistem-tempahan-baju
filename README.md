@@ -52,6 +52,10 @@ Ujian terus daripada borang pembeli lulus. Fail PNG dipilih dalam pelayar, tempa
 
 Dalam **Panel Admin**, pilih **Pesanan Kilang** untuk melihat jumlah helai mengikut jenis baju dan saiz. Kiraan menggunakan item bagi tempahan berstatus **Disahkan** dan mengecualikan nama pembeli yang bermula dengan **UJIAN**. Pilih **Muat turun CSV** untuk mendapatkan senarai kuantiti yang boleh disemak sebelum dikongsi dengan kilang.
 
+## Buka dan tutup penerimaan tempahan
+
+Dalam **Panel Admin → Tetapan**, ubah pilihan **Terima tempahan baharu** dan pilih **Simpan tetapan**. Apabila ditutup, borang memaparkan mesej penutupan dan pelayan menyekat tempahan baharu, termasuk daripada borang yang sudah terbuka. Tempahan terdahulu masih boleh disemak dalam panel admin. Tetapan ini menggunakan sifat skrip `ORDERS_CLOSED`. Aplikasi menerima tempahan secara lalai.
+
 ## Simpan perubahan
 
 Ambil perubahan terbaru dengan `git pull` sebelum mula mengedit. Selepas menyemak perubahan, buat commit dan push ke GitHub supaya versi terkini tersedia dalam repositori. Simpan rekod pembeli dan sebarang kelayakan akses di luar repositori.

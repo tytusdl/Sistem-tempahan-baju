@@ -29,6 +29,7 @@
     #workspaces button[aria-pressed=false] { background: white; color: #671c2a }
     #supplier table { min-width: 420px }
     #supplier-total { font-weight: 650 }
+    #settings label { display: flex; align-items: center; margin: 10px 0; gap: 8px }
     .pager { display: flex; align-items: center; gap: 12px; margin: 12px 0 }
   </style>
 </head>
@@ -38,6 +39,7 @@
     <nav id="workspaces" aria-label="Modul urus setia">
       <button type="button" id="showOrders" aria-controls="order-panel" aria-pressed="true">Tempahan</button>
       <button type="button" id="showSupplier" aria-controls="supplier" aria-pressed="false">Pesanan Kilang</button>
+      <button type="button" id="showSettings" aria-controls="settings" aria-pressed="false">Tetapan</button>
     </nav>
     <section id="order-panel" aria-label="Pengurusan tempahan">
     <div class="toolbar">
@@ -72,6 +74,14 @@
         </table>
       </div>
     </section>
+    <section id="settings" aria-labelledby="settings-title" hidden>
+      <h2 id="settings-title">Tetapan Tempahan</h2>
+      <p>Apabila ditutup, borang berhenti menerima tempahan baharu.</p>
+      <label><input type="checkbox" id="ordersOpen" disabled> Terima tempahan baharu</label>
+      <button type="button" id="saveAvailability" disabled>Simpan tetapan</button>
+      <button type="button" id="reloadAvailability">Muat semula tetapan</button>
+      <p id="availabilityMessage" role="status"></p>
+    </section>
   </main>
   <script>
     const get = id => document.getElementById(id);
@@ -80,6 +90,7 @@
     let statuses = [];
     let page = 0;
     let supplierRows = [];
+    let savedAvailability = null;
 
     function report(text, error = false) {
       get('notice').textContent = text;
@@ -200,12 +211,54 @@
         render();
       });
     }
-    function showWorkspace(isSupplier) {
-      get('order-panel').hidden = isSupplier;
-      get('supplier').hidden = !isSupplier;
-      get('showOrders').setAttribute('aria-pressed', String(!isSupplier));
-      get('showSupplier').setAttribute('aria-pressed', String(isSupplier));
-      if (isSupplier && !get('supplierReload').disabled) loadSupplier();
+    function showWorkspace(section) {
+      const panels = { 'order-panel': 'showOrders', supplier: 'showSupplier', settings: 'showSettings' };
+      for (const [id, button] of Object.entries(panels)) {
+        get(id).hidden = id !== section;
+        get(button).setAttribute('aria-pressed', String(id === section));
+      }
+      if (section === 'supplier' && !get('supplierReload').disabled) loadSupplier();
+      if (section === 'settings' && !get('reloadAvailability').disabled) loadAvailability();
+    }
+
+    function availabilityMessage(text, error = false) {
+      const message = get('availabilityMessage');
+      message.textContent = text;
+      message.className = error ? 'error' : '';
+    }
+
+    function availabilityBusy(busy) {
+      get('ordersOpen').disabled = busy || savedAvailability === null;
+      get('saveAvailability').disabled = busy || savedAvailability === null ||
+        get('ordersOpen').checked === savedAvailability;
+      get('reloadAvailability').disabled = busy;
+    }
+
+    function showAvailability(open) {
+      savedAvailability = open;
+      get('ordersOpen').checked = open;
+      availabilityMessage(open ? 'Tempahan dibuka.' : 'Tempahan ditutup.');
+      availabilityBusy(false);
+    }
+
+    function loadAvailability() {
+      savedAvailability = null;
+      availabilityBusy(true);
+      availabilityMessage('Memuatkan tetapan…');
+      google.script.run.withSuccessHandler(showAvailability).withFailureHandler(error => {
+        availabilityMessage(error.message || 'Tetapan gagal dimuatkan.', true);
+        availabilityBusy(false);
+      }).getOrderAvailability();
+    }
+
+    function saveAvailability() {
+      const open = get('ordersOpen').checked;
+      availabilityBusy(true);
+      availabilityMessage('Menyimpan tetapan…');
+      google.script.run.withSuccessHandler(showAvailability).withFailureHandler(error => {
+        availabilityMessage(error.message || 'Tetapan gagal disimpan.', true);
+        availabilityBusy(false);
+      }).setOrderAvailability(savedAvailability, open);
     }
 
     function loadSupplier() {
@@ -255,8 +308,12 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    get('showOrders').addEventListener('click', () => showWorkspace(false));
-    get('showSupplier').addEventListener('click', () => showWorkspace(true));
+    get('showOrders').addEventListener('click', () => showWorkspace('order-panel'));
+    get('showSupplier').addEventListener('click', () => showWorkspace('supplier'));
+    get('showSettings').addEventListener('click', () => showWorkspace('settings'));
+    get('ordersOpen').addEventListener('change', () => availabilityBusy(false));
+    get('saveAvailability').addEventListener('click', saveAvailability);
+    get('reloadAvailability').addEventListener('click', loadAvailability);
     get('supplierReload').addEventListener('click', loadSupplier);
     get('supplierCsv').addEventListener('click', downloadSupplierCsv);
     get('reload').addEventListener('click', loadOrders);

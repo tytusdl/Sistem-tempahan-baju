@@ -43,6 +43,7 @@ function saveOrder(input, receipt) {
     const totalAmountCents = order.items.reduce((sum, item) => sum + item.subtotal, 0);
 
     if (!previous) {
+      if (!getOrderAvailability()) throw new Error('Tempahan sedang ditutup.');
       const orderRow = [id, timestamp, order.fullName, order.phone, order.zone,
         order.parish, order.church, totalAmountCents / 100, 'Baharu'];
       const itemRows = order.items.map(item => [
@@ -304,4 +305,27 @@ function listSupplierSummary() {
   const rows = [...variants.values()].sort((a, b) =>
     a.type.localeCompare(b.type) || sizes.indexOf(a.size) - sizes.indexOf(b.size));
   return { rows, pieces, orders: included.size };
+}
+
+
+function getOrderAvailability() {
+  return PropertiesService.getScriptProperties().getProperty('ORDERS_CLOSED') !== 'true';
+}
+
+function setOrderAvailability(expectedOpen, open) {
+  if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
+  if (typeof open !== 'boolean' || typeof expectedOpen !== 'boolean') {
+    throw new Error('Tetapan tempahan tidak sah.');
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const current = getOrderAvailability();
+    if (current === open) return current;
+    if (current !== expectedOpen) throw new Error('Tetapan sudah berubah. Muat semula dan cuba lagi.');
+    PropertiesService.getScriptProperties().setProperty('ORDERS_CLOSED', String(!open));
+    return open;
+  } finally {
+    lock.releaseLock();
+  }
 }

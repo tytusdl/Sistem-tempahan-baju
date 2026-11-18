@@ -678,6 +678,7 @@
 </div>
 </div>
 <!-- Mesej Ralat Feedback -->
+<p id="orderAvailabilityMessage" class="hidden p-3 rounded-xl bg-amber-50 text-xs font-semibold text-amber-900" role="status">Tempahan sedang ditutup.</p>
 <div class="hidden p-3 rounded-xl text-xs font-semibold" id="submitFeedback" role="status"></div>
 <!-- Butang CTA Utama: Hantar Tempahan Rasmi -->
 <div class="pt-2">
@@ -1059,6 +1060,9 @@
         document.getElementById('paymentSection').classList.add('hidden');
         document.getElementById('receiptUploadSection').classList.remove('hidden');
         document.getElementById('slipStatus').innerText = 'Status: Baharu';
+        window.google.script.run.withSuccessHandler(open => {
+          if (!open) showOrdersClosed();
+        }).getOrderAvailability();
       }
       generateRequestToken();
       renderSizeButtons();
@@ -1457,6 +1461,11 @@
     // =========================================================================
     // PENGHANTARAN BORANG TEMPAHAN
     // =========================================================================
+    function showOrdersClosed() {
+      document.getElementById('orderAvailabilityMessage').classList.remove('hidden');
+      document.getElementById('btnSubmitOrder').disabled = true;
+    }
+
     async function handleOrderSubmit(event) {
       event.preventDefault();
       const form = event.currentTarget;
@@ -1527,12 +1536,16 @@
         showReceiptModal(receipt);
       } catch (error) {
         const message = String(error?.message || '').replace(/^Error: /, '');
+        if (message === 'Tempahan sedang ditutup.') {
+          showOrdersClosed();
+          return;
+        }
         showError(/^Sila |^Varian |^Sesi borang/.test(message)
           ? message
           : 'Tempahan belum dapat disahkan. Sila cuba hantar semula.');
       } finally {
         form.inert = false;
-        button.disabled = false;
+        button.disabled = !document.getElementById('orderAvailabilityMessage').classList.contains('hidden');
         buttonText.innerText = 'Hantar Tempahan Rasmi';
       }
     }
