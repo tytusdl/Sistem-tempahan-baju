@@ -19,7 +19,7 @@ Projek sistem tempahan T-shirt Divine Mercy Vol. 2 untuk Paroki Divine Mercy Kot
 
 ## Status pembangunan
 
-Repositori ini bermula dengan prototaip HTML daripada Stitch. Untuk melihat reka bentuk, buka salah satu fail `code.html` dalam pelayar. Borang pembeli sudah ada kod sambungan Google Sheets melalui Apps Script. Kod perlu dipasang dan diuji pada akaun Google pemilik sebelum digunakan. Panel admin, bayaran dan lampiran Google Drive masih dalam fasa prototaip.
+Repositori ini bermula dengan prototaip HTML daripada Stitch. Untuk melihat reka bentuk, buka salah satu fail `code.html` dalam pelayar. Borang pembeli sudah ada kod sambungan Google Sheets melalui Apps Script. Borang sudah dipasang sebagai aplikasi web peribadi untuk pemilik. Ujian melalui borang untuk Zon Pekan dan luar paroki berjaya menyimpan tempahan dan item dalam Google Sheets. Rekod contoh ditandakan dengan awalan nama UJIAN. Panel admin, bayaran dan lampiran Google Drive masih dalam fasa prototaip.
 
 ## Jalankan borang dengan Google Sheets
 
