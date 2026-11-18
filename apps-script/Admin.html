@@ -158,6 +158,9 @@
     .campaign-pic { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; align-items:end; gap:8px; background:#fff; border-radius:7px; padding:10px; margin:8px 0 }
     @media(max-width:780px) { .campaign-pic { grid-template-columns:repeat(2,minmax(0,1fr)) } }
     @media(max-width:480px) { .campaign-pic { grid-template-columns:1fr } }
+    .size-options { display:flex; flex-wrap:wrap; gap:4px }
+    #settings .size-options label { margin:0; border:1px solid var(--line); border-radius:5px; background:#fff; padding:3px 7px }
+    #settings input[data-variant] { accent-color:var(--wine) }
   </style>
 </head>
 <body>
@@ -289,12 +292,12 @@
         </div>
       </section>
       <section class="card config-card" aria-labelledby="variants-title">
-        <div class="card-head"><span class="icon" aria-hidden="true">apparel</span><div><h2 id="variants-title">Varian Baju, Kolar, Lengan &amp; Saiz</h2><p>Tetapkan harga asas dan surcaj yang digunakan oleh borang.</p></div></div>
+        <div class="card-head"><span class="icon" aria-hidden="true">apparel</span><div><h2 id="variants-title">Varian Baju, Kolar, Lengan &amp; Saiz</h2><p>Tetapkan pilihan aktif, harga asas dan surcaj yang digunakan oleh borang.</p></div></div>
         <div class="config-body">
           <div class="config-grid variant-grid">
-            <div><h3>Kategori</h3><p>Dewasa · Kanak-kanak</p></div>
-            <div><h3>Jenis Kolar</h3><p>Round Neck · Polo</p></div>
-            <div><h3>Panjang Lengan</h3><p>Pendek · Panjang</p></div>
+            <div><h3>Kategori</h3><label><input type="checkbox" data-variant="categories" value="ADULT"> Dewasa</label><label><input type="checkbox" data-variant="categories" value="KIDS"> Kanak-kanak</label></div>
+            <div><h3>Jenis Kolar</h3><label><input type="checkbox" data-variant="collars" value="ROUND"> Round Neck</label><label><input type="checkbox" data-variant="collars" value="POLO"> Polo</label></div>
+            <div><h3>Panjang Lengan</h3><label><input type="checkbox" data-variant="sleeves" value="SHORT"> Pendek</label><label><input type="checkbox" data-variant="sleeves" value="LONG"> Panjang</label></div>
           </div>
           <div class="config-grid configuration-row">
             <div class="campaign-fields"><label>Harga Asas Dewasa (RM) <input type="number" id="priceAdult" min="0" max="1000" step="0.01" required disabled></label></div>
@@ -302,8 +305,8 @@
             <div class="campaign-fields"><label>Surcaj Kolar Polo (RM) <input type="number" id="pricePolo" min="0" max="1000" step="0.01" required disabled></label></div>
             <div class="campaign-fields"><label>Surcaj Lengan Panjang (RM) <input type="number" id="priceLong" min="0" max="1000" step="0.01" required disabled></label></div>
             <div class="campaign-fields"><label>Surcaj Dewasa 5XL–8XL (RM) <input type="number" id="priceLarge" min="0" max="1000" step="0.01" required disabled></label></div>
-            <div><h3>Saiz Dewasa</h3><div class="settings-tags"><span>S</span><span>M</span><span>L</span><span>XL</span><span>2XL</span><span>3XL</span><span>4XL</span><span class="extra">5XL</span><span class="extra">6XL</span><span class="extra">7XL</span><span class="extra">8XL</span></div></div>
-            <div><h3>Saiz Kanak-kanak</h3><div class="settings-tags children"><span>24</span><span>26</span><span>28</span><span>30</span><span>32</span></div></div>
+            <div><h3>Saiz Dewasa</h3><div class="size-options"><label><input type="checkbox" data-variant="adultSizes" value="S"> S</label><label><input type="checkbox" data-variant="adultSizes" value="M"> M</label><label><input type="checkbox" data-variant="adultSizes" value="L"> L</label><label><input type="checkbox" data-variant="adultSizes" value="XL"> XL</label><label><input type="checkbox" data-variant="adultSizes" value="2XL"> 2XL</label><label><input type="checkbox" data-variant="adultSizes" value="3XL"> 3XL</label><label><input type="checkbox" data-variant="adultSizes" value="4XL"> 4XL</label><label><input type="checkbox" data-variant="adultSizes" value="5XL"> 5XL</label><label><input type="checkbox" data-variant="adultSizes" value="6XL"> 6XL</label><label><input type="checkbox" data-variant="adultSizes" value="7XL"> 7XL</label><label><input type="checkbox" data-variant="adultSizes" value="8XL"> 8XL</label></div></div>
+            <div><h3>Saiz Kanak-kanak</h3><div class="size-options"><label><input type="checkbox" data-variant="kidsSizes" value="24"> 24</label><label><input type="checkbox" data-variant="kidsSizes" value="26"> 26</label><label><input type="checkbox" data-variant="kidsSizes" value="28"> 28</label><label><input type="checkbox" data-variant="kidsSizes" value="30"> 30</label><label><input type="checkbox" data-variant="kidsSizes" value="32"> 32</label></div></div>
           </div>
         </div>
       </section>
@@ -714,6 +717,18 @@
     };
     const campaignInputs = [...Object.values(campaignFields), ...Object.values(priceFields)];
 
+    function variantInputs() {
+      return get('variants-title').closest('section').querySelectorAll('input[data-variant]');
+    }
+
+    function readVariants() {
+      const result = { categories: [], collars: [], sleeves: [], adultSizes: [], kidsSizes: [] };
+      for (const control of variantInputs()) {
+        if (control.checked) result[control.dataset.variant].push(control.value);
+      }
+      return result;
+    }
+
     function addCampaignPic(contact = {}) {
       const row = get('campaignPicTemplate').content.firstElementChild.cloneNode(true);
       for (const input of row.querySelectorAll('input')) input.value = contact[input.dataset.field] || '';
@@ -728,6 +743,7 @@
     function readCampaign() {
       return {
         open: get('ordersOpen').checked,
+        variants: readVariants(),
         prices: Object.fromEntries(Object.entries(priceFields).map(([key, id]) =>
           [key, Math.round(get(id).valueAsNumber * 100)]
         )),
@@ -742,6 +758,7 @@
       const disabled = busy || savedAvailability === null;
       get('ordersOpen').disabled = disabled;
       for (const id of campaignInputs) get(id).disabled = disabled;
+      for (const control of variantInputs()) control.disabled = disabled;
       for (const control of get('campaignPics').querySelectorAll('input,button')) control.disabled = disabled;
       get('addCampaignPic').disabled = disabled || get('campaignPics').children.length >= 8;
       const draft = readCampaign();
@@ -753,6 +770,7 @@
     function showAvailability(settings) {
       savedAvailability = settings;
       get('ordersOpen').checked = settings.open;
+      for (const control of variantInputs()) control.checked = settings.variants[control.dataset.variant].includes(control.value);
       get('campaignPics').replaceChildren();
       for (const contact of settings.contacts) addCampaignPic(contact);
       for (const [key, id] of Object.entries(campaignFields)) get(id).value = settings[key];
@@ -981,6 +999,7 @@
       row.querySelector('input').focus();
     });
     for (const id of campaignInputs) get(id).addEventListener('input', () => availabilityBusy(false));
+    for (const control of variantInputs()) control.addEventListener('change', () => availabilityBusy(false));
     get('saveAvailability').addEventListener('click', saveAvailability);
     get('reloadAvailability').addEventListener('click', loadAvailability);
     get('supplierReload').addEventListener('click', loadSupplier);

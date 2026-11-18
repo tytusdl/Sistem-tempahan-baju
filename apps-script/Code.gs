@@ -45,6 +45,9 @@ function saveOrder(input, receipt) {
     if (!previous) {
       const settings = campaignSettings_();
       if (!campaignAvailability_(settings).acceptOrders) throw new Error('Tempahan sedang ditutup.');
+      if (order.items.some(item => !campaignVariantAllowed_(item, settings.variants))) {
+        throw new Error('Pilihan baju sudah berubah.');
+      }
       if (order.items.some(item => item.unitPrice !== priceForItem_(
         item.type.startsWith('Dewasa') ? 'ADULT' : 'KIDS', item.collarType, item.sleeveType, item.size, settings.prices
       ))) {
@@ -427,6 +430,39 @@ function setOrderAvailability(expectedOpen, open) {
   }
 }
 
+const VARIANT_DEFAULTS = {
+  categories: ['ADULT', 'KIDS'],
+  collars: ['ROUND', 'POLO'],
+  sleeves: ['SHORT', 'LONG'],
+  adultSizes: ['S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL'],
+  kidsSizes: ['24','26','28','30','32']
+};
+
+function validateCampaignVariants_(variants) {
+  const result = {};
+  for (const [key, allowed] of Object.entries(VARIANT_DEFAULTS)) {
+    const selected = variants?.[key];
+    if (!Array.isArray(selected) || selected.length > allowed.length ||
+        selected.some(value => !allowed.includes(value))) {
+      throw new Error('Semak pilihan varian dan saiz.');
+    }
+    result[key] = allowed.filter(value => selected.includes(value));
+  }
+  if (!result.categories.length || !result.collars.length || !result.sleeves.length ||
+      (result.categories.includes('ADULT') && !result.adultSizes.length) ||
+      (result.categories.includes('KIDS') && !result.kidsSizes.length)) {
+    throw new Error('Aktifkan sekurang-kurangnya satu kategori, satu kolar, satu lengan dan satu saiz bagi setiap kategori aktif.');
+  }
+  return result;
+}
+
+function campaignVariantAllowed_(item, variants) {
+  const adult = item.type.startsWith('Dewasa');
+  return variants.categories.includes(adult ? 'ADULT' : 'KIDS') &&
+    variants.collars.includes(item.collarType) && variants.sleeves.includes(item.sleeveType) &&
+    (adult ? variants.adultSizes : variants.kidsSizes).includes(item.size);
+}
+
 const PRICE_DEFAULTS = { adult: 3000, kids: 3000, polo: 500, longSleeve: 500, large: 500 };
 
 function priceForItem_(category, collarType, sleeveType, size, prices) {
@@ -446,6 +482,7 @@ function validateCampaignPrices_(prices) {
 
 const CAMPAIGN_DEFAULTS = {
   prices: PRICE_DEFAULTS,
+  variants: VARIANT_DEFAULTS,
   title: 'TEMPAHAN BAJU DIVINE MERCY VOL. 2',
   pickup: 'Foyer Gereja St. Edmund Kota Belud',
   start: '',
@@ -481,7 +518,7 @@ function campaignAvailability_(settings) {
 
 function getPublicCampaign() {
   const settings = campaignSettings_();
-  return { title: settings.title, pickup: settings.pickup, contacts: settings.contacts, prices: settings.prices, ...campaignAvailability_(settings) };
+  return { title: settings.title, pickup: settings.pickup, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
 }
 
 function getAdminCampaign() {
@@ -540,6 +577,7 @@ function saveAdminCampaign(input) {
     }
     next.contacts = input.contacts === undefined ? current.contacts : validateCampaignContacts_(input.contacts);
     next.prices = input.prices === undefined ? current.prices : validateCampaignPrices_(input.prices);
+    next.variants = input.variants === undefined ? current.variants : validateCampaignVariants_(input.variants);
     PropertiesService.getScriptProperties().setProperty('CAMPAIGN_SETTINGS', JSON.stringify(next));
     return { ...next, ...campaignAvailability_(next) };
   } finally {

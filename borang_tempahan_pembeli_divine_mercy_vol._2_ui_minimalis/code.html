@@ -1009,6 +1009,11 @@
     const ADULT_SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'];
     const KIDS_SIZES = ['24', '26', '28', '30', '32'];
 
+    let campaignVariants = {
+      categories: ['ADULT', 'KIDS'], collars: ['ROUND', 'POLO'], sleeves: ['SHORT', 'LONG'],
+      adultSizes: ADULT_SIZES, kidsSizes: KIDS_SIZES
+    };
+
     const PARISH_ZONES_DATA = {
       'ZON PEKAN': ['St Edmund Kota Belud', 'St Cecelia Piasau', 'St Anastasia Ratau', 'St Flora Lasau Tintapon'],
       'ZON TAMBULION': ['St Dominic Tambulion', 'St William Tempasuk 1', 'St Augustine Tempasuk 2'],
@@ -1174,7 +1179,8 @@
     function renderSizeButtons() {
       const grid = document.getElementById('sizeButtonsGrid');
       grid.innerHTML = '';
-      const list = (appState.selectedCategory === 'KIDS') ? KIDS_SIZES : ADULT_SIZES;
+      const list = appState.selectedCategory === 'KIDS' ? campaignVariants.kidsSizes : campaignVariants.adultSizes;
+      if (!list.includes(appState.selectedSize)) appState.selectedSize = list[0];
 
       list.forEach(sz => {
         const btn = document.createElement('button');
@@ -1501,6 +1507,30 @@
         (category === 'ADULT' && ['5XL','6XL','7XL','8XL'].includes(size) ? campaignPrices.large : 0);
     }
 
+    function applyCampaignVariants(variants) {
+      campaignVariants = variants;
+      const buttons = [
+        ['btnCatAdult', 'categories', 'ADULT'], ['btnCatKids', 'categories', 'KIDS'],
+        ['btnCollarRound', 'collars', 'ROUND'], ['btnCollarPolo', 'collars', 'POLO'],
+        ['btnSleeveShort', 'sleeves', 'SHORT'], ['btnSleeveLong', 'sleeves', 'LONG']
+      ];
+      for (const [id, group, value] of buttons) {
+        const button = document.getElementById(id);
+        const allowed = variants[group].includes(value);
+        button.disabled = !allowed;
+        button.style.display = allowed ? '' : 'none';
+      }
+      if (!variants.categories.includes(appState.selectedCategory)) setCategory(variants.categories[0]);
+      if (!variants.collars.includes(appState.selectedCollar)) selectCollarType(variants.collars[0]);
+      if (!variants.sleeves.includes(appState.selectedSleeve)) selectSleeveType(variants.sleeves[0]);
+      const previousCount = appState.cart.length;
+      appState.cart = appState.cart.filter(item =>
+        variants.categories.includes(item.category) && variants.collars.includes(item.collarType) &&
+        variants.sleeves.includes(item.sleeveType) &&
+        (item.category === 'ADULT' ? variants.adultSizes : variants.kidsSizes).includes(item.size));
+      return previousCount !== appState.cart.length;
+    }
+
     function applyCampaignPrices(prices) {
       campaignPrices = prices;
       const show = displayCampaignPrice;
@@ -1517,13 +1547,22 @@
       renderCartUI();
     }
 
-    function loadPublicCampaign() {
+    function loadPublicCampaign(onVariantsChanged) {
       window.google.script.run.withSuccessHandler(campaign => {
         document.getElementById('campaignHeading').textContent = campaign.title;
         document.getElementById('pickupLocation').value = campaign.pickup;
         document.title = campaign.title;
         renderCampaignContacts(campaign.contacts, campaign.title);
+        const removed = applyCampaignVariants(campaign.variants);
         applyCampaignPrices(campaign.prices);
+        updateVariantLabels();
+        if (removed) {
+          const feedback = document.getElementById('submitFeedback');
+          feedback.className = 'p-3 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+          feedback.textContent = 'Pilihan yang sudah tidak tersedia dikeluarkan daripada troli. Sila semak pilihan anda.';
+        } else if (onVariantsChanged) {
+          onVariantsChanged();
+        }
         if (!campaign.acceptOrders) showOrdersClosed(campaign.notice);
       }).getPublicCampaign();
     }
@@ -1608,6 +1647,11 @@
         if (message === 'Tempahan sedang ditutup.') {
           showOrdersClosed();
           loadPublicCampaign();
+          return;
+        }
+        if (message === 'Pilihan baju sudah berubah.') {
+          showError('Pilihan baju sudah berubah. Pilihan terkini sedang dimuatkan.');
+          loadPublicCampaign(() => showError('Pilihan baju dikemas kini. Sila semak troli sebelum menghantar semula.'));
           return;
         }
         if (message === 'Harga tempahan sudah berubah.') {

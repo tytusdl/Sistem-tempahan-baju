@@ -58,7 +58,7 @@ Dalam **Panel Admin**, pilih **Pesanan Pembekal** untuk melihat jumlah helai men
 
 Dalam **Panel Admin → Tetapan Sistem**, ubah pilihan **Terima tempahan baharu** dan pilih **Simpan Semua Tetapan**. Apabila ditutup, borang memaparkan mesej penutupan dan pelayan menyekat tempahan baharu, termasuk daripada borang yang sudah terbuka. Tempahan terdahulu masih boleh disemak dalam panel admin. Tajuk, lokasi pengambilan, tarikh mula dan tutup serta mesej penutupan juga boleh disimpan. Tarikh menggunakan waktu Malaysia dan tarikh tutup dikira hingga akhir hari. Tarikh kosong membolehkan kawalan manual. Tetapan disimpan dalam sifat skrip `CAMPAIGN_SETTINGS`.
 
-Dalam bahagian **Varian Baju, Kolar, Lengan & Saiz**, admin boleh menyimpan harga asas dewasa dan kanak-kanak serta surcaj Polo, lengan panjang dan saiz 5XL–8XL. Harga baharu terpakai pada tempahan baharu. Jika harga berubah ketika pelanggan mengisi borang, pelanggan diminta menyemak jumlah troli yang dikemas kini sebelum menghantar semula. Senarai varian, mockup, zon dan bayaran masih paparan rujukan.
+Dalam bahagian **Varian Baju, Kolar, Lengan & Saiz**, admin boleh menyimpan harga asas dewasa dan kanak-kanak serta surcaj Polo, lengan panjang dan saiz 5XL–8XL. Harga baharu terpakai pada tempahan baharu. Jika harga berubah ketika pelanggan mengisi borang, pelanggan diminta menyemak jumlah troli yang dikemas kini sebelum menghantar semula. Admin juga boleh mengaktifkan atau menyahaktifkan kategori, kolar, lengan dan setiap saiz. Sekurang-kurangnya satu kategori, satu kolar, satu lengan dan satu saiz bagi setiap kategori aktif diperlukan. Mockup, zon dan bayaran masih paparan rujukan.
 
 ## Sejarah status dan buat asal
 
