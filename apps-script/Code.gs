@@ -177,7 +177,9 @@ function listAdminOrders() {
   const itemSheet = getOrderSheet_(spreadsheet, 'Item Tempahan', ITEM_COLUMNS);
   const count = sheet.getLastRow() - 1;
   const sheetUrl = spreadsheet.getUrl();
-  if (count < 1) return { orders: [], statuses: ADMIN_STATUSES, sheetUrl };
+  const folderId = PropertiesService.getScriptProperties().getProperty('RECEIPTS_FOLDER_ID') || '';
+  const receiptFolderUrl = /^[\w-]+$/.test(folderId) ? 'https://drive.google.com/drive/folders/' + folderId : '';
+  if (count < 1) return { orders: [], statuses: ADMIN_STATUSES, sheetUrl, receiptFolderUrl };
   const itemsById = new Map();
   const itemCount = itemSheet.getLastRow() - 1;
   const items = itemCount > 0 ? itemSheet.getRange(2, 1, itemCount, 4).getDisplayValues() : [];
@@ -195,7 +197,7 @@ function listAdminOrders() {
     })
     .filter(order => order.id)
     .reverse();
-  return { orders, statuses: ADMIN_STATUSES, sheetUrl };
+  return { orders, statuses: ADMIN_STATUSES, sheetUrl, receiptFolderUrl };
 }
 
 function updateAdminOrderStatus(id, expectedStatus, nextStatus) {

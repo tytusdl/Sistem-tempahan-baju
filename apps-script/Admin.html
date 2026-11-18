@@ -96,6 +96,35 @@
     footer { background:var(--sand); border-top:1px solid var(--line); color:var(--deep); padding:21px 0; font-family:Newsreader,Georgia,serif; font-size:18px }
     @media(max-width:900px) { .metrics { grid-template-columns:repeat(3,minmax(0,1fr)) } }
     @media(max-width:560px) { .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px } .metric { padding:11px } .metric.total { grid-column:span 2 } .toolbar label { flex:1 1 135px; min-width:0 } .toolbar .search { flex-basis:100% } .topbar .wrap { gap:8px } }
+    .module-heading { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:18px }
+    .module-heading h2 { font-size:clamp(27px,4vw,41px); margin-bottom:5px }
+    .module-heading .controls { margin:0 }
+    .sync-banner { display:flex; align-items:center; gap:12px; background:#252f40; color:#fff; border-radius:8px; padding:13px 16px; margin-bottom:18px }
+    .sync-banner .icon { color:#e0c69c }
+    .supplier-metrics { grid-template-columns:repeat(5,minmax(0,1fr)); margin-bottom:18px }
+    .supplier-metrics .metric:first-child { border-top:3px solid var(--wine) }
+    .supplier-metrics .metric strong { font-size:clamp(22px,3vw,32px) }
+    #supplier-total { min-height:1.5em }
+    #supplier .matrix { min-width:630px }
+    #supplier .matrix td:not(:first-child),#supplier .matrix th:not(:first-child) { text-align:center }
+    #supplier .matrix td:first-child { min-width:185px; font-weight:650 }
+    .config-card .card-head { display:flex; align-items:center; flex-wrap:wrap; gap:12px; background:#fff }
+    .config-card .card-head .icon { background:#fce6e6; color:var(--wine); border-radius:6px; padding:9px }
+    .config-body { padding:17px 20px }
+    .config-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+    .config-grid > div { padding:12px 14px; background:#f4efe7; border-radius:7px; overflow-wrap:anywhere }
+    .config-grid h3 { color:var(--deep); margin:0 0 4px; font-size:15px }
+    .config-grid p { color:var(--muted) }
+    .config-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px }
+    .status-switch { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin-bottom:14px; padding:10px 12px; background:var(--sand); border-radius:7px }
+    #settings .status-switch label { margin:0; min-height:28px }
+    .switch { appearance:none; display:inline-grid; align-items:center; width:39px; height:23px; border:1px solid transparent; border-radius:99px; background:#817670; padding:2px; cursor:pointer; margin:0 }
+    .switch::before { content:''; width:17px; height:17px; border-radius:50%; background:white }
+    .switch:checked { background:var(--wine) }
+    .switch:checked::before { justify-self:end }
+    .switch:disabled { opacity:.55; cursor:default }
+    @media(max-width:900px) { .supplier-metrics { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+    @media(max-width:560px) { .supplier-metrics { grid-template-columns:repeat(2,minmax(0,1fr)) } .config-grid { grid-template-columns:1fr } }
   </style>
 </head>
 <body>
@@ -168,26 +197,56 @@
         </div>
       </section>
     </section>
-    <section class="card" id="supplier" aria-labelledby="supplier-title" hidden>
-      <h2 id="supplier-title">Pesanan Kilang</h2>
-      <p>Ringkasan tempahan disahkan mengikut jenis baju dan saiz. Rekod bertanda UJIAN dikecualikan.</p>
-      <button type="button" id="supplierReload">Muat semula ringkasan</button>
-      <button type="button" id="supplierCsv" disabled>Muat turun CSV</button>
-      <p id="supplier-total" role="status"></p>
-      <div class="scroll" tabindex="0" role="region" aria-label="Pecahan saiz pesanan kilang">
-        <table>
-          <thead><tr><th>Jenis Baju</th><th>Saiz</th><th>Kuantiti (helai)</th></tr></thead>
-          <tbody id="supplierRows"></tbody>
-        </table>
+    <section id="supplier" aria-labelledby="supplier-title" hidden>
+      <div class="module-heading">
+        <div><h2 id="supplier-title">Pesanan Pembekal (Kilang) &amp; Pecahan Saiz</h2><p class="section-lead">Kuantiti tempahan disahkan untuk semakan sebelum dihantar ke kilang.</p></div>
+        <div class="controls">
+          <button class="quiet" type="button" id="supplierReload"><span class="icon" aria-hidden="true">refresh</span> Muat semula ringkasan</button>
+          <button type="button" id="supplierCsv" disabled><span class="icon" aria-hidden="true">download</span> Muat turun CSV</button>
+        </div>
       </div>
+      <div class="sync-banner"><span class="icon" aria-hidden="true">sync</span><span id="supplierSource">Sumber data: Google Sheets · Item Tempahan</span></div>
+      <div class="metrics supplier-metrics" aria-label="Ringkasan kuantiti kilang">
+        <div class="metric"><span>Jumlah Helai</span><strong id="supplierPieces">—</strong></div>
+        <div class="metric"><span>Dewasa</span><strong id="supplierAdult">—</strong></div>
+        <div class="metric"><span>Kanak-kanak</span><strong id="supplierKids">—</strong></div>
+        <div class="metric"><span>Lengan Pendek</span><strong id="supplierShort">—</strong></div>
+        <div class="metric"><span>Lengan Panjang</span><strong id="supplierLong">—</strong></div>
+      </div>
+      <section class="card" aria-labelledby="factory-matrix-title">
+        <div class="card-head"><h2 id="factory-matrix-title">Matriks Pecahan Saiz</h2><p>Rekod bertanda UJIAN dikecualikan.</p><p id="supplier-total" role="status"></p></div>
+        <div id="supplierMatrix"></div>
+      </section>
     </section>
-    <section class="card" id="settings" aria-labelledby="settings-title" hidden>
-      <h2 id="settings-title">Tetapan Tempahan</h2>
-      <p>Apabila ditutup, borang berhenti menerima tempahan baharu.</p>
-      <label><input type="checkbox" id="ordersOpen" disabled> Terima tempahan baharu</label>
-      <button type="button" id="saveAvailability" disabled>Simpan tetapan</button>
-      <button type="button" id="reloadAvailability">Muat semula tetapan</button>
-      <p id="availabilityMessage" role="status"></p>
+    <section id="settings" aria-labelledby="settings-title" hidden>
+      <div class="module-heading">
+        <div><h2 id="settings-title">Tetapan Sistem &amp; Konfigurasi Kempen</h2><p class="section-lead">Urus penerimaan tempahan dan semak sambungan data kempen.</p></div>
+        <div class="config-actions">
+          <button class="quiet" type="button" id="reloadAvailability"><span class="icon" aria-hidden="true">refresh</span> Muat semula tetapan</button>
+          <button type="button" id="saveAvailability" disabled><span class="icon" aria-hidden="true">save</span> Simpan tetapan</button>
+        </div>
+      </div>
+      <section class="card config-card" aria-labelledby="campaign-title">
+        <div class="card-head"><span class="icon" aria-hidden="true">event_note</span><div><h2 id="campaign-title">Konfigurasi Kempen &amp; Maklumat Jualan</h2><p>Kawal penerimaan pesanan daripada borang pembeli.</p></div></div>
+        <div class="config-body">
+          <div class="status-switch">
+            <label><input type="checkbox" class="switch" id="ordersOpen" disabled> Terima tempahan baharu</label>
+            <span class="badge" id="availabilityBadge" hidden></span>
+          </div>
+          <div class="config-grid">
+            <div><h3>Nama Kempen</h3><p>Tempahan Baju Divine Mercy Vol. 2</p></div>
+            <div><h3>Lokasi Pengambilan</h3><p>Foyer Gereja St. Edmund Kota Belud</p></div>
+          </div>
+          <p id="availabilityMessage" role="status"></p>
+        </div>
+      </section>
+      <section class="card config-card" aria-labelledby="data-title">
+        <div class="card-head"><span class="icon" aria-hidden="true">database</span><div><h2 id="data-title">Integrasi Google Sheets &amp; Google Drive</h2><p>Pangkalan data tempahan dan simpanan resit.</p></div></div>
+        <div class="config-body config-grid">
+          <div><h3>Google Sheets</h3><p>Tempahan · Item Tempahan</p><a id="settingsSheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Google Sheets</a></div>
+          <div><h3>Google Drive</h3><p id="receiptFolderLabel">Resit Tempahan Baju Divine Mercy</p><a id="settingsDriveLink" target="_blank" rel="noopener noreferrer" hidden>Buka folder resit</a></div>
+        </div>
+      </section>
     </section>
   </main>
   <footer><div class="wrap">Paroki Divine Mercy Kota Belud</div></footer>
@@ -338,6 +397,10 @@
         statuses = data.statuses;
         get('sheetLink').href = data.sheetUrl;
         get('sheetLink').hidden = !data.sheetUrl;
+        get('settingsSheetLink').href = data.sheetUrl;
+        get('settingsSheetLink').hidden = !data.sheetUrl;
+        get('settingsDriveLink').href = data.receiptFolderUrl;
+        get('settingsDriveLink').hidden = !data.receiptFolderUrl;
         get('syncDot').dataset.ready = 'true';
         get('syncLabel').textContent = 'Data Google Sheets dikemas kini';
         renderDashboard();
@@ -481,12 +544,17 @@
     function showAvailability(open) {
       savedAvailability = open;
       get('ordersOpen').checked = open;
+      const status = get('availabilityBadge');
+      status.textContent = open ? 'Aktif / Buka' : 'Ditutup';
+      status.className = open ? 'badge done' : 'badge wait';
+      status.hidden = false;
       availabilityMessage(open ? 'Tempahan dibuka.' : 'Tempahan ditutup.');
       availabilityBusy(false);
     }
 
     function loadAvailability() {
       savedAvailability = null;
+      get('availabilityBadge').hidden = true;
       availabilityBusy(true);
       availabilityMessage('Memuatkan tetapan…');
       google.script.run.withSuccessHandler(showAvailability).withFailureHandler(error => {
@@ -505,22 +573,69 @@
       }).setOrderAvailability(savedAvailability, open);
     }
 
+    function renderSupplierMatrix(rows) {
+      const blocks = [
+        ['Saiz Dewasa', ['S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL']],
+        ['Saiz Kanak-kanak', ['24','26','28','30','32']]
+      ];
+      get('supplierMatrix').replaceChildren(...blocks.map(([title, sizes]) => {
+        const variants = new Map();
+        for (const item of rows) {
+          if (!sizes.includes(item.size)) continue;
+          if (!variants.has(item.type)) variants.set(item.type, new Map());
+          variants.get(item.type).set(item.size, item.quantity);
+        }
+        const region = document.createElement('div');
+        region.className = 'summary-scroll';
+        region.tabIndex = 0;
+        region.setAttribute('role', 'region');
+        region.setAttribute('aria-label', title);
+        const table = document.createElement('table');
+        const caption = table.createCaption();
+        caption.textContent = title;
+        caption.className = 'card-head';
+        table.className = 'matrix';
+        const header = table.createTHead().insertRow();
+        for (const label of ['Jenis Baju', ...sizes, 'Jumlah']) {
+          const cell = document.createElement('th');
+          cell.scope = 'col';
+          cell.textContent = label;
+          header.append(cell);
+        }
+        const body = table.createTBody();
+        if (!variants.size) body.append(emptyRow('Tiada kuantiti untuk kumpulan saiz ini.', sizes.length + 2));
+        for (const [type, quantities] of variants) {
+          const row = body.insertRow();
+          const sum = [...quantities.values()].reduce((total, value) => total + value, 0);
+          for (const value of [type, ...sizes.map(size => quantities.get(size) || '—'), sum]) {
+            row.insertCell().textContent = value;
+          }
+        }
+        region.append(table);
+        return region;
+      }));
+    }
+
+    function showSupplierTotals(rows, pieces) {
+      const subtotal = match => rows.filter(match).reduce((sum, item) => sum + item.quantity, 0);
+      get('supplierPieces').textContent = pieces;
+      get('supplierAdult').textContent = subtotal(item => item.type.startsWith('Dewasa'));
+      get('supplierKids').textContent = subtotal(item => item.type.startsWith('Kanak-kanak'));
+      get('supplierShort').textContent = subtotal(item => item.type.endsWith('Lengan Pendek'));
+      get('supplierLong').textContent = subtotal(item => item.type.endsWith('Lengan Panjang'));
+    }
     function loadSupplier() {
       const summary = get('supplier-total');
       get('supplierReload').disabled = true;
       get('supplierCsv').disabled = true;
-      get('supplierRows').replaceChildren();
+      get('supplierMatrix').replaceChildren();
+      for (const id of ['supplierPieces','supplierAdult','supplierKids','supplierShort','supplierLong']) get(id).textContent = '—';
       summary.textContent = 'Memuatkan ringkasan…';
       summary.className = '';
       google.script.run.withSuccessHandler(data => {
         supplierRows = data.rows;
-        get('supplierRows').replaceChildren(...data.rows.map(item => {
-          const row = document.createElement('tr');
-          for (const value of [item.type, item.size, item.quantity]) {
-            row.insertCell().textContent = value;
-          }
-          return row;
-        }));
+        renderSupplierMatrix(data.rows);
+        showSupplierTotals(data.rows, data.pieces);
         summary.textContent = data.rows.length
           ? `${data.pieces} helai daripada ${data.orders} tempahan disahkan`
           : 'Tiada item tempahan disahkan untuk kilang.';
