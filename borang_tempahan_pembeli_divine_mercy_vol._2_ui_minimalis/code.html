@@ -64,7 +64,7 @@
     }
     .touch-manipulation { touch-action: manipulation; }
   </style>
-<script bis_use="true" type="text/javascript" charset="utf-8" nonce="" data-dynamic-id="725264e3-5ce8-4fc4-9753-0f852e81ffa0" src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/executors/200.js"></script></head>
+</head>
 <body class="bg-[#FAF7F2] text-neutral-800 font-sans antialiased min-h-screen flex flex-col selection:bg-maroon-700 selection:text-white" bis_status="ok" bis_frame_id="5237">
 <!-- ========================================================================= -->
 <!-- 1. HEADER NAVIGASI (FIX HEADER BUTTONS & MINIMALIST SACRED ORDER)         -->
@@ -544,7 +544,7 @@
 <!-- =============================================================== -->
 <!-- 6. BAHAGIAN 4: PEMBAYARAN & RESIT                               -->
 <!-- =============================================================== -->
-<div class="bg-white rounded-2xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs space-y-4">
+<div id="paymentSection" class="bg-white rounded-2xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs space-y-4">
 <div class="border-b border-neutral-100 pb-3 flex items-center gap-2.5">
 <span class="w-7 h-7 rounded-full bg-maroon-700 text-white text-xs font-bold flex items-center justify-center">4</span>
 <div>
@@ -672,7 +672,7 @@
 </div>
 </div>
 <!-- Mesej Ralat Feedback -->
-<div class="hidden p-3 rounded-xl text-xs font-semibold" id="submitFeedback"></div>
+<div class="hidden p-3 rounded-xl text-xs font-semibold" id="submitFeedback" role="status"></div>
 <!-- Butang CTA Utama: Hantar Tempahan Rasmi -->
 <div class="pt-2">
 <button class="w-full h-12 px-6 rounded-xl font-bold text-sm text-white bg-maroon-700 hover:bg-maroon-800 active:bg-maroon-900 shadow-sm hover:shadow transition flex items-center justify-center gap-2 border border-maroon-800 touch-manipulation" id="btnSubmitOrder" type="submit">
@@ -899,7 +899,7 @@
 <div class="bg-maroon-700 text-white rounded-xl p-3.5 flex items-center justify-between">
 <div>
 <span class="text-xs text-neutral-200 block">Jumlah Helai: <b class="text-white" id="slipTotalPieces">0 Helai</b></span>
-<span class="text-[11px] text-gold-light font-medium">Status: Pending (Semakan Admin)</span>
+<span class="text-[11px] text-gold-light font-medium" id="slipStatus">Status: Pending (Semakan Admin)</span>
 </div>
 <div class="text-right">
 <span class="text-xs text-neutral-200 block">Jumlah Perlu Dibayar</span>
@@ -1015,10 +1015,7 @@
       selectedSize: 'M',
       pickerQty: 1,
       paymentMethod: 'TRANSFER',
-      cart: [
-        { category: 'ADULT', collarType: 'ROUND', sleeveType: 'SHORT', size: 'S', quantity: 10, unitPrice: 3000, subtotal: 30000 },
-        { category: 'ADULT', collarType: 'ROUND', sleeveType: 'SHORT', size: 'M', quantity: 2, unitPrice: 3000, subtotal: 6000 }
-      ],
+      cart: [],
       adminOrders: [
         {
           orderId: 'DM2-2503-1082',
@@ -1051,6 +1048,11 @@
 
     // Inisialisasi
     window.addEventListener('DOMContentLoaded', () => {
+      if (window.google?.script?.run) {
+        document.getElementById('navBtnAdmin').classList.add('hidden');
+        document.getElementById('paymentSection').classList.add('hidden');
+        document.getElementById('slipStatus').innerText = 'Status: Baharu';
+      }
       generateRequestToken();
       renderSizeButtons();
       renderCartUI();
@@ -1059,7 +1061,7 @@
     });
 
     function generateRequestToken() {
-      const token = 'REQ-' + Date.now() + '-' + Math.random().toString(36).substring(2, 8);
+      const token = window.crypto.randomUUID?.() || '';
       const el = document.getElementById('requestTokenInput');
       if (el) el.value = token;
     }
@@ -1365,11 +1367,13 @@
         churchSelect.removeAttribute('required');
         churchSelect.value = '';
         customSec.classList.remove('hidden');
-        document.getElementById('customParishName').setAttribute('required', 'required');
+        document.getElementById('customParishName').required = true;
+        document.getElementById('customChurchName').required = true;
         handleOutsideParishInputs();
       } else if (PARISH_ZONES_DATA[zone]) {
         customSec.classList.add('hidden');
-        document.getElementById('customParishName').removeAttribute('required');
+        document.getElementById('customParishName').required = false;
+        document.getElementById('customChurchName').required = false;
         churchSec.classList.remove('hidden');
         churchSelect.setAttribute('required', 'required');
 
@@ -1445,54 +1449,66 @@
     // =========================================================================
     // PENGHANTARAN BORANG TEMPAHAN
     // =========================================================================
-    function handleOrderSubmit(e) {
-      e.preventDefault();
-      const fb = document.getElementById('submitFeedback');
-      fb.classList.add('hidden');
+    async function handleOrderSubmit(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const feedback = document.getElementById('submitFeedback');
+      const button = document.getElementById('btnSubmitOrder');
+      const buttonText = document.getElementById('btnSubmitText');
+      if (button.disabled) return;
+      feedback.classList.add('hidden');
 
-      if (appState.cart.length === 0) {
-        fb.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
-        fb.innerText = 'Sila pilih sekurang-kurangnya 1 helai t-shirt sebelum menghantar.';
-        fb.classList.remove('hidden');
+      const showError = message => {
+        feedback.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+        feedback.innerText = message;
+      };
+
+      if (!appState.cart.length) {
+        showError('Sila pilih sekurang-kurangnya satu helai baju.');
         return;
       }
 
-      const totalPieces = appState.cart.reduce((sum, i) => sum + i.quantity, 0);
-      const totalAmountCents = appState.cart.reduce((sum, i) => sum + i.subtotal, 0);
+      const runner = window.google?.script?.run;
+      if (!runner) {
+        showError('Buka pautan Apps Script untuk menyimpan tempahan.');
+        return;
+      }
 
-      const orderData = {
-        orderId: 'DM2-' + Math.floor(1000 + Math.random() * 9000),
-        timestamp: new Date().toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_Lumpur' }),
-        fullName: document.getElementById('fullNameInput').value,
-        phone: document.getElementById('phoneInput').value,
-        parishZone: document.getElementById('parishZoneInput').value || 'Zon Paroki Kota Belud',
-        totalPieces: totalPieces,
-        totalAmountCents: totalAmountCents,
-        items: [...appState.cart]
+      const value = id => document.getElementById(id).value;
+      const zone = value('selectZone');
+      const isOutside = zone === 'LUAR PAROKI KOTA BELUD';
+      const payload = {
+        requestToken: value('requestTokenInput'),
+        fullName: value('fullNameInput'),
+        phone: value('phoneInput'),
+        zone,
+        parish: isOutside ? value('customParishName') : '',
+        church: value(isOutside ? 'customChurchName' : 'selectChurch'),
+        items: appState.cart.map(({ category, collarType, sleeveType, size, quantity }) =>
+          ({ category, collarType, sleeveType, size, quantity }))
       };
 
-      // Tambah rekod ke senarai admin untuk demonstrasi pantas
-      appState.adminOrders.unshift({
-        orderId: orderData.orderId,
-        timestamp: orderData.timestamp,
-        fullName: orderData.fullName,
-        phone: orderData.phone,
-        parishZone: orderData.parishZone,
-        totalPieces: totalPieces,
-        totalAmount: totalAmountCents / 100,
-        paymentMethod: appState.paymentMethod,
-        paymentRef: document.getElementById('paymentRefInput').value || 'TUNAI/QR',
-        status: 'Pending'
-      });
-      renderAdminTable();
-
-      // Buka modal resit
-      showReceiptModal(orderData);
-
-      // Kosongkan cart
-      appState.cart = [];
-      renderCartUI();
-      generateRequestToken();
+      button.disabled = true;
+      form.inert = true;
+      buttonText.innerText = 'Menyimpan tempahan…';
+      try {
+        const receipt = await new Promise((resolve, reject) => {
+          runner.withSuccessHandler(resolve).withFailureHandler(reject).saveOrder(payload);
+        });
+        appState.cart = [];
+        renderCartUI();
+        generateRequestToken();
+        showReceiptModal(receipt);
+      } catch (error) {
+        const message = String(error?.message || '').replace(/^Error: /, '');
+        showError(/^Sila |^Varian |^Sesi borang/.test(message)
+          ? message
+          : 'Tempahan belum dapat disahkan. Sila cuba hantar semula.');
+      } finally {
+        form.inert = false;
+        button.disabled = false;
+        buttonText.innerText = 'Hantar Tempahan Rasmi';
+      }
     }
 
     function showReceiptModal(data) {
