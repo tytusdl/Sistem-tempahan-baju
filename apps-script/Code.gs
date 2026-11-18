@@ -424,7 +424,11 @@ const CAMPAIGN_DEFAULTS = {
   pickup: 'Foyer Gereja St. Edmund Kota Belud',
   start: '',
   end: '',
-  closedMessage: 'Tempahan sedang ditutup.'
+  closedMessage: 'Tempahan sedang ditutup.',
+  contacts: [
+    { name: 'Pn. Agnes Gomez', role: 'Urusetia Tempahan', phone: '+60128892110' },
+    { name: 'En. Dominic Tan', role: 'Penyelaras Edaran & Belia', phone: '+60193425519' }
+  ]
 };
 
 function campaignSettings_() {
@@ -451,7 +455,7 @@ function campaignAvailability_(settings) {
 
 function getPublicCampaign() {
   const settings = campaignSettings_();
-  return { title: settings.title, pickup: settings.pickup, ...campaignAvailability_(settings) };
+  return { title: settings.title, pickup: settings.pickup, contacts: settings.contacts, ...campaignAvailability_(settings) };
 }
 
 function getAdminCampaign() {
@@ -465,6 +469,24 @@ function validCampaignDate_(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(value + 'T00:00:00Z');
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function validateCampaignContacts_(contacts) {
+  if (!Array.isArray(contacts) || contacts.length > 8) {
+    throw new Error('Simpan maksimum 8 orang PIC.');
+  }
+  return contacts.map(contact => {
+    const name = requiredText_(contact?.name, 'nama PIC', 90);
+    const role = requiredText_(contact?.role, 'peranan PIC', 90);
+    const value = requiredText_(contact?.phone, 'nombor WhatsApp PIC', 25);
+    let digits = value.replace(/[\s()-]/g, '');
+    if (digits.startsWith('0')) digits = '+60' + digits.slice(1);
+    if (/^60\d+$/.test(digits)) digits = '+' + digits;
+    if (!/^\+[1-9]\d{7,14}$/.test(digits)) {
+      throw new Error('Semak nombor WhatsApp PIC. Gunakan nombor Malaysia atau kod negara seperti +60.');
+    }
+    return { name, role, phone: digits };
+  });
 }
 
 function saveAdminCampaign(input) {
@@ -489,6 +511,7 @@ function saveAdminCampaign(input) {
     if (campaignSettings_().revision !== input.revision) {
       throw new Error('Tetapan sudah berubah. Tekan Pulihkan Asal dan cuba lagi.');
     }
+    next.contacts = input.contacts === undefined ? campaignSettings_().contacts : validateCampaignContacts_(input.contacts);
     PropertiesService.getScriptProperties().setProperty('CAMPAIGN_SETTINGS', JSON.stringify(next));
     return { ...next, ...campaignAvailability_(next) };
   } finally {

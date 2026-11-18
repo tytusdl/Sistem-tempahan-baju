@@ -64,6 +64,8 @@ Skrin Tetapan turut memaparkan harga dan varian yang sedang digunakan, mockup da
 
 **Panel Admin → Sejarah & Undo** memaparkan 100 perubahan status terkini. Perubahan pertama selepas pelancaran ciri ini mencipta tab **Audit Trail**. Setiap rekod menyimpan masa, ID tempahan, status asal dan baharu serta akaun admin. **Buat asal** memulihkan perubahan terakhir bagi tempahan itu jika status semasa masih sepadan. Pemulihan turut direkodkan. Suntingan terus dalam Google Sheets berada di luar sejarah panel.
 
+Bahagian kempen turut membenarkan admin menambah, menyunting atau membuang sehingga lapan PIC. Nombor WhatsApp dinormalisasi kepada format antarabangsa. PIC pertama digunakan untuk pautan Bantuan dalam header borang.
+
 ## Simpan perubahan
 
 Ambil perubahan terbaru dengan `git pull` sebelum mula mengedit. Selepas menyemak perubahan, buat commit dan push ke GitHub supaya versi terkini tersedia dalam repositori. Simpan rekod pembeli dan sebarang kelayakan akses di luar repositori.

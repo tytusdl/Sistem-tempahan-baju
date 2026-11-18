@@ -151,6 +151,13 @@
     .campaign-fields input,.campaign-fields textarea { width:100%; border:1px solid #d9cbba; background:#fffdf9; border-radius:5px; padding:8px 10px; font:inherit; color:var(--ink) }
     .campaign-fields textarea { resize:vertical }
     .campaign-message { grid-column:1/-1 }
+    .campaign-pics { margin-top:15px; padding:14px; border-radius:8px; background:var(--sand) }
+    .campaign-pics header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px }
+    #settings .campaign-fields label { display:grid; align-items:initial; margin:0; gap:4px }
+    .campaign-pics h3 { color:var(--deep); margin:0 }
+    .campaign-pic { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; align-items:end; gap:8px; background:#fff; border-radius:7px; padding:10px; margin:8px 0 }
+    @media(max-width:780px) { .campaign-pic { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+    @media(max-width:480px) { .campaign-pic { grid-template-columns:1fr } }
   </style>
 </head>
 <body>
@@ -265,6 +272,19 @@
             <label class="campaign-message">Mesej Penutupan <textarea id="campaignMessage" rows="3" maxlength="450" required></textarea></label>
           </div>
           <p class="settings-note">Tarikh ikut waktu Malaysia. Tempahan diterima sehingga akhir tarikh tutup. Kosongkan tarikh untuk kawalan manual.</p>
+          <section class="campaign-pics campaign-fields" aria-labelledby="pic-title">
+            <header><h3 id="pic-title">Senarai PIC &amp; Talian WhatsApp</h3><button type="button" class="quiet" id="addCampaignPic" disabled>+ Tambah PIC</button></header>
+            <p class="settings-note">PIC pertama digunakan untuk pautan Bantuan di header borang.</p>
+            <div id="campaignPics"></div>
+            <template id="campaignPicTemplate">
+              <div class="campaign-pic">
+                <label>Nama PIC <input type="text" data-field="name" maxlength="90" required></label>
+                <label>Peranan <input type="text" data-field="role" maxlength="90" required></label>
+                <label>Nombor WhatsApp <input type="tel" data-field="phone" maxlength="25" placeholder="+60..." required></label>
+                <button type="button" class="quiet" data-remove>Buang PIC</button>
+              </div>
+            </template>
+          </section>
           <p id="availabilityMessage" role="status"></p>
         </div>
       </section>
@@ -685,9 +705,23 @@
       end: 'campaignEnd', closedMessage: 'campaignMessage'
     };
 
+    function addCampaignPic(contact = {}) {
+      const row = get('campaignPicTemplate').content.firstElementChild.cloneNode(true);
+      for (const input of row.querySelectorAll('input')) input.value = contact[input.dataset.field] || '';
+      row.querySelector('[data-remove]').addEventListener('click', () => {
+        row.remove();
+        availabilityBusy(false);
+      });
+      get('campaignPics').append(row);
+      return row;
+    }
+
     function readCampaign() {
       return {
         open: get('ordersOpen').checked,
+        contacts: [...get('campaignPics').children].map(row => Object.fromEntries(
+          [...row.querySelectorAll('input')].map(input => [input.dataset.field, input.value.trim()])
+        )),
         ...Object.fromEntries(Object.entries(campaignFields).map(([key, id]) => [key, get(id).value.trim()]))
       };
     }
@@ -696,15 +730,19 @@
       const disabled = busy || savedAvailability === null;
       get('ordersOpen').disabled = disabled;
       for (const id of Object.values(campaignFields)) get(id).disabled = disabled;
+      for (const control of get('campaignPics').querySelectorAll('input,button')) control.disabled = disabled;
+      get('addCampaignPic').disabled = disabled || get('campaignPics').children.length >= 8;
       const draft = readCampaign();
-      get('saveAvailability').disabled = disabled ||
-        !Object.keys(draft).some(key => draft[key] !== savedAvailability[key]);
+      get('saveAvailability').disabled = disabled || !Object.keys(draft).some(key =>
+        JSON.stringify(draft[key]) !== JSON.stringify(savedAvailability[key]));
       get('reloadAvailability').disabled = busy;
     }
 
     function showAvailability(settings) {
       savedAvailability = settings;
       get('ordersOpen').checked = settings.open;
+      get('campaignPics').replaceChildren();
+      for (const contact of settings.contacts) addCampaignPic(contact);
       for (const [key, id] of Object.entries(campaignFields)) get(id).value = settings[key];
       const status = get('availabilityBadge');
       status.textContent = settings.acceptOrders ? 'Aktif / Buka' : 'Ditutup';
@@ -727,7 +765,8 @@
 
     function saveAvailability() {
       const draft = readCampaign();
-      for (const id of Object.values(campaignFields)) if (!get(id).reportValidity()) return;
+      const inputs = [...Object.values(campaignFields).map(get), ...get('campaignPics').querySelectorAll('input')];
+      for (const input of inputs) if (!input.reportValidity()) return;
       if (draft.start && draft.end && draft.start > draft.end) {
         availabilityMessage('Tarikh tutup mesti pada atau selepas tarikh mula.', true);
         return;
@@ -922,6 +961,12 @@
     get('showSupplier').addEventListener('click', () => showWorkspace('supplier'));
     get('showSettings').addEventListener('click', () => showWorkspace('settings'));
     get('ordersOpen').addEventListener('change', () => availabilityBusy(false));
+    get('campaignPics').addEventListener('input', () => availabilityBusy(false));
+    get('addCampaignPic').addEventListener('click', () => {
+      const row = addCampaignPic();
+      availabilityBusy(false);
+      row.querySelector('input').focus();
+    });
     for (const id of Object.values(campaignFields)) get(id).addEventListener('input', () => availabilityBusy(false));
     get('saveAvailability').addEventListener('click', saveAvailability);
     get('reloadAvailability').addEventListener('click', loadAvailability);

@@ -111,7 +111,7 @@
 <span class="hidden lg:inline text-[11px]">Tetapan</span>
 </button>
 <!-- Butang Bantuan WhatsApp PIC Pantas -->
-<a class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800" href="https://wa.me/60128892110?text=Salam%20Urusetia%2C%20saya%20ada%20pertanyaan%20mengenai%20tempahan%20T-shirt%20Divine%20Mercy%20Vol.%202" rel="noopener" target="_blank" title="Bantuan WhatsApp Urusetia">
+<a id="campaignHelp" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800" href="https://wa.me/60128892110?text=Salam%20Urusetia%2C%20saya%20ada%20pertanyaan%20mengenai%20tempahan%20T-shirt%20Divine%20Mercy%20Vol.%202" rel="noopener" target="_blank" title="Bantuan WhatsApp Urusetia">
 <span class="material-symbols-outlined text-[17px] leading-none text-emerald-700">support_agent</span>
 <span class="hidden sm:inline">Bantuan</span>
 </a>
@@ -657,12 +657,12 @@
 <span class="text-[10px] font-bold text-maroon-800 bg-gold-soft border border-gold/40 px-2 py-0.5 rounded-full">Urusetia Rasmi</span>
 </div>
 <!-- Kad Penyelaras PIC WhatsApp Direct -->
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div id="campaignContactList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 <div class="bg-[#FAF7F2] rounded-xl p-3.5 border border-neutral-200 flex items-center justify-between gap-3">
 <div class="space-y-0.5">
-<span class="text-[10px] uppercase font-bold tracking-wider text-neutral-400 block">Urusetia Tempahan</span>
-<strong class="text-xs sm:text-sm font-bold text-maroon-950 block">Pn. Agnes Gomez</strong>
-<span class="text-[11px] text-neutral-600 font-mono block">012-889 2110</span>
+<span data-pic-role class="text-[10px] uppercase font-bold tracking-wider text-neutral-400 block">Urusetia Tempahan</span>
+<strong data-pic-name class="text-xs sm:text-sm font-bold text-maroon-950 block">Pn. Agnes Gomez</strong>
+<span data-pic-phone class="text-[11px] text-neutral-600 font-mono block">012-889 2110</span>
 </div>
 <a class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-xs transition" href="https://wa.me/60128892110?text=Salam%20Pn.%20Agnes%2C%20saya%20ada%20pertanyaan%20mengenai%20tempahan%20T-shirt%20Divine%20Mercy%20Vol.%202" rel="noopener" target="_blank">
 <span class="material-symbols-outlined text-[16px]">chat</span>
@@ -1469,11 +1469,33 @@
     // =========================================================================
     // PENGHANTARAN BORANG TEMPAHAN
     // =========================================================================
+    let campaignContactCard;
+
+    function renderCampaignContacts(contacts, title) {
+      const list = document.getElementById('campaignContactList');
+      const help = document.getElementById('campaignHelp');
+      campaignContactCard ||= list.firstElementChild?.cloneNode(true);
+      const url = person => 'https://wa.me/' + person.phone.slice(1) + '?text=' +
+        encodeURIComponent('Salam ' + person.name + ', saya ingin bertanya tentang ' + title + '.');
+      if (campaignContactCard) list.replaceChildren(...contacts.map(person => {
+        const card = campaignContactCard.cloneNode(true);
+        card.querySelector('[data-pic-role]').textContent = person.role;
+        card.querySelector('[data-pic-name]').textContent = person.name;
+        card.querySelector('[data-pic-phone]').textContent = person.phone;
+        card.querySelector('a').href = url(person);
+        return card;
+      }));
+      help.classList.toggle('hidden', !contacts.length);
+      if (contacts.length) help.href = url(contacts[0]);
+      else help.removeAttribute('href');
+    }
+
     function loadPublicCampaign() {
       window.google.script.run.withSuccessHandler(campaign => {
         document.getElementById('campaignHeading').textContent = campaign.title;
         document.getElementById('pickupLocation').value = campaign.pickup;
         document.title = campaign.title;
+        renderCampaignContacts(campaign.contacts, campaign.title);
         if (!campaign.acceptOrders) showOrdersClosed(campaign.notice);
       }).getPublicCampaign();
     }
