@@ -1,0 +1,1681 @@
+<!DOCTYPE html><html lang="ms"><svg class="inline-defs-container" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></svg><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title>Sistem Tempahan Rasmi T-shirt Divine Mercy Volume 2</title>
+<!-- Tailwind CSS via Play CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            maroon: {
+              50: '#FDF2F4',
+              100: '#FBE6E9',
+              200: '#F7C0C7',
+              300: '#F08D9C',
+              600: '#8A192B',
+              700: '#6B1A24', // Sacred Order Primary Maroon
+              800: '#4D0211',
+              900: '#38010C',
+              950: '#230006',
+            },
+            ivory: {
+              DEFAULT: '#FDF9F3',
+              50: '#FFFFFF',
+              100: '#FAF6EE',
+              200: '#F1EDE5',
+              300: '#E4DFD5',
+            },
+            gold: {
+              DEFAULT: '#C59B27',
+              light: '#E2BF65',
+              dark: '#9A7514',
+              soft: '#F4ECD8'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', '-apple-system', 'sans-serif'],
+            serif: ['Newsreader', 'Cinzel', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+<!-- Google Fonts: Newsreader, Plus Jakarta Sans, Cinzel & Material Symbols -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+    @media (prefers-reduced-motion: reduce) {
+      *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printReceiptModal, #printReceiptModal * { visibility: visible; }
+      #printReceiptModal { position: absolute; left: 0; top: 0; width: 100%; background: white; }
+      .no-print { display: none !important; }
+    }
+    .touch-manipulation { touch-action: manipulation; }
+  </style>
+<script bis_use="true" type="text/javascript" charset="utf-8" nonce="" data-dynamic-id="725264e3-5ce8-4fc4-9753-0f852e81ffa0" src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/executors/200.js"></script></head>
+<body class="bg-[#FAF7F2] text-neutral-800 font-sans antialiased min-h-screen flex flex-col selection:bg-maroon-700 selection:text-white" bis_status="ok" bis_frame_id="5237">
+<!-- ========================================================================= -->
+<!-- 1. HEADER NAVIGASI (FIX HEADER BUTTONS & MINIMALIST SACRED ORDER)         -->
+<!-- ========================================================================= -->
+<header class="bg-white border-b border-neutral-200/80 sticky top-0 z-40 shadow-xs">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+<!-- Kiri: Logo & Jenama Rasmi -->
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-xl bg-maroon-700 text-gold-light flex items-center justify-center shadow-xs flex-shrink-0 border border-maroon-800">
+<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+<path d="M11 2h2v6h6v2h-6v12h-2V10H5V8h6V2z"></path>
+</svg>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-serif font-bold text-base sm:text-lg tracking-tight text-maroon-900 leading-none">DIVINE MERCY</span>
+<span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-gold-soft text-maroon-900 border border-gold/30">Vol. 2</span>
+</div>
+<p class="text-[11px] text-neutral-500 truncate mt-0.5 font-medium">Sistem Tempahan Rasmi Paroki Kota Belud</p>
+</div>
+</div>
+<!-- Kanan: Bar Navigasi Berfungsi & Tersusun Rapi -->
+<nav class="flex items-center gap-1.5 sm:gap-2">
+<!-- Tab Tempahan (Aktif) -->
+<button class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-maroon-700 text-white shadow-xs" id="navBtnPublic" onclick="switchView('public')" type="button">
+<span class="material-symbols-outlined text-[16px] leading-none">shopping_bag</span>
+<span class="hidden md:inline">Borang</span> <span>Tempahan</span>
+</button>
+<!-- Butang Panel Admin -->
+<button class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-700" id="navBtnAdmin" onclick="switchView('admin')" type="button">
+<span class="material-symbols-outlined text-[16px] leading-none">lock</span>
+<span class="hidden md:inline">Panel</span> <span>Admin</span>
+</button>
+<!-- Butang Tetapan Sistem (Pautan Pantas Konfigurasi) -->
+<button class="admin-only hidden px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition items-center gap-1 bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-600 hover:text-maroon-900" id="navBtnSupplier" onclick="alert('Pesanan Pembekal: Dijana mengikut saiz dan kilang cetakan.')" title="Pesanan Pembekal (Admin Sahaja)" type="button">
+<span class="material-symbols-outlined text-[17px] leading-none text-neutral-500">inventory_2</span>
+<span class="hidden lg:inline text-[11px]">Pesanan Pembekal</span>
+</button><button class="admin-only hidden px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition items-center gap-1 bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-600 hover:text-maroon-900" id="navBtnSettings" onclick="quickSettingsNotice()" title="Tetapan Sistem (Admin Sahaja)" type="button">
+<span class="material-symbols-outlined text-[17px] leading-none text-neutral-500">settings</span>
+<span class="hidden lg:inline text-[11px]">Tetapan</span>
+</button>
+<!-- Butang Bantuan WhatsApp PIC Pantas -->
+<a class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800" href="https://wa.me/60128892110?text=Salam%20Urusetia%2C%20saya%20ada%20pertanyaan%20mengenai%20tempahan%20T-shirt%20Divine%20Mercy%20Vol.%202" rel="noopener" target="_blank" title="Bantuan WhatsApp Urusetia">
+<span class="material-symbols-outlined text-[17px] leading-none text-emerald-700">support_agent</span>
+<span class="hidden sm:inline">Bantuan</span>
+</a>
+</nav>
+</div>
+</header>
+<!-- ========================================================================= -->
+<!-- KANDUNGAN UTAMA (BORANG PEMBELI & PANEL ADMIN)                             -->
+<!-- ========================================================================= -->
+<main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
+<!-- ======================================================================= -->
+<!-- VIEW: BORANG TEMPAHAN AWAM (PEMBELI)                                    -->
+<!-- ======================================================================= -->
+<div class="space-y-6" id="viewPublic">
+<!-- 2. HERO & PENGUMUMAN KEMPEN MINIMALIS (Sacred Order Ivory Tone) -->
+<section class="bg-white rounded-2xl border border-neutral-200/90 p-5 sm:p-7 shadow-xs relative overflow-hidden">
+<div class="max-w-3xl space-y-3">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-soft border border-gold/30 text-maroon-900 text-xs font-semibold">
+<span class="w-2 h-2 rounded-full bg-maroon-700"></span>
+            Edisi Rasmi Paroki Kota Belud · Siri Vol. 2
+          </div>
+<h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-maroon-900 leading-tight">
+            TEMPAHAN BAJU DIVINE MERCY VOL. 2
+          </h2>
+<p class="text-sm text-neutral-600 leading-relaxed font-normal">
+            Shalom! Borang Tempahan Baju Divine Mercy Vol. 2. Sila isi semua maklumat dan pastikan maklumat anda adalah tepat bagi melancarkan proses percetakan dan pengagihan rasmi.
+          </p>
+<!-- Panduan Ringkas (Bullet Points Kemas) -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs text-neutral-600">
+<div class="flex items-start gap-2 bg-[#FAF7F2] p-3 rounded-xl border border-neutral-200/70">
+<span class="material-symbols-outlined text-maroon-700 text-lg flex-shrink-0">sell</span>
+<div>
+<strong class="text-maroon-900 block font-semibold">Harga Rasmi:</strong>
+<span>Standard RM30.00 / Lengan Panjang RM35.00 (+RM5 saiz 5XL-8XL).</span>
+</div>
+</div>
+<div class="flex items-start gap-2 bg-[#FAF7F2] p-3 rounded-xl border border-neutral-200/70">
+<span class="material-symbols-outlined text-maroon-700 text-lg flex-shrink-0">groups</span>
+<div>
+<strong class="text-maroon-900 block font-semibold">Tempahan Kelompok:</strong>
+<span>Sangat digalakkan tempah secara berkumpulan atau mengikut chapel.</span>
+</div>
+</div>
+<div class="flex items-start gap-2 bg-[#FAF7F2] p-3 rounded-xl border border-neutral-200/70">
+<span class="material-symbols-outlined text-maroon-700 text-lg flex-shrink-0">receipt_long</span>
+<div>
+<strong class="text-maroon-900 block font-semibold">Pengesahan Segera:</strong>
+<span>Pindahan DuitNow/Bank atau bayar Tunai (Cash) kepada PIC bertugas.</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Notis Konfigurasi Jika Ada -->
+<div class="hidden rounded-xl border p-4 bg-amber-50 border-amber-300 text-amber-900 text-xs" id="noticeConfigBanner">
+<h4 class="font-bold text-sm" id="noticeBannerTitle">Mod Kemas Kini</h4>
+<p id="noticeBannerDesc">Maklumat harga sedang dikemas kini.</p>
+</div>
+<!-- Grid 2-Kolum: Kiri (Pratonton Baju & Saiz), Kanan (Borang 1, 2, 3, 4, 5) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+<!-- KOLUM KIRI: Pratonton Baju & Anggaran Visual (lg:col-span-5) -->
+<div class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
+<div class="bg-white rounded-2xl border border-neutral-200/90 p-4 sm:p-5 shadow-xs space-y-3">
+<!-- Kawalan Sudut Pandangan (Depan / Belakang) -->
+<div class="flex items-center justify-between border-b border-neutral-100 pb-3"><div>
+  <span class="text-[10px] uppercase font-bold tracking-wider text-neutral-400">Pratonton Reka Bentuk Baju</span>
+  <div class="font-bold text-maroon-900 text-xs sm:text-sm mt-0.5" id="labelActiveVariant">Pandangan Hadapan · Cetakan Dada &amp; Slogan Rasmi</div>
+</div>
+<div class="inline-flex flex-wrap gap-1 p-1 bg-[#f7f3ed] rounded-full border border-[#e7e1d7] text-xs font-medium shadow-2xs">
+  <button class="px-2.5 py-1 font-semibold rounded-full transition bg-maroon-700 text-white shadow-xs text-[11px]" id="btnViewFront" onclick="setShirtView('front')" type="button" title="Pandangan Hadapan">Depan</button>
+  <button class="px-2.5 py-1 font-semibold rounded-full transition text-neutral-600 hover:text-maroon-900 text-[11px]" id="btnViewBack" onclick="setShirtView('back')" type="button" title="Pandangan Belakang">Belakang</button>
+  <button class="px-2.5 py-1 font-semibold rounded-full transition text-neutral-600 hover:text-maroon-900 text-[11px]" id="btnViewLeftSleeve" onclick="setShirtView('left')" type="button" title="Pandangan Lengan Kiri (Lencana 6cm)">Lengan Kiri</button>
+  <button class="px-2.5 py-1 font-semibold rounded-full transition text-neutral-600 hover:text-maroon-900 text-[11px]" id="btnViewRightSleeve" onclick="setShirtView('right')" type="button" title="Pandangan Lengan Kanan (Jalur Gemilang 5cm)">Lengan Kanan</button>
+</div></div>
+<!-- Bingkai Interaktif SVG Baju -->
+<div class="relative w-full aspect-[4/4.1] bg-[#FAF7F2] rounded-xl border border-neutral-200 flex items-center justify-center p-4 overflow-hidden">
+<div class="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
+  <span class="bg-maroon-900/80 backdrop-blur-xs text-gold-light text-[10px] font-semibold px-2 py-0.5 rounded-full border border-gold/30" id="badgeIllustration">Ilustrasi Vektor</span>
+  <button type="button" onclick="openZoomModal()" class="bg-white/90 hover:bg-white text-maroon-900 text-[10px] font-bold px-2 py-0.5 rounded-full border border-neutral-300 shadow-xs flex items-center gap-1 transition">
+    <span class="material-symbols-outlined text-[13px]">zoom_in</span>
+    <span>🔍 Tekan untuk besarkan (Zoom)</span>
+  </button>
+</div>
+<img alt="Pratonton Rasmi T-shirt" class="hidden max-h-full max-w-full object-contain drop-shadow-sm transition-all duration-300" id="imgRealShirt" src="">
+<div class="w-full h-full flex items-center justify-center transition-transform duration-300 ease-out origin-center" id="svgShirtContainer">
+<!-- SVG Baju Maroon Elegan -->
+<svg class="w-full h-full drop-shadow-md select-none" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="maroonShade" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#8A192B"></stop>
+<stop offset="60%" stop-color="#6B1A24"></stop>
+<stop offset="100%" stop-color="#4D0211"></stop>
+</linearGradient>
+<linearGradient id="redRay" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#FF5C5C" stop-opacity="0.85"></stop>
+<stop offset="100%" stop-color="#8A192B" stop-opacity="0"></stop>
+</linearGradient>
+<linearGradient id="blueRay" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.9"></stop>
+<stop offset="100%" stop-color="#0284C7" stop-opacity="0"></stop>
+</linearGradient>
+</defs>
+<g id="shirtBody">
+<!-- Lengan Pendek Default -->
+<path d="M120 78 L55 135 L88 165 L140 130 Z" fill="url(#maroonShade)" stroke="#4D0211" stroke-width="2"></path>
+<path d="M280 78 L345 135 L312 165 L260 130 Z" fill="url(#maroonShade)" stroke="#4D0211" stroke-width="2"></path>
+<!-- Torso -->
+<path d="M120 78 L160 90 C180 98 220 98 240 90 L280 78 L262 135 L266 385 C266 390 262 395 256 395 L144 395 C138 395 134 390 134 385 L138 135 Z" fill="url(#maroonShade)" stroke="#4D0211" stroke-width="2"></path>
+<!-- Kolar Round Neck -->
+<path d="M160 90 C175 125 225 125 240 90 C220 102 180 102 160 90 Z" fill="#FAF6EE" stroke="#C59B27" stroke-width="1.5"></path>
+<line opacity="0.6" stroke="#C59B27" stroke-dasharray="3,3" stroke-width="1" x1="136" x2="264" y1="388" y2="388"></line>
+</g>
+<!-- Corak Hadapan Lambang Kerahiman Ilahi -->
+<g id="frontDesign" transform="translate(200, 205)">
+<path d="M-2 -55 H2 V-15 H15 V-11 H2 V55 H-2 V-11 H-15 V-15 H-2 Z" fill="#FAF6EE" opacity="0.95"></path>
+<polygon fill="url(#redRay)" points="0,-12 40,85 10,95 0,-10"></polygon>
+<polygon fill="url(#blueRay)" points="0,-12 -10,95 -40,85 0,-10"></polygon>
+<text fill="#FAF6EE" font-family="'Newsreader', serif" font-size="12" font-weight="bold" letter-spacing="2" text-anchor="middle" x="0" y="115">
+                      DIVINE MERCY
+                    </text>
+<text fill="#E2BF65" font-family="'Plus Jakarta Sans', sans-serif" font-size="8" font-weight="700" letter-spacing="3" text-anchor="middle" x="0" y="128">
+                      VOLUME 2
+                    </text>
+</g>
+</svg>
+</div>
+<!-- Lencana Ringkasan Atas Gambar -->
+<span class="absolute bottom-2.5 right-2.5 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] font-bold text-maroon-900 shadow-xs" id="previewTagOverlay">M · Round Neck · Pendek</span>
+</div>
+<!-- Dimensi Saiz Aktif & Butang Modal Carta -->
+<div class="pt-2 border-t border-neutral-100 text-xs">
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-bold text-neutral-700">Ukuran Anggaran Fabrik:</span>
+<span class="text-[11px] text-maroon-700 font-semibold" id="sizeStatusBadge">Anggaran Visual</span>
+</div>
+<div class="grid grid-cols-2 gap-2 bg-[#FAF7F2] p-2.5 rounded-xl border border-neutral-200/70 text-[11px]">
+<div>
+<span class="text-neutral-500 block">Lebar Dada (cm):</span>
+<strong class="text-neutral-800 font-semibold font-mono" id="valChest">50 cm (±1.5)</strong>
+</div>
+<div>
+<span class="text-neutral-500 block">Labuh Baju (cm):</span>
+<strong class="text-neutral-800 font-semibold font-mono" id="valLength">70 cm (±1.5)</strong>
+</div>
+</div>
+<button class="w-full mt-2.5 py-2 px-3 text-xs font-semibold text-maroon-800 hover:text-maroon-900 bg-maroon-50 hover:bg-maroon-100 rounded-xl border border-maroon-200/80 transition flex items-center justify-center gap-1.5 touch-manipulation" onclick="openSizeChartModal()" type="button"><span class="material-symbols-outlined text-[16px]">straighten</span>
+<span>Buka Carta Saiz Ukuran Lengkap (cm &amp; inci)</span></button>
+</div>
+</div>
+</div>
+<!-- KOLUM KANAN: Borang 5 Bahagian (lg:col-span-7) -->
+<div class="lg:col-span-7 space-y-6">
+<!-- ================================================================= -->
+<!-- 3. BAHAGIAN 1: PILIHAN VARIAN, POLO/ROUND NECK, LENGAN & SAIZ    -->
+<!-- ================================================================= -->
+<div class="bg-white rounded-2xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs space-y-5">
+<div class="border-b border-neutral-100 pb-3 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="w-7 h-7 rounded-full bg-maroon-700 text-white text-xs font-bold flex items-center justify-center">1</span>
+<div>
+<h3 class="font-serif font-bold text-maroon-900 text-base sm:text-lg leading-tight">Pilih Varian &amp; Saiz Baju</h3>
+<p class="text-[11px] text-neutral-500">Sesuaikan potongan, kolar, lengan dan saiz yang diingini.</p>
+</div>
+</div>
+<span class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">Langkah 1/5</span>
+</div>
+<!-- Togol Kategori: Dewasa vs Kanak-kanak -->
+<div>
+<label class="block text-xs font-bold text-neutral-700 uppercase tracking-wide mb-1.5">Kategori Pengguna</label>
+<div class="grid grid-cols-2 gap-2 p-1 bg-neutral-100/90 rounded-xl border border-neutral-200"><button class="py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 bg-maroon-700 text-white shadow-xs" id="btnCatAdult" onclick="setCategory('ADULT')" type="button">
+  <span class="material-symbols-outlined text-[16px]">person</span>
+  <span>Dewasa (S - 8XL)</span>
+</button>
+<button class="py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 text-neutral-600 hover:text-maroon-900" id="btnCatKids" onclick="setCategory('KIDS')" type="button">
+  <span class="material-symbols-outlined text-[16px]">child_care</span>
+  <span>Kanak-kanak (24 - 32)</span>
+</button></div>
+</div>
+<!-- Pilihan Jenis Kolar: Round Neck vs Berkolar (Polo) -->
+<div class="space-y-1.5" id="collarSelectionSection"><div class="flex items-center justify-between">
+  <label class="block text-xs font-bold text-neutral-700 uppercase tracking-wide">Jenis Kolar</label>
+  <span class="text-[11px] text-neutral-400">Pilihan standard &amp; polo</span>
+</div>
+<div class="grid grid-cols-2 gap-3">
+  <button class="p-3 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-maroon-900 text-left font-semibold text-xs sm:text-sm transition flex items-center justify-between touch-manipulation" id="btnCollarRound" onclick="selectCollarType('ROUND')" type="button">
+    <div>
+      <span class="block font-bold">Round Neck</span>
+      <span class="text-[11px] font-normal text-maroon-700 block mt-0.5" id="badgePriceRound">Round Neck (Standard)</span>
+    </div>
+    <span class="material-symbols-outlined text-maroon-700 text-lg">check_circle</span>
+  </button>
+  <button class="p-3 rounded-xl border-2 border-neutral-200 bg-white text-neutral-700 text-left font-semibold text-xs sm:text-sm transition hover:border-maroon-300 flex items-center justify-between touch-manipulation" id="btnCollarPolo" onclick="selectCollarType('POLO')" type="button">
+    <div>
+      <span class="block font-bold">Berkolar (Polo)</span>
+      <span class="text-[11px] font-normal text-neutral-500 block mt-0.5" id="badgePricePolo">Berkolar (Polo) +RM5.00</span>
+    </div>
+    <span class="material-symbols-outlined text-transparent text-lg">check_circle</span>
+  </button>
+</div></div>
+<!-- Pilihan Lengan: Lengan Pendek vs Panjang -->
+<div class="space-y-1.5" id="sleeveSelectionSection"><div class="flex items-center justify-between">
+  <label class="block text-xs font-bold text-neutral-700 uppercase tracking-wide">Panjang Lengan</label>
+  <span class="text-[11px] text-neutral-400">Pilihan pendek &amp; panjang</span>
+</div>
+<div class="grid grid-cols-2 gap-3">
+  <button class="p-3 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-maroon-900 text-left font-semibold text-xs sm:text-sm transition flex items-center justify-between touch-manipulation" id="btnSleeveShort" onclick="selectSleeveType('SHORT')" type="button">
+    <div>
+      <span class="block font-bold">Lengan Pendek</span>
+      <span class="text-[11px] font-normal text-maroon-700 block mt-0.5" id="badgePriceShort">Lengan Pendek (Standard Ringan)</span>
+    </div>
+    <span class="material-symbols-outlined text-maroon-700 text-lg">check_circle</span>
+  </button>
+  <button class="p-3 rounded-xl border-2 border-neutral-200 bg-white text-neutral-700 text-left font-semibold text-xs sm:text-sm transition hover:border-maroon-300 flex items-center justify-between touch-manipulation" id="btnSleeveLong" onclick="selectSleeveType('LONG')" type="button">
+    <div>
+      <span class="block font-bold">Lengan Panjang</span>
+      <span class="text-[11px] font-normal text-neutral-500 block mt-0.5" id="badgePriceLong">Lengan Panjang +RM5.00</span>
+    </div>
+    <span class="material-symbols-outlined text-transparent text-lg">check_circle</span>
+  </button>
+</div></div>
+<!-- Grid Pilihan Saiz Lengkap -->
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<label class="block text-xs font-bold text-neutral-700 uppercase tracking-wide">Pilihan Saiz</label>
+<span class="text-[11px] text-neutral-400">Tekan saiz untuk memilih</span>
+</div>
+<div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="sizeButtonsGrid"><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>S</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-maroon-700 text-white border-maroon-700 shadow-xs ring-2 ring-gold/40"><span>M</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>L</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>XL</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>2XL</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>3XL</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>4XL</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>5XL</span><span class="text-[9px] font-normal text-amber-300">+RM5</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>6XL</span><span class="text-[9px] font-normal text-amber-300">+RM5</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>7XL</span><span class="text-[9px] font-normal text-amber-300">+RM5</span></button><button type="button" class="py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300"><span>8XL</span><span class="text-[9px] font-normal text-amber-300">+RM5</span></button></div>
+<div class="flex items-center justify-between text-[11px] text-neutral-500 pt-1"><span>• Kanak-kanak: 24 (1-2 thn), 26 (3-4 thn), 28 (5-6 thn), 30 (7-8 thn), 32 (9-10 thn)</span>
+<span class="text-amber-800 font-semibold">• Saiz Khas Dewasa 5XL - 8XL: +RM5.00</span></div>
+</div>
+<!-- Pemilih Kuantiti & Butang Tambah Pesanan -->
+<div class="pt-3 border-t border-neutral-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+<div class="flex items-center border border-neutral-300 rounded-xl bg-neutral-50 p-1 justify-between sm:w-36 h-11 flex-shrink-0">
+<button class="w-9 h-9 rounded-lg bg-white border border-neutral-200 flex items-center justify-center font-bold text-neutral-700 hover:bg-neutral-100 active:scale-95 transition text-base touch-manipulation" onclick="adjustPickerQty(-1)" type="button">-</button>
+<span class="font-bold text-base text-neutral-800 px-3 font-mono" id="pickerQtyDisplay">1</span>
+<button class="w-9 h-9 rounded-lg bg-white border border-neutral-200 flex items-center justify-center font-bold text-neutral-700 hover:bg-neutral-100 active:scale-95 transition text-base touch-manipulation" onclick="adjustPickerQty(1)" type="button">+</button>
+</div>
+<button class="flex-1 h-11 px-4 py-2 bg-maroon-700 hover:bg-maroon-800 active:bg-maroon-900 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-xs transition flex items-center justify-center gap-2 touch-manipulation" onclick="addItemToCart()" type="button">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+<span>Tambah Ke Senarai Tempahan (<span class="font-normal text-gold-light" id="btnVariantPreviewLabel">Round Neck · Pendek · M</span>)</span>
+</button>
+</div>
+</div>
+<!-- ================================================================= -->
+<!-- 4. BAHAGIAN 2: SENARAI TEMPAHAN ANDA (CART KOMPAK & ELEGAN)       -->
+<!-- ================================================================= -->
+<div class="bg-white rounded-2xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs space-y-4">
+<!-- Header Cart Sebaris -->
+<div class="flex items-center justify-between border-b border-neutral-100 pb-3.5">
+<div class="flex items-center gap-2.5">
+<span class="w-7 h-7 rounded-full bg-maroon-700 text-white text-xs font-bold flex items-center justify-center">2</span>
+<div class="flex items-center gap-2 flex-wrap">
+<h3 class="font-serif font-bold text-maroon-900 text-base sm:text-lg leading-none">SENARAI TEMPAHAN ANDA</h3>
+<span class="text-[11px] font-semibold bg-maroon-50 text-maroon-800 border border-maroon-200/80 px-2.5 py-0.5 rounded-full" id="cartCountBadge">2 Item · 12 Helai</span>
+</div>
+</div>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-neutral-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition touch-manipulation border border-transparent hover:border-red-200" onclick="clearCart()" type="button">
+<span class="material-symbols-outlined text-[16px]">delete_sweep</span>
+<span>Kosongkan</span>
+</button>
+</div>
+<!-- Senarai Baris Item Tempahan (Compact Horizontal Card Layout) -->
+<div class="space-y-2.5" id="cartItemsList">
+          <div class="p-3 bg-white rounded-xl border border-neutral-200/90 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs hover:border-maroon-200 transition">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <div class="w-6 h-6 rounded-md bg-maroon-50 text-maroon-800 flex items-center justify-center font-bold text-xs flex-shrink-0 border border-maroon-200/60">
+                1
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-maroon-950 text-xs sm:text-sm flex items-center gap-1.5 flex-wrap">
+                  <span>Dewasa</span>
+                  <span class="text-[10px] font-semibold bg-neutral-100 text-neutral-800 px-1.5 py-0.5 rounded border border-neutral-200">S</span>
+                  <span class="text-[10px] font-semibold bg-maroon-50 text-maroon-800 px-1.5 py-0.5 rounded border border-maroon-200/80">Round Neck</span>
+                  <span class="text-[10px] text-neutral-500">Lengan Pendek</span>
+                </div>
+                <div class="text-[11px] text-neutral-500 mt-0.5 flex items-center gap-1.5">
+                  <span>RM 30.00 sehelai</span>
+                  <span class="text-neutral-300">•</span>
+                  <span class="font-medium text-neutral-700">10 helai × RM 30.00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stepper Kuantiti, Subtotal & Butang Padam Sebaris Rapi -->
+            <div class="flex items-center justify-between sm:justify-end gap-3 flex-shrink-0 border-t sm:border-t-0 border-neutral-100 pt-2 sm:pt-0">
+              <div class="inline-flex items-center border border-neutral-300 rounded-lg bg-neutral-50 shadow-xs h-8">
+                <button type="button" onclick="updateCartItemQty(0, -1)" class="w-7 h-full flex items-center justify-center font-bold text-neutral-600 hover:bg-neutral-200 touch-manipulation text-xs">-</button>
+                <span class="w-8 text-center font-bold text-neutral-900 text-xs font-mono">10</span>
+                <button type="button" onclick="updateCartItemQty(0, 1)" class="w-7 h-full flex items-center justify-center font-bold text-neutral-600 hover:bg-neutral-200 touch-manipulation text-xs">+</button>
+              </div>
+
+              <div class="text-right min-w-[70px]">
+                <span class="font-serif font-bold text-maroon-900 text-sm leading-none block">RM 300.00</span>
+              </div>
+
+              <button type="button" onclick="removeCartItem(0)" class="p-1.5 text-neutral-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition touch-manipulation" title="Padam item">
+                <span class="material-symbols-outlined text-[18px]">delete</span>
+              </button>
+            </div>
+          </div>
+        
+          <div class="p-3 bg-white rounded-xl border border-neutral-200/90 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs hover:border-maroon-200 transition">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <div class="w-6 h-6 rounded-md bg-maroon-50 text-maroon-800 flex items-center justify-center font-bold text-xs flex-shrink-0 border border-maroon-200/60">
+                2
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-maroon-950 text-xs sm:text-sm flex items-center gap-1.5 flex-wrap">
+                  <span>Dewasa</span>
+                  <span class="text-[10px] font-semibold bg-neutral-100 text-neutral-800 px-1.5 py-0.5 rounded border border-neutral-200">M</span>
+                  <span class="text-[10px] font-semibold bg-maroon-50 text-maroon-800 px-1.5 py-0.5 rounded border border-maroon-200/80">Round Neck</span>
+                  <span class="text-[10px] text-neutral-500">Lengan Pendek</span>
+                </div>
+                <div class="text-[11px] text-neutral-500 mt-0.5 flex items-center gap-1.5">
+                  <span>RM 30.00 sehelai</span>
+                  <span class="text-neutral-300">•</span>
+                  <span class="font-medium text-neutral-700">2 helai × RM 30.00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stepper Kuantiti, Subtotal & Butang Padam Sebaris Rapi -->
+            <div class="flex items-center justify-between sm:justify-end gap-3 flex-shrink-0 border-t sm:border-t-0 border-neutral-100 pt-2 sm:pt-0">
+              <div class="inline-flex items-center border border-neutral-300 rounded-lg bg-neutral-50 shadow-xs h-8">
+                <button type="button" onclick="updateCartItemQty(1, -1)" class="w-7 h-full flex items-center justify-center font-bold text-neutral-600 hover:bg-neutral-200 touch-manipulation text-xs">-</button>
+                <span class="w-8 text-center font-bold text-neutral-900 text-xs font-mono">2</span>
+                <button type="button" onclick="updateCartItemQty(1, 1)" class="w-7 h-full flex items-center justify-center font-bold text-neutral-600 hover:bg-neutral-200 touch-manipulation text-xs">+</button>
+              </div>
+
+              <div class="text-right min-w-[70px]">
+                <span class="font-serif font-bold text-maroon-900 text-sm leading-none block">RM 60.00</span>
+              </div>
+
+              <button type="button" onclick="removeCartItem(1)" class="p-1.5 text-neutral-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition touch-manipulation" title="Padam item">
+                <span class="material-symbols-outlined text-[18px]">delete</span>
+              </button>
+            </div>
+          </div>
+        </div>
+<!-- Kotak Ringkasan Bawah Seimbang -->
+<div class="mt-4 p-4 rounded-xl border border-neutral-200 bg-[#FAF7F2] flex items-center justify-between">
+<div>
+<span class="text-[10px] uppercase font-bold tracking-wider text-neutral-500 block">JUMLAH KESELURUHAN</span>
+<span class="font-bold text-sm sm:text-base text-maroon-950 mt-0.5 block" id="cartSummaryPieces">12 Helai (2 Item Tempahan)</span>
+</div>
+<div class="text-right">
+<span class="text-[10px] uppercase font-bold tracking-wider text-neutral-500 block">JUMLAH PERLU DIBAYAR</span>
+<span class="text-xl sm:text-2xl font-serif font-bold text-maroon-900 mt-0.5 block" id="cartSummaryTotalRM">RM 360.00</span>
+</div>
+</div>
+</div>
+<!-- ================================================================= -->
+<!-- 5. BAHAGIAN 3: MAKLUMAT PEMBELI & PEMILIHAN ZON (KOTA BELUD)     -->
+<!-- ================================================================= -->
+<form class="space-y-6" id="orderForm" onsubmit="handleOrderSubmit(event)">
+<input id="requestTokenInput" name="requestToken" type="hidden" value="REQ-1794999845113-zqhits">
+<input id="cartItemsJsonInput" name="cartItemsJson" type="hidden" value="[{&quot;category&quot;:&quot;ADULT&quot;,&quot;collarType&quot;:&quot;ROUND&quot;,&quot;sleeveType&quot;:&quot;SHORT&quot;,&quot;size&quot;:&quot;S&quot;,&quot;quantity&quot;:10,&quot;unitPrice&quot;:3000,&quot;subtotal&quot;:30000},{&quot;category&quot;:&quot;ADULT&quot;,&quot;collarType&quot;:&quot;ROUND&quot;,&quot;sleeveType&quot;:&quot;SHORT&quot;,&quot;size&quot;:&quot;M&quot;,&quot;quantity&quot;:2,&quot;unitPrice&quot;:3000,&quot;subtotal&quot;:6000}]">
+<input id="selectedPaymentMethodInput" name="paymentMethod" type="hidden" value="TRANSFER">
+<input id="parishZoneInput" name="parishZone" required="" type="hidden" value="">
+<div class="bg-white rounded-2xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs space-y-4">
+<div class="border-b border-neutral-100 pb-3 flex items-center gap-2.5">
+<span class="w-7 h-7 rounded-full bg-maroon-700 text-white text-xs font-bold flex items-center justify-center">3</span>
+<div>
+<h3 class="font-serif font-bold text-maroon-900 text-base sm:text-lg leading-tight">Maklumat Pembeli &amp; Lokasi Serahan</h3>
+<p class="text-[11px] text-neutral-500">Pilih Zon Kariah Paroki Kota Belud atau Luar Daerah untuk urusan serahan t-shirt.</p>
+</div>
+</div>
+<!-- Input Nama & Telefon -->
+<div class="space-y-3.5">
+<div>
+<label class="block text-xs font-bold text-neutral-700 mb-1" for="fullNameInput">
+                    Nama Penuh Seperti Dalam IC / Panggilan <span class="text-red-500">*</span>
+</label>
+<input class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-neutral-300 focus:border-maroon-700 focus:ring-1 focus:ring-maroon-700 outline-none transition bg-white" id="fullNameInput" name="fullName" placeholder="Cth: Joseph Anak Clement" required="" type="text">
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-bold text-neutral-700 mb-1" for="phoneInput">
+                      No. Telefon WhatsApp <span class="text-red-500">*</span>
+</label>
+<input class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-neutral-300 focus:border-maroon-700 focus:ring-1 focus:ring-maroon-700 outline-none transition bg-white" id="phoneInput" name="phone" placeholder="Cth: 0198765432" required="" type="tel">
+<span class="text-[11px] text-neutral-400 mt-1 block">Pemberitahuan slip &amp; status siap melalui WhatsApp.</span>
+</div>
+<div>
+<label class="block text-xs font-bold text-neutral-700 mb-1" for="pickupLocation">
+                      Pusat Pengambilan Rasmi
+                    </label>
+<input class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-neutral-200 bg-neutral-100 text-neutral-700 font-medium" id="pickupLocation" readonly="" type="text" value="Foyer Gereja St. Edmund Kota Belud">
+</div>
+</div>
+<!-- Pemilihan ZON Paroki Kota Belud (6 Zon + Luar Paroki) -->
+<div class="pt-2 border-t border-neutral-100 space-y-3">
+<div>
+<label class="block text-xs font-bold text-neutral-700 mb-1" for="selectZone">
+                      Kariah / Zon Paroki Kota Belud <span class="text-red-500">*</span>
+</label>
+<select class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-neutral-300 bg-white focus:border-maroon-700 focus:ring-1 focus:ring-maroon-700 outline-none transition font-medium text-neutral-800" id="selectZone" onchange="handleZoneChange(this.value)" required="">
+<option disabled="" selected="" value="">-- Sila Pilih Zon Paroki --</option>
+<option value="ZON PEKAN">ZON PEKAN (St Edmund, St Cecelia, St Anastasia, St Flora)</option>
+<option value="ZON TAMBULION">ZON TAMBULION (St Dominic, St William, St Augustine)</option>
+<option value="ZON TIMBANG">ZON TIMBANG (St Joseph, St Alphonsus, St Hilary, Salib Suci)</option>
+<option value="ZON KELAWAT">ZON KELAWAT (St Thomas, St Raphael, St John Vianney, dsb)</option>
+<option value="ZON PURAK OGIS">ZON PURAK OGIS (St William, St Nancy, St Cathrine, St Martin)</option>
+<option value="ZON BANGKAHAK">ZON BANGKAHAK (Santa Maria Ratu, St Theresa, St Francis Xavier)</option>
+<option value="LUAR PAROKI KOTA BELUD">LUAR PAROKI KOTA BELUD (Paroki Lain / Luar Daerah)</option>
+</select>
+</div>
+<!-- Dropdown Gereja / Chapel Jika Zon Dipilih -->
+<div class="hidden space-y-1" id="sectionChurchSelect">
+<label class="block text-xs font-bold text-neutral-700 mb-1" for="selectChurch">Nama Gereja / Chapel Tempatan <span class="text-red-500">*</span></label>
+<select class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-maroon-200 bg-maroon-50/50 focus:border-maroon-700 focus:ring-1 focus:ring-maroon-700 outline-none transition font-medium text-maroon-950" id="selectChurch" onchange="handleChurchChange(this.value)">
+<option disabled="" selected="" value="">-- Sila Pilih Gereja / Chapel --</option>
+</select>
+</div>
+<!-- Input Khusus Jika Luar Paroki -->
+<div class="hidden space-y-3 bg-[#FAF7F2] p-4 rounded-xl border border-neutral-200" id="sectionCustomParish">
+<div class="flex items-center gap-2 text-xs font-bold text-maroon-900 border-b border-neutral-200/80 pb-2">
+<span class="material-symbols-outlined text-[18px] text-maroon-700">church</span>
+<span>Butiran Luar Paroki Kota Belud</span>
+</div>
+<div class="space-y-1">
+<label class="block text-xs font-bold text-neutral-700" for="customParishName">Nama Paroki Asal <span class="text-red-500">*</span></label>
+<input class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-neutral-300 bg-white focus:border-maroon-700 outline-none" id="customParishName" oninput="handleOutsideParishInputs()" placeholder="Cth: Paroki St. Michael Penampang / Holy Nativity Terawi" type="text">
+</div>
+<div class="space-y-1">
+<label class="block text-xs font-bold text-neutral-700" for="customChurchName">Nama Gereja / Chapel <span class="text-red-500">*</span></label>
+<input class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-neutral-300 bg-white focus:border-maroon-700 outline-none" id="customChurchName" oninput="handleOutsideParishInputs()" placeholder="Cth: Gereja St. Augustine / Chapel Holy Cross" type="text">
+</div>
+<p class="text-[11px] text-neutral-500">Nota: Sila sertakan nama wakil atau penerima baju di Kota Belud jika ada.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- =============================================================== -->
+<!-- 6. BAHAGIAN 4: PEMBAYARAN & RESIT                               -->
+<!-- =============================================================== -->
+<div class="bg-white rounded-2xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs space-y-4">
+<div class="border-b border-neutral-100 pb-3 flex items-center gap-2.5">
+<span class="w-7 h-7 rounded-full bg-maroon-700 text-white text-xs font-bold flex items-center justify-center">4</span>
+<div>
+<h3 class="font-serif font-bold text-maroon-900 text-base sm:text-lg leading-tight">Kaedah Pembayaran &amp; Bukti Resit</h3>
+<p class="text-[11px] text-neutral-500">Pilih kaedah bayaran secara pindahan dalam talian atau tunai kepada PIC.</p>
+</div>
+</div>
+<!-- Pilihan Kaedah Pembayaran -->
+<div class="grid grid-cols-2 gap-3">
+<button class="p-3.5 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-left transition flex items-center justify-between touch-manipulation" id="btnPayMethodTransfer" onclick="setPaymentMethod('TRANSFER')" type="button">
+<div>
+<div class="font-bold text-maroon-900 text-xs sm:text-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">account_balance</span>
+<span>DuitNow QR / Bank</span>
+</div>
+<span class="text-[11px] text-maroon-700 block mt-0.5 font-medium">Pindahan Maybank &amp; QR</span>
+</div>
+<span class="material-symbols-outlined text-maroon-700 text-lg">radio_button_checked</span>
+</button>
+<button class="p-3.5 rounded-xl border-2 border-neutral-200 bg-white text-left transition hover:border-maroon-300 flex items-center justify-between touch-manipulation" id="btnPayMethodCash" onclick="setPaymentMethod('CASH')" type="button">
+<div>
+<div class="font-bold text-neutral-700 text-xs sm:text-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+<span>Tunai (Cash PIC)</span>
+</div>
+<span class="text-[11px] text-neutral-500 block mt-0.5">Bayar kepada PIC bertugas</span>
+</div>
+<span class="material-symbols-outlined text-neutral-300 text-lg">radio_button_unchecked</span>
+</button>
+</div>
+<!-- Butiran Pindahan Bank / QR -->
+<div class="space-y-3 pt-2" id="sectionBankTransferDetails">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl border border-neutral-200 bg-[#FAF7F2]">
+<div class="space-y-1.5 text-xs">
+<span class="text-[11px] font-bold text-neutral-400 uppercase tracking-wider block">Akaun Bank Rasmi</span>
+<div class="font-bold text-neutral-800 text-sm">Maybank Berhad</div>
+<div class="text-neutral-600 font-medium pt-0.5">Nama Akaun: <b>Parish of Divine Mercy KB</b></div>
+<div class="pt-1.5 flex items-center gap-2">
+<span class="font-mono font-bold text-maroon-900 text-sm bg-white px-2.5 py-1 rounded-lg border border-neutral-300" id="bankAccNoDisplay">512345678901</span>
+<button class="px-2.5 py-1 text-[11px] font-semibold bg-maroon-700 hover:bg-maroon-800 text-white rounded-lg transition active:scale-95 touch-manipulation" id="btnCopyBank" onclick="copyBankAccountNo()" type="button">
+                        Salin No
+                      </button>
+</div>
+</div>
+<!-- Kod QR DuitNow -->
+<div class="flex flex-col items-center justify-center p-3 bg-white rounded-xl border border-neutral-200 text-center">
+<div class="w-28 h-28 flex items-center justify-center bg-neutral-50 border border-dashed border-neutral-300 rounded-lg text-neutral-400 text-xs overflow-hidden" id="qrCodeContainer">
+<span class="text-[10px] text-neutral-400 p-2 text-center">QR DuitNow Rasmi</span>
+</div>
+<span class="text-[10px] text-neutral-500 mt-1 font-medium">Imbas DuitNow QR untuk bayaran pantas</span>
+</div>
+</div>
+<!-- Muat Naik Fail Resit -->
+<div class="space-y-2 pt-2">
+<label class="block text-xs font-bold text-neutral-700">
+                    Muat Naik Slip / Resit Pembayaran <span class="text-red-500">*</span>
+</label>
+<input accept="image/*,.pdf" class="block w-full text-xs text-neutral-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-maroon-50 file:text-maroon-800 hover:file:bg-maroon-100 border border-neutral-300 rounded-xl p-1 bg-white cursor-pointer" id="receiptFileInput" type="file">
+<div class="flex items-center justify-between text-[11px] text-neutral-400">
+<span>Format diterima: JPG, PNG, PDF (Maks 5MB)</span>
+<span class="text-emerald-700 font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">cloud_upload</span> Google Drive Sync
+                    </span>
+</div>
+</div>
+<!-- No Rujukan Slip Opsional -->
+<div>
+<label class="block text-xs font-bold text-neutral-700 mb-1" for="paymentRefInput">
+                    Nombor Rujukan Transaksi (Pilihan)
+                  </label>
+<input class="w-full px-3.5 py-2 text-xs rounded-xl border border-neutral-300 focus:border-maroon-700 outline-none" id="paymentRefInput" placeholder="Cth: Ref MBB12345678" type="text">
+</div>
+</div>
+<!-- Peringatan Pembayaran Tunai (Jika Cash Dipilih) -->
+<div class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 text-xs text-amber-950 space-y-2" id="sectionCashNotice">
+<div class="flex items-center gap-2 font-bold text-amber-900 text-sm">
+<span class="material-symbols-outlined text-[20px] text-amber-700">info</span>
+<span>Panduan Pembayaran Tunai (Cash to PIC):</span>
+</div>
+<p class="leading-relaxed">
+                  Sila sediakan wang tunai yang secukupnya dan serahkan terus kepada <b>PIC Urusetia Tempahan di Foyer Gereja St. Edmund Kota Belud</b> atau mengikut penyelaras zon masing-masing.
+                </p>
+<div class="text-[11px] bg-white/80 p-2.5 rounded-lg border border-amber-200">
+                  Status slip akan didaftarkan sebagai <b>"Pending (Tunai Semasa Ambil)"</b> dan disahkan sejurus wang tunai diterima oleh urusetia.
+                </div>
+</div>
+</div>
+<!-- =============================================================== -->
+<!-- 7. BAHAGIAN 5: HUBUNGI PIC (WHATSAPP HUB) & BUTANG HANTAR       -->
+<!-- =============================================================== -->
+<div class="bg-white rounded-2xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs space-y-4">
+<div class="border-b border-neutral-100 pb-3 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="w-7 h-7 rounded-full bg-maroon-700 text-white text-xs font-bold flex items-center justify-center">5</span>
+<div>
+<h3 class="font-serif font-bold text-maroon-900 text-base sm:text-lg leading-tight">Hubungi PIC &amp; Sahkan Tempahan</h3>
+<p class="text-[11px] text-neutral-500">Sebarang pertanyaan atau serahan resit manual boleh terus berhubung dengan penyelaras.</p>
+</div>
+</div>
+<span class="text-[10px] font-bold text-maroon-800 bg-gold-soft border border-gold/40 px-2 py-0.5 rounded-full">Urusetia Rasmi</span>
+</div>
+<!-- Kad Penyelaras PIC WhatsApp Direct -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div class="bg-[#FAF7F2] rounded-xl p-3.5 border border-neutral-200 flex items-center justify-between gap-3">
+<div class="space-y-0.5">
+<span class="text-[10px] uppercase font-bold tracking-wider text-neutral-400 block">Urusetia Tempahan</span>
+<strong class="text-xs sm:text-sm font-bold text-maroon-950 block">Pn. Agnes Gomez</strong>
+<span class="text-[11px] text-neutral-600 font-mono block">012-889 2110</span>
+</div>
+<a class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-xs transition" href="https://wa.me/60128892110?text=Salam%20Pn.%20Agnes%2C%20saya%20ada%20pertanyaan%20mengenai%20tempahan%20T-shirt%20Divine%20Mercy%20Vol.%202" rel="noopener" target="_blank">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+<span>WhatsApp</span>
+</a>
+</div>
+<div class="bg-[#FAF7F2] rounded-xl p-3.5 border border-neutral-200 flex items-center justify-between gap-3">
+<div class="space-y-0.5">
+<span class="text-[10px] uppercase font-bold tracking-wider text-neutral-400 block">Penyelaras Edaran &amp; Belia</span>
+<strong class="text-xs sm:text-sm font-bold text-maroon-950 block">En. Dominic Tan</strong>
+<span class="text-[11px] text-neutral-600 font-mono block">019-342 5519</span>
+</div>
+<a class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-xs transition" href="https://wa.me/60193425519?text=Salam%20En.%20Dominic%2C%20saya%20ada%20pertanyaan%20mengenai%20edaran%20T-shirt%20Divine%20Mercy%20Vol.%202" rel="noopener" target="_blank">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+<span>WhatsApp</span>
+</a>
+</div>
+</div>
+<!-- Mesej Ralat Feedback -->
+<div class="hidden p-3 rounded-xl text-xs font-semibold" id="submitFeedback"></div>
+<!-- Butang CTA Utama: Hantar Tempahan Rasmi -->
+<div class="pt-2">
+<button class="w-full h-12 px-6 rounded-xl font-bold text-sm text-white bg-maroon-700 hover:bg-maroon-800 active:bg-maroon-900 shadow-sm hover:shadow transition flex items-center justify-center gap-2 border border-maroon-800 touch-manipulation" id="btnSubmitOrder" type="submit">
+<span class="material-symbols-outlined text-[20px] text-gold-light">task_alt</span>
+<span id="btnSubmitText">Hantar Tempahan Rasmi</span>
+</button>
+<p class="text-center text-[11px] text-neutral-400 mt-2">
+                  Dengan menghantar borang ini, pesanan anda akan disimpan secara rasmi dan slip digital akan dijana serta-merta.
+                </p>
+</div>
+</div>
+</form>
+</div>
+</div>
+</div>
+<!-- ======================================================================= -->
+<!-- VIEW: PANEL ADMIN (PENGURUSAN TEMPAHAN, STATUS & WHATSAPP)              -->
+<!-- ======================================================================= -->
+<div class="space-y-6 hidden" id="viewAdmin">
+<!-- Bar Tajuk Panel Admin -->
+<div class="bg-maroon-700 text-white rounded-2xl p-5 sm:p-6 shadow-sm border border-maroon-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2.5 py-0.5 rounded-full bg-gold-soft text-maroon-900 text-xs font-bold uppercase tracking-wider">
+              Panel Kawalan Admin
+            </span>
+<span class="text-xs text-neutral-200 font-mono bg-maroon-900/60 px-2 py-0.5 rounded">
+              admin@parish.org · Sesi Aktif
+            </span>
+</div>
+<h2 class="text-xl sm:text-2xl font-serif font-bold text-white mt-1.5">Pengurusan Tempahan · T-shirt Divine Mercy Vol. 2</h2>
+<p class="text-xs text-neutral-200 mt-0.5">Semak pembayaran, kemas kini status pesanan, dan hantar pengesahan terus ke WhatsApp pembeli.</p>
+</div>
+<div class="flex items-center gap-2.5">
+<button class="px-3.5 py-2 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 border border-white/20 transition" onclick="loadAdminDashboardData(true)" type="button">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+<span>Muat Semula</span>
+</button>
+<button class="px-3.5 py-2 bg-white text-maroon-900 rounded-xl text-xs font-bold hover:bg-neutral-100 transition shadow-xs" onclick="switchView('public')" type="button">
+            Buka Borang
+          </button>
+</div>
+</div>
+<!-- Kad Metrik & KPI -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+<div class="bg-white rounded-2xl border border-neutral-200 p-4 shadow-xs">
+<span class="text-xs font-semibold text-neutral-500 block">Jumlah Pesanan</span>
+<span class="text-2xl font-bold text-maroon-900 block mt-1" id="statTotalOrders">42</span>
+<span class="text-[11px] text-neutral-400 mt-0.5 block">Semua pesanan diterima</span>
+</div>
+<div class="bg-white rounded-2xl border border-amber-300 bg-amber-50/30 p-4 shadow-xs">
+<span class="text-xs font-semibold text-amber-800 block">Pesanan Pending</span>
+<span class="text-2xl font-bold text-amber-600 block mt-1" id="statPendingOrders">12</span>
+<span class="text-[11px] text-amber-700 mt-0.5 block">Perlu semakan bukti</span>
+</div>
+<div class="bg-white rounded-2xl border border-neutral-200 p-4 shadow-xs">
+<span class="text-xs font-semibold text-emerald-800 block">Helai Disahkan</span>
+<span class="text-2xl font-bold text-emerald-700 block mt-1" id="statConfirmedPieces">68</span>
+<span class="text-[11px] text-neutral-400 mt-0.5 block">Kuantiti sah dicetak</span>
+</div>
+<div class="bg-white rounded-2xl border border-neutral-200 p-4 shadow-xs">
+<span class="text-xs font-semibold text-maroon-800 block">Kutipan Sah</span>
+<span class="text-2xl font-serif font-bold text-maroon-900 block mt-1" id="statConfirmedRevenue">RM 2,180.00</span>
+<span class="text-[11px] text-emerald-700 font-semibold mt-0.5 block">Bayaran telah diterima</span>
+</div>
+</div>
+<!-- Kotak Carian & Filter Status -->
+<div class="bg-white rounded-2xl border border-neutral-200 p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+<div class="relative flex-1">
+<span class="material-symbols-outlined text-[18px] text-neutral-400 absolute left-3 top-2.5">search</span>
+<input class="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-neutral-300 focus:border-maroon-700 outline-none" id="adminSearchInput" oninput="filterAdminOrders()" placeholder="Cari mengikut nama, no telefon atau ID tempahan..." type="text">
+</div>
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+<button class="admin-filter-pill px-3 py-1.5 text-xs font-bold rounded-lg bg-maroon-700 text-white whitespace-nowrap" id="filterBtnALL" onclick="setAdminStatusFilter('ALL')" type="button">Semua</button>
+<button class="admin-filter-pill px-3 py-1.5 text-xs font-semibold rounded-lg bg-neutral-100 text-neutral-600 hover:bg-neutral-200 whitespace-nowrap" id="filterBtnPending" onclick="setAdminStatusFilter('Pending')" type="button">Pending</button>
+<button class="admin-filter-pill px-3 py-1.5 text-xs font-semibold rounded-lg bg-neutral-100 text-neutral-600 hover:bg-neutral-200 whitespace-nowrap" id="filterBtnDisahkan" onclick="setAdminStatusFilter('Disahkan')" type="button">Disahkan</button>
+<button class="admin-filter-pill px-3 py-1.5 text-xs font-semibold rounded-lg bg-neutral-100 text-neutral-600 hover:bg-neutral-200 whitespace-nowrap" id="filterBtnDitolak" onclick="setAdminStatusFilter('Ditolak')" type="button">Ditolak</button>
+</div>
+</div>
+<!-- Jadual Tempahan Desktop & Telefon -->
+<div class="bg-white rounded-2xl border border-neutral-200 shadow-xs overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left text-xs">
+<thead class="bg-neutral-50 text-neutral-700 border-b border-neutral-200 font-bold uppercase tracking-wider text-[11px]">
+<tr>
+<th class="p-3.5">ID &amp; Tarikh</th>
+<th class="p-3.5">Pembeli &amp; Kariah</th>
+<th class="p-3.5">Item Baju</th>
+<th class="p-3.5">Jumlah (RM)</th>
+<th class="p-3.5">Bukti Resit</th>
+<th class="p-3.5">Status</th>
+<th class="p-3.5 text-right">Tindakan</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-neutral-100" id="adminTableBodyDesktop">
+          <tr class="hover:bg-neutral-50/80 transition">
+            <td class="p-3.5">
+              <span class="font-mono font-bold text-maroon-900">DM2-2503-1082</span>
+              <span class="block text-[10px] text-neutral-400 mt-0.5">25 Mac 2025, 10:14 AM</span>
+            </td>
+            <td class="p-3.5">
+              <div class="font-bold text-neutral-800 text-sm">Joseph Anak Clement</div>
+              <div class="text-[11px] text-neutral-500">ZON PEKAN · St Edmund Kota Belud</div>
+              <a href="https://wa.me/60198765432?text=Salam%20Joseph%20Anak%20Clement%2C%20urus%20setia%20Divine%20Mercy%20KB." target="_blank" rel="noopener" class="text-[11px] text-emerald-700 hover:underline font-semibold flex items-center gap-1 mt-0.5">
+                <span class="material-symbols-outlined text-[13px]">chat</span> 0198765432
+              </a>
+            </td>
+            <td class="p-3.5 font-medium text-neutral-700">12 Helai</td>
+            <td class="p-3.5 font-bold text-maroon-900 font-serif">RM 360.00</td>
+            <td class="p-3.5">
+              <span class="font-mono text-[10px] bg-neutral-100 px-1.5 py-0.5 rounded border border-neutral-200">MBB-77391024</span>
+            </td>
+            <td class="p-3.5"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Pending</span></td>
+            <td class="p-3.5 text-right">
+              <button type="button" onclick="openAdminStatusModal('DM2-2503-1082', '0198765432', 'Joseph Anak Clement')" class="px-2.5 py-1 text-xs font-semibold bg-neutral-100 hover:bg-neutral-200 text-neutral-800 rounded-lg transition border border-neutral-300">
+                Ubah Status
+              </button>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-neutral-50/80 transition">
+            <td class="p-3.5">
+              <span class="font-mono font-bold text-maroon-900">DM2-2503-1079</span>
+              <span class="block text-[10px] text-neutral-400 mt-0.5">25 Mac 2025, 09:30 AM</span>
+            </td>
+            <td class="p-3.5">
+              <div class="font-bold text-neutral-800 text-sm">Maria binti Francis</div>
+              <div class="text-[11px] text-neutral-500">ZON TAMBULION · St Dominic Tambulion</div>
+              <a href="https://wa.me/60123456789?text=Salam%20Maria%20binti%20Francis%2C%20urus%20setia%20Divine%20Mercy%20KB." target="_blank" rel="noopener" class="text-[11px] text-emerald-700 hover:underline font-semibold flex items-center gap-1 mt-0.5">
+                <span class="material-symbols-outlined text-[13px]">chat</span> 0123456789
+              </a>
+            </td>
+            <td class="p-3.5 font-medium text-neutral-700">2 Helai</td>
+            <td class="p-3.5 font-bold text-maroon-900 font-serif">RM 65.00</td>
+            <td class="p-3.5">
+              <span class="font-mono text-[10px] bg-neutral-100 px-1.5 py-0.5 rounded border border-neutral-200">DUITNOW-881923</span>
+            </td>
+            <td class="p-3.5"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Disahkan</span></td>
+            <td class="p-3.5 text-right">
+              <button type="button" onclick="openAdminStatusModal('DM2-2503-1079', '0123456789', 'Maria binti Francis')" class="px-2.5 py-1 text-xs font-semibold bg-neutral-100 hover:bg-neutral-200 text-neutral-800 rounded-lg transition border border-neutral-300">
+                Ubah Status
+              </button>
+            </td>
+          </tr>
+        </tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+<!-- ========================================================================= -->
+<!-- MODAL 1: SLIP DIGITAL TEMPAHAN (RESIT PEMBELI)                           -->
+<!-- ========================================================================= -->
+<div class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4" id="shirtZoomModal">
+  <div class="bg-white rounded-2xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl border border-neutral-200 space-y-3">
+    <div class="flex items-center justify-between border-b border-neutral-200 pb-3">
+      <div>
+        <h3 class="font-serif font-bold text-lg text-maroon-900" id="zoomModalTitle">Paparan Reka Bentuk Baju (Zoom)</h3>
+        <p class="text-xs text-neutral-500" id="zoomModalSubtitle">Perincian cetakan kain, lencana lengan kiri (6cm) &amp; patch Jalur Gemilang lengan kanan (5cm)</p>
+      </div>
+      <button class="w-8 h-8 rounded-full bg-neutral-100 text-neutral-500 flex items-center justify-center font-bold hover:bg-neutral-200 transition" onclick="closeZoomModal()" type="button">✕</button>
+    </div>
+    <div class="relative w-full h-80 sm:h-96 bg-[#FAF7F2] rounded-xl border border-neutral-200 flex items-center justify-center overflow-hidden">
+      <div id="zoomCanvasWrapper" class="transition-transform duration-200 ease-out origin-center flex items-center justify-center w-full h-full" style="transform: scale(1);">
+        <div class="w-64 h-64 flex items-center justify-center">
+          <svg class="w-full h-full drop-shadow-md select-none" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
+            <g>
+              <path d="M110 55 C160 52 230 75 285 105 C275 160 260 240 248 315 L108 285 C102 230 98 160 110 55 Z" fill="#6B1A24" stroke="#4D0211" stroke-width="2.5"></path>
+              <circle cx="195" cy="180" r="42" fill="#38010C" stroke="#E2BF65" stroke-width="3"></circle>
+              <text x="195" y="185" fill="#FAF6EE" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">DIVINE MERCY</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="absolute bottom-3 left-3 bg-white/95 px-3 py-1 rounded-lg border border-neutral-200 text-xs font-mono font-bold text-neutral-700 shadow-xs" id="zoomLevelIndicator">100%</div>
+      <div class="absolute bottom-3 right-3 flex items-center gap-1.5 bg-white/95 p-1 rounded-xl border border-neutral-200 shadow-xs">
+        <button type="button" onclick="adjustShirtZoom(-0.25)" class="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-maroon-900 font-bold flex items-center justify-center text-sm transition" title="Zum Keluar">-</button>
+        <button type="button" onclick="resetShirtZoom()" class="px-2.5 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-semibold text-xs flex items-center justify-center transition" title="Reset Zum">100%</button>
+        <button type="button" onclick="adjustShirtZoom(0.25)" class="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-maroon-900 font-bold flex items-center justify-center text-sm transition" title="Zum In">+</button>
+      </div>
+    </div>
+    <div class="flex justify-end pt-1">
+      <button type="button" onclick="closeZoomModal()" class="px-4 py-2 bg-maroon-700 hover:bg-maroon-800 text-white font-semibold text-xs rounded-xl transition">Tutup Paparan</button>
+    </div>
+  </div>
+</div><div class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4" id="printReceiptModal">
+<div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-neutral-200 space-y-4">
+<div class="text-center border-b border-neutral-200 pb-3">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Tempahan Berjaya Didaftarkan!</span>
+</div>
+<h3 class="font-serif font-bold text-xl text-maroon-900">Slip Tempahan Rasmi</h3>
+<p class="text-xs text-neutral-500">T-shirt Divine Mercy Volume 2 · Paroki Kota Belud</p>
+</div>
+<div class="bg-[#FAF7F2] rounded-xl p-3.5 border border-neutral-200 text-xs space-y-1.5">
+<div class="flex justify-between">
+<span class="text-neutral-500">No. ID Tempahan:</span>
+<span class="font-mono font-bold text-maroon-900 text-sm" id="slipOrderId">--</span>
+</div>
+<div class="flex justify-between">
+<span class="text-neutral-500">Tarikh &amp; Masa:</span>
+<span class="font-medium text-neutral-800" id="slipTimestamp">--</span>
+</div>
+<div class="flex justify-between">
+<span class="text-neutral-500">Nama Pembeli:</span>
+<span class="font-bold text-neutral-800" id="slipFullName">--</span>
+</div>
+<div class="flex justify-between">
+<span class="text-neutral-500">No. Telefon WhatsApp:</span>
+<span class="font-medium text-neutral-800" id="slipPhone">--</span>
+</div>
+<div class="flex justify-between">
+<span class="text-neutral-500">Kariah / Zon Serahan:</span>
+<span class="font-medium text-neutral-800" id="slipParish">--</span>
+</div>
+</div>
+<div>
+<h4 class="text-xs font-bold text-neutral-700 uppercase tracking-wide mb-1.5">Perincian Baju</h4>
+<div class="border border-neutral-200 rounded-xl divide-y divide-neutral-100 text-xs bg-white max-h-48 overflow-y-auto" id="slipItemsList">
+<!-- Dijana melalui JS -->
+</div>
+</div>
+<div class="bg-maroon-700 text-white rounded-xl p-3.5 flex items-center justify-between">
+<div>
+<span class="text-xs text-neutral-200 block">Jumlah Helai: <b class="text-white" id="slipTotalPieces">0 Helai</b></span>
+<span class="text-[11px] text-gold-light font-medium">Status: Pending (Semakan Admin)</span>
+</div>
+<div class="text-right">
+<span class="text-xs text-neutral-200 block">Jumlah Perlu Dibayar</span>
+<span class="text-lg font-serif font-bold text-gold-light" id="slipTotalAmount">RM 0.00</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2 pt-1 no-print">
+<button class="w-full py-2.5 bg-maroon-700 hover:bg-maroon-800 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 shadow-xs" onclick="window.print()" type="button">
+<span class="material-symbols-outlined text-[16px]">print</span>
+<span>Cetak / Simpan PDF</span>
+</button>
+<button class="w-full py-2.5 bg-neutral-200 hover:bg-neutral-300 text-neutral-800 text-xs font-bold rounded-xl transition" onclick="closeReceiptModal()" type="button">
+          Tutup &amp; Selesai
+        </button>
+</div>
+</div>
+</div>
+<!-- ========================================================================= -->
+<!-- MODAL 2: CARTA SAIZ LENGKAP (DEWASA & KANAK-KANAK)                        -->
+<!-- ========================================================================= -->
+<div class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4" id="sizeChartModal">
+<div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-neutral-200 space-y-4">
+<div class="flex items-center justify-between border-b border-neutral-200 pb-3">
+<div>
+<h3 class="font-serif font-bold text-lg text-maroon-900">Carta Ukuran Saiz Rasmi (cm)</h3>
+<p class="text-xs text-neutral-500">T-shirt Divine Mercy Volume 2 · Standard Fabrik Lembut</p>
+</div>
+<button class="w-8 h-8 rounded-full bg-neutral-100 text-neutral-500 flex items-center justify-center font-bold hover:bg-neutral-200" onclick="closeSizeChartModal()" type="button">✕</button>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-maroon-700 text-white transition shadow-xs" id="btnModalChartAdult" onclick="switchModalChartCategory('ADULT')" type="button">Carta Dewasa (S - 8XL)</button>
+<button class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-neutral-100 text-neutral-600 hover:bg-neutral-200 transition" id="btnModalChartKids" onclick="switchModalChartCategory('KIDS')" type="button">Carta Kanak-kanak (24 - 32)</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left text-xs border border-neutral-200 rounded-lg">
+<thead class="bg-maroon-700 text-white font-semibold"><tr>
+  <th class="p-2.5">Saiz / Umur</th>
+  <th class="p-2.5">Jenis Kolar / Potongan</th>
+  <th class="p-2.5">Lebar Dada (cm / inci)</th>
+  <th class="p-2.5">Labuh Baju (cm / inci)</th>
+  <th class="p-2.5">Bahu (cm / inci)</th>
+</tr></thead>
+<tbody class="divide-y divide-neutral-200 bg-white" id="sizeChartTableBody">
+<!-- Dijana melalui JS -->
+</tbody>
+</table>
+</div>
+<div class="flex justify-end pt-2">
+<button class="px-5 py-2 bg-maroon-700 text-white font-semibold text-xs rounded-xl hover:bg-maroon-800 transition" onclick="closeSizeChartModal()" type="button">
+          Faham &amp; Tutup
+        </button>
+</div>
+</div>
+</div>
+<!-- ========================================================================= -->
+<!-- MODAL 3: KEMAS KINI STATUS ADMIN                                          -->
+<!-- ========================================================================= -->
+<div class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4" id="adminStatusModal">
+<div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-neutral-200 space-y-4">
+<div class="border-b border-neutral-200 pb-3 flex justify-between items-center">
+<div>
+<h3 class="font-bold text-maroon-900 text-base">Kemas Kini Status Tempahan</h3>
+<p class="text-xs font-mono text-neutral-500 font-bold" id="adminModalOrderIdLabel">ID: --</p>
+</div>
+<button class="text-neutral-400 hover:text-neutral-600 text-lg" onclick="closeAdminStatusModal()" type="button">✕</button>
+</div>
+<form class="space-y-3.5 text-xs" id="adminStatusForm" onsubmit="submitAdminStatusChange(event)">
+<input id="adminModalOrderId" type="hidden" value="">
+<input id="adminModalBuyerPhone" type="hidden" value="">
+<input id="adminModalBuyerName" type="hidden" value="">
+<div>
+<label class="block font-bold text-neutral-700 mb-1">Status Baharu</label>
+<select class="w-full p-2.5 rounded-xl border border-neutral-300 text-xs font-semibold focus:border-maroon-700 outline-none" id="adminModalNewStatus">
+<option value="Disahkan">Disahkan (Pembayaran Diterima)</option>
+<option value="Ditolak">Ditolak (Resit Tidak Sah)</option>
+<option value="Pending">Pending (Semak Semula)</option>
+</select>
+</div>
+<div class="grid grid-cols-2 gap-2 pt-2">
+<button class="w-full py-2.5 bg-maroon-700 hover:bg-maroon-800 text-white font-bold rounded-xl transition" type="submit">
+            Simpan Status
+          </button>
+<button class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition flex items-center justify-center gap-1" onclick="sendWhatsAppFromModal()" type="button">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+<span>Buka WhatsApp</span>
+</button>
+</div>
+</form>
+</div>
+</div>
+<!-- ========================================================================= -->
+<!-- JAVASCRIPT FRONTEND LENGKAP & PENGURUSAN DATA                             -->
+<!-- ========================================================================= -->
+<script>
+    const ADULT_SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'];
+    const KIDS_SIZES = ['24', '26', '28', '30', '32'];
+
+    const PARISH_ZONES_DATA = {
+      'ZON PEKAN': ['St Edmund Kota Belud', 'St Cecelia Piasau', 'St Anastasia Ratau', 'St Flora Lasau Tintapon'],
+      'ZON TAMBULION': ['St Dominic Tambulion', 'St William Tempasuk 1', 'St Augustine Tempasuk 2'],
+      'ZON TIMBANG': ['St Joseph Mantanau', 'St Alphonsus Ulu Kukut', 'St Hilary Timbang', 'Salib Suci Dudar'],
+      'ZON KELAWAT': ['St Thomas Kelawat', 'St Raphael Pompod', 'St John Vianney', 'St Anthony Pituru', 'St Francis Assisi'],
+      'ZON PURAK OGIS': ['St William Purak Ogis', 'St Nancy Melangkap', 'St Cathrine Kebayau', 'St Martin Sogoh'],
+      'ZON BANGKAHAK': ['Santa Maria Ratu Bangkahak', 'St John of the Cross Gonok', 'St Theresa Kalibungan', 'St Francis Xavier Sumsum']
+    };
+
+    let appState = {
+      currentView: 'public',
+      shirtView: 'front',
+      selectedCategory: 'ADULT',
+      selectedCollar: 'ROUND',
+      selectedSleeve: 'SHORT',
+      selectedSize: 'M',
+      pickerQty: 1,
+      paymentMethod: 'TRANSFER',
+      cart: [
+        { category: 'ADULT', collarType: 'ROUND', sleeveType: 'SHORT', size: 'S', quantity: 10, unitPrice: 3000, subtotal: 30000 },
+        { category: 'ADULT', collarType: 'ROUND', sleeveType: 'SHORT', size: 'M', quantity: 2, unitPrice: 3000, subtotal: 6000 }
+      ],
+      adminOrders: [
+        {
+          orderId: 'DM2-2503-1082',
+          timestamp: '25 Mac 2025, 10:14 AM',
+          fullName: 'Joseph Anak Clement',
+          phone: '0198765432',
+          parishZone: 'ZON PEKAN · St Edmund Kota Belud',
+          totalPieces: 12,
+          totalAmount: 360.00,
+          paymentMethod: 'TRANSFER',
+          paymentRef: 'MBB-77391024',
+          status: 'Pending'
+        },
+        {
+          orderId: 'DM2-2503-1079',
+          timestamp: '25 Mac 2025, 09:30 AM',
+          fullName: 'Maria binti Francis',
+          phone: '0123456789',
+          parishZone: 'ZON TAMBULION · St Dominic Tambulion',
+          totalPieces: 2,
+          totalAmount: 65.00,
+          paymentMethod: 'TRANSFER',
+          paymentRef: 'DUITNOW-881923',
+          status: 'Disahkan'
+        }
+      ],
+      adminFilterStatus: 'ALL',
+      adminSearchKeyword: ''
+    };
+
+    // Inisialisasi
+    window.addEventListener('DOMContentLoaded', () => {
+      generateRequestToken();
+      renderSizeButtons();
+      renderCartUI();
+      renderAdminTable();
+      updateVariantLabels();
+    });
+
+    function generateRequestToken() {
+      const token = 'REQ-' + Date.now() + '-' + Math.random().toString(36).substring(2, 8);
+      const el = document.getElementById('requestTokenInput');
+      if (el) el.value = token;
+    }
+
+    // Suis Paparan Borang / Admin
+    function switchView(viewName) {
+      appState.currentView = viewName;
+      const pubView = document.getElementById('viewPublic');
+      const admView = document.getElementById('viewAdmin');
+      const btnPub = document.getElementById('navBtnPublic');
+      const btnAdm = document.getElementById('navBtnAdmin');
+
+      if (viewName === 'admin') {
+        pubView.classList.add('hidden');
+        admView.classList.remove('hidden');
+        btnAdm.className = 'px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-maroon-700 text-white shadow-xs';
+        btnPub.className = 'px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-700';
+      } else {
+        admView.classList.add('hidden');
+        pubView.classList.remove('hidden');
+        btnPub.className = 'px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-maroon-700 text-white shadow-xs';
+        btnAdm.className = 'px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-700';
+      }
+    }
+
+    function quickSettingsNotice() {
+      alert('Tetapan Sistem Divine Mercy Vol. 2: Pangkalan data Google Sheets disambung secara automatik dengan status aktif.');
+    }
+
+    // Pemilihan Kategori Dewasa vs Kanak-kanak
+    function setCategory(cat) {
+      appState.selectedCategory = cat;
+      const btnAdult = document.getElementById('btnCatAdult');
+      const btnKids = document.getElementById('btnCatKids');
+
+      if (cat === 'KIDS') {
+        btnKids.className = 'py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 bg-maroon-700 text-white shadow-xs';
+        btnAdult.className = 'py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 text-neutral-600 hover:text-maroon-900';
+        appState.selectedSize = '28';
+      } else {
+        btnAdult.className = 'py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 bg-maroon-700 text-white shadow-xs';
+        btnKids.className = 'py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 text-neutral-600 hover:text-maroon-900';
+        appState.selectedSize = 'M';
+      }
+      renderSizeButtons();
+      updateVariantLabels();
+    }
+
+    // Pemilihan Kolar (Round / Polo)
+    function selectCollarType(collar) {
+      appState.selectedCollar = collar;
+      const bRound = document.getElementById('btnCollarRound');
+      const bPolo = document.getElementById('btnCollarPolo');
+
+      if (collar === 'ROUND') {
+        bRound.className = 'p-3 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-maroon-900 text-left font-semibold text-xs sm:text-sm transition flex items-center justify-between touch-manipulation';
+        bRound.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
+        bPolo.className = 'p-3 rounded-xl border-2 border-neutral-200 bg-white text-neutral-700 text-left font-semibold text-xs sm:text-sm transition hover:border-maroon-300 flex items-center justify-between touch-manipulation';
+        bPolo.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-transparent text-lg';
+      } else {
+        bPolo.className = 'p-3 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-maroon-900 text-left font-semibold text-xs sm:text-sm transition flex items-center justify-between touch-manipulation';
+        bPolo.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
+        bRound.className = 'p-3 rounded-xl border-2 border-neutral-200 bg-white text-neutral-700 text-left font-semibold text-xs sm:text-sm transition hover:border-maroon-300 flex items-center justify-between touch-manipulation';
+        bRound.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-transparent text-lg';
+      }
+      updateVariantLabels();
+    }
+
+    // Pemilihan Lengan (Pendek / Panjang)
+    function selectSleeveType(sleeve) {
+      appState.selectedSleeve = sleeve;
+      const bShort = document.getElementById('btnSleeveShort');
+      const bLong = document.getElementById('btnSleeveLong');
+
+      if (sleeve === 'SHORT') {
+        bShort.className = 'p-3 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-maroon-900 text-left font-semibold text-xs sm:text-sm transition flex items-center justify-between touch-manipulation';
+        bShort.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
+        bLong.className = 'p-3 rounded-xl border-2 border-neutral-200 bg-white text-neutral-700 text-left font-semibold text-xs sm:text-sm transition hover:border-maroon-300 flex items-center justify-between touch-manipulation';
+        bLong.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-transparent text-lg';
+      } else {
+        bLong.className = 'p-3 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-maroon-900 text-left font-semibold text-xs sm:text-sm transition flex items-center justify-between touch-manipulation';
+        bLong.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
+        bShort.className = 'p-3 rounded-xl border-2 border-neutral-200 bg-white text-neutral-700 text-left font-semibold text-xs sm:text-sm transition hover:border-maroon-300 flex items-center justify-between touch-manipulation';
+        bShort.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-transparent text-lg';
+      }
+      updateVariantLabels();
+    }
+
+    // Render Grid Saiz
+    function renderSizeButtons() {
+      const grid = document.getElementById('sizeButtonsGrid');
+      grid.innerHTML = '';
+      const list = (appState.selectedCategory === 'KIDS') ? KIDS_SIZES : ADULT_SIZES;
+
+      list.forEach(sz => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = (sz === appState.selectedSize);
+        btn.className = `py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center ${
+          isSelected 
+            ? 'bg-maroon-700 text-white border-maroon-700 shadow-xs ring-2 ring-gold/40' 
+            : 'bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300'
+        }`;
+        
+        let extraNote = '';
+        if (['5XL', '6XL', '7XL', '8XL'].includes(sz)) {
+          extraNote = '<span class="text-[9px] font-normal text-amber-300">+RM5</span>';
+        }
+
+        btn.innerHTML = `<span>${sz}</span>${extraNote}`;
+        btn.onclick = () => {
+          appState.selectedSize = sz;
+          renderSizeButtons();
+          updateVariantLabels();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function adjustPickerQty(delta) {
+      let q = appState.pickerQty + delta;
+      if (q < 1) q = 1;
+      if (q > 100) q = 100;
+      appState.pickerQty = q;
+      document.getElementById('pickerQtyDisplay').innerText = q;
+    }
+
+    function setShirtView(view) {
+      appState.shirtView = view;
+      const bFront = document.getElementById('btnViewFront');
+      const bBack = document.getElementById('btnViewBack');
+      if (view === 'front') {
+        bFront.className = 'px-2.5 py-1 font-semibold rounded-md transition bg-maroon-700 text-white shadow-xs';
+        bBack.className = 'px-2.5 py-1 font-semibold rounded-md transition text-neutral-600 hover:text-maroon-900';
+      } else {
+        bBack.className = 'px-2.5 py-1 font-semibold rounded-md transition bg-maroon-700 text-white shadow-xs';
+        bFront.className = 'px-2.5 py-1 font-semibold rounded-md transition text-neutral-600 hover:text-maroon-900';
+      }
+    }
+
+    function updateVariantLabels() {
+      const isKid = (appState.selectedCategory === 'KIDS');
+      const collarTxt = appState.selectedCollar === 'POLO' ? 'Polo' : 'Round Neck';
+      const sleeveTxt = appState.selectedSleeve === 'LONG' ? 'Lengan Panjang' : 'Lengan Pendek';
+      const sizeTxt = (isKid ? 'Saiz Budak ' : '') + appState.selectedSize;
+
+      const fullLabel = `${isKid ? 'Kanak-kanak' : 'Dewasa'} · ${sizeTxt} · ${collarTxt} · ${sleeveTxt}`;
+      document.getElementById('labelActiveVariant').innerText = fullLabel;
+      document.getElementById('previewTagOverlay').innerText = `${sizeTxt} · ${collarTxt} · ${appState.selectedSleeve === 'LONG' ? 'Panjang' : 'Pendek'}`;
+      document.getElementById('btnVariantPreviewLabel').innerText = `${collarTxt} · ${appState.selectedSleeve === 'LONG' ? 'Panjang' : 'Pendek'} · ${sizeTxt}`;
+    }
+
+    // =========================================================================
+    // PENGURUSAN SENARAI CART / TROLI
+    // =========================================================================
+    function addItemToCart() {
+      const cat = appState.selectedCategory;
+      const collar = appState.selectedCollar;
+      const sleeve = appState.selectedSleeve;
+      const size = appState.selectedSize;
+      const qty = appState.pickerQty;
+
+      let unitPrice = 3000; // Asas RM 30.00
+      if (sleeve === 'LONG') unitPrice += 500; // +RM5 lengan panjang
+      if (collar === 'POLO') unitPrice += 500; // +RM5 berkolar
+      if (['5XL', '6XL', '7XL', '8XL'].includes(size)) unitPrice += 500; // +RM5 saiz besar
+
+      const existingIndex = appState.cart.findIndex(i => 
+        i.category === cat && i.collarType === collar && i.sleeveType === sleeve && i.size === size
+      );
+
+      if (existingIndex > -1) {
+        appState.cart[existingIndex].quantity += qty;
+        appState.cart[existingIndex].subtotal = appState.cart[existingIndex].quantity * appState.cart[existingIndex].unitPrice;
+      } else {
+        appState.cart.push({
+          category: cat,
+          collarType: collar,
+          sleeveType: sleeve,
+          size: size,
+          quantity: qty,
+          unitPrice: unitPrice,
+          subtotal: unitPrice * qty
+        });
+      }
+
+      appState.pickerQty = 1;
+      document.getElementById('pickerQtyDisplay').innerText = '1';
+      renderCartUI();
+    }
+
+    function removeCartItem(idx) {
+      appState.cart.splice(idx, 1);
+      renderCartUI();
+    }
+
+    function updateCartItemQty(idx, delta) {
+      if (!appState.cart[idx]) return;
+      appState.cart[idx].quantity += delta;
+      if (appState.cart[idx].quantity <= 0) {
+        removeCartItem(idx);
+      } else {
+        appState.cart[idx].subtotal = appState.cart[idx].quantity * appState.cart[idx].unitPrice;
+        renderCartUI();
+      }
+    }
+
+    function clearCart() {
+      if (confirm('Kosongkan semua item dalam senarai tempahan?')) {
+        appState.cart = [];
+        renderCartUI();
+      }
+    }
+
+    function renderCartUI() {
+      const container = document.getElementById('cartItemsList');
+      if (appState.cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 text-neutral-400 text-xs italic bg-[#FAF7F2] rounded-xl border border-dashed border-neutral-200">
+            Senarai tempahan kosong. Sila pilih saiz di Bahagian 1 dan tekan butang "+ Tambah Ke Senarai Tempahan".
+          </div>
+        `;
+        document.getElementById('cartCountBadge').innerText = '0 Item · 0 Helai';
+        document.getElementById('cartSummaryPieces').innerText = '0 Helai (0 Item)';
+        document.getElementById('cartSummaryTotalRM').innerText = 'RM 0.00';
+        document.getElementById('cartItemsJsonInput').value = '[]';
+        return;
+      }
+
+      let totalPieces = 0;
+      let totalCents = 0;
+      let html = '';
+
+      appState.cart.forEach((it, idx) => {
+        totalPieces += it.quantity;
+        totalCents += it.subtotal;
+
+        const isKid = it.category === 'KIDS';
+        const collarTxt = it.collarType === 'POLO' ? 'Polo' : 'Round Neck';
+        const sleeveTxt = it.sleeveType === 'LONG' ? 'Lengan Panjang' : 'Lengan Pendek';
+        const unitRM = (it.unitPrice / 100).toFixed(2);
+        const subtotalRM = (it.subtotal / 100).toFixed(2);
+
+        html += `
+          <div class="p-3 bg-white rounded-xl border border-neutral-200/90 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs hover:border-maroon-200 transition">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <div class="w-6 h-6 rounded-md bg-maroon-50 text-maroon-800 flex items-center justify-center font-bold text-xs flex-shrink-0 border border-maroon-200/60">
+                ${idx + 1}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-maroon-950 text-xs sm:text-sm flex items-center gap-1.5 flex-wrap">
+                  <span>${isKid ? 'Budak' : 'Dewasa'}</span>
+                  <span class="text-[10px] font-semibold bg-neutral-100 text-neutral-800 px-1.5 py-0.5 rounded border border-neutral-200">${it.size}</span>
+                  <span class="text-[10px] font-semibold bg-maroon-50 text-maroon-800 px-1.5 py-0.5 rounded border border-maroon-200/80">${collarTxt}</span>
+                  <span class="text-[10px] text-neutral-500">${sleeveTxt}</span>
+                </div>
+                <div class="text-[11px] text-neutral-500 mt-0.5 flex items-center gap-1.5">
+                  <span>RM ${unitRM} sehelai</span>
+                  <span class="text-neutral-300">•</span>
+                  <span class="font-medium text-neutral-700">${it.quantity} helai × RM ${unitRM}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stepper Kuantiti, Subtotal & Butang Padam Sebaris Rapi -->
+            <div class="flex items-center justify-between sm:justify-end gap-3 flex-shrink-0 border-t sm:border-t-0 border-neutral-100 pt-2 sm:pt-0">
+              <div class="inline-flex items-center border border-neutral-300 rounded-lg bg-neutral-50 shadow-xs h-8">
+                <button type="button" onclick="updateCartItemQty(${idx}, -1)" class="w-7 h-full flex items-center justify-center font-bold text-neutral-600 hover:bg-neutral-200 touch-manipulation text-xs">-</button>
+                <span class="w-8 text-center font-bold text-neutral-900 text-xs font-mono">${it.quantity}</span>
+                <button type="button" onclick="updateCartItemQty(${idx}, 1)" class="w-7 h-full flex items-center justify-center font-bold text-neutral-600 hover:bg-neutral-200 touch-manipulation text-xs">+</button>
+              </div>
+
+              <div class="text-right min-w-[70px]">
+                <span class="font-serif font-bold text-maroon-900 text-sm leading-none block">RM ${subtotalRM}</span>
+              </div>
+
+              <button type="button" onclick="removeCartItem(${idx})" class="p-1.5 text-neutral-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition touch-manipulation" title="Padam item">
+                <span class="material-symbols-outlined text-[18px]">delete</span>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      document.getElementById('cartCountBadge').innerText = `${appState.cart.length} Item · ${totalPieces} Helai`;
+      document.getElementById('cartSummaryPieces').innerText = `${totalPieces} Helai (${appState.cart.length} Item Tempahan)`;
+      document.getElementById('cartSummaryTotalRM').innerText = `RM ${(totalCents / 100).toFixed(2)}`;
+      document.getElementById('cartItemsJsonInput').value = JSON.stringify(appState.cart);
+    }
+
+    // =========================================================================
+    // PEMILIHAN ZON & GEREJA
+    // =========================================================================
+    function handleZoneChange(zone) {
+      const churchSec = document.getElementById('sectionChurchSelect');
+      const customSec = document.getElementById('sectionCustomParish');
+      const churchSelect = document.getElementById('selectChurch');
+      const hiddenInput = document.getElementById('parishZoneInput');
+
+      if (zone === 'LUAR PAROKI KOTA BELUD') {
+        churchSec.classList.add('hidden');
+        churchSelect.removeAttribute('required');
+        churchSelect.value = '';
+        customSec.classList.remove('hidden');
+        document.getElementById('customParishName').setAttribute('required', 'required');
+        handleOutsideParishInputs();
+      } else if (PARISH_ZONES_DATA[zone]) {
+        customSec.classList.add('hidden');
+        document.getElementById('customParishName').removeAttribute('required');
+        churchSec.classList.remove('hidden');
+        churchSelect.setAttribute('required', 'required');
+
+        let options = '<option value="" disabled selected>-- Sila Pilih Gereja / Chapel --</option>';
+        PARISH_ZONES_DATA[zone].forEach(ch => {
+          options += `<option value="${ch}">${ch}</option>`;
+        });
+        churchSelect.innerHTML = options;
+        hiddenInput.value = zone;
+      }
+    }
+
+    function handleChurchChange(ch) {
+      const zone = document.getElementById('selectZone').value;
+      document.getElementById('parishZoneInput').value = `${zone} · ${ch}`;
+    }
+
+    function handleOutsideParishInputs() {
+      const p = document.getElementById('customParishName').value.trim();
+      const c = document.getElementById('customChurchName').value.trim();
+      document.getElementById('parishZoneInput').value = `LUAR PAROKI: ${p || 'Luar'} - ${c || 'Gereja'}`;
+    }
+
+    function setPaymentMethod(method) {
+      appState.paymentMethod = method;
+      document.getElementById('selectedPaymentMethodInput').value = method;
+
+      const bTransfer = document.getElementById('btnPayMethodTransfer');
+      const bCash = document.getElementById('btnPayMethodCash');
+      const secBank = document.getElementById('sectionBankTransferDetails');
+      const secCash = document.getElementById('sectionCashNotice');
+
+      if (method === 'CASH') {
+        bCash.className = 'p-3.5 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-left transition flex items-center justify-between touch-manipulation';
+        bCash.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
+        bCash.querySelector('.material-symbols-outlined').innerText = 'radio_button_checked';
+
+        bTransfer.className = 'p-3.5 rounded-xl border-2 border-neutral-200 bg-white text-left transition hover:border-maroon-300 flex items-center justify-between touch-manipulation';
+        bTransfer.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-neutral-300 text-lg';
+        bTransfer.querySelector('.material-symbols-outlined').innerText = 'radio_button_unchecked';
+
+        secBank.classList.add('hidden');
+        secCash.classList.remove('hidden');
+        document.getElementById('receiptFileInput').removeAttribute('required');
+      } else {
+        bTransfer.className = 'p-3.5 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-left transition flex items-center justify-between touch-manipulation';
+        bTransfer.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
+        bTransfer.querySelector('.material-symbols-outlined').innerText = 'radio_button_checked';
+
+        bCash.className = 'p-3.5 rounded-xl border-2 border-neutral-200 bg-white text-left transition hover:border-maroon-300 flex items-center justify-between touch-manipulation';
+        bCash.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-neutral-300 text-lg';
+        bCash.querySelector('.material-symbols-outlined').innerText = 'radio_button_unchecked';
+
+        secBank.classList.remove('hidden');
+        secCash.classList.add('hidden');
+        document.getElementById('receiptFileInput').setAttribute('required', 'required');
+      }
+    }
+
+    function copyBankAccountNo() {
+      const acc = document.getElementById('bankAccNoDisplay').innerText;
+      navigator.clipboard.writeText(acc).then(() => {
+        const btn = document.getElementById('btnCopyBank');
+        btn.innerText = 'Disalin!';
+        btn.classList.replace('bg-maroon-700', 'bg-emerald-600');
+        setTimeout(() => {
+          btn.innerText = 'Salin No';
+          btn.classList.replace('bg-emerald-600', 'bg-maroon-700');
+        }, 2000);
+      });
+    }
+
+    // =========================================================================
+    // PENGHANTARAN BORANG TEMPAHAN
+    // =========================================================================
+    function handleOrderSubmit(e) {
+      e.preventDefault();
+      const fb = document.getElementById('submitFeedback');
+      fb.classList.add('hidden');
+
+      if (appState.cart.length === 0) {
+        fb.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+        fb.innerText = 'Sila pilih sekurang-kurangnya 1 helai t-shirt sebelum menghantar.';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      const totalPieces = appState.cart.reduce((sum, i) => sum + i.quantity, 0);
+      const totalAmountCents = appState.cart.reduce((sum, i) => sum + i.subtotal, 0);
+
+      const orderData = {
+        orderId: 'DM2-' + Math.floor(1000 + Math.random() * 9000),
+        timestamp: new Date().toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_Lumpur' }),
+        fullName: document.getElementById('fullNameInput').value,
+        phone: document.getElementById('phoneInput').value,
+        parishZone: document.getElementById('parishZoneInput').value || 'Zon Paroki Kota Belud',
+        totalPieces: totalPieces,
+        totalAmountCents: totalAmountCents,
+        items: [...appState.cart]
+      };
+
+      // Tambah rekod ke senarai admin untuk demonstrasi pantas
+      appState.adminOrders.unshift({
+        orderId: orderData.orderId,
+        timestamp: orderData.timestamp,
+        fullName: orderData.fullName,
+        phone: orderData.phone,
+        parishZone: orderData.parishZone,
+        totalPieces: totalPieces,
+        totalAmount: totalAmountCents / 100,
+        paymentMethod: appState.paymentMethod,
+        paymentRef: document.getElementById('paymentRefInput').value || 'TUNAI/QR',
+        status: 'Pending'
+      });
+      renderAdminTable();
+
+      // Buka modal resit
+      showReceiptModal(orderData);
+
+      // Kosongkan cart
+      appState.cart = [];
+      renderCartUI();
+      generateRequestToken();
+    }
+
+    function showReceiptModal(data) {
+      document.getElementById('slipOrderId').innerText = data.orderId;
+      document.getElementById('slipTimestamp').innerText = data.timestamp;
+      document.getElementById('slipFullName').innerText = data.fullName;
+      document.getElementById('slipPhone').innerText = data.phone;
+      document.getElementById('slipParish').innerText = data.parishZone;
+      document.getElementById('slipTotalPieces').innerText = `${data.totalPieces} Helai`;
+      document.getElementById('slipTotalAmount').innerText = `RM ${(data.totalAmountCents / 100).toFixed(2)}`;
+
+      const itemsBox = document.getElementById('slipItemsList');
+      let html = '';
+      data.items.forEach(it => {
+        const collar = it.collarType === 'POLO' ? 'Polo' : 'Round Neck';
+        const sleeve = it.sleeveType === 'LONG' ? 'Panjang' : 'Pendek';
+        html += `
+          <div class="p-2.5 flex justify-between items-center">
+            <div>
+              <strong class="text-neutral-800">${it.size} (${collar} · ${sleeve})</strong>
+              <span class="text-neutral-500 block text-[11px]">${it.quantity} helai × RM ${(it.unitPrice / 100).toFixed(2)}</span>
+            </div>
+            <span class="font-bold text-maroon-900 font-serif">RM ${(it.subtotal / 100).toFixed(2)}</span>
+          </div>
+        `;
+      });
+      itemsBox.innerHTML = html;
+      document.getElementById('printReceiptModal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('printReceiptModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // MODAL CARTA SAIZ
+    // =========================================================================
+    function openSizeChartModal() {
+      switchModalChartCategory('ADULT');
+      document.getElementById('sizeChartModal').classList.remove('hidden');
+    }
+
+    function closeSizeChartModal() {
+      document.getElementById('sizeChartModal').classList.add('hidden');
+    }
+
+    function switchModalChartCategory(cat) {
+      const bAdult = document.getElementById('btnModalChartAdult');
+      const bKids = document.getElementById('btnModalChartKids');
+      const tbody = document.getElementById('sizeChartTableBody');
+
+      if (cat === 'KIDS') {
+        bKids.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-maroon-700 text-white transition shadow-xs';
+        bAdult.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-neutral-100 text-neutral-600 hover:bg-neutral-200 transition';
+        tbody.innerHTML = `
+          <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">24 (3-4 thn)</td><td class="p-2.5">Round Neck / Pendek</td><td class="p-2.5">33 cm</td><td class="p-2.5">45 cm</td><td class="p-2.5">29 cm</td></tr>
+          <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">26 (5-6 thn)</td><td class="p-2.5">Round Neck / Pendek</td><td class="p-2.5">36 cm</td><td class="p-2.5">49 cm</td><td class="p-2.5">31 cm</td></tr>
+          <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">28 (7-8 thn)</td><td class="p-2.5">Round Neck / Pendek</td><td class="p-2.5">39 cm</td><td class="p-2.5">53 cm</td><td class="p-2.5">33 cm</td></tr>
+          <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">30 (9-10 thn)</td><td class="p-2.5">Round Neck / Pendek</td><td class="p-2.5">42 cm</td><td class="p-2.5">57 cm</td><td class="p-2.5">35 cm</td></tr>
+          <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">32 (11-12 thn)</td><td class="p-2.5">Round Neck / Pendek</td><td class="p-2.5">44 cm</td><td class="p-2.5">61 cm</td><td class="p-2.5">37 cm</td></tr>
+        `;
+      } else {
+        bAdult.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-maroon-700 text-white transition shadow-xs';
+        bKids.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-neutral-100 text-neutral-600 hover:bg-neutral-200 transition';
+        tbody.innerHTML = `
+          <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">S</td><td class="p-2.5">Round Neck / Polo</td><td class="p-2.5">48 cm</td><td class="p-2.5">68 cm</td><td class="p-2.5">41 cm</td></tr>
+          <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">M</td><td class="p-2.5">Round Neck / Polo</td><td class="p-2.5">50 cm</td><td class="p-2.5">70 cm</td><td class="p-2.5">43 cm</td></tr>
+          <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">L</td><td class="p-2.5">Round Neck / Polo</td><td class="p-2.5">53 cm</td><td class="p-2.5">73 cm</td><td class="p-2.5">45 cm</td></tr>
+          <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">XL</td><td class="p-2.5">Round Neck / Polo</td><td class="p-2.5">56 cm</td><td class="p-2.5">75 cm</td><td class="p-2.5">48 cm</td></tr>
+          <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">2XL - 4XL</td><td class="p-2.5">Round Neck / Polo</td><td class="p-2.5">58 - 63 cm</td><td class="p-2.5">77 - 81 cm</td><td class="p-2.5">50 - 54 cm</td></tr>
+          <tr class="hover:bg-neutral-50"><td class="p-2.5 font-bold text-maroon-900">5XL - 8XL (+RM5)</td><td class="p-2.5">Round Neck / Polo</td><td class="p-2.5">66 - 74 cm</td><td class="p-2.5">83 - 87 cm</td><td class="p-2.5">56 - 60 cm</td></tr>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // PANEL ADMIN
+    // =========================================================================
+    function setAdminStatusFilter(status) {
+      appState.adminFilterStatus = status;
+      document.querySelectorAll('.admin-filter-pill').forEach(btn => {
+        btn.className = 'admin-filter-pill px-3 py-1.5 text-xs font-semibold rounded-lg bg-neutral-100 text-neutral-600 hover:bg-neutral-200 whitespace-nowrap';
+      });
+      const activeBtn = document.getElementById(`filterBtn${status}`);
+      if (activeBtn) activeBtn.className = 'admin-filter-pill px-3 py-1.5 text-xs font-bold rounded-lg bg-maroon-700 text-white whitespace-nowrap';
+      renderAdminTable();
+    }
+
+    function filterAdminOrders() {
+      appState.adminSearchKeyword = document.getElementById('adminSearchInput').value.toLowerCase().trim();
+      renderAdminTable();
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('adminTableBodyDesktop');
+      if (!tbody) return;
+
+      const filtered = appState.adminOrders.filter(o => {
+        if (appState.adminFilterStatus !== 'ALL' && o.status !== appState.adminFilterStatus) return false;
+        if (appState.adminSearchKeyword) {
+          const kw = appState.adminSearchKeyword;
+          return o.fullName.toLowerCase().includes(kw) || o.phone.includes(kw) || o.orderId.toLowerCase().includes(kw);
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-neutral-400 italic">Tiada tempahan dijumpai.</td></tr>`;
+        return;
+      }
+
+      let html = '';
+      filtered.forEach(o => {
+        const badge = o.status === 'Disahkan' 
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Disahkan</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Pending</span>';
+
+        html += `
+          <tr class="hover:bg-neutral-50/80 transition">
+            <td class="p-3.5">
+              <span class="font-mono font-bold text-maroon-900">${o.orderId}</span>
+              <span class="block text-[10px] text-neutral-400 mt-0.5">${o.timestamp}</span>
+            </td>
+            <td class="p-3.5">
+              <div class="font-bold text-neutral-800 text-sm">${o.fullName}</div>
+              <div class="text-[11px] text-neutral-500">${o.parishZone}</div>
+              <a href="https://wa.me/6${o.phone}?text=Salam%20${encodeURIComponent(o.fullName)}%2C%20urus%20setia%20Divine%20Mercy%20KB." target="_blank" rel="noopener" class="text-[11px] text-emerald-700 hover:underline font-semibold flex items-center gap-1 mt-0.5">
+                <span class="material-symbols-outlined text-[13px]">chat</span> ${o.phone}
+              </a>
+            </td>
+            <td class="p-3.5 font-medium text-neutral-700">${o.totalPieces} Helai</td>
+            <td class="p-3.5 font-bold text-maroon-900 font-serif">RM ${o.totalAmount.toFixed(2)}</td>
+            <td class="p-3.5">
+              <span class="font-mono text-[10px] bg-neutral-100 px-1.5 py-0.5 rounded border border-neutral-200">${o.paymentRef}</span>
+            </td>
+            <td class="p-3.5">${badge}</td>
+            <td class="p-3.5 text-right">
+              <button type="button" onclick="openAdminStatusModal('${o.orderId}', '${o.phone}', '${o.fullName}')" class="px-2.5 py-1 text-xs font-semibold bg-neutral-100 hover:bg-neutral-200 text-neutral-800 rounded-lg transition border border-neutral-300">
+                Ubah Status
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function openAdminStatusModal(id, phone, name) {
+      document.getElementById('adminModalOrderId').value = id;
+      document.getElementById('adminModalOrderIdLabel').innerText = `ID: ${id}`;
+      document.getElementById('adminModalBuyerPhone').value = phone;
+      document.getElementById('adminModalBuyerName').value = name;
+      document.getElementById('adminStatusModal').classList.remove('hidden');
+    }
+
+    function closeAdminStatusModal() {
+      document.getElementById('adminStatusModal').classList.add('hidden');
+    }
+
+    function submitAdminStatusChange(e) {
+      e.preventDefault();
+      const id = document.getElementById('adminModalOrderId').value;
+      const status = document.getElementById('adminModalNewStatus').value;
+      const order = appState.adminOrders.find(o => o.orderId === id);
+      if (order) {
+        order.status = status;
+        renderAdminTable();
+      }
+      closeAdminStatusModal();
+    }
+
+    function sendWhatsAppFromModal() {
+      const phone = document.getElementById('adminModalBuyerPhone').value;
+      const name = document.getElementById('adminModalBuyerName').value;
+      const id = document.getElementById('adminModalOrderId').value;
+      const msg = `Salam ${name}, pihak urusetia T-shirt Divine Mercy Vol. 2 Kota Belud mengesahkan tempahan anda [${id}]. Terima kasih!`;
+      window.open(`https://wa.me/6${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function loadAdminDashboardData() {
+      alert('Data tempahan disegerakkan.');
+    }
+  </script>
+
+
+</body></html>
