@@ -46,7 +46,7 @@ Borang menerima satu fail PDF, JPG atau PNG sehingga 5 MB. Pada muat naik pertam
 
 Fail dinamakan dengan ID tempahan. Pautannya disimpan sebagai nota pada sel ID Tempahan dan dipaparkan dalam panel admin. Akses fail ikut perkongsian folder Drive. Dengan tetapan asal, hanya pemilik boleh membuka resit.
 
-Ujian penyimpanan PNG melalui Apps Script lulus. Pautan resit muncul pada tempahan contoh dalam panel admin dan membuka fail dalam Google Drive. Pemilihan fail dan penghantaran terus daripada borang pembeli masih perlu diuji dalam pelayar.
+Ujian terus daripada borang pembeli lulus. Fail PNG dipilih dalam pelayar, tempahan dan item disimpan dalam Google Sheets, dan pautan pada panel admin membuka fail yang sepadan dalam Google Drive. Rekod contoh ditanda UJIAN.
 
 ## Simpan perubahan
 
