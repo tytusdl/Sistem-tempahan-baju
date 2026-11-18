@@ -3,65 +3,172 @@
 <head>
   <base target="_top">
   <meta charset="utf-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Material+Symbols+Outlined&display=swap">
   <style>
-    * { box-sizing: border-box }
-    body { margin: 0; background: #fdf9f3; color: #291d1f; font: 15px/1.5 system-ui, sans-serif }
-    header { border-bottom: 1px solid #e7ded5; background: #fffdf9 }
-    main, header > div { max-width: 1260px; margin: auto; padding: 20px clamp(16px, 4vw, 42px) }
-    h1 { margin: 0; color: #571421; font: bold clamp(25px, 4vw, 35px)/1.15 Georgia, serif }
-    header p { margin: 5px 0 0; color: #685459 }
-    .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 12px }
-    label { display: grid; gap: 4px; font-weight: 650 }
-    select, button { padding: 8px 10px; border: 1px solid #c9b8b8; border-radius: 7px; font: inherit; background: white; color: inherit }
-    button { cursor: pointer; color: #fff; background: #671c2a; border-color: #671c2a }
-    button:disabled { opacity: .55; cursor: default }
-    #notice { min-height: 24px; margin: 6px 0 12px }
-    .error { color: #9b1630 }
-    .scroll { overflow: auto; border: 1px solid #e7ded5; border-radius: 12px; background: #fff }
-    table { border-collapse: collapse; width: 100%; min-width: 890px; text-align: left }
-    th, td { padding: 11px 12px; border-bottom: 1px solid #eee8e2; vertical-align: top }
-    th { background: #f4ece6; color: #521822 }
-    tr:last-child td { border-bottom: 0 }
-    td small { display: block; color: #655258 }
-    .actions { display: flex; align-items: center; gap: 7px }
-    .amount { white-space: nowrap; font-variant-numeric: tabular-nums }
-    #workspaces { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px }
-    #workspaces button[aria-pressed=false] { background: white; color: #671c2a }
-    #supplier table { min-width: 420px }
-    #supplier-total { font-weight: 650 }
-    #settings label { display: flex; align-items: center; margin: 10px 0; gap: 8px }
-    .pager { display: flex; align-items: center; gap: 12px; margin: 12px 0 }
+    :root { --ink:#251d1c; --muted:#665353; --wine:#6b1a24; --deep:#4d0211; --paper:#faf7f2; --panel:#fff; --line:#e6ded4; --sand:#f2ece3; --green:#087850; --gold:#99500d; --red:#a92442 }
+    * { box-sizing:border-box }
+    [hidden] { display:none !important }
+    body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.5 'Hanken Grotesk',system-ui,sans-serif }
+    a { color:var(--deep) }
+    h1,h2,.brand strong,.metric strong { font-family:Newsreader,Georgia,serif; color:var(--deep) }
+    h1 { font-size:clamp(32px,4vw,49px); line-height:1.02; margin:0 0 8px; font-weight:600 }
+    h2 { font-size:clamp(22px,2vw,29px); line-height:1.12; margin:0; font-weight:600 }
+    p { margin:0 }
+    .wrap { max-width:1600px; margin:auto; padding-inline:clamp(16px,3vw,40px) }
+    .topbar { border-bottom:1px solid var(--line); background:var(--paper) }
+    .topbar .wrap,.sync .wrap { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; padding-block:12px }
+    .brand { display:flex; gap:12px; align-items:center }
+    .brand-icon { padding:9px; background:var(--wine); color:white; border-radius:7px }
+    .brand strong { font-size:22px; line-height:1.1; letter-spacing:.045em }
+    .brand small { display:block; color:var(--muted); font-size:11px }
+    .edition { color:var(--wine); background:var(--sand); border:1px solid var(--line); padding:2px 8px; border-radius:999px; font-size:11px; margin-left:5px }
+    .head-nav { display:flex; align-items:center; flex-wrap:wrap; gap:3px; border:1px solid var(--line); background:#f5f0e8; border-radius:999px; padding:4px }
+    .head-nav a,.head-nav span { text-decoration:none; padding:6px 13px; border-radius:999px }
+    .head-nav [aria-current] { color:#fff; background:var(--wine); font-weight:700 }
+    .sync { background:var(--sand); border-bottom:1px solid var(--line); color:var(--muted) }
+    .sync .wrap { padding-block:8px }
+    .sync-status,.controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+    .dot { width:8px; height:8px; border-radius:50%; background:#908578 }
+    .dot[data-ready=true] { background:var(--green) }
+    main { padding-top:30px; padding-bottom:56px }
+    .intro { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; padding-bottom:23px; border-bottom:1px solid var(--line); margin-bottom:27px }
+    .intro p,.section-lead { color:var(--muted) }
+    #workspaces { display:flex; flex-wrap:wrap; gap:4px; padding:4px; background:var(--sand); border:1px solid var(--line); border-radius:8px }
+    #workspaces button[aria-pressed=false] { background:transparent; color:var(--muted); border-color:transparent }
+    .metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-bottom:26px }
+    .metric { border:1px solid var(--line); border-radius:10px; padding:15px; background:var(--panel); min-width:0 }
+    .metric span:first-child { display:flex; align-items:center; justify-content:space-between; gap:5px; font-weight:600 }
+    .metric strong { display:block; font-size:clamp(21px,2.7vw,35px); margin-top:7px; overflow-wrap:anywhere }
+    .metric.wait { background:#fff9f0; border-color:#f3d6aa; color:var(--gold) }
+    .metric.done { background:#f2faf5; border-color:#c6e9d5; color:var(--green) }
+    .metric.wait strong,.metric.done strong,.metric.total strong { color:inherit }
+    .metric.total { background:var(--wine); color:white; border-color:var(--wine) }
+    .card { border:1px solid var(--line); border-radius:10px; background:var(--panel); margin-bottom:24px; overflow:hidden }
+    .card-head { padding:16px 20px; background:var(--paper); border-bottom:1px solid var(--line) }
+    .card-head p { font-size:13px; margin-top:4px; color:var(--muted) }
+    .summary-scroll,.scroll { overflow:auto }
+    table { border-collapse:collapse; width:100%; min-width:920px; text-align:left }
+    th,td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:middle }
+    th { color:var(--deep); text-transform:uppercase; letter-spacing:.035em; font-size:12px; background:#f5f0e8 }
+    .orders-table th { background:var(--wine); color:white }
+    tbody tr:nth-child(even) { background:#fcfaf6 }
+    tbody tr:hover { background:#faf2e9 }
+    tr:last-child td { border-bottom:0 }
+    td small { display:block; color:var(--muted); margin-top:2px }
+    .order-id,.amount { color:var(--deep); font-weight:700 }
+    .amount { white-space:nowrap; font-variant-numeric:tabular-nums }
+    .order-id { font:700 12px ui-monospace,monospace }
+    .name { font-weight:700 }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:10px; padding:15px }
+    label { display:grid; gap:4px; font-size:13px; font-weight:650 }
+    .search { flex:1 1 230px }
+    select,button,input[type=search],.button-link { padding:7px 10px; border:1px solid #d9cbba; border-radius:5px; font:inherit; background:var(--paper); color:inherit }
+    button,.button-link { cursor:pointer; color:white; background:var(--wine); border-color:var(--wine); text-decoration:none; font-weight:650; font-size:13px }
+    button:hover,.button-link:hover { background:var(--deep) }
+    button:disabled { opacity:.5; cursor:default }
+    button.quiet { background:white; color:var(--deep); border-color:#d9cbba }
+    button.quiet:hover { background:var(--sand) }
+    :focus-visible { outline:2px solid #9c662e; outline-offset:2px }
+    .icon { font-family:'Material Symbols Outlined'; font-size:19px; vertical-align:middle; line-height:1 }
+    .chips { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:8px 15px 12px; border-top:1px solid var(--line) }
+    .badge,.chips button { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:3px 9px; font-size:12px; font-weight:700; background:#f5f0e8; color:var(--muted); white-space:nowrap }
+    .badge.done { background:#eefbf4; color:var(--green); border-color:#b7ead1 }
+    .badge.wait { background:#fff8e8; color:var(--gold); border-color:#f4d89f }
+    .badge.reject { background:#fff2f4; color:var(--red); border-color:#f3c5ce }
+    .chips button[aria-pressed=true] { background:var(--wine); border-color:var(--wine); color:white }
+    .actions { display:flex; align-items:center; gap:6px }
+    .actions select { max-width:130px; font-size:13px }
+    .receipt-link { display:inline-block; white-space:nowrap; text-decoration:none; background:var(--sand); border:1px solid var(--line); border-radius:4px; padding:5px 8px; font-size:12px; font-weight:650 }
+    .receipt-link:hover { text-decoration:underline }
+    .empty { color:var(--muted); text-align:center }
+    #notice { margin:0 0 10px }
+    #notice:empty { display:none }
+    .error { color:var(--red) }
+    .pager { display:flex; flex-wrap:wrap; align-items:center; gap:9px; padding:12px 14px; background:var(--paper); border-top:1px solid var(--line) }
+    #paging { margin-right:auto; color:var(--muted) }
+    #supplier,#settings { padding:20px }
+    #supplier table { min-width:420px }
+    #supplier-total { font-weight:650; margin:12px 0 }
+    #supplier .controls,#settings .controls { margin-top:12px }
+    #settings label { display:flex; align-items:center; margin:10px 0; gap:8px }
+    #availabilityMessage { margin-top:9px }
+    footer { background:var(--sand); border-top:1px solid var(--line); color:var(--deep); padding:21px 0; font-family:Newsreader,Georgia,serif; font-size:18px }
+    @media(max-width:900px) { .metrics { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+    @media(max-width:560px) { .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px } .metric { padding:11px } .metric.total { grid-column:span 2 } .toolbar label { flex:1 1 135px; min-width:0 } .toolbar .search { flex-basis:100% } .topbar .wrap { gap:8px } }
   </style>
 </head>
 <body>
-  <header><div><h1>Panel Admin Tempahan</h1><p>Divine Mercy Vol. 2 · Kota Belud</p></div></header>
-  <main>
-    <nav id="workspaces" aria-label="Modul urus setia">
-      <button type="button" id="showOrders" aria-controls="order-panel" aria-pressed="true">Tempahan</button>
-      <button type="button" id="showSupplier" aria-controls="supplier" aria-pressed="false">Pesanan Kilang</button>
-      <button type="button" id="showSettings" aria-controls="settings" aria-pressed="false">Tetapan</button>
-    </nav>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand">
+        <span class="icon brand-icon" aria-hidden="true">church</span>
+        <div><strong>DIVINE MERCY</strong><span class="edition">Vol. 2</span><small>Sistem Pengurusan Tempahan Paroki Kota Belud</small></div>
+      </div>
+      <nav class="head-nav" aria-label="Navigasi utama">
+        <a id="buyerLink" target="_top" hidden>Borang Tempahan</a>
+        <span aria-current="page">Panel Admin</span>
+      </nav>
+    </div>
+  </header>
+  <div class="sync">
+    <div class="wrap">
+      <div class="sync-status"><span class="dot" id="syncDot" aria-hidden="true"></span><span id="syncLabel">Memuatkan data Google Sheets…</span></div>
+      <div class="controls"><button class="quiet" type="button" id="reload"><span class="icon" aria-hidden="true">refresh</span> Kemas Kini Data</button><a class="button-link" id="sheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Google Sheets</a></div>
+    </div>
+  </div>
+  <main class="wrap">
+    <div class="intro">
+      <div><h1>Panel Pentadbir &amp; Senarai Tempahan</h1><p>Semak tempahan, bukti bayaran dan pecahan baju mengikut zon.</p></div>
+      <nav id="workspaces" aria-label="Modul urus setia">
+        <button type="button" id="showOrders" aria-controls="order-panel" aria-pressed="true"><span class="icon" aria-hidden="true">list_alt</span> Tempahan</button>
+        <button type="button" id="showSupplier" aria-controls="supplier" aria-pressed="false"><span class="icon" aria-hidden="true">inventory_2</span> Pesanan Kilang</button>
+        <button type="button" id="showSettings" aria-controls="settings" aria-pressed="false"><span class="icon" aria-hidden="true">settings</span> Tetapan</button>
+      </nav>
+    </div>
     <section id="order-panel" aria-label="Pengurusan tempahan">
-    <div class="toolbar">
-      <label>Zon <select id="zone"></select></label>
-      <label>Gereja / Chapel <select id="church"></select></label>
-      <label>Status <select id="status"></select></label>
-      <button type="button" id="reload">Muat semula</button>
-    </div>
-    <p id="notice" role="status"></p>
-    <div class="scroll" tabindex="0" role="region" aria-label="Senarai tempahan">
-      <table>
-        <thead><tr><th>ID dan tarikh</th><th>Pembeli</th><th>Zon</th><th>Gereja / Chapel</th><th>Jumlah</th><th>Resit</th><th>Status</th></tr></thead>
-        <tbody id="orders"></tbody>
-      </table>
-    </div>
-    <div class="pager">
-      <button type="button" id="previous">Sebelum</button>
-      <span id="paging"></span>
-      <button type="button" id="next">Seterusnya</button>
-    </div>
+      <div class="metrics" aria-label="Ringkasan keseluruhan">
+        <div class="metric"><span>Jumlah Tempahan <span class="icon" aria-hidden="true">receipt_long</span></span><strong id="metricOrders">—</strong></div>
+        <div class="metric wait"><span>Menunggu Semakan <span class="icon" aria-hidden="true">pending_actions</span></span><strong id="metricPending">—</strong></div>
+        <div class="metric done"><span>Tempahan Disahkan <span class="icon" aria-hidden="true">check_circle</span></span><strong id="metricConfirmed">—</strong></div>
+        <div class="metric"><span>Jumlah Helai Baju <span class="icon" aria-hidden="true">apparel</span></span><strong id="metricPieces">—</strong></div>
+        <div class="metric total"><span>Jumlah Disahkan <span class="icon" aria-hidden="true">payments</span></span><strong id="metricTotal">—</strong></div>
+      </div>
+      <section class="card" aria-labelledby="zone-title">
+        <div class="card-head"><h2 id="zone-title">Ringkasan Status Mengikut Zon &amp; Kawasan</h2><p>Jumlah helai dan nilai tempahan disahkan bagi setiap zon.</p></div>
+        <div class="summary-scroll" tabindex="0" role="region" aria-label="Ringkasan mengikut zon">
+          <table>
+            <thead><tr><th>Zon / Kawasan</th><th>Gereja / Chapel</th><th>Disahkan</th><th>Menunggu</th><th>Ditolak</th><th>Jumlah Helai</th><th>Jumlah Disahkan</th><th>Tindakan</th></tr></thead>
+            <tbody id="zoneSummary"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card" aria-label="Carian dan penapis tempahan">
+        <div class="toolbar">
+          <label class="search">Carian <input type="search" id="search" placeholder="Nama, no. telefon atau ID tempahan"></label>
+          <label>Zon <select id="zone"></select></label>
+          <label>Gereja / Chapel <select id="church"></select></label>
+          <label>Status <select id="status"></select></label>
+        </div>
+        <div class="chips" id="statusChips" aria-label="Penapis status pantas"></div>
+        <div class="chips" id="zoneChips" aria-label="Penapis zon pantas"></div>
+      </section>
+      <p id="notice" role="status"></p>
+      <section class="card" aria-label="Rekod tempahan">
+        <div class="scroll" tabindex="0" role="region" aria-label="Senarai tempahan">
+          <table class="orders-table">
+            <thead><tr><th>ID dan Tarikh Tempahan</th><th>Pembeli &amp; Telefon</th><th>Zon / Gereja</th><th>Perincian Pesanan</th><th>Jumlah</th><th>Bukti Bayaran</th><th>Status</th><th>Tindakan</th></tr></thead>
+            <tbody id="orders"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span id="paging"></span>
+          <button class="quiet" type="button" id="previous">Sebelum</button>
+          <button class="quiet" type="button" id="next">Seterusnya</button>
+        </div>
+      </section>
     </section>
-    <section id="supplier" aria-labelledby="supplier-title" hidden>
+    <section class="card" id="supplier" aria-labelledby="supplier-title" hidden>
       <h2 id="supplier-title">Pesanan Kilang</h2>
       <p>Ringkasan tempahan disahkan mengikut jenis baju dan saiz. Rekod bertanda UJIAN dikecualikan.</p>
       <button type="button" id="supplierReload">Muat semula ringkasan</button>
@@ -74,7 +181,7 @@
         </table>
       </div>
     </section>
-    <section id="settings" aria-labelledby="settings-title" hidden>
+    <section class="card" id="settings" aria-labelledby="settings-title" hidden>
       <h2 id="settings-title">Tetapan Tempahan</h2>
       <p>Apabila ditutup, borang berhenti menerima tempahan baharu.</p>
       <label><input type="checkbox" id="ordersOpen" disabled> Terima tempahan baharu</label>
@@ -83,6 +190,7 @@
       <p id="availabilityMessage" role="status"></p>
     </section>
   </main>
+  <footer><div class="wrap">Paroki Divine Mercy Kota Belud</div></footer>
   <script>
     const get = id => document.getElementById(id);
     const pageSize = 25;
@@ -113,6 +221,114 @@
       setOptions(get('church'), 'Semua gereja', distinct(eligible.map(order => order.church)));
     }
 
+    const money = new Intl.NumberFormat('en-MY', { style: 'currency', currency: 'MYR' });
+    const countPieces = order => order.items.reduce((sum, item) => sum + item.quantity, 0);
+    const amount = order => Number(String(order.total).replace(/[^0-9.-]/g, '')) || 0;
+    const awaiting = status => status === 'Baharu' || status === 'Pending';
+
+    function badge(label, kind) {
+      const element = document.createElement('span');
+      element.className = 'badge' + (kind ? ' ' + kind : '');
+      element.textContent = label;
+      return element;
+    }
+
+    function filterZone(zone) {
+      get('zone').value = zone;
+      refreshChurches();
+      page = 0;
+      render();
+    }
+
+    function renderDashboard() {
+      const grouped = new Map();
+      let pieces = 0;
+      let confirmed = 0;
+      let pending = 0;
+      let total = 0;
+      for (const order of orders) {
+        const zone = order.zone || 'Zon belum ditetapkan';
+        const group = grouped.get(zone) || {
+          zone, filter: order.zone, churches: new Set(), done: 0, pending: 0, rejected: 0, pieces: 0, total: 0
+        };
+        if (order.church) group.churches.add(order.church);
+        const quantity = countPieces(order);
+        group.pieces += quantity;
+        pieces += quantity;
+        if (order.status === 'Disahkan') {
+          const paid = amount(order);
+          group.done++;
+          group.total += paid;
+          confirmed++;
+          total += paid;
+        } else if (awaiting(order.status)) {
+          group.pending++;
+          pending++;
+        } else if (order.status === 'Ditolak') {
+          group.rejected++;
+        }
+        grouped.set(zone, group);
+      }
+
+      get('metricOrders').textContent = orders.length;
+      get('metricPending').textContent = pending;
+      get('metricConfirmed').textContent = confirmed;
+      get('metricPieces').textContent = pieces;
+      get('metricTotal').textContent = money.format(total);
+      const rows = [...grouped.values()].sort((a, b) =>
+        Number(a.zone.startsWith('LUAR')) - Number(b.zone.startsWith('LUAR')) || a.zone.localeCompare(b.zone, 'ms'));
+      get('zoneSummary').replaceChildren(...rows.map(group => {
+        const row = document.createElement('tr');
+        row.insertCell().textContent = group.zone;
+        row.insertCell().textContent = distinct([...group.churches]).join(', ') || '—';
+        row.insertCell().append(badge(group.done + ' Sah', 'done'));
+        row.insertCell().append(badge(group.pending + ' Menunggu', 'wait'));
+        row.insertCell().append(badge(group.rejected + ' Ditolak', 'reject'));
+        row.insertCell().textContent = group.pieces + ' helai';
+        const paid = row.insertCell();
+        paid.className = 'amount';
+        paid.textContent = money.format(group.total);
+        const filter = document.createElement('button');
+        filter.type = 'button';
+        filter.className = 'quiet';
+        filter.textContent = 'Tapis';
+        filter.setAttribute('aria-label', 'Tapis ' + group.zone);
+        filter.disabled = !group.filter;
+        filter.addEventListener('click', () => {
+          filterZone(group.filter);
+          get('search').focus();
+        });
+        row.insertCell().append(filter);
+        return row;
+      }));
+      if (!rows.length) get('zoneSummary').append(emptyRow('Belum ada tempahan.', 8));
+    }
+
+    function emptyRow(text, columns) {
+      const row = document.createElement('tr');
+      const cell = row.insertCell();
+      cell.colSpan = columns;
+      cell.className = 'empty';
+      cell.textContent = text;
+      return row;
+    }
+
+    function renderChips(container, select, label, choose) {
+      const current = get(select).value;
+      const values = [...get(select).options].map(option => option.value);
+      get(container).replaceChildren(...values.map(value => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('aria-pressed', String(value === current));
+        const count = value ? orders.filter(order => order[select] === value).length : orders.length;
+        button.textContent = (value || label) + ' (' + count + ')';
+        button.addEventListener('click', () => {
+          choose(value);
+          [...get(container).children][values.indexOf(value)]?.focus();
+        });
+        return button;
+      }));
+    }
     function loadOrders() {
       const button = get('reload');
       button.disabled = true;
@@ -120,6 +336,11 @@
       google.script.run.withSuccessHandler(data => {
         orders = data.orders;
         statuses = data.statuses;
+        get('sheetLink').href = data.sheetUrl;
+        get('sheetLink').hidden = !data.sheetUrl;
+        get('syncDot').dataset.ready = 'true';
+        get('syncLabel').textContent = 'Data Google Sheets dikemas kini';
+        renderDashboard();
         setOptions(get('zone'), 'Semua zon', distinct(orders.map(order => order.zone)));
         setOptions(get('status'), 'Semua status', distinct([...statuses, ...orders.map(order => order.status)]));
         refreshChurches();
@@ -129,16 +350,28 @@
         button.disabled = false;
       }).withFailureHandler(error => {
         report(error.message || 'Tempahan gagal dimuatkan.', true);
+        get('syncDot').dataset.ready = 'false';
+        get('syncLabel').textContent = 'Data Google Sheets gagal dimuatkan';
         button.disabled = false;
       }).listAdminOrders();
     }
 
     function render() {
       const filters = ['zone', 'church', 'status'];
-      const filtered = orders.filter(order => filters.every(key => !get(key).value || order[key] === get(key).value));
+      const query = get('search').value.trim().toLowerCase();
+      const filtered = orders.filter(order =>
+        filters.every(key => !get(key).value || order[key] === get(key).value) &&
+        (!query || [order.id, order.name, order.phone].some(value => value.toLowerCase().includes(query))));
+      renderChips('zoneChips', 'zone', 'Semua zon', filterZone);
+      renderChips('statusChips', 'status', 'Semua status', status => {
+        get('status').value = status;
+        page = 0;
+        render();
+      });
       const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
       page = Math.min(page, pages - 1);
-      get('orders').replaceChildren(...filtered.slice(page * pageSize, (page + 1) * pageSize).map(makeRow));
+      const visible = filtered.slice(page * pageSize, (page + 1) * pageSize).map(makeRow);
+      get('orders').replaceChildren(...(visible.length ? visible : [emptyRow('Tiada tempahan sepadan.', 8)]));
       get('paging').textContent = filtered.length
         ? `${filtered.length} tempahan · Halaman ${page + 1}/${pages}`
         : 'Tiada tempahan sepadan';
@@ -148,30 +381,40 @@
 
     function makeRow(order) {
       const row = document.createElement('tr');
-      for (const [value, detail] of [
-        [order.id, order.date], [order.name, order.phone],
-        [order.zone, order.parish], [order.church], [order.total ? `RM ${order.total}` : '—']
+      for (const [value, details, className] of [
+        [order.id, [order.date], 'order-id'], [order.name, [order.phone], 'name'],
+        [order.zone, [order.parish, order.church], ''],
+        [order.items.length ? countPieces(order) + ' helai' : '—',
+          order.items.map(item => `${item.quantity} × ${item.size} · ${item.type}`), ''],
+        [order.total ? money.format(amount(order)) : '—', [], 'amount']
       ]) {
         const cell = row.insertCell();
-        cell.textContent = value || '—';
-        if (detail) {
+        const main = document.createElement('span');
+        main.className = className;
+        main.textContent = value || '—';
+        cell.append(main);
+        for (const detail of details.filter(Boolean)) {
           const small = document.createElement('small');
           small.textContent = detail;
           cell.append(small);
         }
       }
-      row.cells[4].className = 'amount';
       const receipt = row.insertCell();
       if (order.receiptUrl) {
         const link = document.createElement('a');
         link.href = order.receiptUrl;
         link.textContent = 'Lihat resit';
+        link.className = 'receipt-link';
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         receipt.append(link);
       } else {
         receipt.textContent = '—';
       }
+
+      const kind = order.status === 'Disahkan' ? 'done' : awaiting(order.status) ? 'wait' :
+        order.status === 'Ditolak' ? 'reject' : '';
+      row.insertCell().append(badge(order.status || '—', kind));
 
       const controls = document.createElement('div');
       controls.className = 'actions';
@@ -192,6 +435,7 @@
         report('Menyimpan status…');
         google.script.run.withSuccessHandler(status => {
           order.status = status;
+          renderDashboard();
           render();
           report(`Status ${order.id} disimpan.`);
         }).withFailureHandler(error => {
@@ -316,7 +560,15 @@
     get('reloadAvailability').addEventListener('click', loadAvailability);
     get('supplierReload').addEventListener('click', loadSupplier);
     get('supplierCsv').addEventListener('click', downloadSupplierCsv);
+    get('search').addEventListener('input', () => { page = 0; render(); });
     get('reload').addEventListener('click', loadOrders);
+    google.script.run.withSuccessHandler(adminUrl => {
+      if (!adminUrl) return;
+      const url = new URL(adminUrl);
+      url.searchParams.delete('page');
+      get('buyerLink').href = url.href;
+      get('buyerLink').hidden = false;
+    }).getAdminPanelUrl();
     get('previous').addEventListener('click', () => { page--; render(); });
     get('next').addEventListener('click', () => { page++; render(); });
     loadOrders();

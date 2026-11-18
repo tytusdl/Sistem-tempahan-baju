@@ -172,19 +172,30 @@ function openAdminSpreadsheet_() {
 }
 
 function listAdminOrders() {
-  const sheet = getOrderSheet_(openAdminSpreadsheet_(), 'Tempahan', ORDER_COLUMNS);
+  const spreadsheet = openAdminSpreadsheet_();
+  const sheet = getOrderSheet_(spreadsheet, 'Tempahan', ORDER_COLUMNS);
+  const itemSheet = getOrderSheet_(spreadsheet, 'Item Tempahan', ITEM_COLUMNS);
   const count = sheet.getLastRow() - 1;
-  if (count < 1) return { orders: [], statuses: ADMIN_STATUSES };
+  const sheetUrl = spreadsheet.getUrl();
+  if (count < 1) return { orders: [], statuses: ADMIN_STATUSES, sheetUrl };
+  const itemsById = new Map();
+  const itemCount = itemSheet.getLastRow() - 1;
+  const items = itemCount > 0 ? itemSheet.getRange(2, 1, itemCount, 4).getDisplayValues() : [];
+  for (const [id, type, size, quantity] of items) {
+    if (!id || !Number.isSafeInteger(Number(quantity)) || Number(quantity) < 1) continue;
+    if (!itemsById.has(id)) itemsById.set(id, []);
+    itemsById.get(id).push({ type, size, quantity: Number(quantity) });
+  }
   const notes = sheet.getRange(2, 1, count, 1).getNotes();
   const orders = sheet.getRange(2, 1, count, ORDER_COLUMNS.length).getDisplayValues()
     .map(([id, date, name, phone, zone, parish, church, total, status], index) => {
       const note = notes[index][0];
       const receiptUrl = /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(note) ? note : '';
-      return { id, date, name, phone, zone, parish, church, total, status, receiptUrl };
+      return { id, date, name, phone, zone, parish, church, total, status, receiptUrl, items: itemsById.get(id) || [] };
     })
     .filter(order => order.id)
     .reverse();
-  return { orders, statuses: ADMIN_STATUSES };
+  return { orders, statuses: ADMIN_STATUSES, sheetUrl };
 }
 
 function updateAdminOrderStatus(id, expectedStatus, nextStatus) {
