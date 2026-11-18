@@ -200,10 +200,42 @@ function listAdminOrders() {
   return { orders, statuses: ADMIN_STATUSES, sheetUrl, receiptFolderUrl };
 }
 
+const AUDIT_SHEET = 'Audit Trail';
+const AUDIT_COLUMNS = ['ID Perubahan', 'Tarikh', 'ID Tempahan', 'Status Asal', 'Status Baharu', 'Tindakan', 'Akaun Admin', 'ID Rujukan'];
+
 function updateAdminOrderStatus(id, expectedStatus, nextStatus) {
-  const sheet = getOrderSheet_(openAdminSpreadsheet_(), 'Tempahan', ORDER_COLUMNS);
+  return changeOrderStatus_(id, expectedStatus, nextStatus, '');
+}
+
+function undoAdminOrderStatus(id, eventId) {
+  if (typeof eventId !== 'string' || !/^[\w-]{1,100}$/.test(eventId)) {
+    throw new Error('ID perubahan tidak sah.');
+  }
+  return changeOrderStatus_(id, null, null, eventId);
+}
+
+function listAdminAudit() {
+  const spreadsheet = openAdminSpreadsheet_();
+  const audit = spreadsheet.getSheetByName(AUDIT_SHEET);
+  if (!audit) return [];
+  getOrderSheet_(spreadsheet, AUDIT_SHEET, AUDIT_COLUMNS);
+  const last = audit.getLastRow();
+  if (last < 2) return [];
+  const start = Math.max(2, last - 99);
+  const seen = new Set();
+  return audit.getRange(start, 1, last - start + 1, AUDIT_COLUMNS.length).getDisplayValues()
+    .reverse().filter(row => row[0]).map(([eventId, time, orderId, previous, next, action, actor]) => {
+      const canUndo = !seen.has(orderId) && action === 'Kemas kini status';
+      seen.add(orderId);
+      return { eventId, time, orderId, previous, next, action, actor, canUndo };
+    });
+}
+
+function changeOrderStatus_(id, expected, next, undoId) {
+  const spreadsheet = openAdminSpreadsheet_();
+  const sheet = getOrderSheet_(spreadsheet, 'Tempahan', ORDER_COLUMNS);
   if (typeof id !== 'string' || !id.trim() || id.length > 100 ||
-      typeof expectedStatus !== 'string' || !ADMIN_STATUSES.includes(nextStatus)) {
+      (!undoId && (typeof expected !== 'string' || !ADMIN_STATUSES.includes(next)))) {
     throw new Error('Tempahan atau status tidak sah.');
   }
 
@@ -215,20 +247,52 @@ function updateAdminOrderStatus(id, expectedStatus, nextStatus) {
       .matchEntireCell(true).matchCase(true).findNext();
     if (!match) throw new Error('Tempahan tidak ditemui.');
 
-    const cell = sheet.getRange(match.getRow(), ORDER_COLUMNS.length);
-    const current = cell.getDisplayValue();
-    if (current === nextStatus) return current;
-    if (current !== expectedStatus) {
-      throw new Error('Status sudah berubah. Muat semula senarai dan cuba lagi.');
+    const row = match.getRow();
+    const current = sheet.getRange(row, ORDER_COLUMNS.length).getDisplayValue();
+    if (!undoId && current === next) return current;
+    const audit = spreadsheet.getSheetByName(AUDIT_SHEET);
+    const requests = [];
+    let auditId;
+    if (audit) {
+      getOrderSheet_(spreadsheet, AUDIT_SHEET, AUDIT_COLUMNS);
+      auditId = audit.getSheetId();
+    } else if (!undoId) {
+      const ids = new Set(spreadsheet.getSheets().map(tab => tab.getSheetId()));
+      auditId = 13003;
+      while (ids.has(auditId)) auditId++;
+      requests.push({ addSheet: { properties: { sheetId: auditId, title: AUDIT_SHEET,
+        gridProperties: { frozenRowCount: 1 } } } }, appendRows_(auditId, [AUDIT_COLUMNS]));
     }
-    cell.setValue(nextStatus);
-    SpreadsheetApp.flush();
-    return nextStatus;
+
+    if (undoId) {
+      const auditCount = audit ? audit.getLastRow() - 1 : 0;
+      const matches = auditCount > 0
+        ? audit.getRange(2, 3, auditCount, 1).createTextFinder(id).matchEntireCell(true).matchCase(true).findAll()
+        : [];
+      const latestRow = matches.reduce((max, cell) => Math.max(max, cell.getRow()), 0);
+      const latest = latestRow ? audit.getRange(latestRow, 1, 1, AUDIT_COLUMNS.length).getDisplayValues()[0] : [];
+      if (latest[0] !== undoId || latest[5] !== 'Kemas kini status' || latest[4] !== current) {
+        throw new Error('Status sudah berubah. Muat semula sejarah sebelum cuba lagi.');
+      }
+      expected = latest[4];
+      next = latest[3];
+    }
+    if (current !== expected) throw new Error('Status sudah berubah. Muat semula senarai dan cuba lagi.');
+
+    const action = undoId ? 'Buat asal' : 'Kemas kini status';
+    const time = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm:ss');
+    requests.push({ updateCells: {
+      start: { sheetId: sheet.getSheetId(), rowIndex: row - 1, columnIndex: ORDER_COLUMNS.length - 1 },
+      rows: [{ values: [{ userEnteredValue: { stringValue: next } }] }],
+      fields: 'userEnteredValue'
+    } }, appendRows_(auditId, [[Utilities.getUuid(), time, id, current, next, action,
+      Session.getActiveUser().getEmail(), undoId]]));
+    Sheets.Spreadsheets.batchUpdate({ requests }, spreadsheet.getId());
+    return next;
   } finally {
     lock.releaseLock();
   }
 }
-
 
 const RECEIPT_LIMIT = 5 * 1024 * 1024;
 const RECEIPT_FORMATS = {

@@ -141,6 +141,13 @@
     .size-reference caption { color:var(--deep); text-align:left; padding:10px 14px; font-weight:700 }
     @media(max-width:850px) { .variant-grid,.parish-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } .preview-grid { grid-template-columns:1fr } }
     @media(max-width:560px) { .variant-grid,.parish-grid { grid-template-columns:1fr } }
+    #auditDialog { width:min(1040px, calc(100% - 24px)); max-height:85vh; border:1px solid var(--line); border-radius:12px; padding:0; color:var(--ink); background:var(--paper) }
+    #auditDialog::backdrop { background:#24181888 }
+    #auditDialog .card-head { display:flex; align-items:start; justify-content:space-between; gap:12px; flex-wrap:wrap }
+    #auditDialog .summary-scroll { padding:0 16px 16px }
+    #auditDialog table { min-width:720px; background:white }
+    #auditMessage { padding:12px 16px }
+    #auditMessage:empty { display:none }
   </style>
 </head>
 <body>
@@ -161,7 +168,7 @@
   <div class="sync">
     <div class="wrap">
       <div class="sync-status"><span class="dot" id="syncDot" aria-hidden="true"></span><span id="syncLabel">Memuatkan data Google Sheets…</span></div>
-      <div class="controls"><button class="quiet" type="button" id="reload"><span class="icon" aria-hidden="true">refresh</span> Kemas Kini Data</button><a class="button-link" id="sheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Google Sheets</a></div>
+      <div class="controls"><button class="quiet" type="button" id="showAudit"><span class="icon" aria-hidden="true">history</span> Sejarah &amp; Undo</button><button class="quiet" type="button" id="reload"><span class="icon" aria-hidden="true">refresh</span> Kemas Kini Data</button><a class="button-link" id="sheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Google Sheets</a></div>
     </div>
   </div>
   <main class="wrap">
@@ -365,6 +372,22 @@
       </section>
     </section>
   </main>
+  <dialog id="auditDialog" aria-labelledby="auditTitle">
+    <div class="card-head">
+      <div><h2 id="auditTitle">Audit Trail &amp; Log</h2><p>Sehingga 100 perubahan status terbaru.</p></div>
+      <div class="controls">
+        <button type="button" class="quiet" id="reloadAudit">Muat semula sejarah</button>
+        <form method="dialog"><button type="submit" class="quiet">Tutup</button></form>
+      </div>
+    </div>
+    <p id="auditMessage" role="status"></p>
+    <div class="summary-scroll" tabindex="0" role="region" aria-label="Rekod perubahan status">
+      <table>
+        <thead><tr><th>Tarikh</th><th>ID Tempahan</th><th>Status Asal</th><th>Status Baharu</th><th>Tindakan</th><th>Akaun Admin</th><th>Buat Asal</th></tr></thead>
+        <tbody id="auditRows"></tbody>
+      </table>
+    </div>
+  </dialog>
   <footer><div class="wrap">Paroki Divine Mercy Kota Belud</div></footer>
   <script>
     const get = id => document.getElementById(id);
@@ -637,6 +660,7 @@
     function showWorkspace(section) {
       const panels = { 'order-panel': 'showOrders', supplier: 'showSupplier', settings: 'showSettings' };
       get('reload').hidden = section !== 'order-panel';
+      get('showAudit').hidden = section !== 'order-panel';
       for (const [id, button] of Object.entries(panels)) {
         get(id).hidden = id !== section;
         get(button).setAttribute('aria-pressed', String(id === section));
@@ -805,6 +829,66 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    function auditMessage(text, error = false) {
+      const message = get('auditMessage');
+      message.textContent = text;
+      message.className = error ? 'error' : '';
+    }
+
+    function loadAudit(notice = '') {
+      get('reloadAudit').disabled = true;
+      get('auditRows').replaceChildren();
+      auditMessage('Memuatkan sejarah…');
+      google.script.run.withSuccessHandler(events => {
+        get('auditRows').replaceChildren(...(events.length
+          ? events.map(makeAuditRow)
+          : [emptyRow('Belum ada perubahan status direkodkan.', 7)]));
+        get('reloadAudit').disabled = false;
+        auditMessage(notice);
+      }).withFailureHandler(error => {
+        get('reloadAudit').disabled = false;
+        auditMessage(error.message || 'Sejarah gagal dimuatkan.', true);
+      }).listAdminAudit();
+    }
+
+    function makeAuditRow(event) {
+      const row = document.createElement('tr');
+      for (const value of [event.time, event.orderId, event.previous, event.next, event.action, event.actor]) {
+        row.insertCell().textContent = value || '—';
+      }
+      const action = row.insertCell();
+      if (!event.canUndo) {
+        action.textContent = '—';
+        return row;
+      }
+
+      const undo = document.createElement('button');
+      undo.className = 'quiet';
+      undo.type = 'button';
+      undo.textContent = 'Buat asal';
+      undo.setAttribute('aria-label', 'Buat asal status ' + event.orderId);
+      undo.addEventListener('click', () => {
+        undo.disabled = true;
+        get('reloadAudit').disabled = true;
+        auditMessage('Memulihkan status…');
+        google.script.run.withSuccessHandler(() => {
+          loadOrders();
+          loadAudit('Status ' + event.orderId + ' dipulihkan.');
+        }).withFailureHandler(error => {
+          undo.disabled = false;
+          get('reloadAudit').disabled = false;
+          auditMessage(error.message || 'Status gagal dipulihkan.', true);
+        }).undoAdminOrderStatus(event.orderId, event.eventId);
+      });
+      action.append(undo);
+      return row;
+    }
+
+    get('showAudit').addEventListener('click', () => {
+      get('auditDialog').showModal();
+      loadAudit();
+    });
+    get('reloadAudit').addEventListener('click', () => loadAudit());
     get('showOrders').addEventListener('click', () => showWorkspace('order-panel'));
     get('showSupplier').addEventListener('click', () => showWorkspace('supplier'));
     get('showSettings').addEventListener('click', () => showWorkspace('settings'));

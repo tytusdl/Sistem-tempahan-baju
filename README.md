@@ -60,6 +60,10 @@ Dalam **Panel Admin → Tetapan Sistem**, ubah pilihan **Terima tempahan baharu*
 
 Skrin Tetapan turut memaparkan harga dan varian yang sedang digunakan, mockup dan carta saiz, zon dan gereja, serta status kaedah bayaran. Bahagian rujukan ini belum mempunyai kawalan suntingan. Suis penerimaan tempahan boleh disimpan daripada panel.
 
+## Sejarah status dan buat asal
+
+**Panel Admin → Sejarah & Undo** memaparkan 100 perubahan status terkini. Perubahan pertama selepas pelancaran ciri ini mencipta tab **Audit Trail**. Setiap rekod menyimpan masa, ID tempahan, status asal dan baharu serta akaun admin. **Buat asal** memulihkan perubahan terakhir bagi tempahan itu jika status semasa masih sepadan. Pemulihan turut direkodkan. Suntingan terus dalam Google Sheets berada di luar sejarah panel.
+
 ## Simpan perubahan
 
 Ambil perubahan terbaru dengan `git pull` sebelum mula mengedit. Selepas menyemak perubahan, buat commit dan push ke GitHub supaya versi terkini tersedia dalam repositori. Simpan rekod pembeli dan sebarang kelayakan akses di luar repositori.
