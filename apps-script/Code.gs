@@ -18,6 +18,7 @@ function doGet(event) {
 
 function saveOrder(input, receipt) {
   const order = validateOrder_(input);
+  if (order.payment?.method === 'CASH' && receipt) throw new Error('Sila pilih pindahan untuk melampirkan resit.');
   const attachment = validateReceipt_(receipt);
   const spreadsheetId = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
   if (!spreadsheetId) throw new Error('Google Sheets belum dikonfigurasi.');
@@ -59,8 +60,10 @@ function saveOrder(input, receipt) {
         id, item.type, item.size, item.quantity, item.unitPrice / 100
       ]);
       const orderWrite = appendRows_(orders.getSheetId(), [orderRow]);
-      if (attachment) {
-        orderWrite.appendCells.rows[0].values[0].note = saveReceipt_(id, attachment);
+      const receiptUrl = attachment ? saveReceipt_(id, attachment) : '';
+      if (order.payment || receiptUrl) {
+        orderWrite.appendCells.rows[0].values[0].note = order.payment
+          ? JSON.stringify({ ...order.payment, receiptUrl }) : receiptUrl;
         orderWrite.appendCells.fields += ',note';
       }
       Sheets.Spreadsheets.batchUpdate({ requests: [
@@ -124,8 +127,17 @@ function validateOrder_(input) {
   if (!Array.isArray(input.items) || input.items.length < 1 || input.items.length > 64) {
     throw new Error('Sila semak item dalam troli.');
   }
-  return { requestToken: input.requestToken, fullName, phone, zone, parish, church,
+  const order = { requestToken: input.requestToken, fullName, phone, zone, parish, church,
     items: input.items.map(validateItem_) };
+  if (input.paymentMethod !== undefined) {
+    const method = input.paymentMethod;
+    if (!['CASH', 'TRANSFER'].includes(method)) throw new Error('Sila pilih kaedah pembayaran.');
+    const reference = method === 'TRANSFER' && typeof input.paymentReference === 'string'
+      ? input.paymentReference.trim() : '';
+    if (reference.length > 100) throw new Error('Sila hadkan nombor rujukan kepada 100 aksara.');
+    order.payment = { method, reference };
+  }
+  return order;
 }
 
 function requiredText_(value, label, maxLength) {
@@ -203,8 +215,14 @@ function listAdminOrders() {
   const orders = sheet.getRange(2, 1, count, ORDER_COLUMNS.length).getDisplayValues()
     .map(([id, date, name, phone, zone, parish, church, total, status], index) => {
       const note = notes[index][0];
-      const receiptUrl = /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(note) ? note : '';
-      return { id, date, name, phone, zone, parish, church, total, status, receiptUrl, items: itemsById.get(id) || [] };
+      let payment = {};
+      if (note.startsWith('{')) {
+        try { payment = JSON.parse(note) || {}; } catch (_) { /* Catatan lama mungkin teks biasa. */ }
+      }
+      const candidate = payment.receiptUrl || note;
+      const receiptUrl = /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(candidate) ? candidate : '';
+      return { id, date, name, phone, zone, parish, church, total, status, receiptUrl,
+        paymentMethod: payment.method || '', paymentReference: payment.reference || '', items: itemsById.get(id) || [] };
     })
     .filter(order => order.id)
     .reverse();
@@ -563,7 +581,12 @@ function campaignAvailability_(settings) {
 
 function getPublicCampaign() {
   const settings = campaignSettings_();
-  return { title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
+  const props = PropertiesService.getScriptProperties();
+  const name = (props.getProperty('PAYMENT_BANK_NAME') || '').trim();
+  const holder = (props.getProperty('PAYMENT_BANK_HOLDER') || '').trim();
+  const account = (props.getProperty('PAYMENT_BANK_ACCOUNT') || '').trim();
+  const bank = name && holder && account ? { name, holder, account } : null;
+  return { bank, title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
 }
 
 function getAdminCampaign() {

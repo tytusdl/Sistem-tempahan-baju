@@ -318,7 +318,7 @@
       <section class="card order-records" aria-label="Rekod tempahan">
         <div class="scroll" tabindex="0" role="region" aria-label="Senarai tempahan">
           <table class="orders-table">
-            <thead><tr><th>ID dan Tarikh Tempahan</th><th>Pembeli &amp; Telefon</th><th>Zon / Gereja</th><th>Perincian Pesanan</th><th>Jumlah</th><th>Bukti Bayaran</th><th>Status</th><th>Tindakan</th></tr></thead>
+            <thead><tr><th>ID dan Tarikh Tempahan</th><th>Pembeli &amp; Telefon</th><th>Zon / Gereja</th><th>Perincian Pesanan</th><th>Jumlah</th><th>Bayaran &amp; Resit</th><th>Status</th><th>Tindakan</th></tr></thead>
             <tbody id="orders"></tbody>
           </table>
         </div>
@@ -786,6 +786,15 @@
         }
       }
       const receipt = row.insertCell();
+      if (order.paymentMethod) {
+        const method = order.paymentMethod === 'CASH' ? 'Tunai' : 'Pindahan';
+        receipt.append(document.createTextNode(method));
+        if (order.paymentReference) {
+          const reference = document.createElement('small');
+          reference.textContent = 'Rujukan ' + order.paymentReference;
+          receipt.append(reference);
+        }
+      }
       if (order.receiptUrl) {
         const link = document.createElement('a');
         link.href = order.receiptUrl;
@@ -795,7 +804,7 @@
         link.rel = 'noopener noreferrer';
         receipt.append(link);
       } else {
-        receipt.textContent = '—';
+        if (!order.paymentMethod) receipt.textContent = '—';
       }
 
       const kind = order.status === 'Disahkan' ? 'done' : awaiting(order.status) ? 'wait' :
