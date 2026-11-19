@@ -349,6 +349,13 @@
           <div><span>Urusetia Logistik</span><strong id="poContact">—</strong></div>
         </div>
       </section>
+      <section class="card supplier-po" aria-label="Anggaran kos kilang">
+        <div class="po-grid">
+          <div><span>Anggaran Keseluruhan Kilang</span><strong id="supplierEstimate">—</strong></div>
+          <div><span>Anggaran Deposit</span><strong id="supplierDeposit">—</strong></div>
+          <div><span>Anggaran Baki</span><strong id="supplierBalance">—</strong></div>
+        </div>
+      </section>
       <div class="metrics supplier-metrics" aria-label="Ringkasan kuantiti kilang">
         <div class="metric"><span>Jumlah Helai</span><strong id="supplierPieces">—</strong></div>
         <div class="metric"><span>Dewasa</span><strong id="supplierAdult">—</strong></div>
@@ -375,6 +382,8 @@
           <label>Nama Kilang <input id="supplierFactory" maxlength="450" disabled></label>
           <label>Sasaran Siap <input type="date" id="supplierDue" disabled></label>
           <label>Urusetia Logistik <input id="supplierContact" maxlength="450" disabled></label>
+          <label>Kos Kilang Sehelai (RM)<input id="supplierUnitCost" type="number" min="0" max="999999" step="0.01" disabled></label>
+          <label>Deposit (%)<input id="supplierDepositRate" type="number" min="0" max="100" step="0.01" disabled></label>
           <label class="campaign-message">Arahan Kilang <textarea id="supplierInstructions" rows="3" maxlength="450" disabled></textarea></label>
         </div>
         <p class="config-body supplier-print-notes" id="supplierInstructionsPrint"></p>
@@ -1047,8 +1056,22 @@
     }
     const supplierFields = {
       po: 'supplierPo', factory: 'supplierFactory', due: 'supplierDue', contact: 'supplierContact',
-      fabric: 'supplierFabric', printing: 'supplierPrinting', instructions: 'supplierInstructions'
+      fabric: 'supplierFabric', printing: 'supplierPrinting', instructions: 'supplierInstructions',
+      unitCost: 'supplierUnitCost', depositRate: 'supplierDepositRate'
     };
+
+    function supplierCostSummary() {
+      const { unitCost, depositRate } = supplierDetails || {};
+      const pieces = supplierRows.reduce((total, row) => total + row.quantity, 0);
+      if (!unitCost || !pieces) return ['—', '—', '—'];
+      const totalCents = Math.round(Number(unitCost) * 100) * pieces;
+      const depositCents = Math.round(totalCents * Math.round(Number(depositRate) * 100) / 10000);
+      return [
+        money.format(totalCents / 100),
+        depositRate ? money.format(depositCents / 100) + ' (' + depositRate + '%)' : '—',
+        depositRate ? money.format((totalCents - depositCents) / 100) : '—'
+      ];
+    }
 
     function showSupplierDetails(details) {
       supplierDetails = details;
@@ -1056,6 +1079,10 @@
         get(id).value = details[key];
         get(id).disabled = false;
       }
+      const costs = supplierCostSummary();
+      ['supplierEstimate', 'supplierDeposit', 'supplierBalance'].forEach((id, index) => {
+        get(id).textContent = costs[index];
+      });
       get('poPreview').textContent = details.po || 'Belum ditetapkan';
       get('poFactory').textContent = details.factory || '—';
       get('poContact').textContent = details.contact || '—';
@@ -1069,7 +1096,7 @@
     function saveSupplier() {
       if (!supplierDetails) return;
       const fields = Object.entries(supplierFields);
-      if (!get('supplierDue').reportValidity()) return;
+      if (!fields.every(([, id]) => get(id).reportValidity())) return;
       const draft = Object.fromEntries(fields.map(([key, id]) => [key, get(id).value.trim()]));
       const status = get('supplierStatus');
       status.textContent = 'Menyimpan…';
@@ -1128,6 +1155,9 @@
         ['Urusetia', details.contact], ['Fabrik', details.fabric], ['Cetakan', details.printing],
         ['Arahan', details.instructions]
       ].filter(([, value]) => value).map(([label, value]) => label + ': ' + value);
+      const costSummary = supplierCostSummary();
+      if (costSummary[0] !== '—') metadata.push('Anggaran kos kilang: ' + costSummary[0]);
+      if (costSummary[1] !== '—') metadata.push('Anggaran deposit: ' + costSummary[1], 'Anggaran baki: ' + costSummary[2]);
       const text = ['Pesanan Kilang · Divine Mercy Vol. 2', ...metadata, '', ...lines].join('\n');
       const message = get('supplier-total');
       try {

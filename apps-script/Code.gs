@@ -363,7 +363,7 @@ function saveReceipt_(orderId, receipt) {
 }
 
 
-const SUPPLIER_FIELDS = ['po', 'factory', 'due', 'contact', 'fabric', 'printing', 'instructions'];
+const SUPPLIER_FIELDS = ['po', 'factory', 'due', 'contact', 'fabric', 'printing', 'instructions', 'unitCost', 'depositRate'];
 
 function supplierDetails_() {
   const defaults = Object.fromEntries(SUPPLIER_FIELDS.map(key => [key, '']));
@@ -378,18 +378,29 @@ function saveSupplierDetails(input) {
   }
   const details = {};
   for (const field of SUPPLIER_FIELDS) {
+    if (['unitCost', 'depositRate'].includes(field) && input[field] === undefined) continue;
     if (typeof input[field] !== 'string' || input[field].length > 450) {
       throw new Error('Setiap butiran pesanan mestilah 450 aksara atau kurang.');
     }
     details[field] = input[field].trim();
   }
 
+  for (const [field, max] of [['unitCost', 999999], ['depositRate', 100]]) {
+    const value = details[field];
+    if (value && (!/^\d{1,6}(?:\.\d{1,2})?$/.test(value) || Number(value) > max)) {
+      throw new Error('Semak kos sehelai dan peratus deposit pembekal.');
+    }
+  }
+
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    if (supplierDetails_().revision !== input.revision) {
+    const current = supplierDetails_();
+    if (current.revision !== input.revision) {
       throw new Error('Butiran sudah berubah. Muat semula ringkasan dan cuba lagi.');
     }
+    details.unitCost ??= current.unitCost;
+    details.depositRate ??= current.depositRate;
     details.revision = Utilities.getUuid();
     PropertiesService.getScriptProperties().setProperty('SUPPLIER_DETAILS', JSON.stringify(details));
     return details;
