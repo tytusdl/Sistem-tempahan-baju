@@ -363,13 +363,47 @@ function saveReceipt_(orderId, receipt) {
 }
 
 
+const SUPPLIER_FIELDS = ['po', 'factory', 'due', 'contact', 'fabric', 'printing', 'instructions'];
+
+function supplierDetails_() {
+  const defaults = Object.fromEntries(SUPPLIER_FIELDS.map(key => [key, '']));
+  const saved = PropertiesService.getScriptProperties().getProperty('SUPPLIER_DETAILS');
+  return { ...defaults, revision: '', ...JSON.parse(saved || '{}') };
+}
+
+function saveSupplierDetails(input) {
+  if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
+  if (!input || typeof input.revision !== 'string' || !validCampaignDate_(input.due)) {
+    throw new Error('Semak tarikh siap pesanan pembekal.');
+  }
+  const details = {};
+  for (const field of SUPPLIER_FIELDS) {
+    if (typeof input[field] !== 'string' || input[field].length > 450) {
+      throw new Error('Setiap butiran pesanan mestilah 450 aksara atau kurang.');
+    }
+    details[field] = input[field].trim();
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    if (supplierDetails_().revision !== input.revision) {
+      throw new Error('Butiran sudah berubah. Muat semula ringkasan dan cuba lagi.');
+    }
+    details.revision = Utilities.getUuid();
+    PropertiesService.getScriptProperties().setProperty('SUPPLIER_DETAILS', JSON.stringify(details));
+    return details;
+  } finally {
+    lock.releaseLock();
+  }
+}
 function listSupplierSummary() {
   const spreadsheet = openAdminSpreadsheet_();
   const orders = getOrderSheet_(spreadsheet, 'Tempahan', ORDER_COLUMNS);
   const items = getOrderSheet_(spreadsheet, 'Item Tempahan', ITEM_COLUMNS);
   const orderCount = orders.getLastRow() - 1;
   const itemCount = items.getLastRow() - 1;
-  if (orderCount < 1) return { rows: [], pieces: 0, orders: 0 };
+  if (orderCount < 1) return { rows: [], pieces: 0, orders: 0, details: supplierDetails_() };
 
   const eligible = new Set(orders.getRange(2, 1, orderCount, ORDER_COLUMNS.length).getDisplayValues()
     .filter(row => row[0] && row[8] === 'Disahkan' && !/^UJIAN\b/i.test(row[2].trim()))
@@ -398,7 +432,7 @@ function listSupplierSummary() {
   }
   const rows = [...variants.values()].sort((a, b) =>
     a.type.localeCompare(b.type) || sizes.indexOf(a.size) - sizes.indexOf(b.size));
-  return { rows, pieces, orders: included.size };
+  return { rows, pieces, orders: included.size, details: supplierDetails_() };
 }
 
 

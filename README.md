@@ -56,6 +56,8 @@ Ujian terus daripada borang pembeli lulus. Fail PNG dipilih dalam pelayar, tempa
 
 Dalam **Panel Admin**, pilih **Pesanan Pembekal** untuk melihat jumlah helai mengikut jenis baju dan saiz. Kiraan menggunakan item bagi tempahan berstatus **Disahkan** dan mengecualikan nama pembeli yang bermula dengan **UJIAN**. Pilih **Eksport CSV Kilang** untuk mendapatkan senarai kuantiti yang boleh disemak sebelum dikongsi dengan kilang.
 
+Isi nombor PO, nama kilang, sasaran siap, urusetia logistik, spesifikasi fabrik dan cetakan serta arahan kilang. Pilih **Simpan Butiran Pesanan**. Butiran yang disimpan digunakan oleh **Salin Format WhatsApp Kilang** dan **Cetak / Simpan PDF**. Matriks sentiasa mengikut tempahan disahkan semasa.
+
 ## Buka dan tutup penerimaan tempahan
 
 Dalam **Panel Admin → Tetapan Sistem**, ubah pilihan **Terima tempahan baharu** dan pilih **Simpan Semua Tetapan**. Apabila ditutup, borang memaparkan mesej penutupan dan pelayan menyekat tempahan baharu, termasuk daripada borang yang sudah terbuka. Tempahan terdahulu masih boleh disemak dalam panel admin. Tajuk, lokasi pengambilan, tarikh mula dan tutup serta mesej penutupan juga boleh disimpan. Tarikh menggunakan waktu Malaysia dan tarikh tutup dikira hingga akhir hari. Tarikh kosong membolehkan kawalan manual. Tetapan disimpan dalam sifat skrip `CAMPAIGN_SETTINGS`.

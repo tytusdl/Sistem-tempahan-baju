@@ -238,6 +238,24 @@
       .zone-overview table { min-width:0 }
       .zone-overview th:last-child,.zone-overview td:last-child { display:none }
     }
+    .supplier-po { background:var(--deep); color:#fff; padding:17px 20px }
+    .supplier-po h2 { color:#fff; margin:4px 0 10px }
+    .po-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px }
+    .po-grid span { display:block; color:#f0d6d6; font-size:12px }
+    .supplier-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+    .supplier-fields input,.supplier-fields textarea { padding:8px 10px; border:1px solid #d9cbba; border-radius:5px; font:inherit; color:var(--ink); background:#fffdf9; width:100% }
+    .supplier-fields textarea { resize:vertical }
+    .supplier-print-notes { display:none; white-space:pre-wrap }
+    @media(max-width:680px) { .supplier-fields { grid-template-columns:1fr } }
+    @media print {
+      #supplier .controls,#supplierSource,#supplierStatus,#supplierEdit,#supplierTechnical .supplier-fields,#supplierInfo .supplier-fields { display:none !important }
+      #supplier .supplier-print-notes { display:block }
+      #supplier .supplier-po { background:white; color:black; border:1px solid #ddd }
+      #supplier .supplier-po h2,#supplier .po-grid span { color:black }
+      #supplier .matrix { display:table; min-width:0 }
+      #supplier .factory-cards { display:none }
+      #supplier .matrix th,#supplier .matrix td { padding:4px; font-size:10px }
+    }
   </style>
 </head>
 <body>
@@ -317,10 +335,20 @@
         <div class="controls">
           <button class="quiet" type="button" id="supplierCopy" disabled><span class="icon" aria-hidden="true">content_copy</span> Salin Format WhatsApp Kilang</button>
           <button class="quiet" type="button" id="supplierReload"><span class="icon" aria-hidden="true">refresh</span> Muat semula ringkasan</button>
+          <button class="quiet" type="button" id="supplierPrint" disabled><span class="icon" aria-hidden="true">print</span> Cetak / Simpan PDF</button>
           <button type="button" id="supplierCsv" disabled><span class="icon" aria-hidden="true">download</span> Eksport CSV Kilang</button>
         </div>
       </div>
       <div class="sync-banner"><span class="icon" aria-hidden="true">sync</span><span id="supplierSource">Sumber data: Google Sheets · Item Tempahan</span></div>
+      <section class="card supplier-po" aria-labelledby="poPreview">
+        <p>No. Pesanan Pembekal</p>
+        <h2 id="poPreview">Belum ditetapkan</h2>
+        <div class="po-grid">
+          <div><span>Sasaran Siap</span><strong id="poDue">—</strong></div>
+          <div><span>Kilang</span><strong id="poFactory">—</strong></div>
+          <div><span>Urusetia Logistik</span><strong id="poContact">—</strong></div>
+        </div>
+      </section>
       <div class="metrics supplier-metrics" aria-label="Ringkasan kuantiti kilang">
         <div class="metric"><span>Jumlah Helai</span><strong id="supplierPieces">—</strong></div>
         <div class="metric"><span>Dewasa</span><strong id="supplierAdult">—</strong></div>
@@ -329,8 +357,28 @@
         <div class="metric"><span>Lengan Panjang</span><strong id="supplierLong">—</strong></div>
       </div>
       <section class="card" aria-labelledby="factory-matrix-title">
-        <div class="card-head"><h2 id="factory-matrix-title">Matriks Pecahan Saiz</h2><p>Rekod bertanda UJIAN dikecualikan.</p><p id="supplier-total" role="status"></p></div>
+        <div class="card-head"><h2 id="factory-matrix-title">Matriks Pengeluaran Mengikut Varian &amp; Saiz</h2><p>Rekod bertanda UJIAN dikecualikan.</p><p id="supplier-total" role="status"></p></div>
         <div id="supplierMatrix"></div>
+      </section>
+      <section class="card config-card" id="supplierTechnical" aria-labelledby="supplier-tech-title">
+        <div class="card-head"><span class="icon" aria-hidden="true">precision_manufacturing</span><div><h2 id="supplier-tech-title">Spesifikasi Teknikal &amp; Arahan Pembuatan</h2></div></div>
+        <div class="config-body supplier-fields">
+          <label>Fabrik &amp; Potongan <textarea id="supplierFabric" rows="3" maxlength="450" disabled></textarea></label>
+          <label>Cetakan &amp; Artwork <textarea id="supplierPrinting" rows="3" maxlength="450" disabled></textarea></label>
+        </div>
+        <p class="config-body supplier-print-notes" id="supplierTechPrint"></p>
+      </section>
+      <section class="card config-card" id="supplierInfo" aria-labelledby="supplier-info-title">
+        <div class="card-head"><span class="icon" aria-hidden="true">assignment</span><div><h2 id="supplier-info-title">Maklumat Pembekal &amp; Arahan Pesanan Rasmi</h2></div></div>
+        <div class="config-body supplier-fields">
+          <label>No. Pesanan Pembekal <input id="supplierPo" maxlength="450" disabled></label>
+          <label>Nama Kilang <input id="supplierFactory" maxlength="450" disabled></label>
+          <label>Sasaran Siap <input type="date" id="supplierDue" disabled></label>
+          <label>Urusetia Logistik <input id="supplierContact" maxlength="450" disabled></label>
+          <label class="campaign-message">Arahan Kilang <textarea id="supplierInstructions" rows="3" maxlength="450" disabled></textarea></label>
+        </div>
+        <p class="config-body supplier-print-notes" id="supplierInstructionsPrint"></p>
+        <div class="config-body" id="supplierEdit"><button type="button" id="supplierSave" disabled>Simpan Butiran Pesanan</button><p id="supplierStatus" role="status"></p></div>
       </section>
     </section>
     <section id="settings" aria-labelledby="settings-title" hidden>
@@ -503,6 +551,7 @@
     let statuses = [];
     let page = 0;
     let supplierRows = [];
+    let supplierDetails = null;
     let savedAvailability = null;
 
     function report(text, error = false) {
@@ -996,17 +1045,65 @@
       get('supplierShort').textContent = subtotal(item => item.type.endsWith('Lengan Pendek'));
       get('supplierLong').textContent = subtotal(item => item.type.endsWith('Lengan Panjang'));
     }
+    const supplierFields = {
+      po: 'supplierPo', factory: 'supplierFactory', due: 'supplierDue', contact: 'supplierContact',
+      fabric: 'supplierFabric', printing: 'supplierPrinting', instructions: 'supplierInstructions'
+    };
+
+    function showSupplierDetails(details) {
+      supplierDetails = details;
+      for (const [key, id] of Object.entries(supplierFields)) {
+        get(id).value = details[key];
+        get(id).disabled = false;
+      }
+      get('poPreview').textContent = details.po || 'Belum ditetapkan';
+      get('poFactory').textContent = details.factory || '—';
+      get('poContact').textContent = details.contact || '—';
+      get('poDue').textContent = details.due ? details.due.split('-').reverse().join('/') : '—';
+      get('supplierTechPrint').textContent = ['Fabrik & Potongan: ' + (details.fabric || '—'),
+        'Cetakan & Artwork: ' + (details.printing || '—')].join('\n');
+      get('supplierInstructionsPrint').textContent = details.instructions || '—';
+      get('supplierSave').disabled = true;
+    }
+
+    function saveSupplier() {
+      if (!supplierDetails) return;
+      const fields = Object.entries(supplierFields);
+      if (!get('supplierDue').reportValidity()) return;
+      const draft = Object.fromEntries(fields.map(([key, id]) => [key, get(id).value.trim()]));
+      const status = get('supplierStatus');
+      status.textContent = 'Menyimpan…';
+      get('supplierSave').disabled = true;
+      get('supplierReload').disabled = true;
+      for (const [, id] of fields) get(id).disabled = true;
+      google.script.run.withSuccessHandler(details => {
+        showSupplierDetails(details);
+        status.textContent = 'Butiran pesanan disimpan.';
+        get('supplierReload').disabled = false;
+      }).withFailureHandler(error => {
+        status.textContent = error.message || 'Butiran gagal disimpan.';
+        get('supplierSave').disabled = false;
+        get('supplierReload').disabled = false;
+        for (const [, id] of fields) get(id).disabled = false;
+      }).saveSupplierDetails({ ...draft, revision: supplierDetails.revision });
+    }
     function loadSupplier() {
       const summary = get('supplier-total');
       get('supplierReload').disabled = true;
       get('supplierCsv').disabled = true;
       get('supplierCopy').disabled = true;
+      get('supplierPrint').disabled = true;
+      get('supplierSave').disabled = true;
+      for (const id of Object.values(supplierFields)) get(id).disabled = true;
+      get('supplierStatus').textContent = '';
       get('supplierMatrix').replaceChildren();
       for (const id of ['supplierPieces','supplierAdult','supplierKids','supplierShort','supplierLong']) get(id).textContent = '—';
       summary.textContent = 'Memuatkan ringkasan…';
       summary.className = '';
       google.script.run.withSuccessHandler(data => {
         supplierRows = data.rows;
+        showSupplierDetails(data.details);
+        get('supplierPrint').disabled = !data.rows.length;
         renderSupplierMatrix(data.rows);
         showSupplierTotals(data.rows, data.pieces);
         summary.textContent = data.rows.length
@@ -1025,7 +1122,13 @@
     async function copySupplierText() {
       if (!supplierRows.length) return;
       const lines = supplierRows.map(({ type, size, quantity }) => type + ' | ' + size + ' | ' + quantity + ' helai');
-      const text = ['Pesanan Kilang · Divine Mercy Vol. 2', ...lines].join('\n');
+      const details = supplierDetails || {};
+      const metadata = [
+        ['No. PO', details.po], ['Kilang', details.factory], ['Sasaran siap', details.due],
+        ['Urusetia', details.contact], ['Fabrik', details.fabric], ['Cetakan', details.printing],
+        ['Arahan', details.instructions]
+      ].filter(([, value]) => value).map(([label, value]) => label + ': ' + value);
+      const text = ['Pesanan Kilang · Divine Mercy Vol. 2', ...metadata, '', ...lines].join('\n');
       const message = get('supplier-total');
       try {
         await navigator.clipboard.writeText(text);
@@ -1160,6 +1263,14 @@
     for (const control of variantInputs()) control.addEventListener('change', () => availabilityBusy(false));
     get('saveAvailability').addEventListener('click', saveAvailability);
     get('reloadAvailability').addEventListener('click', loadAvailability);
+    for (const id of Object.values(supplierFields)) {
+      get(id).addEventListener('input', () => {
+        get('supplierSave').disabled = !Object.entries(supplierFields).some(([field, input]) =>
+          get(input).value.trim() !== supplierDetails?.[field]);
+      });
+    }
+    get('supplierSave').addEventListener('click', saveSupplier);
+    get('supplierPrint').addEventListener('click', () => window.print());
     get('supplierReload').addEventListener('click', loadSupplier);
     get('supplierCsv').addEventListener('click', downloadSupplierCsv);
     get('supplierCopy').addEventListener('click', copySupplierText);
