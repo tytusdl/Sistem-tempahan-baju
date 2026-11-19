@@ -499,10 +499,22 @@
 </div>
 <!-- Butiran Pindahan Bank / QR -->
 <div class="space-y-3 pt-2" id="sectionBankTransferDetails">
-<p id="bankDetails" class="text-xs font-semibold text-maroon-900" hidden></p>
-<div id="paymentQr" class="space-y-1" hidden>
-  <img id="paymentQrImage" class="block w-64 max-w-full mx-auto rounded-xl" alt="Kod QR DuitNow penerima bayaran">
-  <p class="text-center text-xs text-neutral-600">Imbas dengan aplikasi bank dan semak nama penerima sebelum mengesahkan bayaran.</p>
+<div id="bankDetails" class="rounded-xl border border-neutral-200 bg-[#FAF7F2] p-4" hidden>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="space-y-3">
+      <h4 class="text-xs font-bold uppercase tracking-wide text-maroon-900">Akaun Bank Rasmi</h4>
+      <dl class="space-y-2">
+        <div><dt class="text-xs text-neutral-600">Nama bank</dt><dd id="paymentBankName" class="text-lg font-bold text-neutral-900"></dd></div>
+        <div><dt class="text-xs text-neutral-600">Nama pemegang akaun</dt><dd id="paymentBankHolder" class="text-sm font-semibold text-neutral-900"></dd></div>
+        <div><dt class="text-xs text-neutral-600">Nombor akaun</dt><dd id="paymentBankAccount" class="mt-1 inline-block rounded-lg border border-neutral-300 bg-white px-3 py-2 font-mono text-base font-bold text-maroon-900"></dd></div>
+      </dl>
+    </div>
+    <div id="paymentQr" class="rounded-xl border border-neutral-200 bg-white p-3 text-center" hidden>
+      <h4 class="text-sm font-bold text-maroon-900">QR DuitNow</h4>
+      <img id="paymentQrImage" class="mx-auto mt-2 block w-56 max-w-full rounded-lg" alt="Kod QR DuitNow penerima bayaran">
+      <p class="mt-2 text-xs text-neutral-700">Imbas dengan aplikasi bank dan semak nama penerima sebelum mengesahkan bayaran.</p>
+    </div>
+  </div>
 </div>
 <p id="bankHelp" class="text-xs text-neutral-600">Hubungi urus setia untuk mendapatkan butiran pindahan rasmi. Jika sudah membayar, masukkan nombor rujukan atau lampirkan resit.</p>
 <!-- Muat Naik Fail Resit -->
@@ -1039,14 +1051,14 @@
 
       if (collar === 'ROUND') {
         bRound.className = 'p-3 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-maroon-900 text-left font-semibold text-xs sm:text-sm transition flex items-center justify-between touch-manipulation';
-        bRound.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
+        bRound.querySelector(':scope > .material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
         bPolo.className = 'p-3 rounded-xl border-2 border-neutral-200 bg-white text-neutral-700 text-left font-semibold text-xs sm:text-sm transition hover:border-maroon-300 flex items-center justify-between touch-manipulation';
-        bPolo.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-transparent text-lg';
+        bPolo.querySelector(':scope > .material-symbols-outlined').className = 'material-symbols-outlined text-transparent text-lg';
       } else {
         bPolo.className = 'p-3 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-maroon-900 text-left font-semibold text-xs sm:text-sm transition flex items-center justify-between touch-manipulation';
-        bPolo.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
+        bPolo.querySelector(':scope > .material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
         bRound.className = 'p-3 rounded-xl border-2 border-neutral-200 bg-white text-neutral-700 text-left font-semibold text-xs sm:text-sm transition hover:border-maroon-300 flex items-center justify-between touch-manipulation';
-        bRound.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-transparent text-lg';
+        bRound.querySelector(':scope > .material-symbols-outlined').className = 'material-symbols-outlined text-transparent text-lg';
       }
       updateVariantLabels();
     }
@@ -1059,14 +1071,14 @@
 
       if (sleeve === 'SHORT') {
         bShort.className = 'p-3 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-maroon-900 text-left font-semibold text-xs sm:text-sm transition flex items-center justify-between touch-manipulation';
-        bShort.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
+        bShort.querySelector(':scope > .material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
         bLong.className = 'p-3 rounded-xl border-2 border-neutral-200 bg-white text-neutral-700 text-left font-semibold text-xs sm:text-sm transition hover:border-maroon-300 flex items-center justify-between touch-manipulation';
-        bLong.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-transparent text-lg';
+        bLong.querySelector(':scope > .material-symbols-outlined').className = 'material-symbols-outlined text-transparent text-lg';
       } else {
         bLong.className = 'p-3 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-maroon-900 text-left font-semibold text-xs sm:text-sm transition flex items-center justify-between touch-manipulation';
-        bLong.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
+        bLong.querySelector(':scope > .material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
         bShort.className = 'p-3 rounded-xl border-2 border-neutral-200 bg-white text-neutral-700 text-left font-semibold text-xs sm:text-sm transition hover:border-maroon-300 flex items-center justify-between touch-manipulation';
-        bShort.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-transparent text-lg';
+        bShort.querySelector(':scope > .material-symbols-outlined').className = 'material-symbols-outlined text-transparent text-lg';
       }
       updateVariantLabels();
     }
@@ -1332,12 +1344,12 @@
 
       if (method === 'CASH') {
         bCash.className = 'p-3.5 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-left transition flex items-center justify-between touch-manipulation';
-        bCash.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
-        bCash.querySelector('.material-symbols-outlined').innerText = 'radio_button_checked';
+        bCash.querySelector(':scope > .material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
+        bCash.querySelector(':scope > .material-symbols-outlined').innerText = 'radio_button_checked';
 
         bTransfer.className = 'p-3.5 rounded-xl border-2 border-neutral-200 bg-white text-left transition hover:border-maroon-300 flex items-center justify-between touch-manipulation';
-        bTransfer.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-neutral-300 text-lg';
-        bTransfer.querySelector('.material-symbols-outlined').innerText = 'radio_button_unchecked';
+        bTransfer.querySelector(':scope > .material-symbols-outlined').className = 'material-symbols-outlined text-neutral-300 text-lg';
+        bTransfer.querySelector(':scope > .material-symbols-outlined').innerText = 'radio_button_unchecked';
 
         secBank.classList.add('hidden');
         secCash.classList.remove('hidden');
@@ -1345,12 +1357,12 @@
         document.getElementById('paymentRefInput').disabled = true;
       } else {
         bTransfer.className = 'p-3.5 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-left transition flex items-center justify-between touch-manipulation';
-        bTransfer.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
-        bTransfer.querySelector('.material-symbols-outlined').innerText = 'radio_button_checked';
+        bTransfer.querySelector(':scope > .material-symbols-outlined').className = 'material-symbols-outlined text-maroon-700 text-lg';
+        bTransfer.querySelector(':scope > .material-symbols-outlined').innerText = 'radio_button_checked';
 
         bCash.className = 'p-3.5 rounded-xl border-2 border-neutral-200 bg-white text-left transition hover:border-maroon-300 flex items-center justify-between touch-manipulation';
-        bCash.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-neutral-300 text-lg';
-        bCash.querySelector('.material-symbols-outlined').innerText = 'radio_button_unchecked';
+        bCash.querySelector(':scope > .material-symbols-outlined').className = 'material-symbols-outlined text-neutral-300 text-lg';
+        bCash.querySelector(':scope > .material-symbols-outlined').innerText = 'radio_button_unchecked';
 
         secBank.classList.remove('hidden');
         secCash.classList.add('hidden');
@@ -1456,7 +1468,9 @@
         renderCampaignContacts(campaign.contacts, campaign.title);
         const bank = document.getElementById('bankDetails');
         bank.hidden = !campaign.bank;
-        bank.textContent = campaign.bank ? [campaign.bank.name, campaign.bank.holder, campaign.bank.account].join(' · ') : '';
+        document.getElementById('paymentBankName').textContent = campaign.bank?.name || '';
+        document.getElementById('paymentBankHolder').textContent = campaign.bank?.holder || '';
+        document.getElementById('paymentBankAccount').textContent = campaign.bank?.account || '';
         const qr = document.getElementById('paymentQrImage');
         const qrSource = campaign.bank?.qrImage;
         document.getElementById('paymentQr').hidden = !qrSource;
