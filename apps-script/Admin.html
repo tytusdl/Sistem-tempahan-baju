@@ -78,6 +78,11 @@
     .chips button[aria-pressed=true] { background:var(--wine); border-color:var(--wine); color:white }
     .actions { display:flex; align-items:center; gap:6px }
     .actions select { max-width:130px; font-size:13px }
+    .order-payment { min-width:0; overflow-wrap:anywhere }
+    .payment-title { display:none }
+    .payment-method { display:block; font-weight:650 }
+    .payment-missing { color:var(--muted) }
+    .order-payment .receipt-link { margin-top:5px }
     .receipt-link { display:inline-block; white-space:nowrap; text-decoration:none; background:var(--sand); border:1px solid var(--line); border-radius:4px; padding:5px 8px; font-size:12px; font-weight:650 }
     .receipt-link:hover { text-decoration:underline }
     .empty { color:var(--muted); text-align:center }
@@ -218,7 +223,9 @@
       .orders-table td:nth-child(2) { grid-column:1/-1; font-size:17px }
       .orders-table td:nth-child(3) { grid-column:1/-1; color:var(--muted); font-size:12px }
       .orders-table td:nth-child(4),.orders-table td:nth-child(5) { background:var(--sand); border-radius:4px; padding:6px; align-self:start }
-      .orders-table td:nth-child(6) { align-self:center }
+      .orders-table td:nth-child(6) { grid-column:1/-1; padding:8px; background:var(--sand); border-radius:4px }
+      .orders-table .payment-title { display:block; font-size:11px; color:var(--muted); margin-bottom:3px }
+      .orders-table td:nth-child(8) { grid-column:1/-1 }
       .orders-table td:nth-child(8) .actions { justify-content:flex-end; flex-wrap:wrap }
       .orders-table td.empty { grid-column:1/-1 }
     }
@@ -310,6 +317,12 @@
           <label>Zon <select id="zone"></select></label>
           <label>Gereja / Chapel <select id="church"></select></label>
           <label>Status <select id="status"></select></label>
+          <label>Kaedah bayaran <select id="paymentMethod">
+            <option value="">Semua kaedah</option>
+            <option value="CASH">Tunai</option>
+            <option value="TRANSFER">Pindahan Bank / DuitNow</option>
+            <option value="unrecorded">Belum direkodkan</option>
+          </select></label>
         </div>
         <div class="chips" id="statusChips" aria-label="Penapis status pantas"></div>
         <div class="chips" id="zoneChips" aria-label="Penapis zon pantas"></div>
@@ -745,8 +758,10 @@
     function render() {
       const filters = ['zone', 'church', 'status'];
       const query = get('search').value.trim().toLowerCase();
+      const paymentMethod = get('paymentMethod').value;
       const filtered = orders.filter(order =>
         filters.every(key => !get(key).value || order[key] === get(key).value) &&
+        (!paymentMethod || paymentMethod === (order.paymentMethod || 'unrecorded')) &&
         (!query || [order.id, order.name, order.phone].some(value => value.toLowerCase().includes(query))));
       renderChips('zoneChips', 'zone', 'Semua zon', filterZone);
       renderChips('statusChips', 'status', 'Semua status', status => {
@@ -786,9 +801,16 @@
         }
       }
       const receipt = row.insertCell();
+      receipt.className = 'order-payment';
+      const paymentTitle = document.createElement('span');
+      paymentTitle.className = 'payment-title';
+      paymentTitle.textContent = 'Bayaran & Resit';
+      receipt.append(paymentTitle);
       if (order.paymentMethod) {
-        const method = order.paymentMethod === 'CASH' ? 'Tunai' : 'Pindahan';
-        receipt.append(document.createTextNode(method));
+        const method = document.createElement('span');
+        method.className = 'payment-method';
+        method.textContent = order.paymentMethod === 'CASH' ? 'Tunai' : 'Pindahan Bank / DuitNow';
+        receipt.append(method);
         if (order.paymentReference) {
           const reference = document.createElement('small');
           reference.textContent = 'Rujukan ' + order.paymentReference;
@@ -804,7 +826,11 @@
         link.rel = 'noopener noreferrer';
         receipt.append(link);
       } else {
-        if (!order.paymentMethod) receipt.textContent = '—';
+        const missing = document.createElement('small');
+        missing.className = 'payment-missing';
+        missing.textContent = order.paymentMethod === 'CASH' ? 'Bayar kepada PIC'
+          : order.paymentMethod === 'TRANSFER' ? 'Tiada resit dilampirkan' : 'Kaedah belum direkodkan';
+        receipt.append(missing);
       }
 
       const kind = order.status === 'Disahkan' ? 'done' : awaiting(order.status) ? 'wait' :
@@ -843,7 +869,7 @@
       return row;
     }
 
-    for (const id of ['zone', 'church', 'status']) {
+    for (const id of ['zone', 'church', 'status', 'paymentMethod']) {
       get(id).addEventListener('change', () => {
         if (id === 'zone') refreshChurches();
         page = 0;
