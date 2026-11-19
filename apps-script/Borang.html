@@ -500,6 +500,10 @@
 <!-- Butiran Pindahan Bank / QR -->
 <div class="space-y-3 pt-2" id="sectionBankTransferDetails">
 <p id="bankDetails" class="text-xs font-semibold text-maroon-900" hidden></p>
+<div id="paymentQr" class="space-y-1" hidden>
+  <img id="paymentQrImage" class="block w-64 max-w-full mx-auto rounded-xl" alt="Kod QR DuitNow penerima bayaran">
+  <p class="text-center text-xs text-neutral-600">Imbas dengan aplikasi bank dan semak nama penerima sebelum mengesahkan bayaran.</p>
+</div>
 <p id="bankHelp" class="text-xs text-neutral-600">Hubungi urus setia untuk mendapatkan butiran pindahan rasmi. Jika sudah membayar, masukkan nombor rujukan atau lampirkan resit.</p>
 <!-- Muat Naik Fail Resit -->
 <div class="space-y-2 pt-2">
@@ -1453,6 +1457,11 @@
         const bank = document.getElementById('bankDetails');
         bank.hidden = !campaign.bank;
         bank.textContent = campaign.bank ? [campaign.bank.name, campaign.bank.holder, campaign.bank.account].join(' · ') : '';
+        const qr = document.getElementById('paymentQrImage');
+        const qrSource = campaign.bank?.qrImage;
+        document.getElementById('paymentQr').hidden = !qrSource;
+        if (qrSource) qr.src = qrSource;
+        else qr.removeAttribute('src');
         document.getElementById('bankHelp').textContent = campaign.bank
           ? 'Selepas membayar, anda boleh masukkan nombor rujukan atau lampirkan resit.'
           : 'Hubungi urus setia untuk mendapatkan butiran pindahan rasmi. Jika sudah membayar, masukkan nombor rujukan atau lampirkan resit.';

@@ -586,6 +586,12 @@ function getPublicCampaign() {
   const holder = (props.getProperty('PAYMENT_BANK_HOLDER') || '').trim();
   const account = (props.getProperty('PAYMENT_BANK_ACCOUNT') || '').trim();
   const bank = name && holder && account ? { name, holder, account } : null;
+  const qrPartCount = Number(props.getProperty('PAYMENT_QR_PARTS'));
+  if (bank && Number.isInteger(qrPartCount) && qrPartCount > 0 && qrPartCount <= 20) {
+    const parts = Array.from({ length: qrPartCount }, (_, index) =>
+      props.getProperty('PAYMENT_QR_' + (index + 1)));
+    if (parts.every(part => part)) bank.qrImage = 'data:image/jpeg;base64,' + parts.join('');
+  }
   return { bank, title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
 }
 
