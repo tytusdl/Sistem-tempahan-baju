@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ms"><head></head><body class="bg-[#FAF7F2] text-neutral-800 font-sans antialiased min-h-screen flex flex-col selection:bg-maroon-700 selection:text-white"><svg class="inline-defs-container" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></svg>
+<!DOCTYPE html><html lang="ms"><head>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
 <title>Sistem Tempahan Rasmi T-shirt Divine Mercy Volume 2</title>
@@ -62,18 +62,42 @@
       #printReceiptModal { position: absolute; left: 0; top: 0; width: 100%; background: white; }
       .no-print { display: none !important; }
     }
+    #buyerHeader > div {
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      gap:8px 16px; min-height:64px; padding-top:8px; padding-bottom:8px;
+    }
+    #buyerHeader > div > div, #buyerHeader > div > div > div:first-child,
+    #buyerHeader nav, #buyerHeader nav > :not([hidden]):not(.hidden) {
+      display:flex; align-items:center;
+    }
+    #buyerHeader > div > div { gap:12px; min-width:0; }
+    #buyerHeader > div > div > div:first-child { justify-content:center; }
+    #buyerHeader nav { gap:6px; flex-wrap:wrap; }
+    #buyerHeader nav > :not([hidden]):not(.hidden) { gap:6px; }
+    #paymentChoices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    #paymentChoices > button { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    #paymentChoices > button > .material-symbols-outlined { flex:none; }
+    @media (max-width:639px) {
+      #buyerHeader nav { width:100%; }
+      #buyerHeader nav > :not([hidden]):not(.hidden) { min-height:36px; }
+    }
+    @media (max-width:380px) {
+      #paymentChoices { grid-template-columns:minmax(0,1fr); }
+    }
     .touch-manipulation { touch-action: manipulation; }
     /* The original 961 × 1280 receipt image includes a 512 px square around the QR. */
   .payment-qr-crop { aspect-ratio:1; overflow:hidden; }
   .payment-qr-crop img { position:absolute; max-width:none; width:187.695%; left:-43.945%; top:-58.984%; }
 </style>
+</head>
+<body class="bg-[#FAF7F2] text-neutral-800 font-sans antialiased min-h-screen flex flex-col selection:bg-maroon-700 selection:text-white"><svg class="inline-defs-container" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></svg>
 
 
 <!-- ========================================================================= -->
 <!-- 1. HEADER NAVIGASI (FIX HEADER BUTTONS & MINIMALIST SACRED ORDER)         -->
 <!-- ========================================================================= -->
-<header class="bg-white border-b border-neutral-200/80 sticky top-0 z-40 shadow-xs">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+<header id="buyerHeader" class="bg-white border-b border-neutral-200/80 sticky top-0 z-40 shadow-xs">
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
 <!-- Kiri: Logo & Jenama Rasmi -->
 <div class="flex items-center gap-3 min-w-0">
 <div class="w-10 h-10 rounded-xl bg-maroon-700 text-gold-light flex items-center justify-center shadow-xs flex-shrink-0 border border-maroon-800">
@@ -478,7 +502,7 @@
 </div>
 </div>
 <!-- Pilihan Kaedah Pembayaran -->
-<div class="grid grid-cols-2 gap-3">
+<div id="paymentChoices">
 <button class="p-3.5 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-left transition flex items-center justify-between touch-manipulation" id="btnPayMethodTransfer" onclick="setPaymentMethod('TRANSFER')" type="button">
 <div>
 <div class="font-bold text-maroon-900 text-xs sm:text-sm flex items-center gap-1.5">
