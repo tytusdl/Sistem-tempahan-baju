@@ -399,8 +399,8 @@ function saveSupplierDetails(input) {
     if (current.revision !== input.revision) {
       throw new Error('Butiran sudah berubah. Muat semula ringkasan dan cuba lagi.');
     }
-    details.unitCost ??= current.unitCost;
-    details.depositRate ??= current.depositRate;
+    if (details.unitCost === undefined) details.unitCost = current.unitCost;
+    if (details.depositRate === undefined) details.depositRate = current.depositRate;
     details.revision = Utilities.getUuid();
     PropertiesService.getScriptProperties().setProperty('SUPPLIER_DETAILS', JSON.stringify(details));
     return details;
