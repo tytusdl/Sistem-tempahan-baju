@@ -227,6 +227,7 @@
     .metric.reject strong { color:inherit }
     .zone-actions { display:flex; flex-wrap:wrap; gap:5px }
     .zone-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px }
+    @media(min-width:681px) and (max-width:1249px) { #order-panel .metrics { grid-template-columns:repeat(3,minmax(0,1fr)) } }
     @media(min-width:1250px) { #order-panel .metrics { grid-template-columns:repeat(6,minmax(0,1fr)) } }
     @media print {
       .topbar,.sync,footer,.head-nav,.order-records,#order-panel > .card[aria-label="Carian dan penapis tempahan"],#notice,.zone-actions,#exportZones { display:none !important }
