@@ -4,7 +4,7 @@
 
 - Sistem tempahan T-shirt Divine Mercy Vol. 2 untuk Paroki Divine Mercy Kota Belud.
 - Baca [README.md](README.md) untuk pautan ke prototaip borang pembeli, panel admin mengikut zon, pesanan kilang dan tetapan.
-- Gunakan bahasa Melayu untuk teks antara muka dan dokumentasi projek. Gunakan reka bentuk Stitch dalam repositori sebagai rujukan ketika mengubah skrin.
+- Gunakan bahasa Melayu untuk teks antara muka dan dokumentasi projek. Rujukan UI tunggal ialah eksport ZIP (3) dalam [design/stitch-latest](design/stitch-latest/README.md). Ubah fail aplikasi di apps-script untuk menyambung fungsi sebenar.
 
 ## Keputusan teknikal
 

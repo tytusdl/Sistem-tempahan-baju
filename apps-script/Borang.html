@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ms"><svg class="inline-defs-container" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></svg><head>
+<!DOCTYPE html><html lang="ms"><head></head><body class="bg-[#FAF7F2] text-neutral-800 font-sans antialiased min-h-screen flex flex-col selection:bg-maroon-700 selection:text-white"><svg class="inline-defs-container" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></svg>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
 <title>Sistem Tempahan Rasmi T-shirt Divine Mercy Volume 2</title>
@@ -64,18 +64,8 @@
     }
     .touch-manipulation { touch-action: manipulation; }
   </style>
-<style>
-  @media(max-width:640px) {
-    #buyerWorkspace { padding:14px 12px 26px }
-    #campaignRateCard { padding:11px }
-    #campaignRateCard > div { gap:5px }
-    #campaignRateCard > div > div { padding:8px 10px }
-    #buyerWorkspace input:not([type=hidden]):not([type=file]), #buyerWorkspace select { font-size:16px }
-    #buyerWorkspace #btnSubmitOrder { min-height:46px }
-  }
-</style>
-</head>
-<body class="bg-[#FAF7F2] text-neutral-800 font-sans antialiased min-h-screen flex flex-col selection:bg-maroon-700 selection:text-white" bis_status="ok" bis_frame_id="5237">
+
+
 <!-- ========================================================================= -->
 <!-- 1. HEADER NAVIGASI (FIX HEADER BUTTONS & MINIMALIST SACRED ORDER)         -->
 <!-- ========================================================================= -->
@@ -97,114 +87,51 @@
 </div>
 </div>
 <!-- Kanan: Bar Navigasi Berfungsi & Tersusun Rapi -->
-<nav class="flex items-center gap-1.5 sm:gap-2">
-<!-- Tab Tempahan (Aktif) -->
-<button class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-maroon-700 text-white shadow-xs" id="navBtnPublic" onclick="switchView('public')" type="button">
-<span class="material-symbols-outlined text-[16px] leading-none">shopping_bag</span>
-<span class="hidden md:inline">Borang</span> <span>Tempahan</span>
-</button>
-<!-- Butang Panel Admin -->
-<button class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-700" id="navBtnAdmin" onclick="switchView('admin')" type="button">
-<span class="material-symbols-outlined text-[16px] leading-none">lock</span>
-<span class="hidden md:inline">Panel</span> <span>Admin</span>
-</button>
-<a class="hidden px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-700" id="navAdminLink" target="_top" aria-label="Panel Admin">
+<nav class="flex items-center gap-1.5 sm:gap-2"><button class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-maroon-700 text-white shadow-xs" id="navBtnPublic" onclick="switchView('public')" type="button"><span class="material-symbols-outlined text-[16px] leading-none">shopping_bag</span><span>Borang Tempahan</span></button><button class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-700" id="navBtnAdmin" style="display:none" hidden type="button"><span class="material-symbols-outlined text-[16px] leading-none">lock</span><span>Panel Admin</span></button><a class="hidden px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-700" id="navAdminLink" target="_top" aria-label="Panel Admin">
 <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">lock</span>
 <span class="hidden md:inline">Panel</span> <span>Admin</span>
-</a>
-<!-- Butang Tetapan Sistem (Pautan Pantas Konfigurasi) -->
-<button class="admin-only hidden px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition items-center gap-1 bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-600 hover:text-maroon-900" id="navBtnSupplier" onclick="alert('Pesanan Pembekal: Dijana mengikut saiz dan kilang cetakan.')" title="Pesanan Pembekal (Admin Sahaja)" type="button">
-<span class="material-symbols-outlined text-[17px] leading-none text-neutral-500">inventory_2</span>
-<span class="hidden lg:inline text-[11px]">Pesanan Pembekal</span>
-</button><button class="admin-only hidden px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition items-center gap-1 bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-600 hover:text-maroon-900" id="navBtnSettings" onclick="quickSettingsNotice()" title="Tetapan Sistem (Admin Sahaja)" type="button">
-<span class="material-symbols-outlined text-[17px] leading-none text-neutral-500">settings</span>
-<span class="hidden lg:inline text-[11px]">Tetapan</span>
-</button>
-<!-- Butang Bantuan WhatsApp PIC Pantas -->
-<a id="campaignHelp" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800" href="https://wa.me/60128892110?text=Salam%20Urusetia%2C%20saya%20ada%20pertanyaan%20mengenai%20tempahan%20T-shirt%20Divine%20Mercy%20Vol.%202" rel="noopener" target="_blank" title="Bantuan WhatsApp Urusetia">
+</a><a id="campaignHelp" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800" href="https://wa.me/60128892110?text=Salam%20Urusetia%2C%20saya%20ada%20pertanyaan%20mengenai%20tempahan%20T-shirt%20Divine%20Mercy%20Vol.%202" rel="noopener" target="_blank" title="Bantuan WhatsApp Urusetia">
 <span class="material-symbols-outlined text-[17px] leading-none text-emerald-700">support_agent</span>
 <span class="hidden sm:inline">Bantuan</span>
-</a>
-</nav>
+</a></nav>
 </div>
 </header>
 <!-- ========================================================================= -->
 <!-- KANDUNGAN UTAMA (BORANG PEMBELI & PANEL ADMIN)                             -->
 <!-- ========================================================================= -->
-<main id="buyerWorkspace" class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
+<main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
 <!-- ======================================================================= -->
 <!-- VIEW: BORANG TEMPAHAN AWAM (PEMBELI)                                    -->
 <!-- ======================================================================= -->
 <div class="space-y-6" id="viewPublic">
 <!-- 2. HERO & PENGUMUMAN KEMPEN MINIMALIS (Sacred Order Ivory Tone) -->
-<section class="bg-white rounded-2xl border border-neutral-200/90 p-5 sm:p-7 shadow-xs relative overflow-hidden">
-<div class="max-w-3xl space-y-3">
-<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-soft border border-gold/30 text-maroon-900 text-xs font-semibold">
-<span class="w-2 h-2 rounded-full bg-maroon-700"></span>
-            Edisi Rasmi Paroki Kota Belud · Siri Vol. 2
-          </div>
-<h2 id="campaignHeading" class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-maroon-900 leading-tight">
-            TEMPAHAN BAJU DIVINE MERCY VOL. 2
-          </h2>
-<p class="text-sm text-neutral-600 leading-relaxed font-normal">
-            Shalom! Borang Tempahan Baju Divine Mercy Vol. 2. Sila isi semua maklumat dan pastikan maklumat anda adalah tepat bagi melancarkan proses percetakan dan pengagihan rasmi.
-          </p>
-<!-- Panduan Ringkas (Bullet Points Kemas) -->
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs text-neutral-600">
-<div class="flex items-start gap-2 bg-[#FAF7F2] p-3 rounded-xl border border-neutral-200/70">
-<span class="material-symbols-outlined text-maroon-700 text-lg flex-shrink-0">sell</span>
-<div>
-<strong class="text-maroon-900 block font-semibold">Harga Rasmi:</strong>
-<span id="campaignPriceSummary">Harga asas dewasa RM30.00 · Kanak-kanak RM30.00.</span>
-</div>
-</div>
-<div class="flex items-start gap-2 bg-[#FAF7F2] p-3 rounded-xl border border-neutral-200/70">
-<span class="material-symbols-outlined text-maroon-700 text-lg flex-shrink-0">groups</span>
-<div>
-<strong class="text-maroon-900 block font-semibold">Tempahan Kelompok:</strong>
-<span>Sangat digalakkan tempah secara berkumpulan atau mengikut chapel.</span>
-</div>
-</div>
-<div class="flex items-start gap-2 bg-[#FAF7F2] p-3 rounded-xl border border-neutral-200/70">
-<span class="material-symbols-outlined text-maroon-700 text-lg flex-shrink-0">receipt_long</span>
-<div>
-<strong class="text-maroon-900 block font-semibold">Pengesahan Segera:</strong>
-<span>Pindahan DuitNow/Bank atau bayar Tunai (Cash) kepada PIC bertugas.</span>
-</div>
-</div>
-</div>
-</div>
-</section>
+<section class="bg-white rounded-2xl border border-neutral-200/90 p-4 sm:p-5 shadow-xs relative overflow-hidden"><div class="space-y-3.5"><div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"><div class="lg:col-span-7 space-y-2"><div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-gold-soft border border-gold/30 text-maroon-900 text-[11px] font-semibold shadow-2xs"><span class="w-2 h-2 rounded-full bg-maroon-700"></span><span>Edisi Rasmi Paroki Kota Belud · Siri Vol. 2</span></div><h2 id="campaignHeading" class="font-serif text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-maroon-900 leading-tight">TEMPAHAN BAJU DIVINE MERCY VOL. 2</h2><p class="text-xs sm:text-sm text-neutral-600 leading-relaxed font-normal">Shalom! Sila pilih saiz &amp; kuantiti baju Divine Mercy Vol. 2 di bawah. Pastikan nombor telefon dan zon serahan adalah tepat bagi melancarkan edaran rasmi.</p></div><div class="lg:col-span-5 flex flex-col sm:flex-row gap-2.5 items-stretch"><div class="bg-[#FAF7F2] border border-amber-200/80 rounded-xl p-3 flex-1 flex items-center justify-between shadow-2xs"><div><span class="block text-[11px] text-neutral-500 font-medium">Tarikh Tutup Tempahan:</span><strong id="campaignClosingDate" class="block text-sm font-bold text-maroon-900 mt-0.5">Belum ditetapkan</strong></div><div class="w-9 h-9 rounded-xl bg-maroon-50 border border-maroon-200/70 text-maroon-800 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-[20px]">event_busy</span></div></div><div class="bg-amber-50/50 border border-amber-200/80 rounded-xl p-3 flex-1 flex flex-col justify-center shadow-2xs"><div class="flex items-center gap-1.5 mb-1"><span class="material-symbols-outlined text-[16px] text-amber-700">notifications_active</span><span class="text-[11px] font-bold text-amber-950">Peringatan Penting</span></div><p class="text-[11px] text-neutral-600 leading-snug">Sahkan saiz &amp; zon dengan teliti sebelum hantar. Resit bayaran diperlukan bagi pengesahan.</p></div></div></div><div class="pt-1"><div class="relative overflow-hidden rounded-2xl border-2 border-gold/40 bg-gradient-to-br from-[#FAF7F2] via-white to-amber-50/30 p-3.5 sm:p-4 shadow-sm ring-2 ring-gold/20"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/60 pb-2.5"><div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-xl bg-maroon-700 text-gold-light flex items-center justify-center flex-shrink-0 shadow-xs border border-maroon-800 ring-2 ring-gold/30"><span class="material-symbols-outlined text-[18px]">payments</span></div><div><div class="flex items-center gap-2 flex-wrap"><span class="font-serif font-bold text-sm sm:text-base text-maroon-900 tracking-tight leading-none">Kadar Harga Rasmi</span><span class="px-2 py-0.5 rounded-full bg-gold-soft border border-gold/40 text-[10px] font-bold text-maroon-950 uppercase tracking-wider">Keluaran Paroki</span><span class="text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Harga Tetap Paroki</span></div><p class="text-[11px] text-neutral-500 mt-0.5 hidden sm:block">Termasuk cetakan sutera berkualiti premium &amp; fabrik lembut tahan lasak</p></div></div><div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-maroon-50 border border-maroon-200/90 text-maroon-900 text-[11px] font-bold shadow-2xs"><span class="material-symbols-outlined text-[15px] text-maroon-700">verified</span> Tiada Caj Tersembunyi</div></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3"><div class="bg-white p-3 rounded-xl border-2 border-neutral-200/90 hover:border-maroon-200 transition shadow-xs flex items-center justify-between"><div class="min-w-0 pr-2"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-maroon-700 flex-shrink-0"></span><span class="text-xs font-bold text-maroon-950 uppercase tracking-wide">Dewasa · Pendek</span></div><div class="text-[11px] text-neutral-500 mt-0.5 leading-tight">Standard Round Neck</div><span class="inline-block mt-1 text-[10px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">Pilihan Utama</span></div><div class="text-right whitespace-nowrap pl-1"><div class="font-serif font-bold text-lg sm:text-xl text-maroon-900 leading-none" id="rateCardAdult">RM30.00</div><span class="text-[10px] text-neutral-400 block mt-0.5 font-sans">sehelai</span></div></div><div class="bg-white p-3 rounded-xl border-2 border-amber-300 hover:border-amber-400 bg-amber-50/20 transition shadow-xs flex items-center justify-between"><div class="min-w-0 pr-2"><div class="flex items-center gap-1.5"><span class="text-xs font-bold text-maroon-950 uppercase tracking-wide">Lengan Panjang</span></div><div class="text-[11px] text-neutral-500 mt-0.5 leading-tight">Dewasa L. Panjang</div><span class="inline-block mt-1 text-[10px] font-medium text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">Standard &amp; Selesa</span></div><div class="text-right whitespace-nowrap pl-1"><div class="font-serif font-bold text-lg sm:text-xl text-maroon-900 leading-none" id="rateCardLong">RM35.00</div><span class="text-[10px] text-neutral-400 block mt-0.5 font-sans">sehelai</span></div></div><div class="bg-white p-3 rounded-xl border-2 border-neutral-200/90 hover:border-maroon-200 transition shadow-xs flex items-center justify-between"><div class="min-w-0 pr-2"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-gold flex-shrink-0"></span><span class="text-xs font-bold text-maroon-950 uppercase tracking-wide">Kanak-kanak</span><span class="text-[10px] font-semibold text-neutral-400">(24 - 32)</span></div><div class="text-[11px] text-neutral-500 mt-0.5 leading-tight">Standard Round Neck</div><span class="inline-block mt-1 text-[10px] font-medium text-neutral-600 bg-neutral-100 px-1.5 py-0.2 rounded border border-neutral-200">Umur 1 - 10 Thn</span></div><div class="text-right whitespace-nowrap pl-1"><div class="font-serif font-bold text-lg sm:text-xl text-maroon-900 leading-none" id="rateCardKids">RM30.00</div><span class="text-[10px] text-neutral-400 block mt-0.5 font-sans">sehelai</span></div></div></div><div class="mt-3 pt-2.5 border-t border-amber-200/60 flex flex-wrap items-center justify-between gap-2 bg-amber-50/50 -mx-3.5 -mb-3.5 sm:-mx-4 sm:-mb-4 p-2.5 sm:p-3 rounded-b-2xl"><div class="text-[11px] text-neutral-700" id="rateCardExtras">Surcaj Polo +RM5.00 · Dewasa 5XL–8XL +RM5.00</div><span class="text-[10px] text-neutral-500 italic hidden md:inline">*Diselaraskan secara automatik semasa memilih varian</span></div></div></div></div></section>
 <!-- Notis Konfigurasi Jika Ada -->
 <div class="hidden rounded-xl border p-4 bg-amber-50 border-amber-300 text-amber-900 text-xs" id="noticeConfigBanner">
 <h4 class="font-bold text-sm" id="noticeBannerTitle">Mod Kemas Kini</h4>
 <p id="noticeBannerDesc">Maklumat harga sedang dikemas kini.</p>
 </div>
+<p id="campaignPriceSummary" class="sr-only"></p>
 <!-- Grid 2-Kolum: Kiri (Pratonton Baju & Saiz), Kanan (Borang 1, 2, 3, 4, 5) -->
-<section id="campaignRateCard" aria-labelledby="campaignRateTitle" class="rounded-2xl border border-amber-300 bg-white p-3 sm:p-5">
-  <h3 id="campaignRateTitle" class="font-serif font-bold text-maroon-900 mb-3">Kadar Harga Tempahan</h3>
-  <div class="grid gap-2 sm:grid-cols-3">
-    <div class="rounded-xl border border-neutral-200 bg-[#faf7f2] p-3 flex items-center justify-between gap-2"><span class="text-xs font-semibold">Dewasa · Pendek</span><strong class="text-maroon-900" id="rateCardAdult">RM30.00</strong></div>
-    <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 flex items-center justify-between gap-2"><span class="text-xs font-semibold">Dewasa · Lengan Panjang</span><strong class="text-maroon-900" id="rateCardLong">RM35.00</strong></div>
-    <div class="rounded-xl border border-neutral-200 bg-[#faf7f2] p-3 flex items-center justify-between gap-2"><span class="text-xs font-semibold">Kanak-kanak</span><strong class="text-maroon-900" id="rateCardKids">RM30.00</strong></div>
-  </div>
-  <p class="mt-2 text-xs text-neutral-600" id="rateCardExtras">Surcaj Polo +RM5.00 · Dewasa 5XL–8XL +RM5.00</p>
-</section>
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 <!-- KOLUM KIRI: Pratonton Baju & Anggaran Visual (lg:col-span-5) -->
 <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
 <div class="bg-white rounded-2xl border border-neutral-200/90 p-4 sm:p-5 shadow-xs space-y-3">
 <!-- Kawalan Sudut Pandangan (Depan / Belakang) -->
-<div class="flex items-center justify-between border-b border-neutral-100 pb-3"><div>
-  <span class="text-[10px] uppercase font-bold tracking-wider text-neutral-400">Pratonton Reka Bentuk Baju</span>
-  <div class="font-bold text-maroon-900 text-xs sm:text-sm mt-0.5" id="labelActiveVariant">Pandangan Hadapan · Cetakan Dada &amp; Slogan Rasmi</div>
+<div class="border-b border-neutral-100 pb-3 space-y-2.5">
+  <div class="flex items-center justify-between gap-2">
+    <div>
+      <span class="text-[10px] uppercase font-bold tracking-wider text-neutral-400 block">Pratonton Reka Bentuk Baju</span>
+      <div class="font-bold text-maroon-900 text-xs sm:text-sm mt-0.5" id="labelActiveVariant">Dewasa · M · Round Neck · Lengan Pendek</div>
+    </div>
+  </div>
+  <div class="grid grid-cols-4 gap-1 p-1 bg-[#f7f3ed] rounded-xl border border-[#e7e1d7] text-[11px] font-medium shadow-2xs w-full">
+    <button class="py-1.5 px-1 font-semibold rounded-lg transition bg-maroon-700 text-white shadow-xs text-center truncate" id="btnViewFront" onclick="setShirtView('front')" type="button" title="Pandangan Hadapan">Depan</button>
+    <button class="py-1.5 px-1 font-semibold rounded-lg transition text-neutral-600 hover:text-maroon-900 hover:bg-neutral-200/60 text-center truncate" id="btnViewBack" onclick="setShirtView('back')" type="button" title="Pandangan Belakang">Belakang</button>
+    <button class="py-1.5 px-1 font-semibold rounded-lg transition text-neutral-600 hover:text-maroon-900 hover:bg-neutral-200/60 text-center truncate" id="btnViewLeftSleeve" onclick="setShirtView('left')" type="button" title="Pandangan Lengan Kiri (Lencana 6cm)">Lengan Kiri</button>
+    <button class="py-1.5 px-1 font-semibold rounded-lg transition text-neutral-600 hover:text-maroon-900 hover:bg-neutral-200/60 text-center truncate" id="btnViewRightSleeve" onclick="setShirtView('right')" type="button" title="Pandangan Lengan Kanan (Jalur Gemilang 5cm)">Lengan Kanan</button>
+  </div>
 </div>
-<div class="inline-flex flex-wrap gap-1 p-1 bg-[#f7f3ed] rounded-full border border-[#e7e1d7] text-xs font-medium shadow-2xs">
-  <button class="px-2.5 py-1 font-semibold rounded-full transition bg-maroon-700 text-white shadow-xs text-[11px]" id="btnViewFront" onclick="setShirtView('front')" type="button" title="Pandangan Hadapan">Depan</button>
-  <button class="px-2.5 py-1 font-semibold rounded-full transition text-neutral-600 hover:text-maroon-900 text-[11px]" id="btnViewBack" onclick="setShirtView('back')" type="button" title="Pandangan Belakang">Belakang</button>
-  <button class="px-2.5 py-1 font-semibold rounded-full transition text-neutral-600 hover:text-maroon-900 text-[11px]" id="btnViewLeftSleeve" onclick="setShirtView('left')" type="button" title="Pandangan Lengan Kiri (Lencana 6cm)">Lengan Kiri</button>
-  <button class="px-2.5 py-1 font-semibold rounded-full transition text-neutral-600 hover:text-maroon-900 text-[11px]" id="btnViewRightSleeve" onclick="setShirtView('right')" type="button" title="Pandangan Lengan Kanan (Jalur Gemilang 5cm)">Lengan Kanan</button>
-</div></div>
 <!-- Bingkai Interaktif SVG Baju -->
 <div class="relative w-full aspect-[4/4.1] bg-[#FAF7F2] rounded-xl border border-neutral-200 flex items-center justify-center p-4 overflow-hidden">
 <div class="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
@@ -331,26 +258,7 @@
   </button>
 </div></div>
 <!-- Pilihan Lengan: Lengan Pendek vs Panjang -->
-<div class="space-y-1.5" id="sleeveSelectionSection"><div class="flex items-center justify-between">
-  <label class="block text-xs font-bold text-neutral-700 uppercase tracking-wide">Panjang Lengan</label>
-  <span class="text-[11px] text-neutral-400">Pilihan pendek &amp; panjang</span>
-</div>
-<div class="grid grid-cols-2 gap-3">
-  <button class="p-3 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-maroon-900 text-left font-semibold text-xs sm:text-sm transition flex items-center justify-between touch-manipulation" id="btnSleeveShort" onclick="selectSleeveType('SHORT')" type="button">
-    <div>
-      <span class="block font-bold">Lengan Pendek</span>
-      <span class="text-[11px] font-normal text-maroon-700 block mt-0.5" id="badgePriceShort">Lengan Pendek (Standard Ringan)</span>
-    </div>
-    <span class="material-symbols-outlined text-maroon-700 text-lg">check_circle</span>
-  </button>
-  <button class="p-3 rounded-xl border-2 border-neutral-200 bg-white text-neutral-700 text-left font-semibold text-xs sm:text-sm transition hover:border-maroon-300 flex items-center justify-between touch-manipulation" id="btnSleeveLong" onclick="selectSleeveType('LONG')" type="button">
-    <div>
-      <span class="block font-bold">Lengan Panjang</span>
-      <span class="text-[11px] font-normal text-neutral-500 block mt-0.5" id="badgePriceLong">Lengan Panjang +RM5.00</span>
-    </div>
-    <span class="material-symbols-outlined text-transparent text-lg">check_circle</span>
-  </button>
-</div></div>
+<div class="space-y-1.5" id="sleeveSelectionSection"><div class="flex items-center justify-between"><label class="block text-xs font-bold text-neutral-700 uppercase tracking-wide">Panjang Lengan</label><span class="text-[11px] text-neutral-400">Pilihan pendek &amp; panjang</span></div><div class="grid grid-cols-2 gap-3"><button class="p-3 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-maroon-900 text-left font-semibold text-xs sm:text-sm transition flex items-center justify-between touch-manipulation" id="btnSleeveShort" onclick="selectSleeveType('SHORT')" type="button"><div><div class="flex items-center gap-1.5"><span class="font-bold">Lengan Pendek</span><span class="px-1.5 py-0.5 rounded bg-white/80 border border-maroon-200/80 text-[10px] font-semibold text-maroon-800 leading-none">Asas</span></div><span class="text-[11px] font-normal text-maroon-700 block mt-0.5" id="badgePriceShort">Standard Ringan (RM30)</span></div><span class="material-symbols-outlined text-maroon-700 text-lg">check_circle</span></button><button class="p-3 rounded-xl border-2 border-neutral-200 bg-white text-neutral-700 text-left font-semibold text-xs sm:text-sm transition hover:border-maroon-300 flex items-center justify-between touch-manipulation" id="btnSleeveLong" onclick="selectSleeveType('LONG')" type="button"><div><div class="flex items-center gap-1.5"><span class="font-bold">Lengan Panjang</span><span class="px-1.5 py-0.5 rounded bg-gold-soft border border-gold/30 text-[10px] font-bold text-maroon-900 leading-none">+RM5</span></div><span class="text-[11px] font-normal text-neutral-500 block mt-0.5" id="badgePriceLong">Tambahan RM5.00 (RM35)</span></div><span class="material-symbols-outlined text-transparent text-lg">check_circle</span></button></div></div>
 <!-- Grid Pilihan Saiz Lengkap -->
 <div class="space-y-2">
 <div class="flex items-center justify-between">
@@ -431,7 +339,7 @@
               </button>
             </div>
           </div>
-        
+
           <div class="p-3 bg-white rounded-xl border border-neutral-200/90 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs hover:border-maroon-200 transition">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               <div class="w-6 h-6 rounded-md bg-maroon-50 text-maroon-800 flex items-center justify-center font-bold text-xs flex-shrink-0 border border-maroon-200/60">
@@ -486,7 +394,7 @@
 <!-- 5. BAHAGIAN 3: MAKLUMAT PEMBELI & PEMILIHAN ZON (KOTA BELUD)     -->
 <!-- ================================================================= -->
 <form class="space-y-6" id="orderForm" onsubmit="handleOrderSubmit(event)">
-<input id="requestTokenInput" name="requestToken" type="hidden" value="REQ-1794999845113-zqhits">
+<input id="requestTokenInput" name="requestToken" type="hidden" value="REQ-1795091643531-h0oria">
 <input id="cartItemsJsonInput" name="cartItemsJson" type="hidden" value="[{&quot;category&quot;:&quot;ADULT&quot;,&quot;collarType&quot;:&quot;ROUND&quot;,&quot;sleeveType&quot;:&quot;SHORT&quot;,&quot;size&quot;:&quot;S&quot;,&quot;quantity&quot;:10,&quot;unitPrice&quot;:3000,&quot;subtotal&quot;:30000},{&quot;category&quot;:&quot;ADULT&quot;,&quot;collarType&quot;:&quot;ROUND&quot;,&quot;sleeveType&quot;:&quot;SHORT&quot;,&quot;size&quot;:&quot;M&quot;,&quot;quantity&quot;:2,&quot;unitPrice&quot;:3000,&quot;subtotal&quot;:6000}]">
 <input id="selectedPaymentMethodInput" name="paymentMethod" type="hidden" value="TRANSFER">
 <input id="parishZoneInput" name="parishZone" required="" type="hidden" value="">
@@ -527,16 +435,7 @@
 <label class="block text-xs font-bold text-neutral-700 mb-1" for="selectZone">
                       Kariah / Zon Paroki Kota Belud <span class="text-red-500">*</span>
 </label>
-<select class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-neutral-300 bg-white focus:border-maroon-700 focus:ring-1 focus:ring-maroon-700 outline-none transition font-medium text-neutral-800" id="selectZone" onchange="handleZoneChange(this.value)" required="">
-<option disabled="" selected="" value="">-- Sila Pilih Zon Paroki --</option>
-<option value="ZON PEKAN">ZON PEKAN (St Edmund, St Cecelia, St Anastasia, St Flora)</option>
-<option value="ZON TAMBULION">ZON TAMBULION (St Dominic, St William, St Augustine)</option>
-<option value="ZON TIMBANG">ZON TIMBANG (St Joseph, St Alphonsus, St Hilary, Salib Suci)</option>
-<option value="ZON KELAWAT">ZON KELAWAT (St Thomas, St Raphael, St John Vianney, dsb)</option>
-<option value="ZON PURAK OGIS">ZON PURAK OGIS (St William, St Nancy, St Cathrine, St Martin)</option>
-<option value="ZON BANGKAHAK">ZON BANGKAHAK (Santa Maria Ratu, St Theresa, St Francis Xavier)</option>
-<option value="LUAR PAROKI KOTA BELUD">LUAR PAROKI KOTA BELUD (Paroki Lain / Luar Daerah)</option>
-</select>
+<select class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-neutral-300 bg-white focus:border-maroon-700 focus:ring-1 focus:ring-maroon-700 outline-none transition font-medium text-neutral-800" id="selectZone" onchange="handleZoneChange(this.value)" required=""><option disabled="" selected="" value="">-- Sila Pilih Zon Paroki --</option><option value="ZON TIMBANG">Zon Timbang (Mantanau, Ulu Kukut, Timbang, Dudar, Taginambur, Piasau)</option><option value="ZON PEKAN">Zon Pekan (St Edmund Pekan, St Theresa Melangkap, dsb)</option><option value="ZON ROSOK">Zon Rosok (Rosok, Pompod, dsb)</option><option value="ZON TENGKURUS">Zon Tengkurus (Tengkurus, Sayap, Melangkap Kapa)</option><option value="ZON KELAWAT">Zon Kelawat (Kelawat, Ratau, Purak Ogis, dsb)</option><option value="ZON NABALU">Zon Nabalu (Pekan Nabalu, Kiau, dsb)</option><option value="LUAR PAROKI KOTA BELUD">LUAR PAROKI KOTA BELUD (Paroki Lain / Luar Daerah)</option></select>
 </div>
 <!-- Dropdown Gereja / Chapel Jika Zon Dipilih -->
 <div class="hidden space-y-1" id="sectionChurchSelect">
@@ -567,7 +466,7 @@
 <!-- =============================================================== -->
 <!-- 6. BAHAGIAN 4: PEMBAYARAN & RESIT                               -->
 <!-- =============================================================== -->
-<div id="paymentSection" class="bg-white rounded-2xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs space-y-4">
+<div id="paymentSection" class="hidden bg-white rounded-2xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs space-y-4">
 <div class="border-b border-neutral-100 pb-3 flex items-center gap-2.5">
 <span class="w-7 h-7 rounded-full bg-maroon-700 text-white text-xs font-bold flex items-center justify-center">4</span>
 <div>
@@ -604,7 +503,7 @@
 <div class="space-y-1.5 text-xs">
 <span class="text-[11px] font-bold text-neutral-400 uppercase tracking-wider block">Akaun Bank Rasmi</span>
 <div class="font-bold text-neutral-800 text-sm">Maybank Berhad</div>
-<div class="text-neutral-600 font-medium pt-0.5">Nama Akaun: <b>Parish of Divine Mercy KB</b></div>
+<div class="text-neutral-600 font-medium pt-0.5">Nama Akaun: <b class="text-neutral-900 font-bold">Gereja St. Edmund Kota Belud</b></div>
 <div class="pt-1.5 flex items-center gap-2">
 <span class="font-mono font-bold text-maroon-900 text-sm bg-white px-2.5 py-1 rounded-lg border border-neutral-300" id="bankAccNoDisplay">512345678901</span>
 <button class="px-2.5 py-1 text-[11px] font-semibold bg-maroon-700 hover:bg-maroon-800 text-white rounded-lg transition active:scale-95 touch-manipulation" id="btnCopyBank" onclick="copyBankAccountNo()" type="button">
@@ -700,8 +599,8 @@
 </a>
 </div>
 </div>
-<!-- Mesej Ralat Feedback -->
 <p id="orderAvailabilityMessage" class="hidden p-3 rounded-xl bg-amber-50 text-xs font-semibold text-amber-900" role="status">Tempahan sedang ditutup.</p>
+<!-- Mesej Ralat Feedback -->
 <div class="hidden p-3 rounded-xl text-xs font-semibold" id="submitFeedback" role="status"></div>
 <!-- Butang CTA Utama: Hantar Tempahan Rasmi -->
 <div class="pt-2">
@@ -822,7 +721,7 @@
               </button>
             </td>
           </tr>
-        
+
           <tr class="hover:bg-neutral-50/80 transition">
             <td class="p-3.5">
               <span class="font-mono font-bold text-maroon-900">DM2-2503-1079</span>
@@ -852,7 +751,7 @@
 </div>
 </div>
 </div>
-</main>
+</main><footer class="bg-white border-t border-neutral-200 mt-auto py-6"><div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs"><div class="text-center md:text-left"><div class="font-serif font-bold text-maroon-900 text-sm tracking-tight">Paroki Divine Mercy Kota Belud</div><p class="text-neutral-500 mt-0.5 text-[11px]">Pusat Pengurusan Pastoral &amp; Liturgi Keuskupan Agung Kota Kinabalu, Sabah.</p></div><div class="text-center md:text-right"><div class="text-neutral-700 font-semibold text-[11px]">© 2025 Paroki Divine Mercy Kota Belud. Hak Cipta Terpelihara.</div><p class="text-neutral-400 mt-0.5 text-[10px]">Sistem Pengurusan Tempahan Vol. 2 · Dikelola oleh Jawatankuasa IT Paroki</p></div></div></footer>
 <!-- ========================================================================= -->
 <!-- MODAL 1: SLIP DIGITAL TEMPAHAN (RESIT PEMBELI)                           -->
 <!-- ========================================================================= -->
@@ -929,7 +828,7 @@
 <div class="bg-maroon-700 text-white rounded-xl p-3.5 flex items-center justify-between">
 <div>
 <span class="text-xs text-neutral-200 block">Jumlah Helai: <b class="text-white" id="slipTotalPieces">0 Helai</b></span>
-<span class="text-[11px] text-gold-light font-medium" id="slipStatus">Status: Pending (Semakan Admin)</span>
+<span class="text-[11px] text-gold-light font-medium" id="slipStatus">Status: Baharu</span>
 </div>
 <div class="text-right">
 <span class="text-xs text-neutral-200 block">Jumlah Perlu Dibayar</span>
@@ -1020,8 +919,6 @@
 </form>
 </div>
 </div>
-<!-- ========================================================================= -->
-<!-- JAVASCRIPT FRONTEND LENGKAP & PENGURUSAN DATA                             -->
 <!-- ========================================================================= -->
 <script>
     let campaignPrices = { adult: 3000, kids: 3000, polo: 500, longSleeve: 500, large: 500 };
@@ -1206,11 +1103,11 @@
         btn.type = 'button';
         const isSelected = (sz === appState.selectedSize);
         btn.className = `py-2 px-2 rounded-xl text-xs font-bold border transition touch-manipulation flex flex-col items-center justify-center ${
-          isSelected 
-            ? 'bg-maroon-700 text-white border-maroon-700 shadow-xs ring-2 ring-gold/40' 
+          isSelected
+            ? 'bg-maroon-700 text-white border-maroon-700 shadow-xs ring-2 ring-gold/40'
             : 'bg-white text-neutral-700 border-neutral-300 hover:border-maroon-300'
         }`;
-        
+
         let extraNote = '';
         if (['5XL', '6XL', '7XL', '8XL'].includes(sz)) {
           extraNote = campaignPrices.large
@@ -1273,7 +1170,7 @@
 
       const unitPrice = configuredUnitPrice(cat, collar, sleeve, size);
 
-      const existingIndex = appState.cart.findIndex(i => 
+      const existingIndex = appState.cart.findIndex(i =>
         i.category === cat && i.collarType === collar && i.sleeveType === sleeve && i.size === size
       );
 
@@ -1556,11 +1453,11 @@
       document.getElementById('rateCardAdult').textContent = show(prices.adult);
       document.getElementById('rateCardLong').textContent = show(prices.adult + prices.longSleeve);
       document.getElementById('rateCardKids').textContent = show(prices.kids);
-      document.getElementById('rateCardAdult').parentElement.classList.toggle('hidden',
+      document.getElementById('rateCardAdult').parentElement.parentElement.classList.toggle('hidden',
         !campaignVariants.categories.includes('ADULT') || !campaignVariants.sleeves.includes('SHORT'));
-      document.getElementById('rateCardLong').parentElement.classList.toggle('hidden',
+      document.getElementById('rateCardLong').parentElement.parentElement.classList.toggle('hidden',
         !campaignVariants.categories.includes('ADULT') || !campaignVariants.sleeves.includes('LONG'));
-      document.getElementById('rateCardKids').parentElement.classList.toggle('hidden', !campaignVariants.categories.includes('KIDS'));
+      document.getElementById('rateCardKids').parentElement.parentElement.classList.toggle('hidden', !campaignVariants.categories.includes('KIDS'));
       document.getElementById('rateCardExtras').textContent =
         'Surcaj Polo +' + show(prices.polo) + ' · Dewasa 5XL–8XL +' + show(prices.large);
       document.getElementById('campaignPriceSummary').textContent =
@@ -1581,6 +1478,9 @@
         document.getElementById('campaignHeading').textContent = campaign.title;
         document.getElementById('pickupLocation').value = campaign.pickup;
         document.title = campaign.title;
+        if (campaign.end) {
+          document.getElementById('campaignClosingDate').textContent = campaign.end.split('-').reverse().join('/');
+        }
         renderCampaignContacts(campaign.contacts, campaign.title);
         const removed = applyCampaignVariants(campaign.variants);
         applyCampaignPrices(campaign.prices);
@@ -1809,7 +1709,7 @@
 
       let html = '';
       filtered.forEach(o => {
-        const badge = o.status === 'Disahkan' 
+        const badge = o.status === 'Disahkan'
           ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Disahkan</span>'
           : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Pending</span>';
 
@@ -1879,6 +1779,5 @@
       alert('Data tempahan disegerakkan.');
     }
   </script>
-
-
-</body></html>
+</body>
+</html>

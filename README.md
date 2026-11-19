@@ -14,12 +14,10 @@ Projek sistem tempahan T-shirt Divine Mercy Vol. 2 untuk Paroki Divine Mercy Kot
 
 [Rujukan desktop dan telefon](design/stitch-latest/README.md) merangkumi lapan skrin daripada eksport Stitch terbaru. UI aplikasi menggunakan jadual pada desktop serta kad tempahan, pecahan saiz dan panel tetapan lipat pada telefon.
 
-## Skrin dalam repositori
+## Fail aplikasi
 
-- [Borang tempahan pembeli](./borang_tempahan_pembeli_divine_mercy_vol._2_ui_minimalis/code.html)
-- [Panel admin mengikut zon](./panel_admin_pengurusan_tempahan_status_mengikut_zon/code.html)
-- [Ringkasan pesanan kilang](./pesanan_pembekal_kilang_divine_mercy_vol._2_ui_minimalis/code.html)
-- [Tetapan sistem](./tetapan_sistem_config_ui_minimalis/code.html)
+- [Borang pembeli](apps-script/Borang.html)
+- [Panel admin, pesanan pembekal dan tetapan](apps-script/Admin.html)
 
 ## Status pembangunan
 
@@ -27,7 +25,7 @@ Repositori ini bermula dengan prototaip HTML daripada Stitch. Untuk melihat reka
 
 ## Jalankan borang dengan Google Sheets
 
-1. Buka **Extensions → Apps Script** daripada Google Sheet projek. Salin [Code.gs](apps-script/Code.gs) ke fail skrip. Cipta fail HTML bernama **Borang** dan salin kod daripada [borang pembeli](borang_tempahan_pembeli_divine_mercy_vol._2_ui_minimalis/code.html).
+1. Buka **Extensions → Apps Script** daripada Google Sheet projek. Salin [Code.gs](apps-script/Code.gs) ke fail skrip. Cipta fail HTML bernama **Borang** dan salin kod daripada [borang pembeli](apps-script/Borang.html).
 2. Di **Project Settings**, masukkan sifat skrip `SPREADSHEET_ID` dengan ID Google Sheet projek. Paparkan fail manifes dan salin [appsscript.json](apps-script/appsscript.json) untuk mengaktifkan perkhidmatan Google Sheets.
 3. Gunakan **Deploy → Test deployments** untuk menguji sebagai editor. Buka URL ujian dan hantar dua tempahan contoh, satu untuk Zon Pekan dan satu untuk luar paroki. Pastikan akaun yang menjalankan skrip boleh mengedit Google Sheet.
 4. Semak bahawa setiap penghantaran menambah satu baris dalam **Tempahan** dan satu baris setiap varian dalam **Item Tempahan** dengan ID yang sama. Harga disahkan di pelayan dalam sen. Pada kadar lalai, dua baju dewasa Round Neck Pendek berharga RM60.00. Satu baju Polo Panjang saiz 5XL berharga RM45.00.

@@ -518,7 +518,7 @@ function campaignAvailability_(settings) {
 
 function getPublicCampaign() {
   const settings = campaignSettings_();
-  return { title: settings.title, pickup: settings.pickup, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
+  return { title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
 }
 
 function getAdminCampaign() {
