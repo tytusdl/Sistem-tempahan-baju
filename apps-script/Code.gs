@@ -1,3 +1,4 @@
+const PAYMENT_QR_CROP_DIGEST = 'WMIIpF0yB6taE4/f/PPgXrt5Oi2kbOdjz9MsBJaQoQo=';
 const OUTSIDE_ZONE = 'LUAR PAROKI KOTA BELUD';
 const ORDER_COLUMNS = [
   'ID Tempahan', 'Tarikh', 'Nama Pembeli', 'Nombor Telefon', 'Zon',
@@ -590,7 +591,10 @@ function getPublicCampaign() {
   if (bank && Number.isInteger(qrPartCount) && qrPartCount > 0 && qrPartCount <= 20) {
     const parts = Array.from({ length: qrPartCount }, (_, index) =>
       props.getProperty('PAYMENT_QR_' + (index + 1)));
-    if (parts.every(part => part)) bank.qrImage = 'data:image/jpeg;base64,' + parts.join('');
+    if (parts.every(part => part)) {
+      bank.qrImage = 'data:image/jpeg;base64,' + parts.join('');
+      bank.qrCrop = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, parts.join(''))) === PAYMENT_QR_CROP_DIGEST;
+    }
   }
   return { bank, title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
 }
