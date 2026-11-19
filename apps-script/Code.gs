@@ -21,6 +21,9 @@ function saveOrder(input, receipt) {
   const order = validateOrder_(input);
   if (order.payment?.method === 'CASH' && receipt) throw new Error('Sila pilih pindahan untuk melampirkan resit.');
   const attachment = validateReceipt_(receipt);
+  if (order.payment?.method === 'TRANSFER' && !attachment) {
+    throw new Error('Sila muat naik bukti pembayaran untuk pindahan bank.');
+  }
   const spreadsheetId = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
   if (!spreadsheetId) throw new Error('Google Sheets belum dikonfigurasi.');
 

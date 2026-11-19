@@ -21,7 +21,7 @@ Projek sistem tempahan T-shirt Divine Mercy Vol. 2 untuk Paroki Divine Mercy Kot
 
 ## Status pembangunan
 
-Repositori ini bermula dengan prototaip HTML daripada Stitch. Untuk melihat reka bentuk, buka salah satu fail `code.html` dalam pelayar. Borang pembeli sudah ada kod sambungan Google Sheets melalui Apps Script. Borang sudah dipasang sebagai aplikasi web peribadi untuk pemilik. Ujian melalui borang untuk Zon Pekan dan luar paroki berjaya menyimpan tempahan dan item dalam Google Sheets. Rekod contoh ditandakan dengan awalan nama UJIAN. Panel admin membaca data daripada Google Sheets dan menyimpan status terus ke tab **Tempahan**. Borang merekod pilihan tunai atau pindahan. Pembeli yang memilih pindahan boleh menambah nombor rujukan dan lampiran resit PDF, JPG atau PNG sehingga 5 MB. Admin menyemak kaedah, rujukan dan resit dalam Panel Admin sebelum mengesahkan tempahan.
+Repositori ini bermula dengan prototaip HTML daripada Stitch. Untuk melihat reka bentuk, buka salah satu fail `code.html` dalam pelayar. Borang pembeli sudah ada kod sambungan Google Sheets melalui Apps Script. Borang sudah dipasang sebagai aplikasi web peribadi untuk pemilik. Ujian melalui borang untuk Zon Pekan dan luar paroki berjaya menyimpan tempahan dan item dalam Google Sheets. Rekod contoh ditandakan dengan awalan nama UJIAN. Panel admin membaca data daripada Google Sheets dan menyimpan status terus ke tab **Tempahan**. Borang merekod pilihan tunai atau pindahan. Pembeli yang memilih pindahan wajib melampirkan resit PDF, JPG atau PNG sehingga 5 MB. Nombor rujukan transaksi dalam borang adalah pilihan. Admin menyemak kaedah, rujukan dan resit dalam Panel Admin sebelum mengesahkan tempahan.
 
 ## Jalankan borang dengan Google Sheets
 

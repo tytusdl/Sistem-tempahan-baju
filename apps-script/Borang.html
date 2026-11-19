@@ -547,11 +547,15 @@
     </div>
   </div>
 </div>
-<p id="bankHelp" class="text-xs text-neutral-600">Hubungi urus setia untuk mendapatkan butiran pindahan rasmi. Jika sudah membayar, masukkan nombor rujukan atau lampirkan resit.</p>
+<div class="space-y-1 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+  <p>Sila tulis <strong>NAMA PENUH</strong> anda di bahagian <strong>RECIPIENT REFERENCE</strong>.</p>
+  <p>Bukti pembayaran <strong>WAJIB</strong> dimuat naik.</p>
+</div>
+<p id="bankHelp" class="text-xs text-neutral-600">Hubungi urus setia untuk mendapatkan butiran pindahan rasmi. Jika sudah membayar, muat naik resit.</p>
 <!-- Muat Naik Fail Resit -->
 <div class="space-y-2 pt-2">
 <label class="block text-xs font-bold text-neutral-700" for="receiptFileInput">
-                    Muat Naik Slip / Resit Pembayaran (Pilihan)
+                    Muat Naik Slip / Resit Pembayaran (Wajib)
 </label>
 <input accept="image/jpeg,image/png,application/pdf" class="block w-full text-xs text-neutral-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-maroon-50 file:text-maroon-800 hover:file:bg-maroon-100 border border-neutral-300 rounded-xl p-1 bg-white cursor-pointer" id="receiptFileInput" type="file">
 <div class="flex items-center justify-between text-[11px] text-neutral-400">
@@ -1385,6 +1389,7 @@
         secBank.classList.add('hidden');
         secCash.classList.remove('hidden');
         document.getElementById('receiptFileInput').disabled = true;
+        document.getElementById('receiptFileInput').required = false;
         document.getElementById('paymentRefInput').disabled = true;
       } else {
         bTransfer.className = 'p-3.5 rounded-xl border-2 border-maroon-700 bg-maroon-50 text-left transition flex items-center justify-between touch-manipulation';
@@ -1398,6 +1403,7 @@
         secBank.classList.remove('hidden');
         secCash.classList.add('hidden');
         document.getElementById('receiptFileInput').disabled = false;
+        document.getElementById('receiptFileInput').required = true;
         document.getElementById('paymentRefInput').disabled = false;
       }
     }
@@ -1511,7 +1517,7 @@
         }
         else qr.removeAttribute('src');
         document.getElementById('bankHelp').textContent = campaign.bank
-          ? 'Selepas membayar, anda boleh masukkan nombor rujukan atau lampirkan resit.'
+          ? 'Selepas membayar, muat naik resit. Nombor rujukan transaksi dalam borang adalah pilihan.'
           : 'Hubungi urus setia untuk mendapatkan butiran pindahan rasmi. Jika sudah membayar, masukkan nombor rujukan atau lampirkan resit.';
         const removed = applyCampaignVariants(campaign.variants);
         applyCampaignPrices(campaign.prices);
@@ -1578,6 +1584,10 @@
 
       const fileInput = document.getElementById('receiptFileInput');
       const file = paymentMethod === 'TRANSFER' ? fileInput.files[0] : null;
+      if (paymentMethod === 'TRANSFER' && !file) {
+        showError('Sila muat naik bukti pembayaran untuk pindahan bank.');
+        return;
+      }
       if (file && (!['image/jpeg', 'image/png', 'application/pdf'].includes(file.type) ||
           file.size < 1 || file.size > 5 * 1024 * 1024)) {
         showError('Sila pilih resit PDF, JPG atau PNG sehingga 5 MB.');
