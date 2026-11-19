@@ -175,7 +175,7 @@
       .zone-overview tbody { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:9px }
       .zone-overview tr { display:flex; flex-wrap:wrap; gap:4px; padding:8px; border:1px solid var(--line); border-radius:6px; background:#fff }
       .zone-overview td { display:block; border:0; padding:0; font-size:12px; overflow-wrap:anywhere }
-      .zone-overview td:nth-child(-n+2),.zone-overview td:nth-child(8),.zone-overview td.empty { width:100% }
+      .zone-overview td:nth-child(1),.zone-overview td:nth-child(5),.zone-overview td.empty { width:100% }
       .zone-overview td:nth-child(6),.zone-overview td:nth-child(7) { margin-top:4px }
       .zone-overview .badge { padding:1px 5px; font-size:10px }
     }
@@ -222,6 +222,20 @@
       .orders-table td:nth-child(8) .actions { justify-content:flex-end; flex-wrap:wrap }
       .orders-table td.empty { grid-column:1/-1 }
     }
+    .metric.reject { background:#fff4f4; color:var(--red); border-color:#f3c5ce }
+    .metric.reject strong { color:inherit }
+    .zone-actions { display:flex; flex-wrap:wrap; gap:5px }
+    .zone-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px }
+    @media(min-width:1050px) { #order-panel .metrics { grid-template-columns:repeat(6,minmax(0,1fr)) } }
+    @media print {
+      .topbar,.sync,footer,.head-nav,.order-records,#order-panel > .card[aria-label="Carian dan penapis tempahan"],#notice,.zone-actions,#exportZones { display:none !important }
+      body { background:white; color:black }
+      main.wrap { max-width:none; padding:0 }
+      .metric { break-inside:avoid }
+      .zone-overview { overflow:visible }
+      .zone-overview table { min-width:0 }
+      .zone-overview th:last-child,.zone-overview td:last-child { display:none }
+    }
   </style>
 </head>
 <body>
@@ -242,7 +256,7 @@
   <div class="sync">
     <div class="wrap">
       <div class="sync-status"><span class="dot" id="syncDot" aria-hidden="true"></span><span id="syncLabel">Memuatkan data Google Sheets…</span></div>
-      <div class="controls"><button class="quiet" type="button" id="showAudit"><span class="icon" aria-hidden="true">history</span> Sejarah &amp; Undo</button><button class="quiet" type="button" id="reload"><span class="icon" aria-hidden="true">refresh</span> Kemas Kini Data</button><a class="button-link" id="sheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Google Sheets</a></div>
+      <div class="controls"><button class="quiet" type="button" id="showAudit"><span class="icon" aria-hidden="true">history</span> Sejarah &amp; Undo</button><button class="quiet" type="button" id="printSummary" disabled><span class="icon" aria-hidden="true">print</span> Cetak Ringkasan</button><button type="button" id="exportOrders" disabled><span class="icon" aria-hidden="true">download</span> Eksport CSV Penuh</button><button class="quiet" type="button" id="reload"><span class="icon" aria-hidden="true">refresh</span> Segerak Sekarang</button><a class="button-link" id="sheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Lembaran Paroki</a></div>
     </div>
   </div>
   <main class="wrap">
@@ -253,15 +267,19 @@
       <div class="metrics" aria-label="Ringkasan keseluruhan">
         <div class="metric"><span>Jumlah Tempahan <span class="icon" aria-hidden="true">receipt_long</span></span><strong id="metricOrders">—</strong></div>
         <div class="metric wait"><span>Menunggu Semakan <span class="icon" aria-hidden="true">pending_actions</span></span><strong id="metricPending">—</strong></div>
+        <div class="metric reject"><span>Tempahan Ditolak <span class="icon" aria-hidden="true">cancel</span></span><strong id="metricRejected">—</strong></div>
         <div class="metric done"><span>Tempahan Disahkan <span class="icon" aria-hidden="true">check_circle</span></span><strong id="metricConfirmed">—</strong></div>
         <div class="metric"><span>Jumlah Helai Baju <span class="icon" aria-hidden="true">apparel</span></span><strong id="metricPieces">—</strong></div>
         <div class="metric total"><span>Jumlah Disahkan <span class="icon" aria-hidden="true">payments</span></span><strong id="metricTotal">—</strong></div>
       </div>
       <section class="card" aria-labelledby="zone-title">
-        <div class="card-head"><h2 id="zone-title">Ringkasan Status Mengikut Zon &amp; Kawasan</h2><p>Jumlah helai dan nilai tempahan disahkan bagi setiap zon.</p></div>
+        <div class="card-head zone-heading">
+          <div><h2 id="zone-title">Ringkasan Status Mengikut Zon &amp; Kawasan</h2><p>Bilangan tempahan, jumlah helai dan kutipan disahkan bagi setiap zon.</p></div>
+          <button type="button" class="quiet" id="exportZones" disabled>Eksport Semua Zon</button>
+        </div>
         <div class="summary-scroll zone-overview" tabindex="0" role="region" aria-label="Ringkasan mengikut zon">
           <table>
-            <thead><tr><th>Zon / Kawasan</th><th>Gereja / Chapel</th><th>Disahkan</th><th>Menunggu</th><th>Ditolak</th><th>Jumlah Helai</th><th>Jumlah Disahkan</th><th>Tindakan</th></tr></thead>
+            <thead><tr><th>Zon / Kawasan &amp; Gereja</th><th>Jumlah Tempahan</th><th>Jumlah Helai</th><th>Kutipan Disahkan (RM)</th><th>Tindakan / Eksport</th></tr></thead>
             <tbody id="zoneSummary"></tbody>
           </table>
         </div>
@@ -453,7 +471,7 @@
       <details class="card config-card settings-fold" aria-labelledby="data-title" open>
         <summary class="card-head"><span class="icon" aria-hidden="true">database</span><div><h2 id="data-title">Integrasi Google Sheets &amp; Google Drive</h2><p>Pangkalan data tempahan dan simpanan resit.</p></div></summary>
         <div class="config-body config-grid">
-          <div><h3>Google Sheets</h3><p>Tempahan · Item Tempahan</p><a id="settingsSheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Google Sheets</a></div>
+          <div><h3>Google Sheets</h3><p>Tempahan · Item Tempahan</p><a id="settingsSheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Lembaran Paroki</a></div>
           <div><h3>Google Drive</h3><p id="receiptFolderLabel">Resit Tempahan Baju Divine Mercy</p><a id="settingsDriveLink" target="_blank" rel="noopener noreferrer" hidden>Buka folder resit</a></div>
         </div></details>
     </section>
@@ -479,6 +497,7 @@
     const get = id => document.getElementById(id);
     const pageSize = 25;
     let orders = [];
+    let zoneExportRows = [];
     let statuses = [];
     let page = 0;
     let supplierRows = [];
@@ -529,12 +548,14 @@
       let pieces = 0;
       let confirmed = 0;
       let pending = 0;
+      let rejected = 0;
       let total = 0;
       for (const order of orders) {
         const zone = order.zone || 'Zon belum ditetapkan';
         const group = grouped.get(zone) || {
-          zone, filter: order.zone, churches: new Set(), done: 0, pending: 0, rejected: 0, pieces: 0, total: 0
+          zone, filter: order.zone, churches: new Set(), count: 0, done: 0, pending: 0, rejected: 0, pieces: 0, total: 0
         };
+        group.count++;
         if (order.church) group.churches.add(order.church);
         const quantity = countPieces(order);
         group.pieces += quantity;
@@ -550,6 +571,7 @@
           pending++;
         } else if (order.status === 'Ditolak') {
           group.rejected++;
+          rejected++;
         }
         grouped.set(zone, group);
       }
@@ -557,17 +579,24 @@
       get('metricOrders').textContent = orders.length;
       get('metricPending').textContent = pending;
       get('metricConfirmed').textContent = confirmed;
+      get('metricRejected').textContent = rejected;
       get('metricPieces').textContent = pieces;
       get('metricTotal').textContent = money.format(total);
       const rows = [...grouped.values()].sort((a, b) =>
         Number(a.zone.startsWith('LUAR')) - Number(b.zone.startsWith('LUAR')) || a.zone.localeCompare(b.zone, 'ms'));
+      zoneExportRows = rows.map(group => [
+        group.zone, distinct([...group.churches]).join(', '), group.count, group.pieces,
+        group.total.toFixed(2), group.done, group.pending, group.rejected
+      ]);
+      for (const id of ['exportOrders', 'exportZones', 'printSummary']) get(id).disabled = !orders.length;
       get('zoneSummary').replaceChildren(...rows.map(group => {
         const row = document.createElement('tr');
-        row.insertCell().textContent = group.zone;
-        row.insertCell().textContent = distinct([...group.churches]).join(', ') || '—';
-        row.insertCell().append(badge(group.done + ' Sah', 'done'));
-        row.insertCell().append(badge(group.pending + ' Menunggu', 'wait'));
-        row.insertCell().append(badge(group.rejected + ' Ditolak', 'reject'));
+        const zoneCell = row.insertCell();
+        zoneCell.textContent = group.zone;
+        const churches = document.createElement('small');
+        churches.textContent = distinct([...group.churches]).join(', ') || '—';
+        zoneCell.append(churches);
+        row.insertCell().textContent = group.count + ' pesanan';
         row.insertCell().textContent = group.pieces + ' helai';
         const paid = row.insertCell();
         paid.className = 'amount';
@@ -582,10 +611,19 @@
           filterZone(group.filter);
           get('search').focus();
         });
-        row.insertCell().append(filter);
+        const actions = document.createElement('div');
+        actions.className = 'zone-actions';
+        const exportZone = document.createElement('button');
+        exportZone.type = 'button';
+        exportZone.className = 'quiet';
+        exportZone.textContent = 'CSV Zon';
+        exportZone.setAttribute('aria-label', 'Eksport CSV ' + group.zone);
+        exportZone.addEventListener('click', () => exportOrderRows(orders.filter(order => order.zone === group.filter), group.zone));
+        actions.append(filter, exportZone);
+        row.insertCell().append(actions);
         return row;
       }));
-      if (!rows.length) get('zoneSummary').append(emptyRow('Belum ada tempahan.', 8));
+      if (!rows.length) get('zoneSummary').append(emptyRow('Belum ada tempahan.', 5));
     }
 
     function emptyRow(text, columns) {
@@ -753,6 +791,8 @@
       const panels = { 'order-panel': 'showOrders', supplier: 'showSupplier', settings: 'showSettings' };
       get('reload').hidden = section !== 'order-panel';
       get('showAudit').hidden = section !== 'order-panel';
+      get('exportOrders').hidden = section !== 'order-panel';
+      get('printSummary').hidden = section !== 'order-panel';
       for (const [id, button] of Object.entries(panels)) {
         get(id).hidden = id !== section;
         get(button).setAttribute('aria-pressed', String(id === section));
@@ -999,23 +1039,46 @@
         field.select();
       }
     }
-    function downloadSupplierCsv() {
+    function downloadCsv(filename, lines) {
       const csvCell = value => {
         let text = String(value);
         if (/^[\s]*[=+@-]/.test(text) || /^[\t\r\n]/.test(text)) text = "'" + text;
         return '"' + text.replaceAll('"', '""') + '"';
       };
-      const lines = [['Jenis Baju', 'Saiz', 'Kuantiti (helai)'],
-        ...supplierRows.map(({ type, size, quantity }) => [type, size, quantity])];
       const url = URL.createObjectURL(new Blob(['\uFEFF', lines.map(row => row.map(csvCell).join(',')).join('\r\n')],
         { type: 'text/csv;charset=utf-8' }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'pesanan-kilang.csv';
+      link.download = filename;
       document.body.append(link);
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadSupplierCsv() {
+      downloadCsv('pesanan-kilang.csv', [['Jenis Baju', 'Saiz', 'Kuantiti (helai)'],
+        ...supplierRows.map(({ type, size, quantity }) => [type, size, quantity])]);
+    }
+
+    function exportOrderRows(records, zone) {
+      if (!records.length) return;
+      const suffix = zone ? '-' + zone.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '';
+      downloadCsv('tempahan' + suffix + '.csv', [
+        ['ID Tempahan', 'Tarikh', 'Pembeli', 'Telefon', 'Zon', 'Paroki', 'Gereja', 'Jumlah Helai', 'Jumlah (RM)', 'Status'],
+        ...records.map(order => [
+          order.id, order.date, order.name, order.phone, order.zone, order.parish, order.church,
+          countPieces(order), amount(order).toFixed(2), order.status
+        ])
+      ]);
+    }
+
+    function exportZoneOverview() {
+      if (!zoneExportRows.length) return;
+      downloadCsv('ringkasan-zon.csv', [
+        ['Zon', 'Gereja / Chapel', 'Tempahan', 'Helai', 'Kutipan Disahkan (RM)', 'Disahkan', 'Menunggu', 'Ditolak'],
+        ...zoneExportRows
+      ]);
     }
 
     function auditMessage(text, error = false) {
@@ -1073,6 +1136,9 @@
       return row;
     }
 
+    get('printSummary').addEventListener('click', () => window.print());
+    get('exportOrders').addEventListener('click', () => exportOrderRows(orders));
+    get('exportZones').addEventListener('click', exportZoneOverview);
     get('showAudit').addEventListener('click', () => {
       get('auditDialog').showModal();
       loadAudit();

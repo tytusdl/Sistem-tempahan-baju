@@ -42,7 +42,7 @@ Susunan tab **Tempahan** ialah ID Tempahan, Tarikh, Nama Pembeli, Nombor Telefon
 
 Akaun admin yang dibenarkan boleh membuka **Panel Admin** daripada header borang pembeli.
 
-Panel memaparkan kad ringkasan, pecahan mengikut zon, perincian item dan carian nama, telefon atau ID tempahan. Penapis zon, gereja dan status boleh digunakan bersama. Tekan **Simpan** pada baris yang diubah untuk mengemas kini statusnya dalam Google Sheets.
+Panel memaparkan kad ringkasan, pecahan mengikut zon, perincian item dan carian nama, telefon atau ID tempahan. Penapis zon, gereja dan status boleh digunakan bersama. Gunakan **Cetak Ringkasan** untuk mencetak kad dan jadual zon. **Eksport CSV Penuh** dan **CSV Zon** memuat turun rekod tempahan, manakala **Eksport Semua Zon** memuat turun jumlah agregat. Tekan **Simpan** pada baris yang diubah untuk mengemas kini statusnya dalam Google Sheets.
 
 ## Lampiran resit Google Drive
 
