@@ -56,7 +56,7 @@ Ujian terus daripada borang pembeli lulus. Fail PNG dipilih dalam pelayar, tempa
 
 Admin boleh menetapkan satu kadar kos kilang sehelai untuk semua varian dan peratus deposit. Ringkasan mengira anggaran kos, deposit dan baki daripada kuantiti yang layak. Kadar bermula kosong dan anggaran dipaparkan dalam cetakan serta teks WhatsApp apabila tersedia.
 
-Dalam **Panel Admin**, pilih **Pesanan Pembekal** untuk melihat jumlah helai mengikut jenis baju dan saiz. Kiraan menggunakan item bagi tempahan berstatus **Disahkan** dan mengecualikan nama pembeli yang bermula dengan **UJIAN**. Pilih **Eksport CSV Kilang** untuk mendapatkan senarai kuantiti yang boleh disemak sebelum dikongsi dengan kilang.
+Dalam **Panel Admin**, pilih **Pesanan Pembekal** untuk melihat jumlah helai mengikut jenis baju dan saiz. Kiraan menggunakan item bagi tempahan berstatus **Disahkan** dan mengecualikan nama pembeli yang bermula dengan **UJIAN**. Pilih **Eksport CSV Kilang** untuk mendapatkan senarai kuantiti, harga seunit dan jumlah bagi setiap jenis serta saiz. Lajur harga dan jumlah kosong sehingga kos kilang sehelai ditetapkan.
 
 Isi nombor PO, nama kilang, sasaran siap, urusetia logistik, spesifikasi fabrik dan cetakan serta arahan kilang. Pilih **Simpan Butiran Pesanan**. Butiran yang disimpan digunakan oleh **Salin Format WhatsApp Kilang** dan **Cetak / Simpan PDF**. Matriks sentiasa mengikut tempahan disahkan semasa.
 

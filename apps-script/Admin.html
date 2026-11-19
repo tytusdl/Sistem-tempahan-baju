@@ -1192,8 +1192,18 @@
     }
 
     function downloadSupplierCsv() {
-      downloadCsv('pesanan-kilang.csv', [['Jenis Baju', 'Saiz', 'Kuantiti (helai)'],
-        ...supplierRows.map(({ type, size, quantity }) => [type, size, quantity])]);
+      if (!supplierRows.length) return;
+      const unitCost = supplierDetails?.unitCost || '';
+      const unitCents = Math.round(Number(unitCost) * 100);
+      const rows = supplierRows.map(({ type, size, quantity }) => [
+        type, size, quantity,
+        unitCost ? (unitCents / 100).toFixed(2) : '',
+        unitCost ? (quantity * unitCents / 100).toFixed(2) : ''
+      ]);
+      downloadCsv('pesanan-kilang.csv', [
+        ['Jenis Baju', 'Saiz', 'Kuantiti (helai)', 'Harga Seunit (RM)', 'Jumlah (RM)'],
+        ...rows
+      ]);
     }
 
     function exportOrderRows(records, zone) {
