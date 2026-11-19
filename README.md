@@ -10,6 +10,10 @@ Projek sistem tempahan T-shirt Divine Mercy Vol. 2 untuk Paroki Divine Mercy Kot
 | Google Sheets | Pangkalan data tempahan, butiran item, status dan tetapan sistem. |
 | Google Drive | Menyimpan fail projek yang berkaitan dengan tempahan, seperti lampiran dan laporan. |
 
+## Reka bentuk Stitch terkini
+
+[Rujukan desktop dan telefon](design/stitch-latest/README.md) merangkumi lapan skrin daripada eksport Stitch terbaru. UI aplikasi menggunakan jadual pada desktop serta kad tempahan, pecahan saiz dan panel tetapan lipat pada telefon.
+
 ## Skrin dalam repositori
 
 - [Borang tempahan pembeli](./borang_tempahan_pembeli_divine_mercy_vol._2_ui_minimalis/code.html)

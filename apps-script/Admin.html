@@ -161,6 +161,67 @@
     .size-options { display:flex; flex-wrap:wrap; gap:4px }
     #settings .size-options label { margin:0; border:1px solid var(--line); border-radius:5px; background:#fff; padding:3px 7px }
     #settings input[data-variant] { accent-color:var(--wine) }
+
+    .workspace-mobile-title { display:none }
+    .settings-fold > summary { cursor:pointer; list-style:none }
+    .settings-fold > summary::-webkit-details-marker { display:none }
+    .settings-fold > summary::after { content:'expand_more'; font-family:'Material Symbols Outlined'; margin-left:auto; color:var(--wine) }
+    .settings-fold[open] > summary::after { content:'expand_less' }
+    .factory-cards { display:none }
+    .zone-overview td:first-child { color:var(--deep); font-weight:700 }
+    @media(max-width:680px) {
+      .zone-overview table,.zone-overview tbody { display:block; min-width:0 }
+      .zone-overview thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+      .zone-overview tbody { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:9px }
+      .zone-overview tr { display:flex; flex-wrap:wrap; gap:4px; padding:8px; border:1px solid var(--line); border-radius:6px; background:#fff }
+      .zone-overview td { display:block; border:0; padding:0; font-size:12px; overflow-wrap:anywhere }
+      .zone-overview td:nth-child(-n+2),.zone-overview td:nth-child(8),.zone-overview td.empty { width:100% }
+      .zone-overview td:nth-child(6),.zone-overview td:nth-child(7) { margin-top:4px }
+      .zone-overview .badge { padding:1px 5px; font-size:10px }
+    }
+    @media(max-width:680px) {
+      .topbar .wrap { display:block }
+      .topbar .brand { margin-bottom:9px }
+      .head-nav { width:100%; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; border-radius:8px; text-align:center; gap:0 }
+      .head-nav a,.head-nav button { min-width:0; white-space:normal; padding:7px 3px; font-size:11px; border-radius:5px }
+      .sync .wrap { gap:7px }
+      .sync .controls { gap:5px }
+      .sync .controls > * { font-size:11px; padding:5px 7px }
+      main { padding-top:16px }
+      .intro,.module-heading { padding:13px; background:white; border:1px solid var(--line); border-radius:8px }
+      .module-heading h1,.intro h1 { font-size:clamp(22px,6vw,32px) }
+      .workspace-desktop-title { display:none }
+      .workspace-mobile-title { display:inline }
+      .metrics,.supplier-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+      .metric.total { grid-column:span 2 }
+      .metric { padding:10px }
+      .settings-fold > summary.card-head { background:var(--sand); padding:11px }
+      .settings-fold > summary h2 { font-size:19px }
+      .settings-fold > summary p { display:none }
+      .settings-fold > summary .icon { padding:4px }
+      .config-body { padding:12px }
+      #supplier .matrix { display:none }
+      .factory-cards { display:grid; gap:10px; padding:10px }
+      .factory-variant { border:1px solid var(--line); background:white; border-radius:8px; padding:10px }
+      .factory-variant h3 { margin:0 0 7px; color:var(--deep); font-size:14px }
+      .factory-sizes { display:grid; grid-template-columns:repeat(auto-fit,minmax(57px,1fr)); gap:5px }
+      .factory-sizes span { text-align:center; background:var(--sand); border-radius:5px; padding:5px; font-size:12px }
+      .factory-sizes strong { display:block; color:var(--deep); font-size:17px }
+      .order-records { background:transparent; border:0; overflow:visible }
+      .order-records .scroll { overflow:visible }
+      .orders-table,.orders-table tbody { display:block; min-width:0 }
+      .orders-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+      .orders-table tr { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 9px; padding:11px; margin-bottom:9px; border:1px solid var(--line); border-radius:8px; background:white }
+      .orders-table td { display:block; min-width:0; padding:0; border:0; overflow-wrap:anywhere }
+      .orders-table td:nth-child(1) { grid-area:1 / 1 }
+      .orders-table td:nth-child(7) { grid-area:1 / 2; justify-self:end }
+      .orders-table td:nth-child(2) { grid-column:1/-1; font-size:17px }
+      .orders-table td:nth-child(3) { grid-column:1/-1; color:var(--muted); font-size:12px }
+      .orders-table td:nth-child(4),.orders-table td:nth-child(5) { background:var(--sand); border-radius:4px; padding:6px; align-self:start }
+      .orders-table td:nth-child(6) { align-self:center }
+      .orders-table td:nth-child(8) .actions { justify-content:flex-end; flex-wrap:wrap }
+      .orders-table td.empty { grid-column:1/-1 }
+    }
   </style>
 </head>
 <body>
@@ -187,7 +248,7 @@
   <main class="wrap">
     <section id="order-panel" aria-label="Pengurusan tempahan">
       <div class="intro">
-        <div><h1>Panel Pentadbir &amp; Senarai Tempahan</h1><p>Semak tempahan, bukti bayaran dan pecahan baju mengikut zon.</p></div>
+        <div><h1><span class="workspace-desktop-title">Panel Pentadbir &amp; Status Mengikut Zon</span><span class="workspace-mobile-title">Pengurusan Tempahan</span></h1><p>Semak tempahan, bukti bayaran dan pecahan baju mengikut zon.</p></div>
       </div>
       <div class="metrics" aria-label="Ringkasan keseluruhan">
         <div class="metric"><span>Jumlah Tempahan <span class="icon" aria-hidden="true">receipt_long</span></span><strong id="metricOrders">—</strong></div>
@@ -198,7 +259,7 @@
       </div>
       <section class="card" aria-labelledby="zone-title">
         <div class="card-head"><h2 id="zone-title">Ringkasan Status Mengikut Zon &amp; Kawasan</h2><p>Jumlah helai dan nilai tempahan disahkan bagi setiap zon.</p></div>
-        <div class="summary-scroll" tabindex="0" role="region" aria-label="Ringkasan mengikut zon">
+        <div class="summary-scroll zone-overview" tabindex="0" role="region" aria-label="Ringkasan mengikut zon">
           <table>
             <thead><tr><th>Zon / Kawasan</th><th>Gereja / Chapel</th><th>Disahkan</th><th>Menunggu</th><th>Ditolak</th><th>Jumlah Helai</th><th>Jumlah Disahkan</th><th>Tindakan</th></tr></thead>
             <tbody id="zoneSummary"></tbody>
@@ -216,7 +277,7 @@
         <div class="chips" id="zoneChips" aria-label="Penapis zon pantas"></div>
       </section>
       <p id="notice" role="status"></p>
-      <section class="card" aria-label="Rekod tempahan">
+      <section class="card order-records" aria-label="Rekod tempahan">
         <div class="scroll" tabindex="0" role="region" aria-label="Senarai tempahan">
           <table class="orders-table">
             <thead><tr><th>ID dan Tarikh Tempahan</th><th>Pembeli &amp; Telefon</th><th>Zon / Gereja</th><th>Perincian Pesanan</th><th>Jumlah</th><th>Bukti Bayaran</th><th>Status</th><th>Tindakan</th></tr></thead>
@@ -254,14 +315,14 @@
     </section>
     <section id="settings" aria-labelledby="settings-title" hidden>
       <div class="module-heading">
-        <div><h1 id="settings-title">Tetapan Sistem &amp; Konfigurasi Kempen</h1><p class="section-lead">Semak kempen, pilihan baju, zon, kaedah bayaran dan sambungan data.</p></div>
+        <div><h1 id="settings-title"><span class="workspace-desktop-title">Tetapan Sistem &amp; Konfigurasi Kempen</span><span class="workspace-mobile-title">Kawalan &amp; Tetapan Borang</span></h1><p class="section-lead">Semak kempen, pilihan baju, zon, kaedah bayaran dan sambungan data.</p></div>
         <div class="config-actions">
           <button class="quiet" type="button" id="reloadAvailability"><span class="icon" aria-hidden="true">refresh</span> Pulihkan Asal</button>
           <button type="button" id="saveAvailability" disabled><span class="icon" aria-hidden="true">save</span> Simpan Semua Tetapan</button>
         </div>
       </div>
-      <section class="card config-card" aria-labelledby="campaign-title">
-        <div class="card-head"><span class="icon" aria-hidden="true">event_note</span><div><h2 id="campaign-title">Konfigurasi Kempen &amp; Maklumat Jualan</h2><p>Kawal penerimaan pesanan daripada borang pembeli.</p></div></div>
+      <details class="card config-card settings-fold" aria-labelledby="campaign-title" open>
+        <summary class="card-head"><span class="icon" aria-hidden="true">event_note</span><div><h2 id="campaign-title">Konfigurasi Kempen &amp; Maklumat Jualan</h2><p>Kawal penerimaan pesanan daripada borang pembeli.</p></div></summary>
         <div class="config-body">
           <div class="status-switch">
             <label><input type="checkbox" class="switch" id="ordersOpen" disabled> Terima tempahan baharu</label>
@@ -289,10 +350,9 @@
             </template>
           </section>
           <p id="availabilityMessage" role="status"></p>
-        </div>
-      </section>
-      <section class="card config-card" aria-labelledby="variants-title">
-        <div class="card-head"><span class="icon" aria-hidden="true">apparel</span><div><h2 id="variants-title">Varian Baju, Kolar, Lengan &amp; Saiz</h2><p>Tetapkan pilihan aktif, harga asas dan surcaj yang digunakan oleh borang.</p></div></div>
+        </div></details>
+      <details class="card config-card settings-fold" aria-labelledby="variants-title" open>
+        <summary class="card-head"><span class="icon" aria-hidden="true">apparel</span><div><h2 id="variants-title">Varian Baju, Kolar, Lengan &amp; Saiz</h2><p>Tetapkan pilihan aktif, harga asas dan surcaj yang digunakan oleh borang.</p></div></summary>
         <div class="config-body">
           <div class="config-grid variant-grid">
             <div><h3>Kategori</h3><label><input type="checkbox" data-variant="categories" value="ADULT"> Dewasa</label><label><input type="checkbox" data-variant="categories" value="KIDS"> Kanak-kanak</label></div>
@@ -308,10 +368,9 @@
             <div><h3>Saiz Dewasa</h3><div class="size-options"><label><input type="checkbox" data-variant="adultSizes" value="S"> S</label><label><input type="checkbox" data-variant="adultSizes" value="M"> M</label><label><input type="checkbox" data-variant="adultSizes" value="L"> L</label><label><input type="checkbox" data-variant="adultSizes" value="XL"> XL</label><label><input type="checkbox" data-variant="adultSizes" value="2XL"> 2XL</label><label><input type="checkbox" data-variant="adultSizes" value="3XL"> 3XL</label><label><input type="checkbox" data-variant="adultSizes" value="4XL"> 4XL</label><label><input type="checkbox" data-variant="adultSizes" value="5XL"> 5XL</label><label><input type="checkbox" data-variant="adultSizes" value="6XL"> 6XL</label><label><input type="checkbox" data-variant="adultSizes" value="7XL"> 7XL</label><label><input type="checkbox" data-variant="adultSizes" value="8XL"> 8XL</label></div></div>
             <div><h3>Saiz Kanak-kanak</h3><div class="size-options"><label><input type="checkbox" data-variant="kidsSizes" value="24"> 24</label><label><input type="checkbox" data-variant="kidsSizes" value="26"> 26</label><label><input type="checkbox" data-variant="kidsSizes" value="28"> 28</label><label><input type="checkbox" data-variant="kidsSizes" value="30"> 30</label><label><input type="checkbox" data-variant="kidsSizes" value="32"> 32</label></div></div>
           </div>
-        </div>
-      </section>
-      <section class="card config-card" aria-labelledby="preview-title">
-        <div class="card-head"><span class="icon" aria-hidden="true">straighten</span><div><h2 id="preview-title">Mockup T-Shirt &amp; Panduan Ukuran Saiz</h2><p>Ilustrasi dan ukuran rujukan daripada borang pembeli.</p></div></div>
+        </div></details>
+      <details class="card config-card settings-fold" aria-labelledby="preview-title" open>
+        <summary class="card-head"><span class="icon" aria-hidden="true">straighten</span><div><h2 id="preview-title">Mockup T-Shirt &amp; Panduan Ukuran Saiz</h2><p>Ilustrasi dan ukuran rujukan daripada borang pembeli.</p></div></summary>
         <div class="config-body preview-grid">
           <div class="preview-tile"><strong>Pandangan Hadapan</strong><svg class="settings-preview" role="img" aria-label="Ilustrasi hadapan baju Divine Mercy Vol. 2" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -369,10 +428,9 @@
 <tr><td>5XL - 8XL</td><td>Round Neck / Polo</td><td>66 - 74 cm</td><td>83 - 87 cm</td><td>56 - 60 cm</td></tr></tbody>
             </table>
           </div>
-        </div>
-      </section>
-      <section class="card config-card" aria-labelledby="parish-title">
-        <div class="card-head"><span class="icon" aria-hidden="true">location_on</span><div><h2 id="parish-title">Pengurusan Borang &amp; Senarai Zon Paroki</h2><p>Senarai gereja dan chapel yang tersedia mengikut zon.</p></div></div>
+        </div></details>
+      <details class="card config-card settings-fold" aria-labelledby="parish-title" open>
+        <summary class="card-head"><span class="icon" aria-hidden="true">location_on</span><div><h2 id="parish-title">Pengurusan Borang &amp; Senarai Zon Paroki</h2><p>Senarai gereja dan chapel yang tersedia mengikut zon.</p></div></summary>
         <div class="config-body">
           <div class="config-grid parish-grid"><div class="zone-card"><h3>ZON PEKAN</h3><p>St Edmund Kota Belud, St Cecelia Piasau, St Anastasia Ratau, St Flora Lasau Tintapon</p></div>
 <div class="zone-card"><h3>ZON TAMBULION</h3><p>St Dominic Tambulion, St William Tempasuk 1, St Augustine Tempasuk 2</p></div>
@@ -381,10 +439,9 @@
 <div class="zone-card"><h3>ZON PURAK OGIS</h3><p>St William Purak Ogis, St Nancy Melangkap, St Cathrine Kebayau, St Martin Sogoh</p></div>
 <div class="zone-card"><h3>ZON BANGKAHAK</h3><p>Santa Maria Ratu Bangkahak, St John of the Cross Gonok, St Theresa Kalibungan, St Francis Xavier Sumsum</p></div></div>
           <div class="config-grid configuration-row"><div><h3>Luar Paroki Kota Belud</h3><p>Pembeli mengisi nama paroki asal dan nama gereja atau chapel dalam medan berasingan.</p></div></div>
-        </div>
-      </section>
-      <section class="card config-card" aria-labelledby="payment-title">
-        <div class="card-head"><span class="icon" aria-hidden="true">payments</span><div><h2 id="payment-title">Kaedah Pembayaran &amp; Butiran Bank</h2><p>Semak pilihan bayaran yang menunggu konfigurasi dan cara resit diterima.</p></div></div>
+        </div></details>
+      <details class="card config-card settings-fold" aria-labelledby="payment-title" open>
+        <summary class="card-head"><span class="icon" aria-hidden="true">payments</span><div><h2 id="payment-title">Kaedah Pembayaran &amp; Butiran Bank</h2><p>Semak pilihan bayaran yang menunggu konfigurasi dan cara resit diterima.</p></div></summary>
         <div class="config-body">
           <div class="config-grid">
             <div><h3>Pindahan Bank / DuitNow QR</h3><p>Arahan bayaran dan butiran akaun belum diaktifkan dalam borang.</p></div>
@@ -392,15 +449,13 @@
             <div><h3>Lampiran Resit</h3><p>Pilihan aktif. Satu fail PDF, JPG atau PNG sehingga 5 MB.</p></div>
           </div>
           <p class="settings-note">Butiran penerima bayaran perlu disahkan sebelum digunakan oleh pembeli.</p>
-        </div>
-      </section>
-      <section class="card config-card" aria-labelledby="data-title">
-        <div class="card-head"><span class="icon" aria-hidden="true">database</span><div><h2 id="data-title">Integrasi Google Sheets &amp; Google Drive</h2><p>Pangkalan data tempahan dan simpanan resit.</p></div></div>
+        </div></details>
+      <details class="card config-card settings-fold" aria-labelledby="data-title" open>
+        <summary class="card-head"><span class="icon" aria-hidden="true">database</span><div><h2 id="data-title">Integrasi Google Sheets &amp; Google Drive</h2><p>Pangkalan data tempahan dan simpanan resit.</p></div></summary>
         <div class="config-body config-grid">
           <div><h3>Google Sheets</h3><p>Tempahan · Item Tempahan</p><a id="settingsSheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Google Sheets</a></div>
           <div><h3>Google Drive</h3><p id="receiptFolderLabel">Resit Tempahan Baju Divine Mercy</p><a id="settingsDriveLink" target="_blank" rel="noopener noreferrer" hidden>Buka folder resit</a></div>
-        </div>
-      </section>
+        </div></details>
     </section>
   </main>
   <dialog id="auditDialog" aria-labelledby="auditTitle">
@@ -688,6 +743,12 @@
         render();
       });
     }
+    if (typeof matchMedia === 'function' && matchMedia('(max-width:680px)').matches) {
+      for (const section of document.querySelectorAll('.settings-fold')) {
+        section.open = section.getAttribute('aria-labelledby') === 'campaign-title';
+      }
+    }
+
     function showWorkspace(section) {
       const panels = { 'order-panel': 'showOrders', supplier: 'showSupplier', settings: 'showSettings' };
       get('reload').hidden = section !== 'order-panel';
@@ -797,7 +858,13 @@
     function saveAvailability() {
       const draft = readCampaign();
       const inputs = [...campaignInputs.map(get), ...get('campaignPics').querySelectorAll('input')];
-      for (const input of inputs) if (!input.reportValidity()) return;
+      for (const input of inputs) {
+        if (input.validity.valid) continue;
+        const section = input.closest('details');
+        if (section) section.open = true;
+        input.reportValidity();
+        return;
+      }
       if (draft.start && draft.end && draft.start > draft.end) {
         availabilityMessage('Tarikh tutup mesti pada atau selepas tarikh mula.', true);
         return;
@@ -851,7 +918,30 @@
             row.insertCell().textContent = value;
           }
         }
-        region.append(table);
+        const cards = document.createElement('div');
+        cards.className = 'factory-cards';
+        const heading = document.createElement('h3');
+        heading.textContent = title;
+        cards.append(heading);
+        for (const [type, quantities] of variants) {
+          const card = document.createElement('div');
+          card.className = 'factory-variant';
+          const name = document.createElement('h3');
+          name.textContent = type;
+          const grid = document.createElement('div');
+          grid.className = 'factory-sizes';
+          for (const size of sizes.filter(value => quantities.has(value))) {
+            const tile = document.createElement('span');
+            const count = document.createElement('strong');
+            count.textContent = quantities.get(size);
+            tile.append(size, count);
+            grid.append(tile);
+          }
+          card.append(name, grid);
+          cards.append(card);
+        }
+        if (!variants.size) cards.append('Tiada kuantiti untuk kumpulan saiz ini.');
+        region.append(table, cards);
         return region;
       }));
     }

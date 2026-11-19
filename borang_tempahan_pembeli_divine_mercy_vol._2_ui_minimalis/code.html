@@ -64,6 +64,16 @@
     }
     .touch-manipulation { touch-action: manipulation; }
   </style>
+<style>
+  @media(max-width:640px) {
+    #buyerWorkspace { padding:14px 12px 26px }
+    #campaignRateCard { padding:11px }
+    #campaignRateCard > div { gap:5px }
+    #campaignRateCard > div > div { padding:8px 10px }
+    #buyerWorkspace input:not([type=hidden]):not([type=file]), #buyerWorkspace select { font-size:16px }
+    #buyerWorkspace #btnSubmitOrder { min-height:46px }
+  }
+</style>
 </head>
 <body class="bg-[#FAF7F2] text-neutral-800 font-sans antialiased min-h-screen flex flex-col selection:bg-maroon-700 selection:text-white" bis_status="ok" bis_frame_id="5237">
 <!-- ========================================================================= -->
@@ -121,7 +131,7 @@
 <!-- ========================================================================= -->
 <!-- KANDUNGAN UTAMA (BORANG PEMBELI & PANEL ADMIN)                             -->
 <!-- ========================================================================= -->
-<main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
+<main id="buyerWorkspace" class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
 <!-- ======================================================================= -->
 <!-- VIEW: BORANG TEMPAHAN AWAM (PEMBELI)                                    -->
 <!-- ======================================================================= -->
@@ -171,6 +181,15 @@
 <p id="noticeBannerDesc">Maklumat harga sedang dikemas kini.</p>
 </div>
 <!-- Grid 2-Kolum: Kiri (Pratonton Baju & Saiz), Kanan (Borang 1, 2, 3, 4, 5) -->
+<section id="campaignRateCard" aria-labelledby="campaignRateTitle" class="rounded-2xl border border-amber-300 bg-white p-3 sm:p-5">
+  <h3 id="campaignRateTitle" class="font-serif font-bold text-maroon-900 mb-3">Kadar Harga Tempahan</h3>
+  <div class="grid gap-2 sm:grid-cols-3">
+    <div class="rounded-xl border border-neutral-200 bg-[#faf7f2] p-3 flex items-center justify-between gap-2"><span class="text-xs font-semibold">Dewasa · Pendek</span><strong class="text-maroon-900" id="rateCardAdult">RM30.00</strong></div>
+    <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 flex items-center justify-between gap-2"><span class="text-xs font-semibold">Dewasa · Lengan Panjang</span><strong class="text-maroon-900" id="rateCardLong">RM35.00</strong></div>
+    <div class="rounded-xl border border-neutral-200 bg-[#faf7f2] p-3 flex items-center justify-between gap-2"><span class="text-xs font-semibold">Kanak-kanak</span><strong class="text-maroon-900" id="rateCardKids">RM30.00</strong></div>
+  </div>
+  <p class="mt-2 text-xs text-neutral-600" id="rateCardExtras">Surcaj Polo +RM5.00 · Dewasa 5XL–8XL +RM5.00</p>
+</section>
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 <!-- KOLUM KIRI: Pratonton Baju & Anggaran Visual (lg:col-span-5) -->
 <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
@@ -1534,6 +1553,16 @@
     function applyCampaignPrices(prices) {
       campaignPrices = prices;
       const show = displayCampaignPrice;
+      document.getElementById('rateCardAdult').textContent = show(prices.adult);
+      document.getElementById('rateCardLong').textContent = show(prices.adult + prices.longSleeve);
+      document.getElementById('rateCardKids').textContent = show(prices.kids);
+      document.getElementById('rateCardAdult').parentElement.classList.toggle('hidden',
+        !campaignVariants.categories.includes('ADULT') || !campaignVariants.sleeves.includes('SHORT'));
+      document.getElementById('rateCardLong').parentElement.classList.toggle('hidden',
+        !campaignVariants.categories.includes('ADULT') || !campaignVariants.sleeves.includes('LONG'));
+      document.getElementById('rateCardKids').parentElement.classList.toggle('hidden', !campaignVariants.categories.includes('KIDS'));
+      document.getElementById('rateCardExtras').textContent =
+        'Surcaj Polo +' + show(prices.polo) + ' · Dewasa 5XL–8XL +' + show(prices.large);
       document.getElementById('campaignPriceSummary').textContent =
         'Harga asas dewasa ' + show(prices.adult) + ' · Kanak-kanak ' + show(prices.kids) + '.';
       document.getElementById('badgePricePolo').textContent = 'Berkolar (Polo) +' + show(prices.polo);
