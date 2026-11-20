@@ -547,7 +547,6 @@
       <div class="module-heading">
         <div><h1 id="settings-title"><span class="workspace-desktop-title">Tetapan Sistem &amp; Konfigurasi Kempen</span><span class="workspace-mobile-title">Kawalan &amp; Tetapan Borang</span></h1><p class="section-lead">Semak kempen, pilihan baju, zon, kaedah bayaran dan sambungan data.</p></div>
         <div class="config-actions">
-          <button class="quiet" type="button" id="reloadAvailability"><span class="icon" aria-hidden="true">refresh</span> Pulihkan Asal</button>
           <button type="button" id="saveAvailability" disabled><span class="icon" aria-hidden="true">save</span> Simpan Semua Tetapan</button>
         </div>
       </div>
@@ -1862,7 +1861,6 @@
       const busy = campaignBusy || bankBusy;
       get('saveAvailability').disabled = busy || !(paymentHasChanges() || (savedAvailability && campaignHasChanges(readCampaign())));
       get('saveMockupSettings').disabled = get('saveAvailability').disabled;
-      get('reloadAvailability').disabled = busy;
     }
 
     function showAvailability(settings) {
@@ -2469,10 +2467,6 @@
     });
     get('saveAvailability').addEventListener('click', saveAvailability);
     get('saveMockupSettings').addEventListener('click', saveAvailability);
-    get('reloadAvailability').addEventListener('click', () => {
-      loadAvailability();
-      loadPaymentSettings();
-    });
     for (const id of Object.values(supplierFields)) {
       get(id).addEventListener('input', () => {
         get('supplierSave').disabled = !Object.entries(supplierFields).some(([field, input]) =>

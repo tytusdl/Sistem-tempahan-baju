@@ -1468,7 +1468,7 @@ function saveAdminCampaign(input) {
   try {
     const current = campaignSettings_();
     if (current.revision !== input.revision) {
-      throw new Error('Tetapan sudah berubah. Tekan Pulihkan Asal dan cuba lagi.');
+      throw new Error('Tetapan sudah berubah. Muat semula halaman dan cuba lagi.');
     }
     const props = PropertiesService.getScriptProperties();
     const productEditable = canEditPaymentSettings_(props);
