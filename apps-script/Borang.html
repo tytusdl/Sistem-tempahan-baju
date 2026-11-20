@@ -956,6 +956,10 @@
   </form>
   <a id="adminLoginContinue" target="_top" class="hidden block rounded-xl bg-maroon-700 px-4 py-3 text-center text-sm font-bold text-white">Buka Panel Admin</a>
 </dialog>
+<dialog id="mockupZoomDialog" class="rounded-xl p-3 m-auto bg-white max-w-[90vw] backdrop:bg-black/70" aria-label="Pratonton gambar baju">
+  <form method="dialog" class="flex justify-end mb-2"><button class="rounded-lg px-3 py-1 text-white bg-maroon-700" autofocus>Tutup</button></form>
+  <img id="mockupZoomImage" class="max-h-[78vh] max-w-full object-contain" alt="Gambar mockup baju diperbesar">
+</dialog>
 <div class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4" id="sizeChartModal">
 <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-neutral-200 space-y-4">
 <div class="flex items-center justify-between border-b border-neutral-200 pb-3">
@@ -1317,6 +1321,9 @@
     }
 
     let productSettings = {};
+    let driveMockupViews = [];
+    const driveMockupImages = new Map();
+    let shirtRenderRequest = 0;
     const viewButtons = {front:'btnViewFront',back:'btnViewBack',left:'btnViewLeftSleeve',right:'btnViewRightSleeve'};
 
     function setShirtView(view) {
@@ -1342,14 +1349,27 @@
         badge.textContent = 'Mockup T-Shirt';
         zoom.classList.remove('hidden');
       };
+      const request = ++shirtRenderRequest;
+      image.removeAttribute('src');
       const url = productSettings['mockup_' + view];
-      if (url) image.src = url;
-      else image.removeAttribute('src');
+      if (driveMockupViews.includes(view)) {
+        if (driveMockupImages.has(view)) {
+          image.src = driveMockupImages.get(view);
+        } else {
+          google.script.run.withSuccessHandler(data => {
+            if (!data) return;
+            driveMockupImages.set(view, data);
+            if (request === shirtRenderRequest) image.src = data;
+          }).withFailureHandler(() => {}).getCampaignMockup(view);
+        }
+      } else if (url) image.src = url;
     }
 
     function openZoomModal() {
       const image = document.getElementById('imgRealShirt');
-      if (!image.classList.contains('hidden')) window.open(image.src, '_blank', 'noopener,noreferrer');
+      if (image.classList.contains('hidden')) return;
+      document.getElementById('mockupZoomImage').src = image.src;
+      document.getElementById('mockupZoomDialog').showModal();
     }
 
     function updateVariantLabels() {
@@ -1735,6 +1755,7 @@
         }
         const branding = campaign.branding || {};
         productSettings = branding;
+        driveMockupViews = campaign.mockupViews || [];
         const activeViews = Object.keys(viewButtons).filter(view => branding['view_' + view] !== '');
         for (const [view, id] of Object.entries(viewButtons)) {
           document.getElementById(id).classList.toggle('hidden', !activeViews.includes(view));

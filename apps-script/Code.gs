@@ -626,11 +626,119 @@ function validateReceipt_(receipt) {
   return { bytes, hash, mimeType: receipt.mimeType, extension: format.extension };
 }
 
+const MOCKUP_SLOTS = Object.freeze({ front: 'Hadapan', back: 'Belakang', left: 'Lengan Kiri', right: 'Lengan Kanan' });
+const MOCKUP_LIMIT = 2 * 1024 * 1024;
+const DRIVE_FOLDER_MIME = 'application/vnd.google-apps.folder';
+
+function setupProjectDrive_(props) {
+  let root = props.getProperty('PROJECT_DRIVE_FOLDER_ID');
+  if (!root) {
+    root = Drive.Files.create({ name: 'Sistem Tempahan Baju Divine Mercy', mimeType: DRIVE_FOLDER_MIME }, null, { fields: 'id' }).id;
+    props.setProperty('PROJECT_DRIVE_FOLDER_ID', root);
+  }
+  let receipts = props.getProperty('RECEIPTS_FOLDER_ID');
+  if (receipts) {
+    const folder = Drive.Files.get(receipts, { fields: 'parents,mimeType,trashed' });
+    if (folder.trashed || folder.mimeType !== DRIVE_FOLDER_MIME) throw new Error('Folder resit sedia ada tidak dapat digunakan.');
+    const parents = folder.parents || [];
+    if (!parents.includes(root)) {
+      const options = { addParents: root, fields: 'id' };
+      if (parents.length) options.removeParents = parents.join(',');
+      Drive.Files.update({}, receipts, null, options);
+    }
+  } else {
+    receipts = Drive.Files.create({ name: 'Resit Tempahan Baju Divine Mercy', mimeType: DRIVE_FOLDER_MIME, parents: [root] }, null, { fields: 'id' }).id;
+    props.setProperty('RECEIPTS_FOLDER_ID', receipts);
+  }
+  let mockups = props.getProperty('MOCKUP_FOLDER_ID');
+  if (!mockups) {
+    mockups = Drive.Files.create({ name: 'Gambar Mockup Baju', mimeType: DRIVE_FOLDER_MIME, parents: [root] }, null, { fields: 'id' }).id;
+    props.setProperty('MOCKUP_FOLDER_ID', mockups);
+  }
+  return { root, receipts, mockups };
+}
+
+function setupProjectDrive() {
+  const props = PropertiesService.getScriptProperties();
+  if (!isAdmin_() || !canEditPaymentSettings_(props)) throw new Error('Hanya admin utama boleh mengurus folder projek.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    setupProjectDrive_(props);
+    flushMockupTrash_(props);
+    return projectDriveLinks_(props);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function projectDriveLinks_(props) {
+  const keys = { root: 'PROJECT_DRIVE_FOLDER_ID', receipts: 'RECEIPTS_FOLDER_ID', mockups: 'MOCKUP_FOLDER_ID' };
+  return Object.fromEntries(Object.entries(keys).map(([key, property]) => {
+    const id = props.getProperty(property);
+    return [key, id ? 'https://drive.google.com/drive/folders/' + id : ''];
+  }));
+}
+
+function validateMockupChanges_(changes) {
+  if (changes === undefined) return [];
+  if (!changes || typeof changes !== 'object' || Array.isArray(changes)) throw new Error('Suntingan gambar tidak sah.');
+  return Object.entries(changes).map(([slot, image]) => {
+    if (!Object.prototype.hasOwnProperty.call(MOCKUP_SLOTS, slot)) throw new Error('Pandangan mockup tidak sah.');
+    if (image === null) return [slot, null];
+    const { mimeType, base64 } = image || {};
+    const format = mimeType === 'image/png' ? ['png', 'iVBORw0KGgo'] : mimeType === 'image/jpeg' ? ['jpg', '/9j/'] : null;
+    if (!format || typeof base64 !== 'string' || base64.length > Math.ceil(MOCKUP_LIMIT / 3) * 4 ||
+        base64.length % 4 || !base64.startsWith(format[1]) || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
+      throw new Error('Gunakan gambar JPG atau PNG sehingga 2 MB.');
+    }
+    const bytes = Utilities.base64Decode(base64);
+    if (!bytes.length || bytes.length > MOCKUP_LIMIT) throw new Error('Gambar melebihi 2 MB.');
+    return [slot, { mimeType, bytes, name: 'Mockup Baju - ' + MOCKUP_SLOTS[slot] + '.' + format[0] }];
+  });
+}
+
+function trashMockup_(id) {
+  try {
+    Drive.Files.update({ trashed: true }, id);
+    return true;
+  } catch (error) {
+    console.warn('Mockup gagal dipindahkan ke Sampah: ' + error.message);
+    return false;
+  }
+}
+
+function flushMockupTrash_(props) {
+  const pending = JSON.parse(props.getProperty('MOCKUP_TRASH_QUEUE') || '[]');
+  if (!pending.length) return false;
+  const failed = pending.filter(id => !trashMockup_(id));
+  if (failed.length) props.setProperty('MOCKUP_TRASH_QUEUE', JSON.stringify(failed));
+  else props.deleteProperty('MOCKUP_TRASH_QUEUE');
+  return failed.length > 0;
+}
+
+function getCampaignMockup(slot) {
+  if (!Object.prototype.hasOwnProperty.call(MOCKUP_SLOTS, slot)) return '';
+  const settings = campaignSettings_();
+  const id = settings.mockupFiles?.[slot];
+  if (!id || !/^[\w-]+$/.test(id)) return '';
+  if (settings['view_' + slot] !== 'on' && !isAdmin_()) return '';
+  const response = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media', {
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }
+  });
+  const blob = response.getBlob();
+  const mimeType = blob.getContentType();
+  if (mimeType !== 'image/jpeg' && mimeType !== 'image/png') return '';
+  return 'data:' + mimeType + ';base64,' + Utilities.base64Encode(blob.getBytes());
+}
+
 function saveReceipt_(orderId, receipt) {
   const properties = PropertiesService.getScriptProperties();
   let folderId = properties.getProperty('RECEIPTS_FOLDER_ID');
   if (!folderId) {
+    const root = properties.getProperty('PROJECT_DRIVE_FOLDER_ID');
     const folder = Drive.Files.create({
+      ...(root ? { parents: [root] } : {}),
       name: 'Resit Tempahan Baju Divine Mercy',
       mimeType: 'application/vnd.google-apps.folder'
     });
@@ -1072,7 +1180,7 @@ function getPublicCampaign() {
   const { name, holder, account, qrImage, qrCrop } = readPaymentSettings_(PropertiesService.getScriptProperties());
   const bank = name && holder && account ? { name, holder, account, qrImage, qrCrop } : null;
   const branding = Object.fromEntries(Object.keys(CAMPAIGN_BRANDING).map(key => [key, settings[key]]));
-  return { bank, branding, zoneChurches: settings.zoneChurches, title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
+  return { bank, branding, mockupViews: Object.keys(settings.mockupFiles || {}), zoneChurches: settings.zoneChurches, title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
 }
 
 function serializeAdminDirectory_(directory) {
@@ -1295,7 +1403,8 @@ function getAdminCampaign(section) {
   if (section === 'payment') return getAdminPaymentSettings_();
   if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
   const settings = campaignSettings_();
-  return { ...settings, ...campaignAvailability_(settings), productEditable: canEditPaymentSettings_(PropertiesService.getScriptProperties()) };
+  const props = PropertiesService.getScriptProperties();
+  return { ...settings, ...campaignAvailability_(settings), productEditable: canEditPaymentSettings_(props), driveFolders: projectDriveLinks_(props) };
 }
 
 function validCampaignDate_(value) {
@@ -1371,21 +1480,57 @@ function saveAdminCampaign(input) {
     next.contacts = input.contacts === undefined ? current.contacts : validateCampaignContacts_(input.contacts);
     next.prices = input.prices === undefined ? current.prices : validateCampaignPrices_(input.prices);
     next.variants = input.variants === undefined ? current.variants : validateCampaignVariants_(input.variants);
-    const campaign = JSON.stringify(next, (key, value) => {
+    const changes = validateMockupChanges_(input.mockupChanges);
+    if (changes.length && !productEditable) throw new Error('Hanya admin utama boleh mengurus gambar mockup.');
+    next.mockupFiles = { ...(current.mockupFiles || {}) };
+    const oldFiles = [];
+    for (const [slot, image] of changes) {
+      if (next.mockupFiles[slot]) oldFiles.push(next.mockupFiles[slot]);
+      delete next.mockupFiles[slot];
+      if (image) next['mockup_' + slot] = '';
+    }
+    const serialize = () => JSON.stringify(next, (key, value) => {
       const field = CAMPAIGN_BRANDING[key];
       return field?.kind && value === field.value ? undefined : value;
     });
-    if (encodeURIComponent(campaign).replace(/%[0-9A-F]{2}/g, 'x').length > 9000) {
+    const checkSize = campaign => {
+      if (encodeURIComponent(campaign).replace(/%[0-9A-F]{2}/g, 'x').length <= 9000) return;
       throw new Error('Tetapan terlalu panjang untuk disimpan. Pendekkan teks atau senarai dan cuba semula.');
+    };
+    checkSize(serialize());
+    const payment = input.paymentSettings ? preparePaymentSettings_(props, input.paymentSettings) : {};
+    const created = [];
+    try {
+      if (changes.some(([, image]) => image)) {
+        const { mockups } = setupProjectDrive_(props);
+        for (const [slot, image] of changes) {
+          if (!image) continue;
+          const blob = Utilities.newBlob(image.bytes, image.mimeType, image.name);
+          const file = Drive.Files.create({ name: image.name, parents: [mockups], mimeType: image.mimeType }, blob, { fields: 'id' });
+          created.push(file.id);
+          next.mockupFiles[slot] = file.id;
+        }
+      }
+      const campaign = serialize();
+      checkSize(campaign);
+      if (oldFiles.length) {
+        const queued = JSON.parse(props.getProperty('MOCKUP_TRASH_QUEUE') || '[]');
+        payment.MOCKUP_TRASH_QUEUE = JSON.stringify([...new Set([...queued, ...oldFiles])]);
+      }
+      if (Object.keys(payment).length) props.setProperties({ ...payment, CAMPAIGN_SETTINGS: campaign });
+      else props.setProperty('CAMPAIGN_SETTINGS', campaign);
+    } catch (error) {
+      for (const id of created) trashMockup_(id);
+      throw error;
     }
-    const output = { ...next, ...campaignAvailability_(next), productEditable };
-    if (input.paymentSettings) {
-      const payment = preparePaymentSettings_(props, input.paymentSettings);
-      props.setProperties({ ...payment, CAMPAIGN_SETTINGS: campaign });
-      output.paymentSettings = { ...readPaymentSettings_(props), editable: true };
-    } else {
-      props.setProperty('CAMPAIGN_SETTINGS', campaign);
+    const output = { ...next, ...campaignAvailability_(next), productEditable, driveFolders: projectDriveLinks_(props) };
+    try {
+      output.mockupCleanupPending = flushMockupTrash_(props);
+    } catch (error) {
+      output.mockupCleanupPending = true;
+      console.warn('Pembersihan mockup belum selesai: ' + error.message);
     }
+    if (input.paymentSettings) output.paymentSettings = { ...readPaymentSettings_(props), editable: true };
     return output;
   } finally {
     lock.releaseLock();

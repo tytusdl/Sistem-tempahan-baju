@@ -55,7 +55,9 @@ Dalam **Tetapan Sistem → Kawalan Keselamatan & Akses Pentadbir**, admin utama 
 
 Dalam **Tetapan Sistem → Kaedah Pembayaran & Butiran Bank Rasmi**, admin utama boleh ubah nama bank, pemegang dan nombor akaun. Pilih fail JPG atau PNG sehingga 120 KB untuk melihat pratonton QR, kemudian tekan **Simpan Semua Tetapan** untuk menyimpan butiran bank dan QR bersama suntingan kempen. Butang **Simpan Butiran Bayaran** juga tersedia untuk menyimpan bahagian bayaran sahaja. Simpan tanpa memilih fail untuk mengekalkan QR semasa.
 
-Dalam **Tetapan Sistem → Mockup T-Shirt & Panduan Ukuran Saiz**, admin utama boleh mengurus pautan HTTPS imej depan, belakang dan lengan, paparan setiap pandangan, jenis fabrik, ukuran dan pautan PDF. Tekan **Simpan Semua Tetapan** untuk menggunakan kemas kini pada borang.
+Dalam **Tetapan Sistem → Mockup T-Shirt & Panduan Ukuran Saiz**, admin utama boleh muat naik JPG atau PNG sehingga 2 MB bagi pandangan depan, belakang dan kedua-dua lengan. **Simpan Semua Tetapan** menggunakan nama mengikut pandangan dan memindahkan gambar lama yang diurus oleh sistem ke Sampah selepas penggantian berjaya. Carta saiz, fabrik, pautan imej HTTPS dan PDF juga boleh dikemas kini.
+
+Folder utama **Sistem Tempahan Baju Divine Mercy** mengandungi folder resit sedia ada dan **Gambar Mockup Baju**. Admin utama boleh menyediakan struktur ini melalui **Integrasi Google Sheets & Google Drive**. Folder kekal peribadi dan halaman pembeli hanya membaca gambar bagi pandangan aktif.
 
 Dalam **Tetapan Sistem → Panduan Bayaran Tunai (PIC)**, sunting tajuk, arahan bayaran atau nota selepas bayaran. Tekan **Simpan Semua Tetapan** untuk memaparkan teks baharu kepada pembeli yang memilih tunai.
 

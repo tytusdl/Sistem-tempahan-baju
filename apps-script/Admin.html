@@ -149,17 +149,24 @@
     .settings-tags.children span { background:#27344a }
     .settings-note { color:var(--muted); font-size:13px; margin-top:10px }
     .configuration-row { align-items:start; margin-top:12px }
-    .mockup-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:10px }
+    .mockup-toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px }
+    .mockup-toolbar h3 { margin:0 }
+    .mockup-grid { margin-bottom:18px }
+    #settings .mockup-file { display:grid; gap:5px; text-align:left }
+    .mockup-file input { width:100%; min-width:0; font-size:12px }
+    .mockup-file input::file-selector-button { border:0; border-radius:6px; background:var(--wine); color:white; padding:7px 9px; font-weight:700; cursor:pointer }
+    .mockup-links { display:flex; flex-wrap:wrap; gap:8px 16px }
+    .mockup-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-content:start; gap:12px }
     .mockup-frame { aspect-ratio:1; display:grid; place-items:center; background:var(--sand); border-radius:8px; color:var(--muted); text-align:center }
     .mockup-frame img { max-width:100%; max-height:100%; object-fit:contain }
     .size-reference input { min-width:65px; width:100% }
-    @media(max-width:480px) { .mockup-grid { grid-template-columns:1fr } }
-    .preview-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:12px }
+    @media(max-width:850px) { .mockup-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+    @media(max-width:460px) { .mockup-grid { grid-template-columns:1fr } }
     .preview-tile { padding:14px; background:#f4efe7; text-align:center; border-radius:7px }
     .size-reference { border:1px solid var(--line); border-radius:7px; overflow:auto }
     .size-reference table { min-width:560px }
     .size-reference caption { color:var(--deep); text-align:left; padding:10px 14px; font-weight:700 }
-    @media(max-width:850px) { .variant-grid,.parish-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } .preview-grid { grid-template-columns:1fr } }
+    @media(max-width:850px) { .variant-grid,.parish-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
     @media(max-width:560px) { .variant-grid,.parish-grid { grid-template-columns:1fr } }
     #auditDialog { width:min(1040px, calc(100% - 24px)); max-height:85vh; border:1px solid var(--line); border-radius:12px; padding:0; color:var(--ink); background:var(--paper) }
     #picNoteDialog { width:min(480px, calc(100% - 24px)); border:1px solid var(--line); border-radius:12px; padding:16px; background:var(--paper); color:var(--ink) }
@@ -588,31 +595,43 @@
         <summary class="card-head"><span class="icon" aria-hidden="true">straighten</span><div><h2 id="preview-title">Mockup T-Shirt &amp; Panduan Ukuran Saiz</h2><p>Urus mockup, fabrik dan carta ukuran untuk borang pembeli.</p></div></summary>
         <div class="config-body">
           <label>Jenis Fabrik <input id="product-shirtFabric" maxlength="80" placeholder="Contoh: Cotton Comb 24s"></label>
-          <p class="settings-note">Gunakan pautan HTTPS awam untuk imej dan PDF. Tekan Simpan Semua Tetapan selepas mengedit.</p>
-          <div class="preview-grid">
+          <div class="mockup-toolbar">
+            <div><h3>Gambar Mockup Baju</h3><p class="settings-note">JPG atau PNG · sehingga 2 MB setiap gambar. Muat naik dan tekan Simpan Semua Tetapan.</p></div>
+            <div class="mockup-links"><a id="mockupFolderLink" target="_blank" rel="noopener noreferrer" hidden>Buka folder gambar baju</a></div>
+          </div>
+          <p id="mockupStatus" role="status"></p>
+          <div>
             <div class="mockup-grid">
             <div class="preview-tile">
               <strong>Depan</strong>
               <div class="mockup-frame"><img data-preview="front" alt="Mockup Depan" referrerpolicy="no-referrer" hidden><span>Tiada imej tersuai</span></div>
-              <label>URL imej <input type="url" id="product-mockup_front" maxlength="500" placeholder="https://"></label>
+              <label class="mockup-file">Muat naik gambar<input type="file" data-mockup-file="front" accept="image/jpeg,image/png" disabled></label>
+              <button type="button" class="quiet" data-remove-mockup="front" disabled>Buang gambar</button>
+              <details><summary>Pautan imej</summary><label>URL imej <input type="url" id="product-mockup_front" maxlength="500" placeholder="https://"></label></details>
               <label>Paparan <select id="product-view_front"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
             </div>
             <div class="preview-tile">
               <strong>Belakang</strong>
               <div class="mockup-frame"><img data-preview="back" alt="Mockup Belakang" referrerpolicy="no-referrer" hidden><span>Tiada imej tersuai</span></div>
-              <label>URL imej <input type="url" id="product-mockup_back" maxlength="500" placeholder="https://"></label>
+              <label class="mockup-file">Muat naik gambar<input type="file" data-mockup-file="back" accept="image/jpeg,image/png" disabled></label>
+              <button type="button" class="quiet" data-remove-mockup="back" disabled>Buang gambar</button>
+              <details><summary>Pautan imej</summary><label>URL imej <input type="url" id="product-mockup_back" maxlength="500" placeholder="https://"></label></details>
               <label>Paparan <select id="product-view_back"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
             </div>
             <div class="preview-tile">
               <strong>Lengan Kiri</strong>
               <div class="mockup-frame"><img data-preview="left" alt="Mockup Lengan Kiri" referrerpolicy="no-referrer" hidden><span>Tiada imej tersuai</span></div>
-              <label>URL imej <input type="url" id="product-mockup_left" maxlength="500" placeholder="https://"></label>
+              <label class="mockup-file">Muat naik gambar<input type="file" data-mockup-file="left" accept="image/jpeg,image/png" disabled></label>
+              <button type="button" class="quiet" data-remove-mockup="left" disabled>Buang gambar</button>
+              <details><summary>Pautan imej</summary><label>URL imej <input type="url" id="product-mockup_left" maxlength="500" placeholder="https://"></label></details>
               <label>Paparan <select id="product-view_left"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
             </div>
             <div class="preview-tile">
               <strong>Lengan Kanan</strong>
               <div class="mockup-frame"><img data-preview="right" alt="Mockup Lengan Kanan" referrerpolicy="no-referrer" hidden><span>Tiada imej tersuai</span></div>
-              <label>URL imej <input type="url" id="product-mockup_right" maxlength="500" placeholder="https://"></label>
+              <label class="mockup-file">Muat naik gambar<input type="file" data-mockup-file="right" accept="image/jpeg,image/png" disabled></label>
+              <button type="button" class="quiet" data-remove-mockup="right" disabled>Buang gambar</button>
+              <details><summary>Pautan imej</summary><label>URL imej <input type="url" id="product-mockup_right" maxlength="500" placeholder="https://"></label></details>
               <label>Paparan <select id="product-view_right"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
             </div>
             </div>
@@ -789,7 +808,8 @@
         <summary class="card-head"><span class="icon" aria-hidden="true">database</span><div><h2 id="data-title">Integrasi Google Sheets &amp; Google Drive</h2><p>Pangkalan data tempahan dan simpanan resit.</p></div></summary>
         <div class="config-body config-grid">
           <div><h3>Google Sheets</h3><p>Tempahan · Item Tempahan</p><a id="settingsSheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Lembaran Paroki</a></div>
-          <div><h3>Google Drive</h3><p id="receiptFolderLabel">Resit Tempahan Baju Divine Mercy</p><a id="settingsDriveLink" target="_blank" rel="noopener noreferrer" hidden>Buka folder resit</a></div>
+          <div><h3>Google Drive</h3><p id="receiptFolderLabel">Resit Tempahan Baju Divine Mercy</p><div class="mockup-links"><a id="settingsDriveLink" target="_blank" rel="noopener noreferrer" hidden>Buka folder resit</a><a id="projectDriveLink" target="_blank" rel="noopener noreferrer" hidden>Buka folder utama</a></div>
+          <button class="quiet" type="button" id="setupProjectDrive" hidden>Sediakan Folder Projek</button><p id="projectDriveStatus" role="status"></p></div>
         </div></details>
     </section>
   </main>
@@ -1550,15 +1570,40 @@
     };
     for (const input of document.querySelectorAll('[id^="product-"]')) campaignFields[input.id.slice(8)] = input.id;
 
+    const mockupEdits = new Map();
+    const mockupInputs = [...document.querySelectorAll('[data-mockup-file]')];
+    let mockupPreviewRevision = 0;
+
+    function applyDriveFolders(folders) {
+      for (const [id, url] of [['projectDriveLink', folders.root], ['mockupFolderLink', folders.mockups]]) {
+        get(id).hidden = !url;
+        if (url) get(id).href = url;
+      }
+      if (folders.receipts) {
+        get('settingsDriveLink').href = folders.receipts;
+        get('settingsDriveLink').hidden = false;
+      }
+    }
+
     function refreshMockupPreviews() {
+      const revision = ++mockupPreviewRevision;
       for (const image of document.querySelectorAll('[data-preview]')) {
-        const url = get('product-mockup_' + image.dataset.preview).value.trim();
-        if (image.getAttribute('src') === url) continue;
+        const slot = image.dataset.preview;
+        const url = get('product-mockup_' + slot).value.trim();
         image.hidden = true;
+        image.removeAttribute('src');
         image.nextElementSibling.hidden = false;
         image.onload = () => { image.hidden = false; image.nextElementSibling.hidden = true; };
-        if (/^https:\/\/[^\s]+$/i.test(url)) image.src = url;
-        else image.removeAttribute('src');
+        if (mockupEdits.has(slot)) {
+          const draft = mockupEdits.get(slot);
+          if (draft?.preview || draft?.url) image.src = draft.preview || draft.url;
+        } else if (savedAvailability?.mockupFiles?.[slot]) {
+          google.script.run.withSuccessHandler(data => {
+            if (data && revision === mockupPreviewRevision) image.src = data;
+          }).withFailureHandler(() => {}).getCampaignMockup(slot);
+        } else if (/^https:\/\/[^\s]+$/i.test(url)) {
+          image.src = url;
+        }
       }
     }
 
@@ -1734,6 +1779,10 @@
     function availabilityBusy(busy) {
       campaignBusy = busy;
       const disabled = busy || savedAvailability === null;
+      const mockupDisabled = disabled || savedAvailability?.productEditable === false;
+      for (const input of mockupInputs) input.disabled = mockupDisabled;
+      for (const button of document.querySelectorAll('[data-remove-mockup]')) button.disabled = mockupDisabled;
+      get('setupProjectDrive').hidden = mockupDisabled || Boolean(savedAvailability?.driveFolders?.mockups);
       get('ordersOpen').disabled = disabled;
       for (const id of campaignInputs) {
         get(id).disabled = disabled || (id.startsWith('product-') && savedAvailability?.productEditable === false);
@@ -1750,6 +1799,7 @@
 
     function campaignHasChanges(draft) {
       if (!savedAvailability) return false;
+      if (mockupEdits.size) return true;
       const normalize = value => {
         if (Array.isArray(value)) return value.map(normalize);
         if (!value || typeof value !== 'object') return value;
@@ -1768,6 +1818,10 @@
 
     function showAvailability(settings) {
       savedAvailability = settings;
+      mockupEdits.clear();
+      for (const input of mockupInputs) input.value = '';
+      get('mockupStatus').textContent = settings.mockupCleanupPending ? 'Gambar baharu disimpan. Google Drive belum dapat memindahkan satu atau lebih gambar lama ke Sampah.' : '';
+      applyDriveFolders(settings.driveFolders || {});
       get('newChurches').replaceChildren();
       showZoneChurches(settings.zoneChurches);
       get('ordersOpen').checked = settings.open;
@@ -1824,6 +1878,7 @@
 
       const payload = saveCampaign ? { ...draft, revision: savedAvailability.revision } : {};
       if (saveBank) payload.paymentSettings = readPaymentDraft();
+      if (mockupEdits.size) payload.mockupChanges = Object.fromEntries([...mockupEdits].map(([slot, edit]) => [slot, edit?.upload ?? null]));
       if (saveCampaign) availabilityBusy(true);
       if (saveBank) paymentSettingsBusy(true);
       availabilityMessage('Menyimpan tetapan…');
@@ -2274,7 +2329,68 @@
     });
     for (const id of campaignInputs) get(id).addEventListener('input', () => availabilityBusy(false));
     for (const control of variantInputs()) control.addEventListener('change', () => availabilityBusy(false));
-    for (const image of document.querySelectorAll('[data-preview]')) get('product-mockup_' + image.dataset.preview).addEventListener('change', refreshMockupPreviews);
+    get('setupProjectDrive').addEventListener('click', () => {
+      const button = get('setupProjectDrive');
+      const status = get('projectDriveStatus');
+      button.disabled = true;
+      status.textContent = 'Menyediakan folder…';
+      google.script.run.withSuccessHandler(folders => {
+        if (savedAvailability) savedAvailability.driveFolders = folders;
+        applyDriveFolders(folders);
+        button.hidden = true;
+        button.disabled = false;
+        status.textContent = 'Folder utama, resit dan gambar baju tersedia.';
+      }).withFailureHandler(error => {
+        button.disabled = false;
+        status.textContent = error.message || 'Folder gagal disediakan.';
+      }).setupProjectDrive();
+    });
+    for (const input of mockupInputs) {
+      const slot = input.dataset.mockupFile;
+      const url = get('product-mockup_' + slot);
+      url.addEventListener('change', () => {
+        if (savedAvailability?.mockupFiles?.[slot] && url.value.trim()) mockupEdits.set(slot, { url: url.value.trim() });
+        else mockupEdits.delete(slot);
+        input.value = '';
+        refreshMockupPreviews();
+        updateSettingsActions();
+      });
+      input.addEventListener('change', () => {
+        const file = input.files[0];
+        if (!file) return;
+        const status = get('mockupStatus');
+        if (!['image/jpeg', 'image/png'].includes(file.type) || !file.size || file.size > 2 * 1024 * 1024) {
+          input.value = '';
+          status.textContent = 'Pilih gambar JPG atau PNG sehingga 2 MB.';
+          return;
+        }
+        const reader = new FileReader();
+        availabilityBusy(true);
+        reader.onload = () => {
+          mockupEdits.set(slot, { preview: reader.result, upload: { mimeType: file.type, base64: reader.result.split(',')[1] } });
+          url.value = '';
+          refreshMockupPreviews();
+          availabilityBusy(false);
+          status.textContent = 'Gambar dipilih. Tekan Simpan Semua Tetapan untuk muat naik.';
+        };
+        reader.onerror = () => {
+          input.value = '';
+          availabilityBusy(false);
+          status.textContent = 'Fail tidak dapat dibaca. Cuba pilih semula.';
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    for (const button of document.querySelectorAll('[data-remove-mockup]')) button.addEventListener('click', () => {
+      const slot = button.dataset.removeMockup;
+      if (savedAvailability?.mockupFiles?.[slot]) mockupEdits.set(slot, null);
+      else mockupEdits.delete(slot);
+      get('product-mockup_' + slot).value = '';
+      document.querySelector('[data-mockup-file="' + slot + '"]').value = '';
+      refreshMockupPreviews();
+      updateSettingsActions();
+      get('mockupStatus').textContent = 'Gambar akan dibuang apabila tetapan disimpan.';
+    });
     get('saveAvailability').addEventListener('click', saveAvailability);
     get('reloadAvailability').addEventListener('click', () => {
       loadAvailability();
