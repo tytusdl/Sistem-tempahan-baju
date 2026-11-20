@@ -69,7 +69,7 @@ Panel memaparkan kad ringkasan, pecahan mengikut zon, perincian item dan carian 
 
 Borang menerima satu fail PDF, JPG atau PNG sehingga 5 MB. Resit disimpan dalam folder **Resit Tempahan Baju Divine Mercy** di bawah folder utama **Sistem Tempahan Baju Divine Mercy** dalam Drive akaun yang menjalankan aplikasi. Google mungkin meminta kebenaran tambahan untuk fail Drive yang digunakan oleh aplikasi.
 
-Nama fail resit baharu menggunakan rujukan tempahan pendek. Pautannya disimpan sebagai nota pada sel ID Tempahan dan dipaparkan dalam panel admin. Akses fail ikut perkongsian folder Drive. Dengan tetapan asal, hanya pemilik boleh membuka resit.
+Nama fail resit baharu menggunakan rujukan tempahan pendek. Pautannya disimpan sebagai nota pada sel ID Tempahan dan dipaparkan dalam panel admin. Pentadbir aktif boleh memilih **Lihat resit** dalam panel untuk melihat atau memuat turun resit melalui aplikasi. Aplikasi menyemak sesi admin dan padanan fail dengan folder resit. Akses terus ke folder Drive dikawal oleh perkongsian Drive.
 
 Ujian terus daripada borang pembeli lulus. Fail PNG dipilih dalam pelayar, tempahan dan item disimpan dalam Google Sheets, dan pautan pada panel admin membuka fail yang sepadan dalam Google Drive. Rekod contoh ditanda UJIAN.
 

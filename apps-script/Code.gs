@@ -432,6 +432,34 @@ function listAdminOrders() {
   return { orders, statuses: ADMIN_STATUSES, sheetUrl, receiptFolderUrl };
 }
 
+function getAdminOrderReceipt(id) {
+  const spreadsheet = openAdminSpreadsheet_();
+  if (typeof id !== 'string' || !id || id.length > 100) throw new Error('ID tempahan tidak sah.');
+  const sheet = getOrderSheet_(spreadsheet, 'Tempahan', ORDER_COLUMNS);
+  const count = sheet.getLastRow() - 1;
+  const cell = count > 0 && sheet.getRange(2, 1, count, 1).createTextFinder(id)
+    .matchEntireCell(true).matchCase(true).findNext();
+  if (!cell) throw new Error('Tempahan tidak ditemui.');
+  const receiptUrl = orderNoteMetadata_(cell.getNote()).receiptUrl || '';
+  const fileId = receiptUrl.match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)\/view$/)?.[1];
+  const folder = PropertiesService.getScriptProperties().getProperty('RECEIPTS_FOLDER_ID');
+  if (!fileId || !folder) throw new Error('Resit tidak ditemui.');
+  const file = Drive.Files.get(fileId, { fields: 'mimeType,size,parents,trashed,appProperties' });
+  const format = RECEIPT_FORMATS[file.mimeType];
+  if (!format || file.trashed || !file.parents?.includes(folder) ||
+      (file.appProperties?.orderId && file.appProperties.orderId !== id) || Number(file.size) > RECEIPT_LIMIT) {
+    throw new Error('Fail resit tidak dapat dibuka.');
+  }
+  const response = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + fileId + '?alt=media', {
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }
+  });
+  const bytes = response.getBlob().getBytes();
+  if (bytes.length > RECEIPT_LIMIT || !format.signature.every((byte, index) => index < bytes.length && (bytes[index] & 255) === byte)) {
+    throw new Error('Fail resit tidak dapat dibuka.');
+  }
+  return { mimeType: file.mimeType, base64: Utilities.base64Encode(bytes), name: orderReference_(id) + '.' + format.extension };
+}
+
 function orderNoteMetadata_(note) {
   if (note.startsWith('{')) {
     try {

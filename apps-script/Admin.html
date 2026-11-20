@@ -190,6 +190,12 @@
     @media(max-width:850px) { .variant-grid,.parish-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
     @media(max-width:560px) { .variant-grid,.parish-grid { grid-template-columns:1fr } }
     #auditDialog { width:min(1040px, calc(100% - 24px)); max-height:85vh; border:1px solid var(--line); border-radius:12px; padding:0; color:var(--ink); background:var(--paper) }
+    #receiptDialog { width:min(760px,calc(100% - 24px)); max-height:90vh; padding:16px; border:1px solid var(--line); border-radius:12px; color:var(--ink); background:white }
+    #receiptDialog::backdrop { background:#24181888 }
+    #receiptDialog h2 { margin:0 }
+    #receiptViewer img { display:block; max-width:100%; max-height:65vh; margin:auto; object-fit:contain }
+    #receiptViewer iframe { width:100%; height:60vh; border:1px solid var(--line); border-radius:6px }
+    button.receipt-link { padding:4px 8px; background:white; color:var(--wine); border-color:var(--line) }
     #picNoteDialog { width:min(480px, calc(100% - 24px)); border:1px solid var(--line); border-radius:12px; padding:16px; background:var(--paper); color:var(--ink) }
     #picNoteDialog::backdrop { background:#24181888 }
     #picNoteDialog textarea { width:100%; min-height:95px; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; resize:vertical }
@@ -861,6 +867,12 @@
   </dialog>
   <template id="adminAccessInputTemplate"><label><span></span><input required></label></template>
   <dialog id="auditDialog" aria-labelledby="auditTitle"></dialog>
+  <dialog id="receiptDialog" aria-labelledby="receiptTitle">
+    <h2 id="receiptTitle">Resit bayaran</h2>
+    <p id="receiptStatus" role="status"></p>
+    <div id="receiptViewer"></div>
+    <form method="dialog" class="controls"><a id="receiptDownload" hidden>Muat turun resit</a><button class="quiet">Tutup</button></form>
+  </dialog>
   <dialog id="picNoteDialog" aria-labelledby="picNoteTitle">
     <h2 id="picNoteTitle">Nota PIC</h2>
     <p id="picNoteOrder"></p>
@@ -1133,13 +1145,12 @@
         }
       }
       if (order.receiptUrl) {
-        const link = document.createElement('a');
-        link.href = order.receiptUrl;
-        link.textContent = 'Lihat resit';
-        link.className = 'receipt-link';
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        receipt.append(link);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Lihat resit';
+        button.className = 'receipt-link';
+        button.addEventListener('click', () => openOrderReceipt(order));
+        receipt.append(button);
       } else {
         const missing = document.createElement('small');
         missing.className = 'payment-missing';
@@ -1197,6 +1208,43 @@
         render();
       });
     }
+
+    let receiptPreviewUrl;
+    let receiptRequest = 0;
+    function openOrderReceipt(order) {
+      const dialog = get('receiptDialog');
+      const status = get('receiptStatus');
+      const request = ++receiptRequest;
+      get('receiptTitle').textContent = 'Resit bayaran · ' + (order.orderRef || order.id);
+      status.textContent = 'Memuatkan resit…';
+      dialog.showModal();
+      google.script.run.withSuccessHandler(file => {
+        if (!dialog.open || request !== receiptRequest) return;
+        const binary = atob(file.base64);
+        receiptPreviewUrl = URL.createObjectURL(new Blob([Uint8Array.from(binary, char => char.charCodeAt(0))], { type: file.mimeType }));
+        const preview = document.createElement(file.mimeType === 'application/pdf' ? 'iframe' : 'img');
+        if (file.mimeType === 'application/pdf') preview.title = 'Pratonton resit PDF';
+        else preview.alt = 'Resit bayaran';
+        preview.src = receiptPreviewUrl;
+        get('receiptViewer').replaceChildren(preview);
+        const download = get('receiptDownload');
+        download.href = receiptPreviewUrl;
+        download.download = file.name;
+        download.hidden = false;
+        status.textContent = file.mimeType === 'application/pdf' ? 'Jika pratonton kosong, gunakan Muat turun resit.' : '';
+      }).withFailureHandler(error => {
+        if (dialog.open && request === receiptRequest) status.textContent = error.message || 'Resit gagal dimuatkan.';
+      }).getAdminOrderReceipt(order.id);
+    }
+    get('receiptDialog').addEventListener('close', () => {
+      ++receiptRequest;
+      get('receiptViewer').replaceChildren();
+      const download = get('receiptDownload');
+      download.hidden = true;
+      download.removeAttribute('href');
+      if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
+      receiptPreviewUrl = null;
+    });
 
     let noteOrder;
     function openPicNote(order) {
