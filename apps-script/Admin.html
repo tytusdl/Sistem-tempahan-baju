@@ -224,17 +224,35 @@
     .settings-qr-frame.cropped img { position:absolute; max-width:none; width:187.695%; left:-43.945%; top:-58.984% }
     .payment-receipt-rule { grid-column:1/-1 }
     @media(max-width:680px) { .payment-settings-grid { grid-template-columns:minmax(0,1fr) } }
-    .access-profile,.access-list-head,.access-entry { display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap }
+    .access-profile,.access-list-head { display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap }
     .access-profile,.access-add { border:1px solid var(--line); border-radius:8px; background:var(--sand); padding:14px; margin-bottom:14px }
     .access-profile h3,.access-add h3 { margin:8px 0 }
-    .access-profile p,.access-entry p { margin:4px 0; overflow-wrap:anywhere }
-    .access-profile .controls,.access-entry .controls { margin:0; flex-wrap:wrap }
+    .access-profile p p { margin:4px 0; overflow-wrap:anywhere }
+    .access-profile .controls .controls { margin:0; flex-wrap:wrap }
     #settings .access-add label { display:grid; gap:4px; margin:0 }
     .access-add input,#adminAccessDialog input { width:100%; min-width:0; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; background:white }
-    .access-list { list-style:none; padding:0; margin:8px 0 0; display:grid; gap:8px }
-    .access-entry { padding:10px; border:1px solid var(--line); border-radius:8px }
-    .access-entry > div:first-child { min-width:0 }
-    .access-entry strong { overflow-wrap:anywhere }
+    .access-lock,.access-policy { border:1px solid var(--line); border-radius:10px; padding:14px; margin:0 0 14px; background:#faf4ee }
+    .access-lock { border-left:4px solid var(--wine) }
+    .access-lock h3,.access-policy h3,.access-list-head h3 { margin:0 }
+    .access-lock p,.access-policy p { margin:6px 0 0 }
+    .access-list-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; margin:8px 0 14px }
+    .access-list-wrap table { min-width:730px; margin:0 }
+    .access-list-wrap td { vertical-align:middle; overflow-wrap:anywhere }
+    .access-list-wrap td:last-child { min-width:195px }
+    #settings .access-row-actions { margin:0; gap:5px; flex-wrap:wrap }
+    .access-policy-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:12px }
+    .access-avatar { display:inline-grid; place-items:center; width:34px; height:34px; flex:none; border-radius:50%; color:var(--wine); background:#f6e7e5; font-weight:700 }
+    .access-identity { display:flex; align-items:center; gap:8px }
+    .access-identity small { display:block; color:var(--muted) }
+    @media(max-width:650px) {
+      .access-list-wrap table { min-width:0 }
+      .access-list-wrap thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+      .access-list-wrap tbody,.access-list-wrap tr,.access-list-wrap td { display:block }
+      .access-list-wrap tr { padding:8px; border-bottom:1px solid var(--line) }
+      .access-list-wrap td { padding:5px 8px; border:0 }
+      .access-list-wrap td:last-child { min-width:0 }
+      .access-list-wrap td[data-label]::before { content:attr(data-label); display:block; color:var(--muted); font-size:11px; font-weight:700 }
+    }
     #adminAccessStatus:empty,#adminAccessDialogStatus:empty { display:none }
     #adminAccessDialog { width:min(490px,calc(100% - 24px)); border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); padding:16px }
     #adminAccessDialog::backdrop { background:#24181888 }
@@ -659,12 +677,16 @@
         </div>
       </details>
       <details class="card config-card settings-fold" aria-labelledby="access-title" open>
-        <summary class="card-head"><span class="icon" aria-hidden="true">admin_panel_settings</span><div><h2 id="access-title">Kawalan Keselamatan &amp; Akses Pentadbir</h2><p>Urus senarai pentadbir berdaftar dan PIN akses.</p></div></summary>
+        <summary class="card-head"><span class="icon" aria-hidden="true">admin_panel_settings</span><div><h2 id="access-title">Kawalan Keselamatan &amp; Akses Pentadbir</h2><p>Urus senarai akaun Google yang dibenarkan dan tetapan PIN.</p></div></summary>
         <div class="config-body access-settings">
           <p id="adminAccessStatus" role="status"></p>
+          <section class="access-lock" aria-labelledby="masterLockTitle">
+            <div class="access-list-head"><h3 id="masterLockTitle"><span class="icon" aria-hidden="true">lock</span> Pengesahan Kunci Keselamatan Admin Utama</h3><span class="badge done">Pengesahan PIN Induk</span></div>
+            <p>Admin utama perlu memasukkan PIN Induk Semasa untuk menambah, menggantung, membuang atau menukar PIN pentadbir.</p>
+          </section>
           <div id="adminAccessContent" hidden>
             <div class="access-profile">
-              <div><span class="badge done">Admin Utama</span><h3 id="primaryAdminName"></h3><p id="primaryAdminDetails"></p></div>
+              <div class="access-identity"><span class="access-avatar icon" aria-hidden="true">admin_panel_settings</span><div><span class="badge done">Admin Utama</span><h3 id="primaryAdminName"></h3><p id="primaryAdminDetails"></p></div></div>
               <div class="controls">
                 <button class="quiet" id="editPrimaryAdmin" type="button">Sunting Profil</button>
                 <button class="quiet" id="changeSharedPin" type="button">Tetapkan PIN Semua Admin</button>
@@ -672,7 +694,7 @@
               </div>
             </div>
             <form id="addAdminForm" class="access-add">
-              <h3>Daftar Pentadbir Baharu</h3>
+              <div class="access-list-head"><h3><span class="icon" aria-hidden="true">person_add</span> Daftar Pentadbir Baharu</h3><span class="badge">Memerlukan PIN Induk</span></div>
               <div class="config-grid campaign-fields">
                 <label>Nama Penuh Petugas<input name="name" maxlength="90" required></label>
                 <label>Nama Pengguna<input name="username" maxlength="40" required></label>
@@ -683,8 +705,17 @@
               <p class="settings-note" id="addAdminHint"></p>
               <button type="submit"><span class="icon" aria-hidden="true">person_add</span> Tambah Pentadbir</button>
             </form>
-            <div class="access-list-head"><h3>Pentadbir Berdaftar</h3><button class="quiet" id="reloadAdminAccess" type="button">Muat semula</button></div>
-            <ul id="adminAccessRows" class="access-list" aria-label="Senarai pentadbir berdaftar"></ul>
+            <div class="access-list-head"><h3 id="registeredAdminsTitle"><span class="icon" aria-hidden="true">verified_user</span> Senarai Pentadbir Berdaftar</h3><div class="controls"><span class="badge" id="adminAccessCount"></span><button class="quiet" id="reloadAdminAccess" type="button">Muat semula</button></div></div>
+            <div class="access-list-wrap" tabindex="0" role="region" aria-labelledby="registeredAdminsTitle">
+              <table aria-labelledby="registeredAdminsTitle">
+                <thead><tr><th scope="col">Petugas / Nama Pengguna</th><th scope="col">E-mel Google</th><th scope="col">Peranan</th><th scope="col">Tarikh Daftar</th><th scope="col">Status Akses</th><th scope="col">Tindakan</th></tr></thead>
+                <tbody id="adminAccessRows"></tbody>
+              </table>
+            </div>
+            <div class="access-policy-grid">
+              <div class="access-policy"><h3><span class="icon" aria-hidden="true">timer</span> Tempoh Sesi PIN</h3><p>Sesi PIN sah sehingga 1 jam.</p></div>
+              <div class="access-policy"><h3><span class="icon" aria-hidden="true">security</span> Percubaan PIN Gagal</h3><p>Selepas 5 percubaan gagal, cubaan PIN disekat sehingga tempoh 15 minit tamat.</p></div>
+            </div>
           </div>
         </div>
       </details>
@@ -1175,23 +1206,39 @@
       get('primaryAdminDetails').textContent = [profile.role, profile.email, profile.phone].filter(Boolean).join(' · ');
       const list = get('adminAccessRows');
       list.replaceChildren();
+      get('adminAccessCount').textContent = data.staff.length + ' Petugas';
       if (!data.staff.length) {
-        const empty = document.createElement('li');
+        const empty = list.insertRow().insertCell();
+        empty.colSpan = 6;
         empty.textContent = 'Belum ada pentadbir tambahan.';
-        list.append(empty);
         return;
       }
       for (const staff of data.staff) {
-        const item = document.createElement('li');
-        item.className = 'access-entry';
-        const details = document.createElement('div');
+        const row = list.insertRow();
+        const identity = document.createElement('div');
+        identity.className = 'access-identity';
+        const avatar = document.createElement('span');
+        avatar.className = 'access-avatar';
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.textContent = staff.name.trim().split(/\s+/).slice(0, 2).map(word => word.charAt(0)).join('').toUpperCase();
+        const label = document.createElement('div');
         const name = document.createElement('strong');
-        name.textContent = staff.name + (staff.username ? ' (@' + staff.username + ')' : '');
-        const identity = document.createElement('p');
-        identity.textContent = [staff.email, staff.role, staff.date, 'PIN ' + staff.pinState].filter(Boolean).join(' · ');
-        details.append(name, identity, badge(staff.active ? 'Aktif' : 'Digantung', staff.active ? 'done' : 'wait'));
+        const username = document.createElement('small');
+        name.textContent = staff.name;
+        username.textContent = staff.username ? '@' + staff.username : '—';
+        label.append(name, username);
+        identity.append(avatar, label);
+        row.insertCell().append(identity);
+        for (const [label, value] of [['E-mel Google', staff.email], ['Peranan', staff.role], ['Tarikh Daftar', staff.date]]) {
+          const cell = row.insertCell();
+          cell.dataset.label = label;
+          cell.textContent = value || '—';
+        }
+        const pinState = document.createElement('div');
+        pinState.textContent = 'PIN ' + staff.pinState;
+        row.insertCell().append(badge(staff.active ? 'Aktif' : 'Digantung', staff.active ? 'done' : 'wait'), pinState);
         const controls = document.createElement('div');
-        controls.className = 'controls';
+        controls.className = 'controls access-row-actions';
         const labels = [['resetPin','Tukar PIN'], [staff.active ? 'suspend' : 'activate', staff.active ? 'Gantung' : 'Aktifkan'], ['remove','Buang']];
         for (const [action, label] of labels) {
           const button = document.createElement('button');
@@ -1202,8 +1249,7 @@
           button.addEventListener('click', () => openAdminAccess(action, { email:staff.email, needsUsername:!staff.username }));
           controls.append(button);
         }
-        item.append(details, controls);
-        list.append(item);
+        row.insertCell().append(controls);
       }
     }
 
