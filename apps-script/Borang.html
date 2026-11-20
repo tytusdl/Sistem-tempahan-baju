@@ -1150,25 +1150,53 @@
           submit.focus();
         });
       });
+      const submitLabel = submit.innerHTML;
+      const setLoginBusy = busy => {
+        submit.disabled = busy;
+        form.setAttribute('aria-busy', String(busy));
+        submit.innerHTML = busy
+          ? '<span class="inline-block h-4 w-4 shrink-0 rounded-full border-2 border-white/40 border-t-white motion-safe:animate-spin" aria-hidden="true"></span> Mengesahkan PIN…'
+          : submitLabel;
+      };
+      function showPanelLoading(panel) {
+        const doc = panel.document;
+        doc.documentElement.lang = 'ms';
+        doc.title = 'Panel Admin';
+        const viewport = doc.createElement('meta');
+        viewport.name = 'viewport';
+        viewport.content = 'width=device-width, initial-scale=1';
+        const style = doc.createElement('style');
+        style.textContent = [
+          'body{margin:0;min-height:100vh;display:grid;place-items:center;background:#faf7f2;color:#4d0211;font-family:system-ui,sans-serif}',
+          'main{box-sizing:border-box;width:min(26rem,calc(100% - 2rem));padding:2rem;text-align:center;background:white;border:1px solid #e6ded4;border-radius:1rem;box-shadow:0 8px 24px #4d02110d}',
+          'h1{margin:0;font:700 1.6rem Georgia,serif} p{margin:.65rem 0 0;font-size:.9rem;color:#665353}',
+          '.spinner{display:block;width:1.7rem;height:1.7rem;margin:0 auto 1rem;border:3px solid #eedde1;border-top-color:#6b1a24;border-radius:50%;animation:spin .75s linear infinite}',
+          '@keyframes spin{to{transform:rotate(360deg)}} @media(prefers-reduced-motion:reduce){.spinner{animation:none}}'
+        ].join('');
+        doc.head.append(viewport, style);
+        doc.body.innerHTML = '<main><span class="spinner" aria-hidden="true"></span><h1>Panel Admin</h1><p role="status">Mengesahkan PIN…</p></main>';
+        return doc.querySelector('[role="status"]');
+      }
       form.addEventListener('submit', event => {
         event.preventDefault();
         if (submit.disabled) return;
         // Open on the submit gesture so the embedded form can navigate after the PIN check.
         const panel = window.open('about:blank', '_blank');
+        let panelStatus;
         if (panel) {
           panel.opener = null;
-          panel.document.title = 'Panel Admin';
-          panel.document.body.textContent = 'Mengesahkan PIN…';
+          panelStatus = showPanelLoading(panel);
         }
-        submit.disabled = true;
+        setLoginBusy(true);
         status.textContent = 'Mengesahkan PIN…';
         google.script.run.withSuccessHandler(url => {
-          submit.disabled = false;
+          setLoginBusy(false);
           if (!modal.open) {
             panel?.close();
             return;
           }
           if (panel && !panel.closed) {
+            if (panelStatus) panelStatus.textContent = 'Membuka Panel Admin…';
             panel.location.replace(url);
             modal.close();
             return;
@@ -1180,7 +1208,7 @@
           continueLink.focus();
         }).withFailureHandler(error => {
           panel?.close();
-          submit.disabled = false;
+          setLoginBusy(false);
           if (!modal.open) return;
           digits.forEach(input => { input.value = ''; });
           status.textContent = error.message || 'PIN gagal disahkan.';
