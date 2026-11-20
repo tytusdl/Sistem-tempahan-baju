@@ -676,11 +676,43 @@ const CAMPAIGN_DEFAULTS = {
   ]
 };
 
+const CAMPAIGN_BRANDING = Object.freeze({
+  "brandName": {
+    "max": 80,
+    "value": "DIVINE MERCY"
+  },
+  "brandTag": {
+    "max": 30,
+    "value": "Vol. 2"
+  },
+  "brandSubtitle": {
+    "max": 150,
+    "value": "Sistem Tempahan Rasmi Paroki Kota Belud"
+  },
+  "heroTitle": {
+    "max": 120,
+    "value": ""
+  },
+  "heroBadge": {
+    "max": 100,
+    "value": "Edisi Rasmi Paroki Kota Belud · Siri Vol. 2"
+  },
+  "welcome": {
+    "max": 450,
+    "value": "Shalom! Sila pilih saiz & kuantiti baju Divine Mercy Vol. 2 di bawah. Pastikan nombor telefon dan zon serahan adalah tepat bagi melancarkan edaran rasmi."
+  },
+  "buyerNote": {
+    "max": 250,
+    "value": "Sahkan saiz & zon dengan teliti sebelum hantar. Resit bayaran diperlukan bagi pengesahan."
+  }
+});
+
 function campaignSettings_() {
   const properties = PropertiesService.getScriptProperties();
   const saved = JSON.parse(properties.getProperty('CAMPAIGN_SETTINGS') || '{}');
   return {
     ...CAMPAIGN_DEFAULTS,
+    ...Object.fromEntries(Object.entries(CAMPAIGN_BRANDING).map(([key, field]) => [key, field.value])),
     open: properties.getProperty('ORDERS_CLOSED') !== 'true',
     revision: '',
     ...saved
@@ -779,7 +811,8 @@ function getPublicCampaign() {
   const settings = campaignSettings_();
   const { name, holder, account, qrImage, qrCrop } = readPaymentSettings_(PropertiesService.getScriptProperties());
   const bank = name && holder && account ? { name, holder, account, qrImage, qrCrop } : null;
-  return { bank, title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
+  const branding = Object.fromEntries(Object.keys(CAMPAIGN_BRANDING).map(key => [key, settings[key]]));
+  return { bank, branding, title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
 }
 
 function getAdminCampaign(section) {
@@ -837,6 +870,13 @@ function saveAdminCampaign(input) {
     const current = campaignSettings_();
     if (current.revision !== input.revision) {
       throw new Error('Tetapan sudah berubah. Tekan Pulihkan Asal dan cuba lagi.');
+    }
+    for (const [key, field] of Object.entries(CAMPAIGN_BRANDING)) {
+      const value = input[key] === undefined ? current[key] : input[key];
+      if (typeof value !== 'string' || value.trim().length > field.max) {
+        throw new Error('Semak panjang teks penjenamaan borang.');
+      }
+      next[key] = value.trim();
     }
     next.contacts = input.contacts === undefined ? current.contacts : validateCampaignContacts_(input.contacts);
     next.prices = input.prices === undefined ? current.prices : validateCampaignPrices_(input.prices);

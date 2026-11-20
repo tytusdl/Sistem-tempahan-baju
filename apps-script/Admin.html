@@ -438,6 +438,19 @@
             <label class="campaign-message">Mesej Penutupan <textarea id="campaignMessage" rows="3" maxlength="450" required></textarea></label>
           </div>
           <p class="settings-note">Tarikh ikut waktu Malaysia. Tempahan diterima sehingga akhir tarikh tutup. Kosongkan tarikh untuk kawalan manual.</p>
+          <section class="campaign-pics campaign-fields" aria-labelledby="branding-title">
+            <header><h3 id="branding-title">Penjenamaan Header &amp; Teks Borang</h3></header>
+            <div class="config-grid">
+              <label>Tajuk Jenama / Header Utama <input id="branding-brandName" maxlength="80"></label>
+              <label>Label / Lencana Header <input id="branding-brandTag" maxlength="30"></label>
+              <label>Subteks Header <input id="branding-brandSubtitle" maxlength="150"></label>
+              <label>Tajuk Utama Borang Tempahan <input id="branding-heroTitle" maxlength="120"></label>
+              <label>Label Lencana Tajuk <input id="branding-heroBadge" maxlength="100"></label>
+              <label class="campaign-message">Kata Alu-aluan<textarea id="branding-welcome" rows="3" maxlength="450"></textarea></label>
+              <label class="campaign-message">Nota &amp; Panduan Tempahan<textarea id="branding-buyerNote" rows="3" maxlength="250"></textarea></label>
+            </div>
+            <p class="settings-note">Kosongkan tajuk utama untuk menggunakan Tajuk Kempen.</p>
+          </section>
           <section class="campaign-pics campaign-fields" aria-labelledby="pic-title">
             <header><h3 id="pic-title">Senarai PIC &amp; Talian WhatsApp</h3><button type="button" class="quiet" id="addCampaignPic" disabled>+ Tambah PIC</button></header>
             <p class="settings-note">PIC pertama digunakan untuk pautan Bantuan di header borang.</p>
@@ -1020,7 +1033,8 @@
 
     const campaignFields = {
       title: 'campaignTitle', pickup: 'campaignPickup', start: 'campaignStart',
-      end: 'campaignEnd', closedMessage: 'campaignMessage'
+      end: 'campaignEnd', closedMessage: 'campaignMessage',
+      brandName: 'branding-brandName', brandTag: 'branding-brandTag', brandSubtitle: 'branding-brandSubtitle', heroTitle: 'branding-heroTitle', heroBadge: 'branding-heroBadge', welcome: 'branding-welcome', buyerNote: 'branding-buyerNote'
     };
 
     const priceFields = {
