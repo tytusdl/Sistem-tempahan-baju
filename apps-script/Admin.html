@@ -158,8 +158,6 @@
     #auditDialog { width:min(1040px, calc(100% - 24px)); max-height:85vh; border:1px solid var(--line); border-radius:12px; padding:0; color:var(--ink); background:var(--paper) }
     #auditDialog::backdrop { background:#24181888 }
     .audit-card .card-head { display:flex; align-items:start; justify-content:space-between; gap:12px; flex-wrap:wrap }
-    .audit-card .summary-scroll { padding:0 16px 16px }
-    .audit-card table { min-width:720px; background:white }
     #auditMessage { padding:12px 16px }
     #auditMessage:empty { display:none }
     .audit-heading { display:flex; align-items:flex-start; gap:8px }
@@ -167,14 +165,23 @@
     .audit-filters { border-bottom:1px solid var(--line) }
     .audit-filters label { min-width:0 }
     .audit-filters input,.audit-filters select { max-width:100% }
+    .audit-events { display:grid; gap:8px; list-style:none; padding:14px 16px; margin:0 }
+    .audit-event { border:1px solid var(--line); border-left:4px solid var(--wine); border-radius:8px; padding:12px; background:#fff; min-width:0 }
+    .audit-event[data-kind="approved"] { border-left-color:#237347 }
+    .audit-event[data-kind="undo"] { border-left-color:#a5692b }
+    .audit-event-head,.audit-event-person,.audit-event-meta { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px }
+    .audit-event-head { justify-content:space-between }
+    .audit-event-person { min-width:0; flex:1 }
+    .audit-event-person strong,.audit-event-meta span { overflow-wrap:anywhere }
+    .audit-event time,.audit-event-meta { color:var(--muted); font-size:12px }
+    .audit-event-summary { margin:8px 0 5px; overflow-wrap:anywhere }
+    .audit-event-meta button { margin-left:auto }
+    .audit-empty { color:var(--muted); padding:6px 0 }
     @media(max-width:680px) {
-      .audit-card table { min-width:0; width:100% }
-      .audit-card thead { display:none }
-      .audit-card tbody { display:grid; gap:8px }
-      .audit-card tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); background:white; border:1px solid var(--line); border-radius:8px; padding:5px }
-      .audit-card td { min-width:0; padding:4px; border:0; overflow-wrap:anywhere }
-      .audit-card td[data-label]::before { content:attr(data-label); display:block; color:var(--muted); font-size:10px; font-weight:600 }
-      .audit-card td:first-child,.audit-card td:nth-child(2),.audit-card td:nth-child(6),.audit-card td[colspan] { grid-column:1/-1 }
+      .audit-events { padding:10px }
+      .audit-event { padding:9px }
+      .audit-event-person { flex-basis:100% }
+      .audit-event-summary { margin:6px 0 4px }
     }
     .audit-card .pager { flex-wrap:wrap; padding:0 16px 16px }
     .audit-card .pager label { display:flex; align-items:center; gap:6px; margin-right:auto }
@@ -638,12 +645,7 @@
       <label>Tindakan <select id="auditAction"><option value="">Semua tindakan</option></select></label>
     </div>
     <p id="auditMessage" role="status"></p>
-    <div class="summary-scroll" tabindex="0" role="region" aria-label="Rekod perubahan status">
-      <table>
-        <thead><tr><th>Tarikh</th><th>ID Tempahan</th><th>Status Asal</th><th>Status Baharu</th><th>Tindakan</th><th>Akaun Admin</th><th>Buat Asal</th></tr></thead>
-        <tbody id="auditRows"></tbody>
-      </table>
-    </div>
+    <ul id="auditRows" class="audit-events" aria-label="Rekod perubahan status"></ul>
     <div class="pager">
       <label>Rekod setiap halaman <select id="auditPageSize"><option>10</option><option>20</option><option>50</option></select></label>
       <span id="auditPageNumber" role="status"></span>
@@ -1615,10 +1617,17 @@
       const pageCount = Math.ceil(filtered.length / size);
       auditPage = Math.min(auditPage, Math.max(0, pageCount - 1));
       const rows = filtered.slice(auditPage * size, (auditPage + 1) * size);
-      get('auditRows').replaceChildren(...(rows.length
-        ? rows.map(makeAuditRow)
-        : [emptyRow(auditEvents.length ? 'Tiada rekod sepadan.' : 'Belum ada perubahan status direkodkan.', 7)]));
-      get('auditPageNumber').textContent = pageCount ? 'Halaman ' + (auditPage + 1) + ' / ' + pageCount : '';
+      const list = get('auditRows');
+      list.replaceChildren(...rows.map(makeAuditCard));
+      if (!rows.length) {
+        const message = document.createElement('li');
+        message.className = 'audit-empty';
+        message.textContent = auditEvents.length ? 'Tiada rekod sepadan.' : 'Belum ada perubahan status direkodkan.';
+        list.append(message);
+      }
+      get('auditPageNumber').textContent = rows.length
+        ? (auditPage * size + 1) + '–' + (auditPage * size + rows.length) + ' daripada ' + filtered.length + ' rekod'
+        : '';
       get('auditPrevious').disabled = auditPage === 0;
       get('auditNext').disabled = auditPage + 1 >= pageCount;
       get('exportAudit').disabled = !filtered.length;
@@ -1656,21 +1665,36 @@
       ]);
     }
 
-    function makeAuditRow(event) {
-      const row = document.createElement('tr');
-      for (const [label, value] of [
-        ['Tarikh', event.time], ['ID Tempahan', event.orderId], ['Status Asal', event.previous],
-        ['Status Baharu', event.next], ['Tindakan', event.action], ['Petugas', event.actor]
-      ]) {
-        const cell = row.insertCell();
-        cell.dataset.label = label;
-        cell.textContent = value || '—';
-      }
-      const action = row.insertCell();
-      if (!event.canUndo) {
-        action.textContent = '—';
-        return row;
-      }
+    function makeAuditCard(event) {
+      const item = document.createElement('li');
+      item.className = 'audit-event';
+      const isUndo = event.action === 'Buat asal';
+      const approved = !isUndo && event.next === 'Disahkan';
+      item.dataset.kind = isUndo ? 'undo' : approved ? 'approved' : 'update';
+
+      const head = document.createElement('div');
+      head.className = 'audit-event-head';
+      const person = document.createElement('div');
+      person.className = 'audit-event-person';
+      const actor = document.createElement('strong');
+      actor.textContent = event.actor || 'Petugas tidak direkodkan';
+      person.append(actor, badge(approved ? 'Pengesahan' : event.action, approved ? 'done' : isUndo ? 'wait' : ''));
+      const time = document.createElement('time');
+      time.textContent = event.time;
+      head.append(person, time);
+
+      const summary = document.createElement('p');
+      summary.className = 'audit-event-summary';
+      summary.textContent = (isUndo ? 'Memulihkan status tempahan ' : 'Menukar status tempahan ') +
+        event.orderId + ' daripada ' + event.previous + ' kepada ' + event.next + '.';
+
+      const meta = document.createElement('div');
+      meta.className = 'audit-event-meta';
+      const auditId = document.createElement('span');
+      auditId.textContent = 'ID Audit ' + event.eventId;
+      meta.append(auditId);
+      item.append(head, summary, meta);
+      if (!event.canUndo) return item;
 
       const undo = document.createElement('button');
       undo.className = 'quiet';
@@ -1691,8 +1715,8 @@
           auditMessage(error.message || 'Status gagal dipulihkan.', true);
         }).undoAdminOrderStatus(event.orderId, event.eventId);
       });
-      action.append(undo);
-      return row;
+      meta.append(undo);
+      return item;
     }
 
     get('printSummary').addEventListener('click', () => window.print());
