@@ -7,7 +7,7 @@ Projek sistem tempahan T-shirt Divine Mercy Vol. 2 untuk Paroki Divine Mercy Kot
 | Perkhidmatan | Kegunaan |
 | --- | --- |
 | GitHub | Menyimpan kod sumber, reka bentuk dan sejarah perubahan. Branch `main` menyimpan versi terkini yang sudah dikongsi. |
-| Google Sheets | Pangkalan data tempahan, butiran item, status dan tetapan sistem. |
+| Google Sheets | Pangkalan data tempahan, butiran item dan status. |
 | Google Drive | Menyimpan fail projek yang berkaitan dengan tempahan, seperti lampiran dan laporan. |
 
 ## Reka bentuk Stitch terkini
@@ -21,7 +21,7 @@ Projek sistem tempahan T-shirt Divine Mercy Vol. 2 untuk Paroki Divine Mercy Kot
 
 ## Status pembangunan
 
-Repositori ini bermula dengan prototaip HTML daripada Stitch. Untuk melihat reka bentuk, buka salah satu fail `code.html` dalam pelayar. Borang pembeli sudah ada kod sambungan Google Sheets melalui Apps Script. Borang sudah dipasang sebagai aplikasi web peribadi untuk pemilik. Ujian melalui borang untuk Zon Pekan dan luar paroki berjaya menyimpan tempahan dan item dalam Google Sheets. Rekod contoh ditandakan dengan awalan nama UJIAN. Panel admin membaca data daripada Google Sheets dan menyimpan status terus ke tab **Tempahan**. Borang merekod pilihan tunai atau pindahan. Pembeli yang memilih pindahan wajib melampirkan resit PDF, JPG atau PNG sehingga 5 MB. Nombor rujukan transaksi dalam borang adalah pilihan. Admin menyemak kaedah, rujukan dan resit dalam Panel Admin sebelum mengesahkan tempahan.
+Repositori ini bermula dengan prototaip HTML daripada Stitch. Untuk melihat reka bentuk, buka salah satu fail `code.html` dalam pelayar. Borang pembeli sudah ada kod sambungan Google Sheets melalui Apps Script. Borang pembeli diterbitkan melalui Google Sites. Panel Admin memerlukan akaun Google berdaftar dan PIN, manakala pengurusan akses pentadbir menggunakan PIN Induk. Ujian melalui borang untuk Zon Pekan dan luar paroki berjaya menyimpan tempahan dan item dalam Google Sheets. Rekod contoh ditandakan dengan awalan nama UJIAN. Panel admin membaca data daripada Google Sheets dan menyimpan status terus ke tab **Tempahan**. Borang merekod pilihan tunai atau pindahan. Pembeli yang memilih pindahan wajib melampirkan resit PDF, JPG atau PNG sehingga 5 MB. Nombor rujukan transaksi dalam borang adalah pilihan. Admin menyemak kaedah, rujukan dan resit dalam Panel Admin sebelum mengesahkan tempahan.
 
 ## Jalankan borang dengan Google Sheets
 
@@ -67,7 +67,7 @@ Panel memaparkan kad ringkasan, pecahan mengikut zon, perincian item dan carian 
 
 ## Lampiran resit Google Drive
 
-Borang menerima satu fail PDF, JPG atau PNG sehingga 5 MB. Pada muat naik pertama, skrip mencipta folder **Resit Tempahan Baju Divine Mercy** dalam Drive akaun yang menjalankan aplikasi. Google mungkin meminta kebenaran tambahan untuk fail Drive yang digunakan oleh aplikasi.
+Borang menerima satu fail PDF, JPG atau PNG sehingga 5 MB. Resit disimpan dalam folder **Resit Tempahan Baju Divine Mercy** di bawah folder utama **Sistem Tempahan Baju Divine Mercy** dalam Drive akaun yang menjalankan aplikasi. Google mungkin meminta kebenaran tambahan untuk fail Drive yang digunakan oleh aplikasi.
 
 Nama fail resit baharu menggunakan rujukan tempahan pendek. Pautannya disimpan sebagai nota pada sel ID Tempahan dan dipaparkan dalam panel admin. Akses fail ikut perkongsian folder Drive. Dengan tetapan asal, hanya pemilik boleh membuka resit.
 
@@ -85,7 +85,7 @@ Isi nombor PO, nama kilang, sasaran siap, urusetia logistik, spesifikasi fabrik 
 
 Dalam **Panel Admin → Tetapan Sistem**, ubah pilihan **Terima tempahan baharu** dan pilih **Simpan Semua Tetapan**. Apabila ditutup, borang memaparkan mesej penutupan dan pelayan menyekat tempahan baharu, termasuk daripada borang yang sudah terbuka. Tempahan terdahulu masih boleh disemak dalam panel admin. Tajuk, lokasi pengambilan, tarikh mula dan tutup serta mesej penutupan juga boleh disimpan. Tarikh menggunakan waktu Malaysia dan tarikh tutup dikira hingga akhir hari. Tarikh kosong membolehkan kawalan manual. Tetapan disimpan dalam sifat skrip `CAMPAIGN_SETTINGS`.
 
-Dalam bahagian **Varian Baju, Kolar, Lengan & Saiz**, admin boleh menyimpan harga asas dewasa dan kanak-kanak serta surcaj Polo, lengan panjang dan saiz 5XL–8XL. Harga baharu terpakai pada tempahan baharu. Jika harga berubah ketika pelanggan mengisi borang, pelanggan diminta menyemak jumlah troli yang dikemas kini sebelum menghantar semula. Admin juga boleh mengaktifkan atau menyahaktifkan kategori, kolar, lengan dan setiap saiz. Sekurang-kurangnya satu kategori, satu kolar, satu lengan dan satu saiz bagi setiap kategori aktif diperlukan. Mockup, zon dan bayaran masih paparan rujukan.
+Dalam bahagian **Varian Baju, Kolar, Lengan & Saiz**, admin boleh menyimpan harga asas dewasa dan kanak-kanak serta surcaj Polo, lengan panjang dan saiz 5XL–8XL. Harga baharu terpakai pada tempahan baharu. Jika harga berubah ketika pelanggan mengisi borang, pelanggan diminta menyemak jumlah troli yang dikemas kini sebelum menghantar semula. Admin juga boleh mengaktifkan atau menyahaktifkan kategori, kolar, lengan dan setiap saiz. Sekurang-kurangnya satu kategori, satu kolar, satu lengan dan satu saiz bagi setiap kategori aktif diperlukan. Mockup, zon dan butiran bayaran mempunyai tetapan masing-masing.
 
 ## Sejarah status dan buat asal
 
