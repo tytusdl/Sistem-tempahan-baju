@@ -1626,7 +1626,8 @@
         const draft = mockupEdits.get(slot);
         const savedFile = savedAvailability?.mockupFiles?.[slot];
         state.textContent = mockupEdits.has(slot) ? (draft ? 'Belum disimpan' : 'Akan dibuang')
-          : savedFile ? 'Disimpan di Drive' : url ? 'Pautan imej' : 'Tiada gambar';
+          : savedFile ? '' : url ? 'Pautan imej' : 'Tiada gambar';
+        state.hidden = !state.textContent;
         state.className = 'badge' + (mockupEdits.has(slot) ? ' wait' : savedFile || url ? ' done' : '');
         name.textContent = draft?.name || '';
         name.hidden = !draft?.name;
