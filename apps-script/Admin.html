@@ -1201,7 +1201,7 @@
     }
 
     const accessTitles = {
-      add: 'Tambah Pentadbir', profile: 'Sunting Profil Admin Utama', masterPin: 'Tukar PIN Induk', sharedPin: 'Tetapkan PIN Semua Admin',
+      add: 'Tambah Pentadbir', edit: 'Edit Maklumat Pentadbir', profile: 'Sunting Profil Admin Utama', masterPin: 'Tukar PIN Induk', sharedPin: 'Tetapkan PIN Semua Admin',
       resetPin: 'Tukar PIN Sementara', suspend: 'Gantung Pentadbir', activate: 'Aktifkan Pentadbir', remove: 'Buang Pentadbir'
     };
     let adminAccess = null;
@@ -1275,14 +1275,14 @@
         row.insertCell().append(badge(staff.active ? 'Aktif' : 'Digantung', staff.active ? 'done' : 'wait'), pinState);
         const controls = document.createElement('div');
         controls.className = 'controls access-row-actions';
-        const labels = [['resetPin','Tukar PIN'], [staff.active ? 'suspend' : 'activate', staff.active ? 'Gantung' : 'Aktifkan'], ['remove','Buang']];
+        const labels = [['edit','Edit'], ['resetPin','Tukar PIN'], [staff.active ? 'suspend' : 'activate', staff.active ? 'Gantung' : 'Aktifkan'], ['remove','Buang']];
         for (const [action, label] of labels) {
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'quiet';
           button.textContent = label;
           button.setAttribute('aria-label', label + ' ' + staff.name);
-          button.addEventListener('click', () => openAdminAccess(action, { email:staff.email, needsUsername:!staff.username }));
+          button.addEventListener('click', () => openAdminAccess(action, action === 'edit' ? staff : { email: staff.email, needsUsername: !staff.username }));
           controls.append(button);
         }
         row.insertCell().append(controls);
@@ -1293,7 +1293,7 @@
       if (!adminAccess?.editable) return;
       const form = get('confirmAdminAccessForm');
       form.reset();
-      accessDraft = { action, ...values };
+      accessDraft = action === 'edit' ? { action, email: values.email } : { action, ...values };
       get('adminCurrentPinLabel').hidden = action === 'add';
       form.elements.currentPin.disabled = action === 'add';
       const initialMaster = action === 'masterPin' && !adminAccess.managementPinConfigured;
@@ -1304,6 +1304,7 @@
       const container = get('adminAccessFields');
       container.replaceChildren();
       const fields = [];
+      if (action === 'edit') fields.push(['name','Nama Penuh',90], ['username','Nama Pengguna',40], ['newEmail','E-mel Google',160], ['role','Peranan / Jawatan',90]);
       if (action === 'profile') fields.push(['name','Nama Penuh',90], ['username','Nama Pengguna',40], ['role','Jawatan',90], ['phone','Telefon / WhatsApp',25]);
       if (action === 'resetPin' && values.needsUsername) fields.push(['username','Nama Pengguna',40]);
       if (['resetPin', 'masterPin', 'sharedPin'].includes(action)) {
@@ -1322,6 +1323,8 @@
           input.pattern = '[0-9]{4}';
           input.autocomplete = 'off';
         }
+        if (name === 'newEmail') input.type = 'email';
+        if (action === 'edit') input.value = values[name === 'newEmail' ? 'email' : name] || '';
         if (action === 'profile') input.value = adminAccess.primary[name] || '';
         container.append(field);
       }

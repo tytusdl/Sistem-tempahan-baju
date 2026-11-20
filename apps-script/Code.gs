@@ -1245,7 +1245,24 @@ function saveAdminAccess_(input) {
           values.ADMIN_EMAILS = emails.filter(item => item !== email).join(',');
         } else {
           const record = { ...existing };
-          if (action === 'suspend' || action === 'activate') {
+          if (action === 'edit') {
+            const nextEmail = requiredText_(input.newEmail, 'e-mel Google', 160).toLowerCase();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail) || nextEmail === primary) {
+              throw new Error('Sila semak e-mel Google.');
+            }
+            const otherStaff = roster.filter(staff => staff.email !== email);
+            if (otherStaff.some(staff => staff.email === nextEmail)) throw new Error('E-mel sudah didaftarkan.');
+            const username = validateAdminUsername_(input.username);
+            if ([primaryAdminUsername_(props), ...otherStaff.map(staff => staff.username)]
+              .some(name => name.toLowerCase() === username.toLowerCase())) throw new Error('Nama pengguna sudah digunakan.');
+            Object.assign(record, {
+              email: nextEmail, username,
+              name: requiredText_(input.name, 'nama petugas', 90),
+              role: requiredText_(input.role, 'peranan petugas', 90)
+            });
+            if (nextEmail !== email || username !== existing.username) record.sessionEpoch = Utilities.getUuid();
+            if (nextEmail !== email) values.ADMIN_EMAILS = emails.filter(item => item !== email).join(',');
+          } else if (action === 'suspend' || action === 'activate') {
             record.active = action === 'activate';
             if (!record.active && (record.hash || sharedAdminPin_(props))) record.sessionEpoch = Utilities.getUuid();
           } else if (action === 'resetPin') {
