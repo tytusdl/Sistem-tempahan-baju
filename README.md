@@ -79,10 +79,12 @@ Dalam bahagian **Varian Baju, Kolar, Lengan & Saiz**, admin boleh menyimpan harg
 
 ## Sejarah status dan buat asal
 
-**Panel Admin → Sejarah & Undo** dan **Tetapan Sistem → Jejak Audit & Log Aktiviti** memaparkan sehingga 100 perubahan status terkini. Pilih 10, 20 atau 50 rekod setiap halaman. Dalam Tetapan Sistem, log dipaparkan terus sebagai kad aktiviti dengan ringkasan perubahan status, carian ID serta penapis tarikh, petugas dan tindakan. **Muat Turun Log CSV** mengeksport semua rekod yang sepadan dengan penapis, merentas halaman. Perubahan pertama selepas pelancaran ciri ini mencipta tab **Audit Trail**. Setiap rekod menyimpan masa, ID tempahan, status asal dan baharu serta akaun admin. **Buat asal** memulihkan perubahan terakhir bagi tempahan itu jika status semasa masih sepadan. Pemulihan turut direkodkan. Suntingan terus dalam Google Sheets berada di luar sejarah panel.
+**Panel Admin → Sejarah & Undo** dan **Tetapan Sistem → Jejak Audit & Log Aktiviti** memaparkan sehingga 100 rekod perubahan status dan catatan PIC terkini. Pilih 10, 20 atau 50 rekod setiap halaman. Dalam Tetapan Sistem, log dipaparkan terus sebagai kad aktiviti dengan ringkasan perubahan status, carian ID serta penapis tarikh, petugas dan tindakan. **Muat Turun Log CSV** mengeksport semua rekod yang sepadan dengan penapis, merentas halaman. Perubahan pertama selepas pelancaran ciri ini mencipta tab **Audit Trail**. Setiap rekod menyimpan masa, ID tempahan, status asal dan baharu serta akaun admin. **Buat asal** memulihkan perubahan terakhir bagi tempahan itu jika status semasa masih sepadan. Pemulihan turut direkodkan. Suntingan terus dalam Google Sheets berada di luar sejarah panel.
 
 Bahagian kempen turut membenarkan admin menambah, menyunting atau membuang sehingga lapan PIC. Nombor WhatsApp dinormalisasi kepada format antarabangsa. PIC pertama digunakan untuk pautan Bantuan dalam header borang.
 
 ## Simpan perubahan
 
 Ambil perubahan terbaru dengan `git pull` sebelum mula mengedit. Selepas menyemak perubahan, buat commit dan push ke GitHub supaya versi terkini tersedia dalam repositori. Simpan rekod pembeli dan sebarang kelayakan akses di luar repositori.
+
+Urus setia boleh menambah atau mengemas kini **Nota PIC** daripada tindakan pada baris tempahan. Catatan semasa muncul pada tempahan, dan setiap simpanan baharu direkodkan dalam Jejak Audit.

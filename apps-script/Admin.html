@@ -156,6 +156,12 @@
     @media(max-width:850px) { .variant-grid,.parish-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } .preview-grid { grid-template-columns:1fr } }
     @media(max-width:560px) { .variant-grid,.parish-grid { grid-template-columns:1fr } }
     #auditDialog { width:min(1040px, calc(100% - 24px)); max-height:85vh; border:1px solid var(--line); border-radius:12px; padding:0; color:var(--ink); background:var(--paper) }
+    #picNoteDialog { width:min(480px, calc(100% - 24px)); border:1px solid var(--line); border-radius:12px; padding:16px; background:var(--paper); color:var(--ink) }
+    #picNoteDialog::backdrop { background:#24181888 }
+    #picNoteDialog textarea { width:100%; min-height:95px; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; resize:vertical }
+    .order-pic-note { white-space:pre-wrap; overflow-wrap:anywhere; margin-top:5px }
+    .audit-event[data-kind="note"] { border-left-color:#5b6292 }
+    .audit-event-summary { white-space:pre-wrap }
     #auditDialog::backdrop { background:#24181888 }
     .audit-card .card-head { display:flex; align-items:start; justify-content:space-between; gap:12px; flex-wrap:wrap }
     #auditMessage { padding:12px 16px }
@@ -631,7 +637,7 @@
       <div id="settingsAudit">
         <section class="card audit-card" id="auditCard" aria-labelledby="auditTitle">
     <div class="card-head audit-head">
-      <div class="audit-heading"><span class="icon" aria-hidden="true">history</span><div><h2 id="auditTitle">Jejak Audit &amp; Log Aktiviti</h2><p>Sehingga 100 perubahan status tempahan terkini.</p></div></div>
+      <div class="audit-heading"><span class="icon" aria-hidden="true">history</span><div><h2 id="auditTitle">Jejak Audit &amp; Log Aktiviti</h2><p>Sehingga 100 perubahan status dan catatan PIC terkini.</p></div></div>
       <div class="controls">
         <button type="button" id="exportAudit" disabled><span class="icon" aria-hidden="true">download</span> Muat Turun Log CSV</button>
         <button type="button" class="quiet" id="reloadAudit">Kemas Kini Log</button>
@@ -663,6 +669,18 @@
     </section>
   </main>
   <dialog id="auditDialog" aria-labelledby="auditTitle"></dialog>
+  <dialog id="picNoteDialog" aria-labelledby="picNoteTitle">
+    <h2 id="picNoteTitle">Nota PIC</h2>
+    <p id="picNoteOrder"></p>
+    <form id="picNoteForm">
+      <label>Catatan untuk urus setia<textarea id="picNoteText" maxlength="450" required></textarea></label>
+      <p id="picNoteStatus" role="status"></p>
+      <div class="controls">
+        <button type="button" class="quiet" id="closePicNote">Batal</button>
+        <button type="submit" id="savePicNote">Simpan Nota</button>
+      </div>
+    </form>
+  </dialog>
   <footer><div class="wrap">Paroki Divine Mercy Kota Belud</div></footer>
   <script>
     const get = id => document.getElementById(id);
@@ -899,6 +917,12 @@
           cell.append(small);
         }
       }
+      if (order.picNote) {
+        const note = document.createElement('small');
+        note.className = 'order-pic-note';
+        note.textContent = 'Nota PIC: ' + order.picNote;
+        row.cells[3].append(note);
+      }
       const receipt = row.insertCell();
       receipt.className = 'order-payment';
       const paymentTitle = document.createElement('span');
@@ -963,7 +987,13 @@
           report(error.message || 'Status gagal disimpan.', true);
         }).updateAdminOrderStatus(order.id, order.status, select.value);
       });
-      controls.append(select, save);
+      const note = document.createElement('button');
+      note.type = 'button';
+      note.className = 'quiet';
+      note.textContent = 'Nota PIC';
+      note.setAttribute('aria-label', 'Nota PIC untuk ' + order.id);
+      note.addEventListener('click', () => openPicNote(order));
+      controls.append(select, save, note);
       row.insertCell().append(controls);
       return row;
     }
@@ -980,6 +1010,44 @@
         section.open = section.getAttribute('aria-labelledby') === 'campaign-title';
       }
     }
+
+    let noteOrder;
+    function openPicNote(order) {
+      noteOrder = order;
+      get('picNoteOrder').textContent = order.id;
+      get('picNoteText').value = order.picNote || '';
+      get('picNoteStatus').textContent = '';
+      get('picNoteDialog').showModal();
+      get('picNoteText').focus();
+    }
+
+    get('closePicNote').addEventListener('click', () => get('picNoteDialog').close());
+    get('picNoteDialog').addEventListener('cancel', event => {
+      if (get('savePicNote').disabled) event.preventDefault();
+    });
+    get('picNoteForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const text = get('picNoteText');
+      const status = get('picNoteStatus');
+      const save = get('savePicNote');
+      if (!noteOrder || save.disabled) return;
+      const order = noteOrder;
+      const pending = busy => {
+        save.disabled = text.disabled = get('closePicNote').disabled = busy;
+      };
+      pending(true);
+      status.textContent = 'Menyimpan nota…';
+      google.script.run.withSuccessHandler(note => {
+        pending(false);
+        order.picNote = note;
+        get('picNoteDialog').close();
+        render();
+        report('Nota PIC disimpan.');
+      }).withFailureHandler(error => {
+        pending(false);
+        status.textContent = error.message || 'Nota PIC gagal disimpan.';
+      }).saveAdminOrderNote(order.id, order.picNote || '', text.value.trim());
+    });
 
     function showWorkspace(section) {
       const panels = { 'order-panel': 'showOrders', supplier: 'showSupplier', settings: 'showSettings' };
@@ -1669,8 +1737,8 @@
       const events = filteredAuditEvents();
       if (!events.length) return;
       downloadCsv('jejak-audit-tempahan.csv', [
-        ['ID Log', 'Tarikh', 'ID Tempahan', 'Status Asal', 'Status Baharu', 'Tindakan', 'Petugas', 'E-mel Admin'],
-        ...events.map(event => [event.eventId, event.time, event.orderId, event.previous, event.next, event.action, auditActorLabel(event), event.actor])
+        ['ID Log', 'Tarikh', 'ID Tempahan', 'Status Asal', 'Status Baharu', 'Tindakan', 'Petugas', 'E-mel Admin', 'Butiran'],
+        ...events.map(event => [event.eventId, event.time, event.orderId, event.previous, event.next, event.action, auditActorLabel(event), event.actor, event.detail || ''])
       ]);
     }
 
@@ -1678,8 +1746,9 @@
       const item = document.createElement('li');
       item.className = 'audit-event';
       const isUndo = event.action === 'Buat asal';
+      const isNote = event.action === 'Nota PIC';
       const approved = !isUndo && event.next === 'Disahkan';
-      item.dataset.kind = isUndo ? 'undo' : approved ? 'approved' : 'update';
+      item.dataset.kind = isNote ? 'note' : isUndo ? 'undo' : approved ? 'approved' : 'update';
 
       const head = document.createElement('div');
       head.className = 'audit-event-head';
@@ -1694,8 +1763,10 @@
 
       const summary = document.createElement('p');
       summary.className = 'audit-event-summary';
-      summary.textContent = (isUndo ? 'Memulihkan status tempahan ' : 'Menukar status tempahan ') +
-        event.orderId + ' daripada ' + event.previous + ' kepada ' + event.next + '.';
+      summary.textContent = isNote
+        ? 'Nota untuk tempahan ' + event.orderId + ': ' + event.detail
+        : (isUndo ? 'Memulihkan status tempahan ' : 'Menukar status tempahan ') +
+          event.orderId + ' daripada ' + event.previous + ' kepada ' + event.next + '.';
 
       const meta = document.createElement('div');
       meta.className = 'audit-event-meta';

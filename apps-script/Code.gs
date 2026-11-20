@@ -342,19 +342,28 @@ function listAdminOrders() {
   const notes = sheet.getRange(2, 1, count, 1).getNotes();
   const orders = sheet.getRange(2, 1, count, ORDER_COLUMNS.length).getDisplayValues()
     .map(([id, date, name, phone, zone, parish, church, total, status], index) => {
-      const note = notes[index][0];
-      let payment = {};
-      if (note.startsWith('{')) {
-        try { payment = JSON.parse(note) || {}; } catch (_) { /* Catatan lama mungkin teks biasa. */ }
-      }
-      const candidate = payment.receiptUrl || note;
-      const receiptUrl = /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(candidate) ? candidate : '';
+      const payment = orderNoteMetadata_(notes[index][0]);
+      const receiptUrl = payment.receiptUrl || '';
       return { id, date, name, phone, zone, parish, church, total, status, receiptUrl,
-        paymentMethod: payment.method || '', paymentReference: payment.reference || '', items: itemsById.get(id) || [] };
+        paymentMethod: payment.method || '', paymentReference: payment.reference || '', picNote: payment.picNote || '', items: itemsById.get(id) || [] };
     })
     .filter(order => order.id)
     .reverse();
   return { orders, statuses: ADMIN_STATUSES, sheetUrl, receiptFolderUrl };
+}
+
+function orderNoteMetadata_(note) {
+  if (note.startsWith('{')) {
+    try {
+      const value = JSON.parse(note);
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        if (!/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(value.receiptUrl || '')) delete value.receiptUrl;
+        return value;
+      }
+    } catch (_) { /* Catatan lama mungkin teks biasa. */ }
+  }
+  if (/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(note)) return { receiptUrl: note };
+  return note ? { legacyNote: note } : {};
 }
 
 const AUDIT_SHEET = 'Audit Trail';
@@ -383,12 +392,17 @@ function listAdminAudit() {
   const primary = (props.getProperty('PRIMARY_ADMIN_EMAIL') || '').trim().toLowerCase();
   const username = primary ? primaryAdminUsername_(props) : '';
   const seen = new Set();
-  return audit.getRange(start, 1, last - start + 1, AUDIT_COLUMNS.length).getDisplayValues()
-    .reverse().filter(row => row[0]).map(([eventId, time, orderId, previous, next, action, actor]) => {
+  const rows = audit.getRange(start, 1, last - start + 1, AUDIT_COLUMNS.length).getDisplayValues();
+  const noteDetails = rows.some(row => row[5] === 'Nota PIC')
+    ? audit.getRange(start, AUDIT_COLUMNS.length, rows.length, 1).getNotes() : [];
+  return rows.map(([eventId, time, orderId, previous, next, action, actor], index) =>
+    ({ eventId, time, orderId, previous, next, action, actor, detail: noteDetails[index]?.[0] || '' }))
+    .reverse().filter(event => event.eventId).map(event => {
+      const { orderId, action, actor } = event;
       const canUndo = !seen.has(orderId) && action === 'Kemas kini status';
-      seen.add(orderId);
+      if (action === 'Kemas kini status' || action === 'Buat asal') seen.add(orderId);
       const actorName = username && actor.trim().toLowerCase() === primary ? username : '';
-      return { eventId, time, orderId, previous, next, action, actor, actorName, canUndo };
+      return { ...event, actorName, canUndo };
     });
 }
 
@@ -413,25 +427,21 @@ function changeOrderStatus_(id, expected, next, undoId) {
     if (!undoId && current === next) return current;
     const audit = spreadsheet.getSheetByName(AUDIT_SHEET);
     const requests = [];
-    let auditId;
-    if (audit) {
-      getOrderSheet_(spreadsheet, AUDIT_SHEET, AUDIT_COLUMNS);
-      auditId = audit.getSheetId();
-    } else if (!undoId) {
-      const ids = new Set(spreadsheet.getSheets().map(tab => tab.getSheetId()));
-      auditId = 13003;
-      while (ids.has(auditId)) auditId++;
-      requests.push({ addSheet: { properties: { sheetId: auditId, title: AUDIT_SHEET,
-        gridProperties: { frozenRowCount: 1 } } } }, appendRows_(auditId, [AUDIT_COLUMNS]));
-    }
+    const auditId = prepareAuditSheet_(spreadsheet, audit, requests);
 
     if (undoId) {
       const auditCount = audit ? audit.getLastRow() - 1 : 0;
       const matches = auditCount > 0
         ? audit.getRange(2, 3, auditCount, 1).createTextFinder(id).matchEntireCell(true).matchCase(true).findAll()
         : [];
-      const latestRow = matches.reduce((max, cell) => Math.max(max, cell.getRow()), 0);
-      const latest = latestRow ? audit.getRange(latestRow, 1, 1, AUDIT_COLUMNS.length).getDisplayValues()[0] : [];
+      let latest = [];
+      for (const rowNumber of matches.map(cell => cell.getRow()).sort((a, b) => b - a)) {
+        const record = audit.getRange(rowNumber, 1, 1, AUDIT_COLUMNS.length).getDisplayValues()[0];
+        if (record[5] === 'Kemas kini status' || record[5] === 'Buat asal') {
+          latest = record;
+          break;
+        }
+      }
       if (latest[0] !== undoId || latest[5] !== 'Kemas kini status' || latest[4] !== current) {
         throw new Error('Status sudah berubah. Muat semula sejarah sebelum cuba lagi.');
       }
@@ -450,6 +460,56 @@ function changeOrderStatus_(id, expected, next, undoId) {
       Session.getActiveUser().getEmail(), undoId]]));
     Sheets.Spreadsheets.batchUpdate({ requests }, spreadsheet.getId());
     return next;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function prepareAuditSheet_(spreadsheet, audit, requests) {
+  if (audit) return getOrderSheet_(spreadsheet, AUDIT_SHEET, AUDIT_COLUMNS).getSheetId();
+  const ids = new Set(spreadsheet.getSheets().map(tab => tab.getSheetId()));
+  let id = 13003;
+  while (ids.has(id)) id++;
+  requests.push({ addSheet: { properties: { sheetId: id, title: AUDIT_SHEET,
+    gridProperties: { frozenRowCount: 1 } } } }, appendRows_(id, [AUDIT_COLUMNS]));
+  return id;
+}
+
+function saveAdminOrderNote(id, expectedNote, text) {
+  const spreadsheet = openAdminSpreadsheet_();
+  const sheet = getOrderSheet_(spreadsheet, 'Tempahan', ORDER_COLUMNS);
+  const note = requiredText_(text, 'nota PIC', 450);
+  if (typeof id !== 'string' || !id.trim() || id.length > 100 || typeof expectedNote !== 'string') {
+    throw new Error('Tempahan tidak sah.');
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const count = sheet.getLastRow() - 1;
+    const match = count > 0 && sheet.getRange(2, 1, count, 1).createTextFinder(id)
+      .matchEntireCell(true).matchCase(true).findNext();
+    if (!match) throw new Error('Tempahan tidak ditemui.');
+    const row = match.getRow();
+    const metadata = orderNoteMetadata_(sheet.getRange(row, 1, 1, 1).getNotes()[0][0]);
+    if (metadata.picNote === note) return note;
+    if ((metadata.picNote || '') !== expectedNote) throw new Error('Nota PIC sudah berubah. Segerak semula tempahan.');
+    metadata.picNote = note;
+    const requests = [];
+    const auditId = prepareAuditSheet_(spreadsheet, spreadsheet.getSheetByName(AUDIT_SHEET), requests);
+    const time = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm:ss');
+    const log = appendRows_(auditId, [[Utilities.getUuid(), time, id, '', '', 'Nota PIC',
+      Session.getActiveUser().getEmail(), '']]);
+    log.appendCells.fields += ',note';
+    log.appendCells.rows[0].values[AUDIT_COLUMNS.length - 1].note = note;
+    requests.push({
+      updateCells: {
+        start: { sheetId: sheet.getSheetId(), rowIndex: row - 1, columnIndex: 0 },
+        rows: [{ values: [{ note: JSON.stringify(metadata) }] }],
+        fields: 'note'
+      }
+    }, log);
+    Sheets.Spreadsheets.batchUpdate({ requests }, spreadsheet.getId());
+    return note;
   } finally {
     lock.releaseLock();
   }
