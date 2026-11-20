@@ -1102,6 +1102,8 @@ function adminAccessView_(props, directory, email) {
   return {
     editable: true,
     sharedPinEnabled: Boolean(sharedAdminPin_(props)),
+    managementPinConfigured: Boolean(adminManagementPin_(props)),
+    managementUnlocked: hasAdminManagementSession_(email, adminManagementPin_(props)),
     revision: directory.revision,
     primary: {
       email, username: primaryAdminUsername_(props),
@@ -1124,6 +1126,41 @@ function validateAdminUsername_(value) {
   return username;
 }
 
+function adminManagementPin_(props) {
+  const salt = props.getProperty('ADMIN_MANAGEMENT_PIN_SALT');
+  const hash = props.getProperty('ADMIN_MANAGEMENT_PIN_HASH');
+  return salt && hash ? { salt, hash, attemptsKey: 'ADMIN_MANAGEMENT_PIN_ATTEMPTS' } : null;
+}
+
+function adminManagementSessionKey_(email) {
+  return 'management:' + adminPinSessionKey_(email);
+}
+
+function hasAdminManagementSession_(email, profile) {
+  return Boolean(profile && CacheService.getScriptCache().get(adminManagementSessionKey_(email)) === profile.hash);
+}
+
+function pinMatchesProfile_(pin, profile) {
+  return Boolean(profile?.salt && profile.hash && pinDigest_(profile.salt + pin) === profile.hash);
+}
+
+function unlockAdminManagement(pin) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const email = props.getProperty('PRIMARY_ADMIN_EMAIL');
+    if (!email || adminEmail_() !== email || !isAdmin_()) throw new Error('Log masuk semula sebagai admin utama.');
+    const profile = adminManagementPin_(props);
+    if (!profile) throw new Error('Tetapkan PIN Induk dahulu.');
+    verifyAdminPin_(props, profile, pin);
+    CacheService.getScriptCache().put(adminManagementSessionKey_(email), profile.hash, 3600);
+    return adminAccessView_(props, adminDirectory_(props), email);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function saveAdminAccess_(input) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -1136,13 +1173,16 @@ function saveAdminAccess_(input) {
     if (!input || typeof input.revision !== 'string') throw new Error('Muat semula tetapan akses.');
     const directory = adminDirectory_(props);
     if (directory.revision !== input.revision) throw new Error('Tetapan akses sudah berubah. Muat semula dahulu.');
-    const master = adminPinProfile_(props, primary);
+    if (!isAdmin_()) throw new Error('Sesi Panel Admin tamat. Log masuk semula.');
+    const panelPin = adminPinProfile_(props, primary);
+    const master = adminManagementPin_(props);
     const action = input.action;
+    if (!master && action !== 'masterPin') throw new Error('Tetapkan PIN Induk dahulu.');
     if (action === 'add' && input.currentPin === undefined) {
-      if (!hasAdminPinSession_(primary, master)) return { requireCurrentPin: true };
+      if (!hasAdminManagementSession_(primary, master)) return { requireCurrentPin: true };
     } else {
-      verifyAdminPin_(props, master, input.currentPin);
-      CacheService.getScriptCache().put(adminPinSessionKey_(primary), adminPinSessionValue_(master), 3600);
+      verifyAdminPin_(props, master || panelPin, input.currentPin);
+      if (master) CacheService.getScriptCache().put(adminManagementSessionKey_(primary), master.hash, 3600);
     }
     const values = {};
     const emails = legacyAdminEmails_(props);
@@ -1160,6 +1200,7 @@ function saveAdminAccess_(input) {
       values.PRIMARY_ADMIN_USERNAME = username;
     } else if (action === 'sharedPin') {
       const credentials = newAdminPin_(input.pin);
+      if (pinMatchesProfile_(input.pin, master)) throw new Error('PIN Panel Admin mesti berbeza daripada PIN Induk.');
       Object.assign(values, {
         PRIMARY_ADMIN_PIN_SALT: credentials.salt,
         PRIMARY_ADMIN_PIN_HASH: credentials.hash,
@@ -1174,9 +1215,12 @@ function saveAdminAccess_(input) {
       }
     } else if (action === 'masterPin') {
       const credentials = newAdminPin_(input.pin);
-      if (pinDigest_(master.salt + input.pin) === master.hash) throw new Error('Pilih PIN yang berbeza daripada PIN semasa.');
-      values.PRIMARY_ADMIN_PIN_SALT = credentials.salt;
-      values.PRIMARY_ADMIN_PIN_HASH = credentials.hash;
+      if ([panelPin, sharedAdminPin_(props), ...directory.staff].some(profile => pinMatchesProfile_(input.pin, profile))) {
+        throw new Error('PIN Induk mesti berbeza daripada PIN Panel Admin.');
+      }
+      if (pinMatchesProfile_(input.pin, master)) throw new Error('Pilih PIN yang berbeza daripada PIN Induk semasa.');
+      values.ADMIN_MANAGEMENT_PIN_SALT = credentials.salt;
+      values.ADMIN_MANAGEMENT_PIN_HASH = credentials.hash;
     } else {
       const email = requiredText_(input.email, 'e-mel Google', 160).toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email === primary) throw new Error('Sila masukkan e-mel staf yang sah.');
@@ -1187,6 +1231,7 @@ function saveAdminAccess_(input) {
         const username = validateAdminUsername_(input.username);
         if ([primaryAdminUsername_(props), ...roster.map(staff => staff.username)]
           .some(name => name.toLowerCase() === username.toLowerCase())) throw new Error('Nama pengguna sudah digunakan.');
+        if (!sharedAdminPin_(props) && pinMatchesProfile_(input.pin, master)) throw new Error('PIN petugas mesti berbeza daripada PIN Induk.');
         const pin = sharedAdminPin_(props) ? {} : { ...newAdminPin_(input.pin), temporary: true };
         directory.staff.push({
           email, username, name: requiredText_(input.name, 'nama petugas', 90), role: requiredText_(input.role, 'peranan petugas', 90),
@@ -1209,6 +1254,7 @@ function saveAdminAccess_(input) {
               if ([primaryAdminUsername_(props), ...roster.map(staff => staff.username)]
                 .some(name => name.toLowerCase() === record.username.toLowerCase())) throw new Error('Nama pengguna sudah digunakan.');
             }
+            if (pinMatchesProfile_(input.pin, master)) throw new Error('PIN petugas mesti berbeza daripada PIN Induk.');
             Object.assign(record, newAdminPin_(input.pin), { temporary: true });
           } else throw new Error('Tindakan akses tidak sah.');
           if (index >= 0) directory.staff[index] = record;
@@ -1220,7 +1266,7 @@ function saveAdminAccess_(input) {
     directory.revision = Utilities.getUuid();
     values.ADMIN_DIRECTORY = serializeAdminDirectory_(directory);
     props.setProperties(values);
-    if (action === 'masterPin' || action === 'sharedPin') return { reauthenticate: true };
+    if (action === 'sharedPin') return { reauthenticate: true };
     return adminAccessView_(props, directory, primary);
   } finally {
     lock.releaseLock();

@@ -702,12 +702,13 @@
           <section class="access-lock" aria-labelledby="masterLockTitle">
             <div class="access-list-head"><h3 id="masterLockTitle"><span class="icon" aria-hidden="true">enhanced_encryption</span> Pengesahan Kunci Keselamatan Pentadbir Utama</h3><span class="badge done" id="masterLockBadge" hidden>Akses Disahkan</span></div>
             <div class="access-lock-actions">
-              <p><strong>PIN Induk diperlukan.</strong> Sahkan PIN di sini untuk memulakan sesi admin utama. Tindakan seperti menggantung, membuang atau menukar PIN memerlukan pengesahan semula.</p>
+              <p><strong>PIN Induk berasingan.</strong> Gunakan PIN ini untuk membuka pengurusan pentadbir.</p>
               <form class="master-unlock" id="masterUnlockForm" hidden>
                 <label><span class="icon" aria-hidden="true">key</span><input name="pin" type="password" aria-label="PIN induk empat digit" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" required> 4 DIGIT</label>
                 <button type="submit"><span class="icon" aria-hidden="true">lock_open</span> Buka PIN</button>
               </form>
             </div>
+            <button id="setInitialMasterPin" type="button" hidden>Tetapkan PIN Induk</button>
             <p id="masterUnlockStatus" role="status"></p>
           </section>
           <div id="adminAccessContent" hidden>
@@ -1224,10 +1225,11 @@
       adminAccess = data;
       adminAccessLoading = false;
       get('reloadAdminAccess').disabled = false;
-      get('adminAccessContent').hidden = !data.editable;
+      get('adminAccessContent').hidden = !data.editable || !data.managementUnlocked;
       get('adminAccessStatus').textContent = data.editable ? '' : 'Kawalan ini dikhaskan untuk admin utama.';
-      get('masterUnlockForm').hidden = !data.editable;
-      get('masterLockBadge').hidden = !data.editable;
+      get('masterUnlockForm').hidden = !data.editable || !data.managementPinConfigured;
+      get('setInitialMasterPin').hidden = !data.editable || data.managementPinConfigured;
+      get('masterLockBadge').hidden = !data.editable || !data.managementUnlocked;
       if (!data.editable) return;
       const pin = get('addAdminForm').elements.pin;
       pin.disabled = Boolean(data.sharedPinEnabled);
@@ -1294,7 +1296,9 @@
       accessDraft = { action, ...values };
       get('adminCurrentPinLabel').hidden = action === 'add';
       form.elements.currentPin.disabled = action === 'add';
-      get('adminAccessDialogTitle').textContent = accessTitles[action];
+      const initialMaster = action === 'masterPin' && !adminAccess.managementPinConfigured;
+      get('adminCurrentPinLabel').firstChild.textContent = initialMaster ? 'PIN Panel Admin Semasa' : 'PIN Induk Semasa';
+      get('adminAccessDialogTitle').textContent = initialMaster ? 'Tetapkan PIN Induk Berasingan' : accessTitles[action];
       get('adminAccessTarget').textContent = values.email || (action === 'profile' ? adminAccess.primary.email : action === 'sharedPin' ? 'PIN ini menggantikan PIN semua pentadbir dan menjadi PIN lalai untuk pentadbir baharu.' : '');
       get('adminAccessDialogStatus').textContent = '';
       const container = get('adminAccessFields');
@@ -1334,15 +1338,16 @@
       const status = get('masterUnlockStatus');
       button.disabled = true;
       status.textContent = 'Mengesahkan PIN…';
-      google.script.run.withSuccessHandler(() => {
+      google.script.run.withSuccessHandler(data => {
         button.disabled = false;
-        get('masterLockBadge').hidden = false;
-        status.textContent = 'PIN induk disahkan. Sesi PIN diperbaharui.';
+        showAdminAccess(data);
+        status.textContent = 'PIN Induk disahkan.';
       }).withFailureHandler(error => {
         button.disabled = false;
         status.textContent = error.message || 'PIN gagal disahkan.';
-      }).unlockAdminPinFromPopup(adminAccess.primary.email, pin);
+      }).unlockAdminManagement(pin);
     });
+    get('setInitialMasterPin').addEventListener('click', () => openAdminAccess('masterPin'));
     get('reloadAdminAccess').addEventListener('click', loadAdminAccess);
     get('editPrimaryAdmin').addEventListener('click', () => openAdminAccess('profile'));
     get('changeSharedPin').addEventListener('click', () => openAdminAccess('sharedPin'));
@@ -1391,7 +1396,7 @@
         if (data.reauthenticate) {
           get('adminAccessContent').hidden = true;
           const notice = get('adminAccessStatus');
-          notice.textContent = action === 'sharedPin' ? 'PIN semua pentadbir dikemas kini. ' : 'PIN induk dikemas kini. ';
+          notice.textContent = 'PIN Panel Admin dikemas kini. ';
           const link = document.createElement('a');
           link.target = '_top';
           link.textContent = 'Log masuk semula';
@@ -1401,7 +1406,9 @@
         }
         if (action === 'add') get('addAdminForm').reset();
         showAdminAccess(data);
-        get('adminAccessStatus').textContent = 'Tetapan akses disimpan.';
+        get('adminAccessStatus').textContent = action === 'masterPin'
+          ? 'PIN Induk disimpan. Tekan Buka PIN untuk membuka pengurusan pentadbir.'
+          : 'Tetapan akses disimpan.';
       }).withFailureHandler(error => {
         pending(false);
         form.elements.currentPin.value = '';
