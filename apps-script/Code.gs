@@ -26,6 +26,16 @@ function doGet(event) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+function orderReference_(id) {
+  const match = /^DM2-([0-9a-f]{8})[0-9a-f]+$/i.exec(id);
+  return match ? 'DM2-' + match[1].toUpperCase() : id;
+}
+
+function auditReference_(id) {
+  const match = /^([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.exec(id);
+  return match ? 'A-' + match[1].toUpperCase() : id;
+}
+
 function saveOrder(input, receipt) {
   const order = validateOrder_(input);
   if (order.payment?.method === 'CASH' && receipt) throw new Error('Sila pilih pindahan untuk melampirkan resit.');
@@ -90,7 +100,7 @@ function saveOrder(input, receipt) {
     }
 
     return {
-      orderId: id, timestamp, fullName: order.fullName, phone: order.phone,
+      orderId: id, orderRef: orderReference_(id), timestamp, fullName: order.fullName, phone: order.phone,
       parishZone: [order.zone, order.parish, order.church].filter(Boolean).join(' · '),
       totalPieces, totalAmountCents, items: order.items
     };
@@ -344,7 +354,7 @@ function listAdminOrders() {
     .map(([id, date, name, phone, zone, parish, church, total, status], index) => {
       const payment = orderNoteMetadata_(notes[index][0]);
       const receiptUrl = payment.receiptUrl || '';
-      return { id, date, name, phone, zone, parish, church, total, status, receiptUrl,
+      return { id, orderRef: orderReference_(id), date, name, phone, zone, parish, church, total, status, receiptUrl,
         paymentMethod: payment.method || '', paymentReference: payment.reference || '', picNote: payment.picNote || '', items: itemsById.get(id) || [] };
     })
     .filter(order => order.id)
@@ -402,7 +412,7 @@ function listAdminAudit() {
       const canUndo = !seen.has(orderId) && action === 'Kemas kini status';
       if (action === 'Kemas kini status' || action === 'Buat asal') seen.add(orderId);
       const actorName = username && actor.trim().toLowerCase() === primary ? username : '';
-      return { ...event, actorName, canUndo };
+      return { ...event, orderRef: orderReference_(orderId), auditRef: auditReference_(event.eventId), actorName, canUndo };
     });
 }
 
@@ -562,7 +572,7 @@ function saveReceipt_(orderId, receipt) {
     fields: 'files(id)',
     pageSize: 1
   }).files?.[0];
-  const name = orderId + '.' + receipt.extension;
+  const name = orderReference_(orderId) + '.' + receipt.extension;
   const file = existing || Drive.Files.create({
     name,
     mimeType: receipt.mimeType,

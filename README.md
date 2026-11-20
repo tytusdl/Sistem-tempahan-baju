@@ -32,6 +32,8 @@ Repositori ini bermula dengan prototaip HTML daripada Stitch. Untuk melihat reka
 5. Untuk memaparkan akaun rasmi dalam borang, isi ketiga-tiga sifat skrip `PAYMENT_BANK_NAME`, `PAYMENT_BANK_HOLDER` dan `PAYMENT_BANK_ACCOUNT`. Jika butiran belum lengkap, borang mengarahkan pembeli menghubungi urus setia. Untuk QR DuitNow, simpan JPEG dalam Base64 dalam sifat skrip berjujukan `PAYMENT_QR_1`, `PAYMENT_QR_2` dan seterusnya, maksimum 8,000 aksara setiap bahagian. Tetapkan `PAYMENT_QR_PARTS` kepada bilangan bahagian (maksimum 20). Borang memaparkan QR selepas butiran akaun dan semua bahagian imej tersedia.
 6. Untuk keluaran kepada pembeli, sahkan harga dan butiran urus setia terlebih dahulu. Terbitkan sebagai aplikasi web dengan skop akses yang sesuai apabila ujian lulus. Kekalkan Google Sheet untuk urus setia.
 
+Slip, panel dan CSV memaparkan rujukan tempahan pendek seperti `DM2-CD8099EF` dan rujukan audit seperti `A-86DC4623`. Carian panel masih menerima ID penuh. Google Sheets menggunakan ID penuh untuk memadankan dan mengemas kini rekod.
+
 Susunan tab **Tempahan** ialah ID Tempahan, Tarikh, Nama Pembeli, Nombor Telefon, Zon, Nama Paroki Asal, Nama Gereja / Chapel, Jumlah Bayaran (RM), Status. Untuk pembeli tempatan, Nama Paroki Asal dibiarkan kosong. Tempahan baharu bermula dengan status **Baharu**.
 
 ## Panel admin
@@ -59,7 +61,7 @@ Panel memaparkan kad ringkasan, pecahan mengikut zon, perincian item dan carian 
 
 Borang menerima satu fail PDF, JPG atau PNG sehingga 5 MB. Pada muat naik pertama, skrip mencipta folder **Resit Tempahan Baju Divine Mercy** dalam Drive akaun yang menjalankan aplikasi. Google mungkin meminta kebenaran tambahan untuk fail Drive yang digunakan oleh aplikasi.
 
-Fail dinamakan dengan ID tempahan. Pautannya disimpan sebagai nota pada sel ID Tempahan dan dipaparkan dalam panel admin. Akses fail ikut perkongsian folder Drive. Dengan tetapan asal, hanya pemilik boleh membuka resit.
+Nama fail resit baharu menggunakan rujukan tempahan pendek. Pautannya disimpan sebagai nota pada sel ID Tempahan dan dipaparkan dalam panel admin. Akses fail ikut perkongsian folder Drive. Dengan tetapan asal, hanya pemilik boleh membuka resit.
 
 Ujian terus daripada borang pembeli lulus. Fail PNG dipilih dalam pelayar, tempahan dan item disimpan dalam Google Sheets, dan pautan pada panel admin membuka fail yang sepadan dalam Google Drive. Rekod contoh ditanda UJIAN.
 

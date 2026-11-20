@@ -645,7 +645,7 @@
       </div>
     </div>
     <div class="toolbar audit-filters">
-      <label class="search">Cari ID Tempahan <input id="auditSearch" type="search" placeholder="ID tempahan"></label>
+      <label class="search">Cari ID Tempahan / Audit <input id="auditSearch" type="search" placeholder="ID tempahan atau audit"></label>
       <label>Tarikh <input id="auditDate" type="date"></label>
       <label>Petugas <select id="auditActor"><option value="">Semua petugas</option></select></label>
       <label>Tindakan <select id="auditAction"><option value="">Semua tindakan</option></select></label>
@@ -879,7 +879,7 @@
       const filtered = orders.filter(order =>
         filters.every(key => !get(key).value || order[key] === get(key).value) &&
         (!paymentMethod || paymentMethod === (order.paymentMethod || 'unrecorded')) &&
-        (!query || [order.id, order.name, order.phone].some(value => value.toLowerCase().includes(query))));
+        (!query || [order.id, order.orderRef || order.id, order.name, order.phone].some(value => value.toLowerCase().includes(query))));
       renderChips('zoneChips', 'zone', 'Semua zon', filterZone);
       renderChips('statusChips', 'status', 'Semua status', status => {
         get('status').value = status;
@@ -900,7 +900,7 @@
     function makeRow(order) {
       const row = document.createElement('tr');
       for (const [value, details, className] of [
-        [order.id, [order.date], 'order-id'], [order.name, [order.phone], 'name'],
+        [order.orderRef || order.id, [order.date], 'order-id'], [order.name, [order.phone], 'name'],
         [order.zone, [order.parish, order.church], ''],
         [order.items.length ? countPieces(order) + ' helai' : '—',
           order.items.map(item => `${item.quantity} × ${item.size} · ${item.type}`), ''],
@@ -963,7 +963,7 @@
       const controls = document.createElement('div');
       controls.className = 'actions';
       const select = document.createElement('select');
-      select.setAttribute('aria-label', `Status ${order.id}`);
+      select.setAttribute('aria-label', `Status ${order.orderRef || order.id}`);
       select.replaceChildren(...[...new Set([order.status, ...statuses])]
         .map(value => new Option(value || 'Pilih status', value)));
       select.value = order.status;
@@ -981,7 +981,7 @@
           order.status = status;
           renderDashboard();
           render();
-          report(`Status ${order.id} disimpan.`);
+          report(`Status ${order.orderRef || order.id} disimpan.`);
         }).withFailureHandler(error => {
           save.disabled = select.disabled = false;
           report(error.message || 'Status gagal disimpan.', true);
@@ -991,7 +991,7 @@
       note.type = 'button';
       note.className = 'quiet';
       note.textContent = 'Nota PIC';
-      note.setAttribute('aria-label', 'Nota PIC untuk ' + order.id);
+      note.setAttribute('aria-label', 'Nota PIC untuk ' + (order.orderRef || order.id));
       note.addEventListener('click', () => openPicNote(order));
       controls.append(select, save, note);
       row.insertCell().append(controls);
@@ -1014,7 +1014,7 @@
     let noteOrder;
     function openPicNote(order) {
       noteOrder = order;
-      get('picNoteOrder').textContent = order.id;
+      get('picNoteOrder').textContent = order.orderRef || order.id;
       get('picNoteText').value = order.picNote || '';
       get('picNoteStatus').textContent = '';
       get('picNoteDialog').showModal();
@@ -1646,7 +1646,7 @@
       downloadCsv('tempahan' + suffix + '.csv', [
         ['ID Tempahan', 'Tarikh', 'Pembeli', 'Telefon', 'Zon', 'Paroki', 'Gereja', 'Jumlah Helai', 'Jumlah (RM)', 'Status'],
         ...records.map(order => [
-          order.id, order.date, order.name, order.phone, order.zone, order.parish, order.church,
+          order.orderRef || order.id, order.date, order.name, order.phone, order.zone, order.parish, order.church,
           countPieces(order), amount(order).toFixed(2), order.status
         ])
       ]);
@@ -1674,7 +1674,8 @@
       const date = get('auditDate').value;
       const actor = get('auditActor').value;
       const action = get('auditAction').value;
-      return auditEvents.filter(event => (!query || event.orderId.toLowerCase().includes(query)) &&
+      return auditEvents.filter(event => (!query || [event.orderId, event.orderRef || event.orderId,
+        event.eventId, event.auditRef || event.eventId].some(id => id.toLowerCase().includes(query))) &&
         (!date || event.time.slice(0, 10) === date) && (!actor || event.actor === actor) &&
         (!action || event.action === action));
     }
@@ -1738,7 +1739,7 @@
       if (!events.length) return;
       downloadCsv('jejak-audit-tempahan.csv', [
         ['ID Log', 'Tarikh', 'ID Tempahan', 'Status Asal', 'Status Baharu', 'Tindakan', 'Petugas', 'E-mel Admin', 'Butiran'],
-        ...events.map(event => [event.eventId, event.time, event.orderId, event.previous, event.next, event.action, auditActorLabel(event), event.actor, event.detail || ''])
+        ...events.map(event => [event.auditRef || event.eventId, event.time, event.orderRef || event.orderId, event.previous, event.next, event.action, auditActorLabel(event), event.actor, event.detail || ''])
       ]);
     }
 
@@ -1761,18 +1762,18 @@
       time.textContent = event.time;
       head.append(person, time);
 
+      const orderRef = event.orderRef || event.orderId;
       const summary = document.createElement('p');
       summary.className = 'audit-event-summary';
       summary.textContent = isNote
-        ? 'Nota untuk tempahan ' + event.orderId + ': ' + event.detail
+        ? 'Nota untuk tempahan ' + orderRef + ': ' + event.detail
         : (isUndo ? 'Memulihkan status tempahan ' : 'Menukar status tempahan ') +
-          event.orderId + ' daripada ' + event.previous + ' kepada ' + event.next + '.';
+          orderRef + ' daripada ' + event.previous + ' kepada ' + event.next + '.';
 
       const meta = document.createElement('div');
       meta.className = 'audit-event-meta';
       const auditId = document.createElement('span');
-      auditId.textContent = 'Audit #' + event.eventId.slice(0, 8);
-      auditId.title = 'ID Audit ' + event.eventId;
+      auditId.textContent = 'Audit ' + (event.auditRef || event.eventId);
       meta.append(auditId);
       item.append(head, summary, meta);
       if (!event.canUndo) return item;
@@ -1781,7 +1782,7 @@
       undo.className = 'quiet';
       undo.type = 'button';
       undo.textContent = 'Buat asal';
-      undo.setAttribute('aria-label', 'Buat asal status ' + event.orderId);
+      undo.setAttribute('aria-label', 'Buat asal status ' + orderRef);
       undo.addEventListener('click', () => {
         if (get('reloadAudit').disabled) return;
         undo.disabled = true;
@@ -1789,7 +1790,7 @@
         auditMessage('Memulihkan status…');
         google.script.run.withSuccessHandler(() => {
           loadOrders();
-          loadAudit('Status ' + event.orderId + ' dipulihkan.');
+          loadAudit('Status ' + orderRef + ' dipulihkan.');
         }).withFailureHandler(error => {
           undo.disabled = false;
           get('reloadAudit').disabled = false;

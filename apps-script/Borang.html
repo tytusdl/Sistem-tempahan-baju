@@ -1853,7 +1853,7 @@
     }
 
     function showReceiptModal(data) {
-      document.getElementById('slipOrderId').innerText = data.orderId;
+      document.getElementById('slipOrderId').innerText = data.orderRef || data.orderId;
       document.getElementById('slipTimestamp').innerText = data.timestamp;
       document.getElementById('slipFullName').innerText = data.fullName;
       document.getElementById('slipPhone').innerText = data.phone;
