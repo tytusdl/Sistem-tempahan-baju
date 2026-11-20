@@ -232,7 +232,15 @@ function adminPinProfile_(props, email) {
       hash: props.getProperty('PRIMARY_ADMIN_PIN_HASH'), attemptsKey: 'PRIMARY_ADMIN_PIN_ATTEMPTS' };
   }
   const staff = adminDirectory_(props).staff.find(record => record.email === email);
-  return staff?.hash ? { ...staff, attemptsKey: 'STAFF_PIN_ATTEMPTS_' + pinDigest_(email) } : null;
+  const shared = sharedAdminPin_(props);
+  const credentials = staff?.hash ? staff : shared && { ...shared, ...staff, username: staff?.username || email };
+  return credentials ? { ...credentials, attemptsKey: 'STAFF_PIN_ATTEMPTS_' + pinDigest_(email) } : null;
+}
+
+function sharedAdminPin_(props) {
+  const salt = props.getProperty('SHARED_ADMIN_PIN_SALT');
+  const hash = props.getProperty('SHARED_ADMIN_PIN_HASH');
+  return salt && hash ? { salt, hash } : null;
 }
 
 function isAdmin_() {
@@ -1093,6 +1101,7 @@ function readAdminAccess_() {
 function adminAccessView_(props, directory, email) {
   return {
     editable: true,
+    sharedPinEnabled: Boolean(sharedAdminPin_(props)),
     revision: directory.revision,
     primary: {
       email, username: primaryAdminUsername_(props),
@@ -1102,7 +1111,7 @@ function adminAccessView_(props, directory, email) {
     },
     staff: adminRoster_(props, directory).map(record => ({
       email: record.email, name: record.name, username: record.username, role: record.role, active: record.active,
-      date: record.date || '', pinState: record.temporary ? 'Sementara' : record.hash ? 'Aktif' : 'Belum ditetapkan'
+      date: record.date || '', pinState: record.temporary ? 'Sementara' : (record.hash || sharedAdminPin_(props)) ? 'Aktif' : 'Belum ditetapkan'
     }))
   };
 }
@@ -1145,6 +1154,20 @@ function saveAdminAccess_(input) {
       directory.profile = { name: requiredText_(input.name, 'nama penuh', 90),
         role: requiredText_(input.role, 'jawatan', 90), phone };
       values.PRIMARY_ADMIN_USERNAME = username;
+    } else if (action === 'sharedPin') {
+      const credentials = newAdminPin_(input.pin);
+      Object.assign(values, {
+        PRIMARY_ADMIN_PIN_SALT: credentials.salt,
+        PRIMARY_ADMIN_PIN_HASH: credentials.hash,
+        SHARED_ADMIN_PIN_SALT: credentials.salt,
+        SHARED_ADMIN_PIN_HASH: credentials.hash
+      });
+      for (const record of directory.staff) {
+        delete record.salt;
+        delete record.hash;
+        record.temporary = false;
+        record.sessionEpoch = Utilities.getUuid();
+      }
     } else if (action === 'masterPin') {
       const credentials = newAdminPin_(input.pin);
       if (pinDigest_(master.salt + input.pin) === master.hash) throw new Error('Pilih PIN yang berbeza daripada PIN semasa.');
@@ -1160,9 +1183,10 @@ function saveAdminAccess_(input) {
         const username = validateAdminUsername_(input.username);
         if ([primaryAdminUsername_(props), ...roster.map(staff => staff.username)]
           .some(name => name.toLowerCase() === username.toLowerCase())) throw new Error('Nama pengguna sudah digunakan.');
+        const pin = sharedAdminPin_(props) ? {} : { ...newAdminPin_(input.pin), temporary: true };
         directory.staff.push({
           email, username, name: requiredText_(input.name, 'nama petugas', 90), role: requiredText_(input.role, 'peranan petugas', 90),
-          ...newAdminPin_(input.pin), temporary: true, active: true,
+          ...pin, active: true,
           date: Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd')
         });
       } else {
@@ -1174,7 +1198,7 @@ function saveAdminAccess_(input) {
           const record = { ...existing };
           if (action === 'suspend' || action === 'activate') {
             record.active = action === 'activate';
-            if (!record.active && record.hash) record.sessionEpoch = Utilities.getUuid();
+            if (!record.active && (record.hash || sharedAdminPin_(props))) record.sessionEpoch = Utilities.getUuid();
           } else if (action === 'resetPin') {
             if (!record.username) {
               record.username = validateAdminUsername_(input.username);
@@ -1192,7 +1216,7 @@ function saveAdminAccess_(input) {
     directory.revision = Utilities.getUuid();
     values.ADMIN_DIRECTORY = serializeAdminDirectory_(directory);
     props.setProperties(values);
-    if (action === 'masterPin') return { reauthenticate: true };
+    if (action === 'masterPin' || action === 'sharedPin') return { reauthenticate: true };
     return adminAccessView_(props, directory, primary);
   } finally {
     lock.releaseLock();

@@ -667,6 +667,7 @@
               <div><span class="badge done">Admin Utama</span><h3 id="primaryAdminName"></h3><p id="primaryAdminDetails"></p></div>
               <div class="controls">
                 <button class="quiet" id="editPrimaryAdmin" type="button">Sunting Profil</button>
+                <button class="quiet" id="changeSharedPin" type="button">Tetapkan PIN Semua Admin</button>
                 <button class="quiet" id="changePrimaryPin" type="button">Tukar PIN Induk</button>
               </div>
             </div>
@@ -677,9 +678,9 @@
                 <label>Nama Pengguna<input name="username" maxlength="40" required></label>
                 <label>E-mel Akaun Google<input name="email" type="email" maxlength="160" required></label>
                 <label>Peranan / Jawatan<input name="role" maxlength="90" required></label>
-                <label>PIN Sementara<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+                <label id="addTemporaryPinLabel">PIN Sementara<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
               </div>
-              <p class="settings-note">Petugas mesti menggunakan akaun Google yang didaftarkan dan menukar PIN sementara sebelum masuk. Peranan dipaparkan dalam senarai petugas.</p>
+              <p class="settings-note" id="addAdminHint"></p>
               <button type="submit"><span class="icon" aria-hidden="true">person_add</span> Tambah Pentadbir</button>
             </form>
             <div class="access-list-head"><h3>Pentadbir Berdaftar</h3><button class="quiet" id="reloadAdminAccess" type="button">Muat semula</button></div>
@@ -1136,7 +1137,7 @@
     }
 
     const accessTitles = {
-      add: 'Tambah Pentadbir', profile: 'Sunting Profil Admin Utama', masterPin: 'Tukar PIN Induk',
+      add: 'Tambah Pentadbir', profile: 'Sunting Profil Admin Utama', masterPin: 'Tukar PIN Induk', sharedPin: 'Tetapkan PIN Semua Admin',
       resetPin: 'Tukar PIN Sementara', suspend: 'Gantung Pentadbir', activate: 'Aktifkan Pentadbir', remove: 'Buang Pentadbir'
     };
     let adminAccess = null;
@@ -1163,6 +1164,12 @@
       get('adminAccessContent').hidden = !data.editable;
       get('adminAccessStatus').textContent = data.editable ? '' : 'Kawalan ini dikhaskan untuk admin utama.';
       if (!data.editable) return;
+      const pin = get('addAdminForm').elements.pin;
+      pin.disabled = Boolean(data.sharedPinEnabled);
+      get('addTemporaryPinLabel').hidden = pin.disabled;
+      get('addAdminHint').textContent = pin.disabled
+        ? 'Pentadbir baharu menggunakan PIN lalai dan akaun Google yang didaftarkan.'
+        : 'Pentadbir baharu menggunakan akaun Google berdaftar dan perlu menukar PIN sementara.';
       const profile = data.primary;
       get('primaryAdminName').textContent = profile.name + ' (@' + profile.username + ')';
       get('primaryAdminDetails').textContent = [profile.role, profile.email, profile.phone].filter(Boolean).join(' · ');
@@ -1206,15 +1213,15 @@
       form.reset();
       accessDraft = { action, ...values };
       get('adminAccessDialogTitle').textContent = accessTitles[action];
-      get('adminAccessTarget').textContent = values.email || (action === 'profile' ? adminAccess.primary.email : '');
+      get('adminAccessTarget').textContent = values.email || (action === 'profile' ? adminAccess.primary.email : action === 'sharedPin' ? 'PIN ini menggantikan PIN semua pentadbir dan menjadi PIN lalai untuk pentadbir baharu.' : '');
       get('adminAccessDialogStatus').textContent = '';
       const container = get('adminAccessFields');
       container.replaceChildren();
       const fields = [];
       if (action === 'profile') fields.push(['name','Nama Penuh',90], ['username','Nama Pengguna',40], ['role','Jawatan',90], ['phone','Telefon / WhatsApp',25]);
       if (action === 'resetPin' && values.needsUsername) fields.push(['username','Nama Pengguna',40]);
-      if (action === 'resetPin' || action === 'masterPin') {
-        fields.push(['pin', action === 'masterPin' ? 'PIN Induk Baharu' : 'PIN Sementara Baharu', 4], ['confirmPin','Ulang PIN Baharu',4]);
+      if (['resetPin', 'masterPin', 'sharedPin'].includes(action)) {
+        fields.push(['pin', action === 'resetPin' ? 'PIN Sementara Baharu' : 'PIN Baharu', 4], ['confirmPin','Ulang PIN Baharu',4]);
       }
       for (const [name, label, max] of fields) {
         const field = get('adminAccessInputTemplate').content.firstElementChild.cloneNode(true);
@@ -1237,6 +1244,7 @@
 
     get('reloadAdminAccess').addEventListener('click', loadAdminAccess);
     get('editPrimaryAdmin').addEventListener('click', () => openAdminAccess('profile'));
+    get('changeSharedPin').addEventListener('click', () => openAdminAccess('sharedPin'));
     get('changePrimaryPin').addEventListener('click', () => openAdminAccess('masterPin'));
     get('cancelAdminAccess').addEventListener('click', () => get('adminAccessDialog').close());
     get('adminAccessDialog').addEventListener('cancel', event => {
@@ -1274,7 +1282,7 @@
         if (data.reauthenticate) {
           get('adminAccessContent').hidden = true;
           const notice = get('adminAccessStatus');
-          notice.textContent = 'PIN induk dikemas kini. ';
+          notice.textContent = action === 'sharedPin' ? 'PIN semua pentadbir dikemas kini. ' : 'PIN induk dikemas kini. ';
           const link = document.createElement('a');
           link.target = '_top';
           link.textContent = 'Log masuk semula';
