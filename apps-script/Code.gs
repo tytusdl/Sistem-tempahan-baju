@@ -379,12 +379,16 @@ function listAdminAudit() {
   const last = audit.getLastRow();
   if (last < 2) return [];
   const start = Math.max(2, last - 99);
+  const props = PropertiesService.getScriptProperties();
+  const primary = (props.getProperty('PRIMARY_ADMIN_EMAIL') || '').trim().toLowerCase();
+  const username = primary ? primaryAdminUsername_(props) : '';
   const seen = new Set();
   return audit.getRange(start, 1, last - start + 1, AUDIT_COLUMNS.length).getDisplayValues()
     .reverse().filter(row => row[0]).map(([eventId, time, orderId, previous, next, action, actor]) => {
       const canUndo = !seen.has(orderId) && action === 'Kemas kini status';
       seen.add(orderId);
-      return { eventId, time, orderId, previous, next, action, actor, canUndo };
+      const actorName = username && actor.trim().toLowerCase() === primary ? username : '';
+      return { eventId, time, orderId, previous, next, action, actor, actorName, canUndo };
     });
 }
 

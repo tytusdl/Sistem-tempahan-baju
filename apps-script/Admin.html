@@ -1643,7 +1643,12 @@
       auditMessage('Memuatkan sejarah…');
       google.script.run.withSuccessHandler(events => {
         auditEvents = events;
-        setOptions(get('auditActor'), 'Semua petugas', distinct(events.map(event => event.actor)));
+        const select = get('auditActor');
+        const previousActor = select.value;
+        const actors = new Map(events.filter(event => event.actor).map(event => [event.actor, auditActorLabel(event)]));
+        const options = [...actors].sort((a, b) => a[1].localeCompare(b[1], 'ms'));
+        select.replaceChildren(new Option('Semua petugas', ''), ...options.map(([email, label]) => new Option(label, email)));
+        if (actors.has(previousActor)) select.value = previousActor;
         setOptions(get('auditAction'), 'Semua tindakan', distinct(events.map(event => event.action)));
         for (const id of ['auditSearch', 'auditDate', 'auditActor', 'auditAction']) get(id).disabled = false;
         renderAudit();
@@ -1656,12 +1661,16 @@
       }).listAdminAudit();
     }
 
+    function auditActorLabel(event) {
+      return event.actorName || event.actor || 'Petugas tidak direkodkan';
+    }
+
     function exportAuditCsv() {
       const events = filteredAuditEvents();
       if (!events.length) return;
       downloadCsv('jejak-audit-tempahan.csv', [
-        ['ID Log', 'Tarikh', 'ID Tempahan', 'Status Asal', 'Status Baharu', 'Tindakan', 'Akaun Admin'],
-        ...events.map(event => [event.eventId, event.time, event.orderId, event.previous, event.next, event.action, event.actor])
+        ['ID Log', 'Tarikh', 'ID Tempahan', 'Status Asal', 'Status Baharu', 'Tindakan', 'Petugas', 'E-mel Admin'],
+        ...events.map(event => [event.eventId, event.time, event.orderId, event.previous, event.next, event.action, auditActorLabel(event), event.actor])
       ]);
     }
 
@@ -1677,7 +1686,7 @@
       const person = document.createElement('div');
       person.className = 'audit-event-person';
       const actor = document.createElement('strong');
-      actor.textContent = event.actor || 'Petugas tidak direkodkan';
+      actor.textContent = auditActorLabel(event);
       person.append(actor, badge(approved ? 'Pengesahan' : event.action, approved ? 'done' : isUndo ? 'wait' : ''));
       const time = document.createElement('time');
       time.textContent = event.time;
