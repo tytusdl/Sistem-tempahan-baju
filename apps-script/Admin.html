@@ -193,6 +193,11 @@
     #receiptDialog { width:min(760px,calc(100% - 24px)); max-height:90vh; padding:16px; border:1px solid var(--line); border-radius:12px; color:var(--ink); background:white }
     #receiptDialog::backdrop { background:#24181888 }
     #receiptDialog h2 { margin:0 }
+    .receipt-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:16px; padding-top:12px; border-top:1px solid var(--line) }
+    .receipt-actions button,.receipt-download { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:700 }
+    .receipt-download { background:var(--wine); color:white; text-decoration:none }
+    .receipt-download:hover { background:var(--deep); color:white }
+    .receipt-download:focus-visible { outline:2px solid var(--wine); outline-offset:3px }
     #receiptViewer img { display:block; max-width:100%; max-height:65vh; margin:auto; object-fit:contain }
     #receiptViewer iframe { width:100%; height:60vh; border:1px solid var(--line); border-radius:6px }
     button.receipt-link { padding:4px 8px; background:white; color:var(--wine); border-color:var(--line) }
@@ -871,7 +876,7 @@
     <h2 id="receiptTitle">Resit bayaran</h2>
     <p id="receiptStatus" role="status"></p>
     <div id="receiptViewer"></div>
-    <form method="dialog" class="controls"><a id="receiptDownload" hidden>Muat turun resit</a><button class="quiet">Tutup</button></form>
+    <form method="dialog" class="receipt-actions"><button class="quiet">Tutup</button><a class="receipt-download" id="receiptDownload" hidden><span class="icon" aria-hidden="true">download</span> Muat turun resit</a></form>
   </dialog>
   <dialog id="picNoteDialog" aria-labelledby="picNoteTitle">
     <h2 id="picNoteTitle">Nota PIC</h2>
