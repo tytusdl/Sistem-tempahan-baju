@@ -41,7 +41,9 @@ Susunan tab **Tempahan** ialah ID Tempahan, Tarikh, Nama Pembeli, Nombor Telefon
 1. Dalam Apps Script, tambah fail HTML bernama **Admin** dan salin [Admin.html](apps-script/Admin.html).
 2. Tetapkan akaun utama melalui sifat skrip `PRIMARY_ADMIN_EMAIL`. Senarai `ADMIN_EMAILS` masih menyokong konfigurasi admin lama.
 3. Terbitkan versi baharu dengan akses pemilik sahaja untuk ujian. Tambah `?page=admin` pada URL aplikasi web dan buka dengan akaun admin yang dibenarkan.
-4. Panel memerlukan alamat e-mel pengguna aktif daripada Google. Jika tetapan deployment menyembunyikan identiti pengguna, akses panel ditolak. Sahkan laluan admin dengan setiap akaun yang akan menggunakannya sebelum mengubah akses aplikasi.
+4. Panel menyemak identiti Google dan status akaun berdaftar. Jika Apps Script tidak boleh membaca e-mel pengguna, gunakan **Teruskan dengan Google** untuk mengesahkan e-mel sebelum memasukkan nama pengguna dan PIN.
+
+Untuk mengaktifkan laluan **Teruskan dengan Google**, cipta OAuth Client jenis **Web application** di Google Cloud. Daftarkan URL aplikasi web yang berakhir dengan `/exec` sebagai redirect URI. Simpan ID dan rahsia klien dalam Script Properties sebagai `ADMIN_GOOGLE_CLIENT_ID` dan `ADMIN_GOOGLE_CLIENT_SECRET`. Tetapkan `ADMIN_GOOGLE_REDIRECT_URI` kepada URL yang sama jika konfigurasi menggunakan URL tertentu. Skop log masuk ialah `openid email`. Akses hanya diberikan kepada akaun Gmail yang disahkan atau e-mel Google Workspace yang sepadan dengan domain terurus, dan mesti tersenarai sebagai pentadbir aktif.
 
 Dalam **Tetapan Sistem → Konfigurasi Kempen & Maklumat Jualan**, bahagian **Penjenamaan Header & Teks Borang** mengawal tajuk jenama, lencana, subteks, tajuk utama, alu-aluan dan nota pada borang pembeli. Kosongkan tajuk utama untuk menggunakan tajuk kempen.
 

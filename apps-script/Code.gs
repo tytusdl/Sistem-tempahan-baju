@@ -15,15 +15,14 @@ const PARISH_ZONES_DATA = {
 const ITEM_COLUMNS = ['ID Tempahan', 'Jenis Baju', 'Saiz', 'Kuantiti', 'Harga Seunit (RM)'];
 
 function doGet(event) {
-  const isAdmin = event?.parameter?.page === 'admin';
-  if (isAdmin && !adminEmail_()) {
-    return HtmlService.createHtmlOutput('<h1>Akses panel admin ditolak</h1>')
-      .setTitle('Akses ditolak');
-  }
+  const params = event?.parameter || {};
+  if (params.state?.startsWith('admin-google-')) return finishAdminGoogleSignIn_(params);
+  const isAdmin = params.page === 'admin';
+  if (isAdmin && !adminEmail_()) return adminGoogleSignInPage_();
   if (isAdmin && !isAdmin_()) {
     const email = adminEmail_();
     const pin = adminPinProfile_(PropertiesService.getScriptProperties(), email);
-    return adminPinPage_(Boolean(pin?.temporary && hasAdminPinSession_(email, pin)));
+    return adminPinPage_(Boolean(pin?.temporary && hasAdminPinSession_(email, pin)), Boolean(verifiedAdminGoogleEmail_()));
   }
   return HtmlService.createHtmlOutputFromFile(isAdmin ? 'Admin' : 'Borang')
     .setTitle(isAdmin ? 'Panel Admin Tempahan' : 'Sistem Tempahan Baju Divine Mercy')
@@ -214,12 +213,107 @@ function legacyAdminEmails_(props) {
 }
 
 function adminEmail_() {
-  const email = Session.getActiveUser().getEmail().trim().toLowerCase();
-  if (!email) return '';
   const props = PropertiesService.getScriptProperties();
-  if (email === props.getProperty('PRIMARY_ADMIN_EMAIL')) return email;
+  const email = Session.getActiveUser().getEmail().trim().toLowerCase();
+  if (email && isRegisteredAdminEmail_(props, email)) return email;
+  const verified = verifiedAdminGoogleEmail_();
+  return verified && isRegisteredAdminEmail_(props, verified) ? verified : '';
+}
+
+function isRegisteredAdminEmail_(props, email) {
+  if (email === props.getProperty('PRIMARY_ADMIN_EMAIL')) return true;
   const record = adminDirectory_(props).staff.find(staff => staff.email === email);
-  return (record ? record.active : legacyAdminEmails_(props).includes(email)) ? email : '';
+  return record ? record.active : legacyAdminEmails_(props).includes(email);
+}
+
+function adminGoogleConfig_() {
+  const props = PropertiesService.getScriptProperties();
+  const clientId = props.getProperty('ADMIN_GOOGLE_CLIENT_ID');
+  const clientSecret = props.getProperty('ADMIN_GOOGLE_CLIENT_SECRET');
+  const redirectUri = props.getProperty('ADMIN_GOOGLE_REDIRECT_URI') || ScriptApp.getService().getUrl();
+  return clientId && clientSecret && redirectUri ? { clientId, clientSecret, redirectUri } : null;
+}
+
+function adminGoogleIdentityKey_() {
+  const browser = Session.getTemporaryActiveUserKey();
+  return browser ? 'admin-google-identity:' + browser : '';
+}
+
+function verifiedAdminGoogleEmail_() {
+  if (!PropertiesService.getScriptProperties().getProperty('ADMIN_GOOGLE_CLIENT_ID')) return '';
+  const key = adminGoogleIdentityKey_();
+  return key ? CacheService.getScriptCache().get(key) || '' : '';
+}
+
+function adminGoogleSignInPage_(notice = '') {
+  const config = adminGoogleConfig_();
+  const identityKey = adminGoogleIdentityKey_();
+  if (!config || !identityKey) {
+    return HtmlService.createHtmlOutput('<h1>Akses panel admin ditolak</h1>').setTitle('Akses ditolak');
+  }
+  const state = 'admin-google-' + Utilities.getUuid() + Utilities.getUuid();
+  CacheService.getScriptCache().put(state, identityKey, 600);
+  const query = Object.entries({
+    client_id: config.clientId, redirect_uri: config.redirectUri, response_type: 'code',
+    scope: 'openid email', state, prompt: 'select_account'
+  }).map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&amp;');
+  return HtmlService.createHtmlOutput(
+    '<!doctype html><html lang="ms"><head><base target="_top"><style>' +
+    'body{background:#faf7f2;color:#251d1c;font:16px system-ui;padding:16px}main{max-width:360px;margin:10vh auto;background:white;padding:24px;border:1px solid #e6ded4;border-radius:16px}h1{color:#6b1a24;margin-top:0}a{display:inline-block;background:#6b1a24;color:white;border-radius:8px;padding:10px 14px;text-decoration:none}' +
+    '</style></head><body><main><h1>Log Masuk Admin</h1><p>' +
+    (notice || 'Pilih akaun Google berdaftar, kemudian sahkan PIN Panel Admin.') +
+    '</p><a href="https://accounts.google.com/o/oauth2/v2/auth?' + query + '">Teruskan dengan Google</a></main></body></html>'
+  ).setTitle('Log Masuk Admin').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function finishAdminGoogleSignIn_(params) {
+  const config = adminGoogleConfig_();
+  const identityKey = adminGoogleIdentityKey_();
+  const state = params.state;
+  const code = params.code;
+  const invalid = 'Pengesahan Google gagal atau tamat. Sila cuba lagi.';
+  if (!config || !identityKey || !/^admin-google-[0-9a-f-]{72}$/i.test(state) ||
+      typeof code !== 'string' || !code || code.length > 2048) return adminGoogleSignInPage_(invalid);
+  const cache = CacheService.getScriptCache();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    if (cache.get(state) !== identityKey) return adminGoogleSignInPage_(invalid);
+    cache.remove(state);
+  } finally {
+    lock.releaseLock();
+  }
+  try {
+    const exchange = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {
+      method: 'post',
+      payload: { code, client_id: config.clientId, client_secret: config.clientSecret,
+        redirect_uri: config.redirectUri, grant_type: 'authorization_code' },
+      muteHttpExceptions: true
+    });
+    if (exchange.getResponseCode() !== 200) return adminGoogleSignInPage_(invalid);
+    const token = JSON.parse(exchange.getContentText()).access_token;
+    if (!token) return adminGoogleSignInPage_(invalid);
+    const account = UrlFetchApp.fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+      headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true
+    });
+    if (account.getResponseCode() !== 200) return adminGoogleSignInPage_(invalid);
+    const profile = JSON.parse(account.getContentText());
+    const email = String(profile.email || '').trim().toLowerCase();
+    const domain = email.split('@')[1];
+    const authoritative = domain === 'gmail.com' || (Boolean(domain) && profile.hd === domain);
+    const props = PropertiesService.getScriptProperties();
+    if (!authoritative || profile.email_verified !== true || !isRegisteredAdminEmail_(props, email)) {
+      return adminGoogleSignInPage_('Akaun Google ini belum didaftarkan sebagai pentadbir aktif.');
+    }
+    const active = adminEmail_();
+    const keys = active ? [adminPinSessionKey_(active), adminManagementSessionKey_(active)] : [];
+    keys.push(adminPinSessionKey_(email), adminManagementSessionKey_(email));
+    cache.removeAll(keys);
+    cache.put(identityKey, email, 3600);
+    return adminPinPage_(false, true);
+  } catch (_) {
+    return adminGoogleSignInPage_(invalid);
+  }
 }
 
 function primaryAdminUsername_(props) {
@@ -271,7 +365,10 @@ function getAdminPanelUrl(action) {
 
 function getAdminLoginEntry() {
   const url = getAdminPanelUrl();
-  if (!url) return null;
+  if (!url) {
+    const config = adminGoogleConfig_();
+    return config ? { url: config.redirectUri + '?page=admin', pinRequired: false } : null;
+  }
   const email = adminEmail_();
   const props = PropertiesService.getScriptProperties();
   return { url, pinRequired: Boolean(adminPinProfile_(props, email)),
@@ -308,10 +405,11 @@ function logoutAdmin_() {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const email = Session.getActiveUser().getEmail().trim().toLowerCase();
-    if (email) {
-      CacheService.getScriptCache().removeAll([adminPinSessionKey_(email), adminManagementSessionKey_(email)]);
-    }
+    const email = adminEmail_();
+    const keys = email ? [adminPinSessionKey_(email), adminManagementSessionKey_(email)] : [];
+    const identityKey = adminGoogleIdentityKey_();
+    if (identityKey) keys.push(identityKey);
+    if (keys.length) CacheService.getScriptCache().removeAll(keys);
     return ScriptApp.getService().getUrl();
   } finally {
     lock.releaseLock();
@@ -365,7 +463,7 @@ function changeTemporaryAdminPin(pin) {
   }
 }
 
-function adminPinPage_(changePin) {
+function adminPinPage_(changePin, requireIdentifier = false) {
   return HtmlService.createHtmlOutput(`<!doctype html>
 <html lang="ms"><head><base target="_top"><style>
 body{margin:0;background:#faf7f2;color:#282020;font:16px system-ui,sans-serif;padding:24px}
@@ -376,6 +474,7 @@ button,a{display:inline-block;background:#6b1a24;color:white;border:0;border-rad
 [hidden]{display:none!important}
 </style></head><body><main><h1>Panel Admin</h1>
 <form id="pinForm">
+${requireIdentifier && !changePin ? '<label for="identifier">E-mel / Nama Pengguna</label><input id="identifier" autocomplete="username" required>' : ''}
 <label for="pin">${changePin ? 'Tetapkan PIN baharu empat digit' : 'PIN empat digit'}</label>
 <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
 <button type="submit">${changePin ? 'Simpan PIN Baharu' : 'Sahkan PIN'}</button>
@@ -404,6 +503,7 @@ form.addEventListener('submit', event => {
     pin.focus();
   });
   if (${changePin}) runner.changeTemporaryAdminPin(pin.value);
+  else if (document.getElementById('identifier')) runner.unlockAdminPinFromPopup(document.getElementById('identifier').value, pin.value);
   else runner.unlockAdminPin(pin.value);
 });
 </script></main></body></html>`).setTitle('PIN Panel Admin')
@@ -581,7 +681,7 @@ function changeOrderStatus_(id, expected, next, undoId) {
       rows: [{ values: [{ userEnteredValue: { stringValue: next } }] }],
       fields: 'userEnteredValue'
     } }, appendRows_(auditId, [[Utilities.getUuid(), time, id, current, next, action,
-      Session.getActiveUser().getEmail(), undoId]]));
+      adminEmail_(), undoId]]));
     Sheets.Spreadsheets.batchUpdate({ requests }, spreadsheet.getId());
     return next;
   } finally {
@@ -622,7 +722,7 @@ function saveAdminOrderNote(id, expectedNote, text) {
     const auditId = prepareAuditSheet_(spreadsheet, spreadsheet.getSheetByName(AUDIT_SHEET), requests);
     const time = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm:ss');
     const log = appendRows_(auditId, [[Utilities.getUuid(), time, id, '', '', 'Nota PIC',
-      Session.getActiveUser().getEmail(), '']]);
+      adminEmail_(), '']]);
     log.appendCells.fields += ',note';
     log.appendCells.rows[0].values[AUDIT_COLUMNS.length - 1].note = note;
     requests.push({
