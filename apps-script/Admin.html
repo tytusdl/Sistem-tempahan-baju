@@ -218,6 +218,21 @@
     .settings-qr-frame.cropped img { position:absolute; max-width:none; width:187.695%; left:-43.945%; top:-58.984% }
     .payment-receipt-rule { grid-column:1/-1 }
     @media(max-width:680px) { .payment-settings-grid { grid-template-columns:minmax(0,1fr) } }
+    .access-profile,.access-list-head,.access-entry { display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap }
+    .access-profile,.access-add { border:1px solid var(--line); border-radius:8px; background:var(--sand); padding:14px; margin-bottom:14px }
+    .access-profile h3,.access-add h3 { margin:8px 0 }
+    .access-profile p,.access-entry p { margin:4px 0; overflow-wrap:anywhere }
+    .access-profile .controls,.access-entry .controls { margin:0; flex-wrap:wrap }
+    #settings .access-add label { display:grid; gap:4px; margin:0 }
+    .access-add input,#adminAccessDialog input { width:100%; min-width:0; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; background:white }
+    .access-list { list-style:none; padding:0; margin:8px 0 0; display:grid; gap:8px }
+    .access-entry { padding:10px; border:1px solid var(--line); border-radius:8px }
+    .access-entry > div:first-child { min-width:0 }
+    .access-entry strong { overflow-wrap:anywhere }
+    #adminAccessStatus:empty,#adminAccessDialogStatus:empty { display:none }
+    #adminAccessDialog { width:min(490px,calc(100% - 24px)); border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); padding:16px }
+    #adminAccessDialog::backdrop { background:#24181888 }
+    #adminAccessDialog label { margin:9px 0 }
     .settings-fold > summary { cursor:pointer; list-style:none }
     .settings-fold > summary::-webkit-details-marker { display:none }
     .settings-fold > summary::after { content:'expand_more'; font-family:'Material Symbols Outlined'; margin-left:auto; color:var(--wine) }
@@ -634,6 +649,35 @@
             <label>Subteks Pengurusan / Sistem<input id="branding-footerService" maxlength="200"></label>
         </div>
       </details>
+      <details class="card config-card settings-fold" aria-labelledby="access-title" open>
+        <summary class="card-head"><span class="icon" aria-hidden="true">admin_panel_settings</span><div><h2 id="access-title">Kawalan Keselamatan &amp; Akses Pentadbir</h2><p>Urus senarai pentadbir berdaftar dan PIN akses.</p></div></summary>
+        <div class="config-body access-settings">
+          <p id="adminAccessStatus" role="status"></p>
+          <div id="adminAccessContent" hidden>
+            <div class="access-profile">
+              <div><span class="badge done">Admin Utama</span><h3 id="primaryAdminName"></h3><p id="primaryAdminDetails"></p></div>
+              <div class="controls">
+                <button class="quiet" id="editPrimaryAdmin" type="button">Sunting Profil</button>
+                <button class="quiet" id="changePrimaryPin" type="button">Tukar PIN Induk</button>
+              </div>
+            </div>
+            <form id="addAdminForm" class="access-add">
+              <h3>Daftar Pentadbir Baharu</h3>
+              <div class="config-grid campaign-fields">
+                <label>Nama Penuh Petugas<input name="name" maxlength="90" required></label>
+                <label>Nama Pengguna<input name="username" maxlength="40" required></label>
+                <label>E-mel Akaun Google<input name="email" type="email" maxlength="160" required></label>
+                <label>Peranan / Jawatan<input name="role" maxlength="90" required></label>
+                <label>PIN Sementara<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+              </div>
+              <p class="settings-note">Petugas mesti menggunakan akaun Google yang didaftarkan dan menukar PIN sementara sebelum masuk. Peranan dipaparkan dalam senarai petugas.</p>
+              <button type="submit"><span class="icon" aria-hidden="true">person_add</span> Tambah Pentadbir</button>
+            </form>
+            <div class="access-list-head"><h3>Pentadbir Berdaftar</h3><button class="quiet" id="reloadAdminAccess" type="button">Muat semula</button></div>
+            <ul id="adminAccessRows" class="access-list" aria-label="Senarai pentadbir berdaftar"></ul>
+          </div>
+        </div>
+      </details>
       <div id="settingsAudit">
         <section class="card audit-card" id="auditCard" aria-labelledby="auditTitle">
     <div class="card-head audit-head">
@@ -668,6 +712,20 @@
         </div></details>
     </section>
   </main>
+  <dialog id="adminAccessDialog" aria-labelledby="adminAccessDialogTitle">
+    <h2 id="adminAccessDialogTitle"></h2>
+    <p id="adminAccessTarget"></p>
+    <form id="confirmAdminAccessForm">
+      <div id="adminAccessFields"></div>
+      <label>PIN Induk Semasa<input name="currentPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+      <p id="adminAccessDialogStatus" role="status"></p>
+      <div class="controls">
+        <button class="quiet" type="button" id="cancelAdminAccess">Batal</button>
+        <button type="submit" id="confirmAdminAccess">Sahkan</button>
+      </div>
+    </form>
+  </dialog>
+  <template id="adminAccessInputTemplate"><label><span></span><input required></label></template>
   <dialog id="auditDialog" aria-labelledby="auditTitle"></dialog>
   <dialog id="picNoteDialog" aria-labelledby="picNoteTitle">
     <h2 id="picNoteTitle">Nota PIC</h2>
@@ -1064,8 +1122,166 @@
         if (!get('reloadAvailability').disabled) loadAvailability();
         if (!paymentSettings && !get('reloadPaymentSettings').disabled) loadPaymentSettings();
         if (!get('reloadAudit').disabled) loadAudit();
+        if (!adminAccess && !adminAccessLoading) loadAdminAccess();
       }
     }
+
+    const accessTitles = {
+      add: 'Tambah Pentadbir', profile: 'Sunting Profil Admin Utama', masterPin: 'Tukar PIN Induk',
+      resetPin: 'Tukar PIN Sementara', suspend: 'Gantung Pentadbir', activate: 'Aktifkan Pentadbir', remove: 'Buang Pentadbir'
+    };
+    let adminAccess = null;
+    let adminAccessLoading = false;
+    let accessDraft = null;
+
+    function loadAdminAccess() {
+      const status = get('adminAccessStatus');
+      status.textContent = 'Memuatkan akses pentadbir…';
+      adminAccessLoading = true;
+      get('reloadAdminAccess').disabled = true;
+      google.script.run.withSuccessHandler(showAdminAccess).withFailureHandler(error => {
+        adminAccessLoading = false;
+        get('reloadAdminAccess').disabled = false;
+        status.textContent = error.message || 'Tetapan akses gagal dimuatkan.';
+        get('adminAccessContent').hidden = true;
+      }).getAdminCampaign('access');
+    }
+
+    function showAdminAccess(data) {
+      adminAccess = data;
+      adminAccessLoading = false;
+      get('reloadAdminAccess').disabled = false;
+      get('adminAccessContent').hidden = !data.editable;
+      get('adminAccessStatus').textContent = data.editable ? '' : 'Kawalan ini dikhaskan untuk admin utama.';
+      if (!data.editable) return;
+      const profile = data.primary;
+      get('primaryAdminName').textContent = profile.name + ' (@' + profile.username + ')';
+      get('primaryAdminDetails').textContent = [profile.role, profile.email, profile.phone].filter(Boolean).join(' · ');
+      const list = get('adminAccessRows');
+      list.replaceChildren();
+      if (!data.staff.length) {
+        const empty = document.createElement('li');
+        empty.textContent = 'Belum ada pentadbir tambahan.';
+        list.append(empty);
+        return;
+      }
+      for (const staff of data.staff) {
+        const item = document.createElement('li');
+        item.className = 'access-entry';
+        const details = document.createElement('div');
+        const name = document.createElement('strong');
+        name.textContent = staff.name + (staff.username ? ' (@' + staff.username + ')' : '');
+        const identity = document.createElement('p');
+        identity.textContent = [staff.email, staff.role, staff.date, 'PIN ' + staff.pinState].filter(Boolean).join(' · ');
+        details.append(name, identity, badge(staff.active ? 'Aktif' : 'Digantung', staff.active ? 'done' : 'wait'));
+        const controls = document.createElement('div');
+        controls.className = 'controls';
+        const labels = [['resetPin','Tukar PIN'], [staff.active ? 'suspend' : 'activate', staff.active ? 'Gantung' : 'Aktifkan'], ['remove','Buang']];
+        for (const [action, label] of labels) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'quiet';
+          button.textContent = label;
+          button.setAttribute('aria-label', label + ' ' + staff.name);
+          button.addEventListener('click', () => openAdminAccess(action, { email:staff.email, needsUsername:!staff.username }));
+          controls.append(button);
+        }
+        item.append(details, controls);
+        list.append(item);
+      }
+    }
+
+    function openAdminAccess(action, values = {}) {
+      if (!adminAccess?.editable) return;
+      const form = get('confirmAdminAccessForm');
+      form.reset();
+      accessDraft = { action, ...values };
+      get('adminAccessDialogTitle').textContent = accessTitles[action];
+      get('adminAccessTarget').textContent = values.email || (action === 'profile' ? adminAccess.primary.email : '');
+      get('adminAccessDialogStatus').textContent = '';
+      const container = get('adminAccessFields');
+      container.replaceChildren();
+      const fields = [];
+      if (action === 'profile') fields.push(['name','Nama Penuh',90], ['username','Nama Pengguna',40], ['role','Jawatan',90], ['phone','Telefon / WhatsApp',25]);
+      if (action === 'resetPin' && values.needsUsername) fields.push(['username','Nama Pengguna',40]);
+      if (action === 'resetPin' || action === 'masterPin') {
+        fields.push(['pin', action === 'masterPin' ? 'PIN Induk Baharu' : 'PIN Sementara Baharu', 4], ['confirmPin','Ulang PIN Baharu',4]);
+      }
+      for (const [name, label, max] of fields) {
+        const field = get('adminAccessInputTemplate').content.firstElementChild.cloneNode(true);
+        field.querySelector('span').textContent = label;
+        const input = field.querySelector('input');
+        input.name = name;
+        input.maxLength = max;
+        input.required = name !== 'phone';
+        if (max === 4) {
+          input.type = 'password';
+          input.inputMode = 'numeric';
+          input.pattern = '[0-9]{4}';
+          input.autocomplete = 'off';
+        }
+        if (action === 'profile') input.value = adminAccess.primary[name] || '';
+        container.append(field);
+      }
+      get('adminAccessDialog').showModal();
+    }
+
+    get('reloadAdminAccess').addEventListener('click', loadAdminAccess);
+    get('editPrimaryAdmin').addEventListener('click', () => openAdminAccess('profile'));
+    get('changePrimaryPin').addEventListener('click', () => openAdminAccess('masterPin'));
+    get('cancelAdminAccess').addEventListener('click', () => get('adminAccessDialog').close());
+    get('adminAccessDialog').addEventListener('cancel', event => {
+      if (get('confirmAdminAccess').disabled) event.preventDefault();
+    });
+    get('adminAccessDialog').addEventListener('close', () => {
+      get('confirmAdminAccessForm').reset();
+      accessDraft = null;
+    });
+    get('addAdminForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const values = Object.fromEntries(new FormData(event.currentTarget));
+      event.currentTarget.elements.pin.value = '';
+      openAdminAccess('add', values);
+    });
+    get('confirmAdminAccessForm').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!accessDraft || get('confirmAdminAccess').disabled) return;
+      const form = event.currentTarget;
+      const values = Object.fromEntries(new FormData(form));
+      const status = get('adminAccessDialogStatus');
+      if (values.confirmPin !== undefined && values.pin !== values.confirmPin) {
+        status.textContent = 'PIN baharu tidak sepadan.';
+        return;
+      }
+      const action = accessDraft.action;
+      const pending = busy => {
+        for (const control of form.elements) control.disabled = busy;
+      };
+      pending(true);
+      status.textContent = 'Menyimpan tetapan akses…';
+      google.script.run.withSuccessHandler(data => {
+        pending(false);
+        get('adminAccessDialog').close();
+        if (data.reauthenticate) {
+          get('adminAccessContent').hidden = true;
+          const notice = get('adminAccessStatus');
+          notice.textContent = 'PIN induk dikemas kini. ';
+          const link = document.createElement('a');
+          link.target = '_top';
+          link.textContent = 'Log masuk semula';
+          google.script.run.withSuccessHandler(url => { if (url) link.href = url; }).getAdminPanelUrl();
+          notice.append(link);
+          return;
+        }
+        if (action === 'add') get('addAdminForm').reset();
+        showAdminAccess(data);
+        get('adminAccessStatus').textContent = 'Tetapan akses disimpan.';
+      }).withFailureHandler(error => {
+        pending(false);
+        form.elements.currentPin.value = '';
+        status.textContent = error.message || 'Tetapan akses gagal disimpan.';
+      }).saveAdminCampaign({ adminAccess: { ...accessDraft, ...values, revision: adminAccess.revision } });
+    });
 
     let paymentSettings;
     let pendingQr = null;

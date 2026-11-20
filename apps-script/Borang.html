@@ -1168,8 +1168,8 @@
         link.addEventListener('click', event => {
           event.preventDefault();
           identifier.value = '';
-          document.getElementById('adminForgotPin').href = 'mailto:' + entry.email + '?subject=Lupa%20PIN%20Panel%20Admin';
-          document.getElementById('adminLoginHelp').href = 'mailto:' + entry.email + '?subject=Bantuan%20Panel%20Admin';
+          document.getElementById('adminForgotPin').href = 'mailto:' + entry.helpEmail + '?subject=Lupa%20PIN%20Panel%20Admin';
+          document.getElementById('adminLoginHelp').href = 'mailto:' + entry.helpEmail + '?subject=Bantuan%20Panel%20Admin';
           continueLink.classList.add('hidden');
           form.classList.remove('hidden');
           status.textContent = '';

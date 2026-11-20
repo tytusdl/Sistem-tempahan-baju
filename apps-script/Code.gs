@@ -20,7 +20,11 @@ function doGet(event) {
     return HtmlService.createHtmlOutput('<h1>Akses panel admin ditolak</h1>')
       .setTitle('Akses ditolak');
   }
-  if (isAdmin && !isAdmin_()) return adminPinPage_();
+  if (isAdmin && !isAdmin_()) {
+    const email = adminEmail_();
+    const pin = adminPinProfile_(PropertiesService.getScriptProperties(), email);
+    return adminPinPage_(Boolean(pin?.temporary && hasAdminPinSession_(email, pin)));
+  }
   return HtmlService.createHtmlOutputFromFile(isAdmin ? 'Admin' : 'Borang')
     .setTitle(isAdmin ? 'Panel Admin Tempahan' : 'Sistem Tempahan Baju Divine Mercy')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
@@ -199,25 +203,55 @@ function validateItem_(item) {
 
 const ADMIN_STATUSES = ['Baharu', 'Pending', 'Disahkan', 'Ditolak'];
 
+function adminDirectory_(props) {
+  const saved = JSON.parse(props.getProperty('ADMIN_DIRECTORY') || '{}');
+  return { staff: [], profile: {}, revision: '', ...saved };
+}
+
+function legacyAdminEmails_(props) {
+  return [...new Set((props.getProperty('ADMIN_EMAILS') || '').split(',')
+    .map(email => email.trim().toLowerCase()).filter(Boolean))];
+}
+
 function adminEmail_() {
   const email = Session.getActiveUser().getEmail().trim().toLowerCase();
+  if (!email) return '';
   const props = PropertiesService.getScriptProperties();
-  const configured = (props.getProperty('ADMIN_EMAILS') || '').split(',');
-  configured.push(props.getProperty('PRIMARY_ADMIN_EMAIL') || '');
-  return email && configured.some(value => value.trim().toLowerCase() === email) ? email : '';
+  if (email === props.getProperty('PRIMARY_ADMIN_EMAIL')) return email;
+  const record = adminDirectory_(props).staff.find(staff => staff.email === email);
+  return (record ? record.active : legacyAdminEmails_(props).includes(email)) ? email : '';
+}
+
+function primaryAdminUsername_(props) {
+  return (props.getProperty('PRIMARY_ADMIN_USERNAME') || 'Titus').trim();
+}
+
+function adminPinProfile_(props, email) {
+  if (email === props.getProperty('PRIMARY_ADMIN_EMAIL')) {
+    return { username: primaryAdminUsername_(props), salt: props.getProperty('PRIMARY_ADMIN_PIN_SALT'),
+      hash: props.getProperty('PRIMARY_ADMIN_PIN_HASH'), attemptsKey: 'PRIMARY_ADMIN_PIN_ATTEMPTS' };
+  }
+  const staff = adminDirectory_(props).staff.find(record => record.email === email);
+  return staff?.hash ? { ...staff, attemptsKey: 'STAFF_PIN_ATTEMPTS_' + pinDigest_(email) } : null;
 }
 
 function isAdmin_() {
   const email = adminEmail_();
   if (!email) return false;
-  const props = PropertiesService.getScriptProperties();
-  if (email !== props.getProperty('PRIMARY_ADMIN_EMAIL')) return true;
-  const hash = props.getProperty('PRIMARY_ADMIN_PIN_HASH');
-  return Boolean(hash) && CacheService.getScriptCache().get(adminPinSessionKey_(email)) === hash;
+  const profile = adminPinProfile_(PropertiesService.getScriptProperties(), email);
+  return !profile || (!profile.temporary && hasAdminPinSession_(email, profile));
 }
 
 function adminPinSessionKey_(email) {
-  return 'admin-pin:' + email + ':' + Session.getTemporaryActiveUserKey();
+  return 'admin-pin:' + Session.getTemporaryActiveUserKey() + ':' + pinDigest_(email);
+}
+
+function hasAdminPinSession_(email, profile) {
+  return Boolean(profile?.hash) && CacheService.getScriptCache().get(adminPinSessionKey_(email)) === adminPinSessionValue_(profile);
+}
+
+function adminPinSessionValue_(profile) {
+  return profile.hash + ':' + (profile.sessionEpoch || '');
 }
 
 function getAdminPanelUrl() {
@@ -231,58 +265,84 @@ function getAdminLoginEntry() {
   if (!url) return null;
   const email = adminEmail_();
   const props = PropertiesService.getScriptProperties();
-  const pinRequired = email === props.getProperty('PRIMARY_ADMIN_EMAIL');
-  return { url, email, pinRequired, username: pinRequired ? primaryAdminUsername_(props) : '' };
+  return { url, pinRequired: Boolean(adminPinProfile_(props, email)),
+    helpEmail: props.getProperty('PRIMARY_ADMIN_EMAIL') || email };
 }
 
-function primaryAdminUsername_(props) {
-  return (props.getProperty('PRIMARY_ADMIN_USERNAME') || 'Titus').trim();
+function pinDigest_(value) {
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, value));
+}
+
+function newAdminPin_(pin) {
+  if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) throw new Error('Masukkan PIN empat digit.');
+  const salt = Utilities.getUuid();
+  return { salt, hash: pinDigest_(salt + pin) };
+}
+
+function verifyAdminPin_(props, profile, pin) {
+  if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) throw new Error('Masukkan PIN empat digit.');
+  if (!profile?.salt || !profile.hash) throw new Error('PIN admin belum dikonfigurasi.');
+  const now = Date.now();
+  const attempts = JSON.parse(props.getProperty(profile.attemptsKey) || '{}');
+  const count = attempts.until > now ? attempts.count : 0;
+  if (count >= 5) throw new Error('Terlalu banyak percubaan. Cuba lagi selepas tempoh sekatan.');
+  if (pinDigest_(profile.salt + pin) !== profile.hash) {
+    props.setProperty(profile.attemptsKey, JSON.stringify({
+      count: count + 1, until: attempts.until > now ? attempts.until : now + 15 * 60 * 1000
+    }));
+    throw new Error('PIN tidak sepadan.');
+  }
+  props.deleteProperty(profile.attemptsKey);
 }
 
 function unlockAdminPinFromPopup(identifier, pin) {
-  const email = adminEmail_();
-  const props = PropertiesService.getScriptProperties();
-  if (!email || email !== props.getProperty('PRIMARY_ADMIN_EMAIL')) throw new Error('Akses panel admin ditolak.');
-  const name = typeof identifier === 'string' ? identifier.trim().toLowerCase().replace(/^@/, '') : '';
-  if (name !== email && name !== primaryAdminUsername_(props).toLowerCase()) {
-    throw new Error('E-mel atau nama pengguna tidak sepadan dengan akaun Google ini.');
-  }
-  return unlockAdminPin(pin);
+  return unlockAdminPin(pin, identifier);
 }
 
-function unlockAdminPin(pin) {
-  const email = adminEmail_();
-  const props = PropertiesService.getScriptProperties();
-  if (!email || email !== props.getProperty('PRIMARY_ADMIN_EMAIL')) {
-    throw new Error('Akses panel admin ditolak.');
-  }
-  if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) throw new Error('Masukkan PIN empat digit.');
-
+function unlockAdminPin(pin, identifier) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const now = Date.now();
-    const attempts = JSON.parse(props.getProperty('PRIMARY_ADMIN_PIN_ATTEMPTS') || '{}');
-    const limitUntil = attempts.until > now ? attempts.until : now + 15 * 60 * 1000;
-    const count = attempts.until > now ? attempts.count : 0;
-    if (count >= 5) throw new Error('Terlalu banyak percubaan. Cuba lagi selepas 15 minit.');
-    const salt = props.getProperty('PRIMARY_ADMIN_PIN_SALT');
-    const expected = props.getProperty('PRIMARY_ADMIN_PIN_HASH');
-    if (!salt || !expected) throw new Error('PIN admin belum dikonfigurasi.');
-    const digest = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + pin));
-    if (digest !== expected) {
-      props.setProperty('PRIMARY_ADMIN_PIN_ATTEMPTS', JSON.stringify({count: count + 1, until: limitUntil}));
-      throw new Error('PIN tidak sepadan.');
+    const email = adminEmail_();
+    const props = PropertiesService.getScriptProperties();
+    const profile = email && adminPinProfile_(props, email);
+    if (!profile) throw new Error('Akses panel admin ditolak.');
+    if (identifier !== undefined) {
+      const name = typeof identifier === 'string' ? identifier.trim().toLowerCase().replace(/^@/, '') : '';
+      if (name !== email && name !== profile.username.toLowerCase()) {
+        throw new Error('E-mel atau nama pengguna tidak sepadan dengan akaun Google ini.');
+      }
     }
-    props.deleteProperty('PRIMARY_ADMIN_PIN_ATTEMPTS');
-    CacheService.getScriptCache().put(adminPinSessionKey_(email), expected, 3600);
+    verifyAdminPin_(props, profile, pin);
+    CacheService.getScriptCache().put(adminPinSessionKey_(email), adminPinSessionValue_(profile), 3600);
     return getAdminPanelUrl();
   } finally {
     lock.releaseLock();
   }
 }
 
-function adminPinPage_() {
+function changeTemporaryAdminPin(pin) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const email = adminEmail_();
+    const props = PropertiesService.getScriptProperties();
+    const directory = adminDirectory_(props);
+    const staff = directory.staff.find(record => record.email === email);
+    if (!staff?.temporary || !hasAdminPinSession_(email, staff)) throw new Error('Sahkan PIN sementara dahulu.');
+    const credentials = newAdminPin_(pin);
+    if (pinDigest_(staff.salt + pin) === staff.hash) throw new Error('Pilih PIN yang berbeza daripada PIN sementara.');
+    Object.assign(staff, credentials, { temporary: false });
+    directory.revision = Utilities.getUuid();
+    props.setProperty('ADMIN_DIRECTORY', serializeAdminDirectory_(directory));
+    CacheService.getScriptCache().put(adminPinSessionKey_(email), adminPinSessionValue_(staff), 3600);
+    return getAdminPanelUrl();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function adminPinPage_(changePin) {
   return HtmlService.createHtmlOutput(`<!doctype html>
 <html lang="ms"><head><base target="_top"><style>
 body{margin:0;background:#faf7f2;color:#282020;font:16px system-ui,sans-serif;padding:24px}
@@ -293,9 +353,9 @@ button,a{display:inline-block;background:#6b1a24;color:white;border:0;border-rad
 [hidden]{display:none!important}
 </style></head><body><main><h1>Panel Admin</h1>
 <form id="pinForm">
-<label for="pin">PIN empat digit</label>
+<label for="pin">${changePin ? 'Tetapkan PIN baharu empat digit' : 'PIN empat digit'}</label>
 <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
-<button type="submit">Sahkan PIN</button>
+<button type="submit">${changePin ? 'Simpan PIN Baharu' : 'Sahkan PIN'}</button>
 </form><p id="message" role="status"></p><a id="open" hidden>Buka Panel Admin</a>
 <script>
 const form = document.getElementById('pinForm');
@@ -306,7 +366,7 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   button.disabled = true;
   message.textContent = 'Mengesahkan PIN…';
-  google.script.run.withSuccessHandler(url => {
+  const runner = google.script.run.withSuccessHandler(url => {
     pin.value = '';
     form.hidden = true;
     message.textContent = 'PIN disahkan.';
@@ -319,7 +379,9 @@ form.addEventListener('submit', event => {
     message.textContent = error.message || 'PIN gagal disahkan.';
     button.disabled = false;
     pin.focus();
-  }).unlockAdminPin(pin.value);
+  });
+  if (${changePin}) runner.changeTemporaryAdminPin(pin.value);
+  else runner.unlockAdminPin(pin.value);
 });
 </script></main></body></html>`).setTitle('PIN Panel Admin')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
@@ -400,7 +462,8 @@ function listAdminAudit() {
   const start = Math.max(2, last - 99);
   const props = PropertiesService.getScriptProperties();
   const primary = (props.getProperty('PRIMARY_ADMIN_EMAIL') || '').trim().toLowerCase();
-  const username = primary ? primaryAdminUsername_(props) : '';
+  const users = new Map(adminDirectory_(props).staff.map(staff => [staff.email, staff.username]));
+  if (primary) users.set(primary, primaryAdminUsername_(props));
   const seen = new Set();
   const rows = audit.getRange(start, 1, last - start + 1, AUDIT_COLUMNS.length).getDisplayValues();
   const noteDetails = rows.some(row => row[5] === 'Nota PIC')
@@ -411,7 +474,7 @@ function listAdminAudit() {
       const { orderId, action, actor } = event;
       const canUndo = !seen.has(orderId) && action === 'Kemas kini status';
       if (action === 'Kemas kini status' || action === 'Buat asal') seen.add(orderId);
-      const actorName = username && actor.trim().toLowerCase() === primary ? username : '';
+      const actorName = users.get(actor.trim().toLowerCase()) || '';
       return { ...event, orderRef: orderReference_(orderId), auditRef: auditReference_(event.eventId), actorName, canUndo };
     });
 }
@@ -953,7 +1016,137 @@ function getPublicCampaign() {
   return { bank, branding, zoneChurches: settings.zoneChurches, title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
 }
 
+function serializeAdminDirectory_(directory) {
+  const json = JSON.stringify(directory);
+  const byteLength = encodeURIComponent(json).replace(/%[0-9A-F]{2}/g, 'x').length;
+  if (byteLength > 8000) throw new Error('Senarai admin sudah mencapai had simpanan.');
+  return json;
+}
+
+function adminRoster_(props, directory) {
+  const primary = props.getProperty('PRIMARY_ADMIN_EMAIL') || '';
+  const managedEmails = new Set(directory.staff.map(record => record.email));
+  const legacy = legacyAdminEmails_(props).filter(email => email !== primary && !managedEmails.has(email))
+    .map(email => ({ email, name: email, username: '', role: 'Pentadbir', active: true }));
+  return [...directory.staff, ...legacy];
+}
+
+function readAdminAccess_() {
+  if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
+  const props = PropertiesService.getScriptProperties();
+  const email = props.getProperty('PRIMARY_ADMIN_EMAIL');
+  if (!email || adminEmail_() !== email) return { editable: false };
+  return adminAccessView_(props, adminDirectory_(props), email);
+}
+
+function adminAccessView_(props, directory, email) {
+  return {
+    editable: true,
+    revision: directory.revision,
+    primary: {
+      email, username: primaryAdminUsername_(props),
+      name: directory.profile.name || 'Titus',
+      role: directory.profile.role || 'Admin Utama',
+      phone: directory.profile.phone || ''
+    },
+    staff: adminRoster_(props, directory).map(record => ({
+      email: record.email, name: record.name, username: record.username, role: record.role, active: record.active,
+      date: record.date || '', pinState: record.temporary ? 'Sementara' : record.hash ? 'Aktif' : 'Belum ditetapkan'
+    }))
+  };
+}
+
+function validateAdminUsername_(value) {
+  const username = requiredText_(value, 'nama pengguna', 40).replace(/^@/, '');
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{1,39}$/.test(username)) {
+    throw new Error('Nama pengguna mesti 2 hingga 40 aksara. Gunakan huruf, nombor, titik, sengkang atau garis bawah.');
+  }
+  return username;
+}
+
+function saveAdminAccess_(input) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const primary = props.getProperty('PRIMARY_ADMIN_EMAIL');
+    if (!primary || adminEmail_() !== primary || !isAdmin_()) throw new Error('Akses khas admin utama.');
+    if (!input || typeof input.revision !== 'string') throw new Error('Muat semula tetapan akses.');
+    const directory = adminDirectory_(props);
+    if (directory.revision !== input.revision) throw new Error('Tetapan akses sudah berubah. Muat semula dahulu.');
+    const master = adminPinProfile_(props, primary);
+    verifyAdminPin_(props, master, input.currentPin);
+    const values = {};
+    const action = input.action;
+    const emails = legacyAdminEmails_(props);
+    const roster = adminRoster_(props, directory);
+
+    if (action === 'profile') {
+      const username = validateAdminUsername_(input.username);
+      if (roster.some(staff => staff.username.toLowerCase() === username.toLowerCase())) {
+        throw new Error('Nama pengguna sudah digunakan.');
+      }
+      const phone = String(input.phone || '').trim();
+      if (phone && (phone.length > 25 || !/^\+?[0-9 ()-]+$/.test(phone))) throw new Error('Sila semak nombor telefon.');
+      directory.profile = { name: requiredText_(input.name, 'nama penuh', 90),
+        role: requiredText_(input.role, 'jawatan', 90), phone };
+      values.PRIMARY_ADMIN_USERNAME = username;
+    } else if (action === 'masterPin') {
+      const credentials = newAdminPin_(input.pin);
+      if (pinDigest_(master.salt + input.pin) === master.hash) throw new Error('Pilih PIN yang berbeza daripada PIN semasa.');
+      values.PRIMARY_ADMIN_PIN_SALT = credentials.salt;
+      values.PRIMARY_ADMIN_PIN_HASH = credentials.hash;
+    } else {
+      const email = requiredText_(input.email, 'e-mel Google', 160).toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email === primary) throw new Error('Sila masukkan e-mel staf yang sah.');
+      const existing = roster.find(record => record.email === email);
+      const index = directory.staff.findIndex(record => record.email === email);
+      if (action === 'add') {
+        if (existing) throw new Error('E-mel sudah didaftarkan.');
+        const username = validateAdminUsername_(input.username);
+        if ([primaryAdminUsername_(props), ...roster.map(staff => staff.username)]
+          .some(name => name.toLowerCase() === username.toLowerCase())) throw new Error('Nama pengguna sudah digunakan.');
+        directory.staff.push({
+          email, username, name: requiredText_(input.name, 'nama petugas', 90), role: requiredText_(input.role, 'peranan petugas', 90),
+          ...newAdminPin_(input.pin), temporary: true, active: true,
+          date: Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd')
+        });
+      } else {
+        if (!existing) throw new Error('Pentadbir tidak ditemui.');
+        if (action === 'remove') {
+          if (index >= 0) directory.staff.splice(index, 1);
+          values.ADMIN_EMAILS = emails.filter(item => item !== email).join(',');
+        } else {
+          const record = { ...existing };
+          if (action === 'suspend' || action === 'activate') {
+            record.active = action === 'activate';
+            if (!record.active && record.hash) record.sessionEpoch = Utilities.getUuid();
+          } else if (action === 'resetPin') {
+            if (!record.username) {
+              record.username = validateAdminUsername_(input.username);
+              if ([primaryAdminUsername_(props), ...roster.map(staff => staff.username)]
+                .some(name => name.toLowerCase() === record.username.toLowerCase())) throw new Error('Nama pengguna sudah digunakan.');
+            }
+            Object.assign(record, newAdminPin_(input.pin), { temporary: true });
+          } else throw new Error('Tindakan akses tidak sah.');
+          if (index >= 0) directory.staff[index] = record;
+          else directory.staff.push(record);
+        }
+      }
+    }
+
+    directory.revision = Utilities.getUuid();
+    values.ADMIN_DIRECTORY = serializeAdminDirectory_(directory);
+    props.setProperties(values);
+    if (action === 'masterPin') return { reauthenticate: true };
+    return adminAccessView_(props, directory, primary);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function getAdminCampaign(section) {
+  if (section === 'access') return readAdminAccess_();
   if (section === 'payment') return getAdminPaymentSettings_();
   if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
   const settings = campaignSettings_();
@@ -986,6 +1179,7 @@ function validateCampaignContacts_(contacts) {
 }
 
 function saveAdminCampaign(input) {
+  if (input?.adminAccess) return saveAdminAccess_(input.adminAccess);
   if (input?.paymentSettings) return saveAdminPaymentSettings_(input.paymentSettings);
   if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
   if (!input || typeof input.open !== 'boolean' || typeof input.revision !== 'string' ||

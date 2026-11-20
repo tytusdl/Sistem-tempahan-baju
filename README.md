@@ -39,7 +39,7 @@ Susunan tab **Tempahan** ialah ID Tempahan, Tarikh, Nama Pembeli, Nombor Telefon
 ## Panel admin
 
 1. Dalam Apps Script, tambah fail HTML bernama **Admin** dan salin [Admin.html](apps-script/Admin.html).
-2. Di **Project Settings → Script properties**, tetapkan **ADMIN_EMAILS** kepada alamat akaun admin. Asingkan beberapa alamat dengan koma.
+2. Tetapkan akaun utama melalui sifat skrip `PRIMARY_ADMIN_EMAIL`. Senarai `ADMIN_EMAILS` masih menyokong konfigurasi admin lama.
 3. Terbitkan versi baharu dengan akses pemilik sahaja untuk ujian. Tambah `?page=admin` pada URL aplikasi web dan buka dengan akaun admin yang dibenarkan.
 4. Panel memerlukan alamat e-mel pengguna aktif daripada Google. Jika tetapan deployment menyembunyikan identiti pengguna, akses panel ditolak. Sahkan laluan admin dengan setiap akaun yang akan menggunakannya sebelum mengubah akses aplikasi.
 
@@ -50,6 +50,8 @@ Dalam **Tetapan Sistem → Pengurusan Borang & Senarai Zon Paroki**, tekan **Tam
 Dalam **Tetapan Sistem → Kaki Halaman (Footer) & Maklumat Hak Cipta**, ubah nama organisasi, lokasi, teks hak cipta atau keterangan pengurusan. Tekan **Simpan Semua Tetapan** untuk mengemas kini kaki halaman borang. Medan yang dikosongkan disembunyikan.
 
 Akaun admin yang dibenarkan boleh membuka **Panel Admin** daripada header borang pembeli.
+
+Dalam **Tetapan Sistem → Kawalan Keselamatan & Akses Pentadbir**, admin utama boleh tambah petugas, gantung, aktifkan semula, buang, tukar PIN sementara, sunting profil sendiri dan tukar PIN induk. Setiap perubahan memerlukan PIN induk semasa. Petugas baharu menggunakan akaun Google yang didaftarkan dan mesti menetapkan PIN sendiri selepas pengesahan PIN sementara. Peranan berfungsi sebagai label jawatan. Sahkan log masuk dengan akaun petugas kerana Google boleh menyembunyikan identiti akaun dalam deployment yang dijalankan sebagai pemilik.
 
 Dalam **Tetapan Sistem → Kaedah Pembayaran & Butiran Bank Rasmi**, admin utama boleh ubah nama bank, pemegang dan nombor akaun. Pilih fail JPG atau PNG sehingga 120 KB untuk melihat pratonton QR, kemudian tekan **Simpan Butiran Bayaran**. Simpan tanpa memilih fail untuk mengekalkan QR semasa.
 
