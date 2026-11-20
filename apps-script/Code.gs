@@ -303,6 +303,20 @@ function verifyAdminPin_(props, profile, pin) {
   props.deleteProperty(profile.attemptsKey);
 }
 
+function logoutAdmin() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const email = Session.getActiveUser().getEmail().trim().toLowerCase();
+    if (email) {
+      CacheService.getScriptCache().removeAll([adminPinSessionKey_(email), adminManagementSessionKey_(email)]);
+    }
+    return ScriptApp.getService().getUrl();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function unlockAdminPinFromPopup(identifier, pin) {
   return unlockAdminPin(pin, identifier);
 }

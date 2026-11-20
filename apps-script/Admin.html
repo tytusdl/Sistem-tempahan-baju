@@ -23,6 +23,14 @@
     .brand strong { font-size:22px; line-height:1.1; letter-spacing:.045em }
     .brand small { display:block; color:var(--muted); font-size:11px }
     .edition { color:var(--wine); background:var(--sand); border:1px solid var(--line); padding:2px 8px; border-radius:999px; font-size:11px; margin-left:5px }
+    .header-actions { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:8px }
+    .logout-button { display:inline-flex; align-items:center; gap:5px; background:#fff9f8; color:#a92442; border:1px solid #edcbd0; border-radius:999px; padding:6px 10px; font-size:12px }
+    .logout-button:hover { background:#fce6e6; color:var(--deep) }
+    .logout-button .icon { font-size:16px }
+    #signedOut { width:min(440px,calc(100% - 32px)); margin:12vh auto 0; padding:24px }
+    #signedOut h1 { margin:0 0 12px }
+    .logout-status { color:var(--muted); font-size:12px }
+    .logout-status:empty { display:none }
     .head-nav { display:flex; align-items:center; flex-wrap:wrap; gap:3px; border:1px solid var(--line); background:#f5f0e8; border-radius:999px; padding:4px }
     .head-nav a,.head-nav button { text-decoration:none; padding:6px 13px; border-radius:999px; font-size:14px; border:1px solid transparent; background:transparent; color:var(--muted); font-weight:600 }
     .head-nav a:hover,.head-nav button:hover { background:var(--sand); color:var(--deep) }
@@ -338,6 +346,7 @@
     @media(max-width:680px) {
       .topbar .wrap { display:block }
       .topbar .brand { margin-bottom:9px }
+      .header-actions { justify-content:flex-start }
       .head-nav { width:100%; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; border-radius:8px; text-align:center; gap:0 }
       .head-nav a,.head-nav button { min-width:0; white-space:normal; padding:7px 3px; font-size:11px; border-radius:5px }
       .sync .wrap { gap:7px }
@@ -423,14 +432,22 @@
         <span class="icon brand-icon" aria-hidden="true">church</span>
         <div><strong>DIVINE MERCY</strong><span class="edition">Vol. 2</span><small>Sistem Pengurusan Tempahan Paroki Kota Belud</small></div>
       </div>
+      <div class="header-actions">
       <nav class="head-nav" aria-label="Navigasi utama">
         <a id="buyerLink" target="_top" hidden>Borang Tempahan</a>
         <button type="button" id="showOrders" aria-controls="order-panel" aria-pressed="true">Panel Admin</button>
         <button type="button" id="showSupplier" aria-controls="supplier" aria-pressed="false">Pesanan Pembekal</button>
         <button type="button" id="showSettings" aria-controls="settings" aria-pressed="false">Tetapan Sistem</button>
       </nav>
+      <button type="button" id="logoutAdmin" class="logout-button"><span class="icon" aria-hidden="true">logout</span> Log Keluar</button>
+      <span class="logout-status" id="logoutStatus" role="status"></span>
+      </div>
     </div>
   </header>
+  <section class="card" id="signedOut" hidden aria-labelledby="signedOutTitle">
+    <h1 id="signedOutTitle" tabindex="-1">Anda sudah log keluar</h1>
+    <a class="button-link" id="signedOutBuyerLink" target="_top" hidden>Kembali ke Borang Tempahan</a>
+  </section>
   <div class="sync">
     <div class="wrap">
       <div class="sync-status"><span class="dot" id="syncDot" aria-hidden="true"></span><span id="syncLabel">Memuatkan data Google Sheets…</span></div>
@@ -2531,6 +2548,29 @@
     get('supplierReload').addEventListener('click', loadSupplier);
     get('supplierCsv').addEventListener('click', downloadSupplierCsv);
     get('supplierCopy').addEventListener('click', copySupplierText);
+    get('logoutAdmin').addEventListener('click', () => {
+      const button = get('logoutAdmin');
+      const status = get('logoutStatus');
+      button.disabled = true;
+      status.textContent = 'Menamatkan sesi…';
+      google.script.run.withSuccessHandler(url => {
+        const screen = get('signedOut');
+        const buyer = get('signedOutBuyerLink');
+        if (url) {
+          buyer.href = url;
+          buyer.hidden = false;
+        }
+        for (const element of document.body.children) {
+          if (element.tagName === 'DIALOG' && element.open) element.close();
+          if (element !== screen) element.hidden = true;
+        }
+        screen.hidden = false;
+        get('signedOutTitle').focus();
+      }).withFailureHandler(error => {
+        button.disabled = false;
+        status.textContent = error.message || 'Gagal log keluar. Cuba lagi.';
+      }).logoutAdmin();
+    });
     get('search').addEventListener('input', () => { page = 0; render(); });
     get('reload').addEventListener('click', loadOrders);
     google.script.run.withSuccessHandler(adminUrl => {
