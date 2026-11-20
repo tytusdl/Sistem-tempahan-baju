@@ -162,6 +162,8 @@
     #auditDialog table { min-width:720px; background:white }
     #auditMessage { padding:12px 16px }
     #auditMessage:empty { display:none }
+    #auditDialog .pager { flex-wrap:wrap; padding:0 16px 16px }
+    #auditDialog .pager label { display:flex; align-items:center; gap:6px; margin-right:auto }
     .campaign-fields input,.campaign-fields textarea { width:100%; border:1px solid #d9cbba; background:#fffdf9; border-radius:5px; padding:8px 10px; font:inherit; color:var(--ink) }
     .campaign-fields textarea { resize:vertical }
     .campaign-message { grid-column:1/-1 }
@@ -605,6 +607,12 @@
             <label>Subteks Pengurusan / Sistem<input id="branding-footerService" maxlength="200"></label>
         </div>
       </details>
+      <details class="card config-card settings-fold" aria-labelledby="settings-audit-title" open>
+        <summary class="card-head"><span class="icon" aria-hidden="true">history</span><div><h2 id="settings-audit-title">Jejak Audit &amp; Log Aktiviti</h2><p>Semak perubahan status tempahan oleh urus setia.</p></div></summary>
+        <div class="config-body">
+          <button class="quiet" type="button" id="showSettingsAudit"><span class="icon" aria-hidden="true">history</span> Buka Log Aktiviti</button>
+        </div>
+      </details>
       <details class="card config-card settings-fold" aria-labelledby="data-title" open>
         <summary class="card-head"><span class="icon" aria-hidden="true">database</span><div><h2 id="data-title">Integrasi Google Sheets &amp; Google Drive</h2><p>Pangkalan data tempahan dan simpanan resit.</p></div></summary>
         <div class="config-body config-grid">
@@ -615,9 +623,10 @@
   </main>
   <dialog id="auditDialog" aria-labelledby="auditTitle">
     <div class="card-head">
-      <div><h2 id="auditTitle">Audit Trail &amp; Log</h2><p>Sehingga 100 perubahan status terbaru.</p></div>
+      <div><h2 id="auditTitle">Jejak Audit &amp; Log Aktiviti</h2><p>Sehingga 100 perubahan status tempahan terkini.</p></div>
       <div class="controls">
-        <button type="button" class="quiet" id="reloadAudit">Muat semula sejarah</button>
+        <button type="button" id="exportAudit" disabled><span class="icon" aria-hidden="true">download</span> Muat Turun Log CSV</button>
+        <button type="button" class="quiet" id="reloadAudit">Kemas Kini Log</button>
         <form method="dialog"><button type="submit" class="quiet">Tutup</button></form>
       </div>
     </div>
@@ -627,6 +636,12 @@
         <thead><tr><th>Tarikh</th><th>ID Tempahan</th><th>Status Asal</th><th>Status Baharu</th><th>Tindakan</th><th>Akaun Admin</th><th>Buat Asal</th></tr></thead>
         <tbody id="auditRows"></tbody>
       </table>
+    </div>
+    <div class="pager">
+      <label>Rekod setiap halaman <select id="auditPageSize"><option>10</option><option>20</option><option>50</option></select></label>
+      <span id="auditPageNumber" role="status"></span>
+      <button type="button" class="quiet" id="auditPrevious" disabled>Sebelumnya</button>
+      <button type="button" class="quiet" id="auditNext" disabled>Seterusnya</button>
     </div>
   </dialog>
   <footer><div class="wrap">Paroki Divine Mercy Kota Belud</div></footer>
@@ -1563,20 +1578,49 @@
       message.className = error ? 'error' : '';
     }
 
+    let auditEvents = [];
+    let auditPage = 0;
+
+    function renderAudit() {
+      const size = Number(get('auditPageSize').value);
+      const pageCount = Math.ceil(auditEvents.length / size);
+      auditPage = Math.min(auditPage, Math.max(0, pageCount - 1));
+      const rows = auditEvents.slice(auditPage * size, (auditPage + 1) * size);
+      get('auditRows').replaceChildren(...(rows.length
+        ? rows.map(makeAuditRow)
+        : [emptyRow('Belum ada perubahan status direkodkan.', 7)]));
+      get('auditPageNumber').textContent = pageCount ? 'Halaman ' + (auditPage + 1) + ' / ' + pageCount : '';
+      get('auditPrevious').disabled = auditPage === 0;
+      get('auditNext').disabled = auditPage + 1 >= pageCount;
+      get('exportAudit').disabled = !auditEvents.length;
+    }
+
     function loadAudit(notice = '') {
       get('reloadAudit').disabled = true;
       get('auditRows').replaceChildren();
+      get('auditPageNumber').textContent = '';
+      for (const id of ['exportAudit', 'auditPageSize', 'auditPrevious', 'auditNext']) get(id).disabled = true;
+      auditEvents = [];
+      auditPage = 0;
       auditMessage('Memuatkan sejarah…');
       google.script.run.withSuccessHandler(events => {
-        get('auditRows').replaceChildren(...(events.length
-          ? events.map(makeAuditRow)
-          : [emptyRow('Belum ada perubahan status direkodkan.', 7)]));
+        auditEvents = events;
+        renderAudit();
         get('reloadAudit').disabled = false;
+        get('auditPageSize').disabled = false;
         auditMessage(notice);
       }).withFailureHandler(error => {
         get('reloadAudit').disabled = false;
         auditMessage(error.message || 'Sejarah gagal dimuatkan.', true);
       }).listAdminAudit();
+    }
+
+    function exportAuditCsv() {
+      if (!auditEvents.length) return;
+      downloadCsv('jejak-audit-tempahan.csv', [
+        ['ID Log', 'Tarikh', 'ID Tempahan', 'Status Asal', 'Status Baharu', 'Tindakan', 'Akaun Admin'],
+        ...auditEvents.map(event => [event.eventId, event.time, event.orderId, event.previous, event.next, event.action, event.actor])
+      ]);
     }
 
     function makeAuditRow(event) {
@@ -1596,6 +1640,7 @@
       undo.textContent = 'Buat asal';
       undo.setAttribute('aria-label', 'Buat asal status ' + event.orderId);
       undo.addEventListener('click', () => {
+        if (get('reloadAudit').disabled) return;
         undo.disabled = true;
         get('reloadAudit').disabled = true;
         auditMessage('Memulihkan status…');
@@ -1615,11 +1660,26 @@
     get('printSummary').addEventListener('click', () => window.print());
     get('exportOrders').addEventListener('click', () => exportOrderRows(orders));
     get('exportZones').addEventListener('click', exportZoneOverview);
-    get('showAudit').addEventListener('click', () => {
-      get('auditDialog').showModal();
-      loadAudit();
-    });
+    for (const id of ['showAudit', 'showSettingsAudit']) {
+      get(id).addEventListener('click', () => {
+        get('auditDialog').showModal();
+        loadAudit();
+      });
+    }
     get('reloadAudit').addEventListener('click', () => loadAudit());
+    get('exportAudit').addEventListener('click', exportAuditCsv);
+    get('auditPageSize').addEventListener('change', () => {
+      auditPage = 0;
+      renderAudit();
+    });
+    get('auditPrevious').addEventListener('click', () => {
+      auditPage = Math.max(0, auditPage - 1);
+      renderAudit();
+    });
+    get('auditNext').addEventListener('click', () => {
+      auditPage++;
+      renderAudit();
+    });
     get('showOrders').addEventListener('click', () => showWorkspace('order-panel'));
     get('showSupplier').addEventListener('click', () => showWorkspace('supplier'));
     get('showSettings').addEventListener('click', () => showWorkspace('settings'));
