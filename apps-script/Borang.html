@@ -888,6 +888,37 @@
 <!-- ========================================================================= -->
 <!-- MODAL 2: CARTA SAIZ LENGKAP (DEWASA & KANAK-KANAK)                        -->
 <!-- ========================================================================= -->
+<dialog id="adminLoginModal" aria-labelledby="adminLoginTitle" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-2 border-amber-200 bg-[#FDF9F3] p-5 text-neutral-800 shadow-2xl backdrop:bg-black/60 sm:p-6">
+  <div class="mb-4 flex items-center justify-between border-b border-neutral-200 pb-3">
+    <div class="flex items-center gap-2.5">
+      <span class="material-symbols-outlined rounded-xl bg-maroon-700 p-2 text-gold-light" aria-hidden="true">lock</span>
+      <h2 id="adminLoginTitle" class="font-serif text-lg font-bold text-maroon-900">Log Masuk Admin</h2>
+    </div>
+    <button id="adminLoginClose" type="button" aria-label="Tutup" class="rounded-lg bg-neutral-100 px-2.5 py-1.5">✕</button>
+  </div>
+  <form id="adminLoginForm" class="space-y-4">
+    <div>
+      <label for="adminLoginEmail" class="text-xs font-bold">E-mel Pentadbir</label>
+      <input id="adminLoginEmail" type="email" readonly class="mt-1 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm">
+    </div>
+    <fieldset>
+      <legend class="sr-only">PIN empat digit</legend>
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold">PIN empat digit</span>
+        <button id="adminPinVisibility" type="button" aria-pressed="false" class="text-xs font-semibold text-maroon-800">Papar PIN</button>
+      </div>
+      <div id="adminPinDigits" class="mt-2 grid grid-cols-4 gap-2.5">
+        <input aria-label="Digit 1" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" required class="min-w-0 w-full h-11 text-center text-lg font-bold rounded-xl border border-neutral-300 bg-white text-maroon-900">
+        <input aria-label="Digit 2" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" required class="min-w-0 w-full h-11 text-center text-lg font-bold rounded-xl border border-neutral-300 bg-white text-maroon-900">
+        <input aria-label="Digit 3" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" required class="min-w-0 w-full h-11 text-center text-lg font-bold rounded-xl border border-neutral-300 bg-white text-maroon-900">
+        <input aria-label="Digit 4" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" required class="min-w-0 w-full h-11 text-center text-lg font-bold rounded-xl border border-neutral-300 bg-white text-maroon-900">
+      </div>
+    </fieldset>
+    <p id="adminLoginStatus" role="status" class="empty:hidden text-xs text-maroon-900"></p>
+    <button type="submit" class="w-full rounded-xl bg-maroon-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-60">Masuk Panel Admin</button>
+  </form>
+  <a id="adminLoginContinue" target="_top" class="hidden block rounded-xl bg-maroon-700 px-4 py-3 text-center text-sm font-bold text-white">Buka Panel Admin</a>
+</dialog>
 <div class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4" id="sizeChartModal">
 <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-neutral-200 space-y-4">
 <div class="flex items-center justify-between border-b border-neutral-200 pb-3">
@@ -1022,12 +1053,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       if (window.google?.script?.run) {
         document.getElementById('navBtnAdmin').classList.add('hidden');
-        window.google.script.run.withSuccessHandler(url => {
-          if (!url) return;
-          const link = document.getElementById('navAdminLink');
-          link.href = url;
-          link.classList.remove('hidden');
-        }).getAdminPanelUrl();
+        setupAdminLogin();
         document.getElementById('paymentSection').classList.remove('hidden');
         setPaymentMethod('CASH');
         document.getElementById('slipStatus').innerText = 'Status: Baharu';
@@ -1039,6 +1065,81 @@
       renderAdminTable();
       updateVariantLabels();
     });
+
+    function setupAdminLogin() {
+      const link = document.getElementById('navAdminLink');
+      const modal = document.getElementById('adminLoginModal');
+      const form = document.getElementById('adminLoginForm');
+      const digits = [...document.querySelectorAll('#adminPinDigits input')];
+      const submit = form.querySelector('button[type="submit"]');
+      const status = document.getElementById('adminLoginStatus');
+      const continueLink = document.getElementById('adminLoginContinue');
+      const visibility = document.getElementById('adminPinVisibility');
+      const setPinVisibility = visible => {
+        digits.forEach(input => { input.type = visible ? 'text' : 'password'; });
+        visibility.textContent = visible ? 'Sembunyi PIN' : 'Papar PIN';
+        visibility.setAttribute('aria-pressed', String(visible));
+      };
+      visibility.addEventListener('click', () => setPinVisibility(visibility.getAttribute('aria-pressed') === 'false'));
+      document.getElementById('adminLoginClose').addEventListener('click', () => modal.close());
+      modal.addEventListener('close', () => {
+        form.reset();
+        setPinVisibility(false);
+        link.focus();
+      });
+      digits.forEach((input, index) => {
+        input.addEventListener('input', () => {
+          input.value = input.value.replace(/[^0-9]/g, '');
+          if (input.value) digits[index + 1]?.focus();
+        });
+        input.addEventListener('keydown', event => {
+          if (event.key === 'Backspace' && !input.value) digits[index - 1]?.focus();
+        });
+        input.addEventListener('paste', event => {
+          const pin = event.clipboardData.getData('text').trim();
+          if (!/^[0-9]{4}$/.test(pin)) return;
+          event.preventDefault();
+          digits.forEach((field, position) => { field.value = pin[position]; });
+          submit.focus();
+        });
+      });
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        submit.disabled = true;
+        status.textContent = 'Mengesahkan PIN…';
+        google.script.run.withSuccessHandler(url => {
+          submit.disabled = false;
+          if (!modal.open) return;
+          form.reset();
+          form.classList.add('hidden');
+          continueLink.href = url;
+          continueLink.classList.remove('hidden');
+          continueLink.focus();
+        }).withFailureHandler(error => {
+          submit.disabled = false;
+          if (!modal.open) return;
+          digits.forEach(input => { input.value = ''; });
+          status.textContent = error.message || 'PIN gagal disahkan.';
+          digits[0].focus();
+        }).unlockAdminPin(digits.map(input => input.value).join(''));
+      });
+      google.script.run.withSuccessHandler(entry => {
+        if (!entry?.url) return;
+        link.href = entry.url;
+        link.classList.remove('hidden');
+        if (!entry.pinRequired) return;
+        link.setAttribute('aria-haspopup', 'dialog');
+        link.addEventListener('click', event => {
+          event.preventDefault();
+          document.getElementById('adminLoginEmail').value = entry.email;
+          continueLink.classList.add('hidden');
+          form.classList.remove('hidden');
+          status.textContent = '';
+          modal.showModal();
+          digits[0].focus();
+        });
+      }).getAdminLoginEntry();
+    }
 
     function generateRequestToken() {
       const token = window.crypto.randomUUID?.() || '';

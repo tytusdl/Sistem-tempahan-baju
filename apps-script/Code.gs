@@ -207,6 +207,13 @@ function getAdminPanelUrl() {
   return url ? url + '?page=admin' : '';
 }
 
+function getAdminLoginEntry() {
+  const url = getAdminPanelUrl();
+  if (!url) return null;
+  const email = adminEmail_();
+  return { url, email, pinRequired: email === PropertiesService.getScriptProperties().getProperty('PRIMARY_ADMIN_EMAIL') };
+}
+
 function unlockAdminPin(pin) {
   const email = adminEmail_();
   const props = PropertiesService.getScriptProperties();
