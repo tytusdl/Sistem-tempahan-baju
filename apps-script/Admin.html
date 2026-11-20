@@ -96,7 +96,8 @@
     #supplier-total { font-weight:650; margin:12px 0 }
     #supplier .controls,#settings .controls { margin-top:12px }
     #settings label { display:flex; align-items:center; margin:10px 0; gap:8px }
-    #availabilityMessage { margin-top:9px }
+    #availabilityMessage { margin:0 0 12px; padding:9px 12px; border:1px solid var(--line); border-radius:6px; background:var(--sand) }
+    #availabilityMessage:empty { display:none }
     footer { background:var(--sand); border-top:1px solid var(--line); color:var(--deep); padding:21px 0; font-family:Newsreader,Georgia,serif; font-size:18px }
     @media(max-width:900px) { .metrics { grid-template-columns:repeat(3,minmax(0,1fr)) } }
     @media(max-width:560px) { .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px } .metric { padding:11px } .metric.total { grid-column:span 2 } .toolbar label { flex:1 1 135px; min-width:0 } .toolbar .search { flex-basis:100% } .topbar .wrap { gap:8px } }
@@ -476,6 +477,7 @@
           <button type="button" id="saveAvailability" disabled><span class="icon" aria-hidden="true">save</span> Simpan Semua Tetapan</button>
         </div>
       </div>
+      <p id="availabilityMessage" role="status"></p>
       <details class="card config-card settings-fold" aria-labelledby="campaign-title" open>
         <summary class="card-head"><span class="icon" aria-hidden="true">event_note</span><div><h2 id="campaign-title">Konfigurasi Kempen &amp; Maklumat Jualan</h2><p>Kawal penerimaan pesanan daripada borang pembeli.</p></div></summary>
         <div class="config-body">
@@ -517,7 +519,6 @@
               </div>
             </template>
           </section>
-          <p id="availabilityMessage" role="status"></p>
         </div></details>
       <details class="card config-card settings-fold" aria-labelledby="variants-title" open>
         <summary class="card-head"><span class="icon" aria-hidden="true">apparel</span><div><h2 id="variants-title">Varian Baju, Kolar, Lengan &amp; Saiz</h2><p>Tetapkan pilihan aktif, harga asas dan surcaj yang digunakan oleh borang.</p></div></summary>
@@ -635,7 +636,7 @@
             <div id="settingsQrFrame" class="settings-qr-frame" hidden><img id="settingsQrImage" alt="Pratonton QR DuitNow"></div>
             <p id="settingsQrEmpty">Tiada QR DuitNow disimpan.</p>
             <label>Muat Naik QR Baharu<input id="settingsQrFile" type="file" accept="image/jpeg,image/png" aria-describedby="settingsQrHelp" disabled></label>
-            <p id="settingsQrHelp">JPG atau PNG sehingga 120 KB. QR baharu diterbitkan apabila butiran bayaran disimpan.</p>
+            <p id="settingsQrHelp">JPG atau PNG sehingga 120 KB. QR baharu dipaparkan kepada pembeli selepas tetapan disimpan.</p>
           </div>
           <p class="payment-receipt-rule">Bukti bayaran wajib untuk pindahan. Pembeli boleh bayar tunai kepada PIC.</p>
         </div>
@@ -1119,7 +1120,7 @@
       }
       if (section === 'supplier' && !get('supplierReload').disabled) loadSupplier();
       if (section === 'settings') {
-        if (!get('reloadAvailability').disabled) loadAvailability();
+        if (!savedAvailability && !campaignBusy) loadAvailability();
         if (!paymentSettings && !get('reloadPaymentSettings').disabled) loadPaymentSettings();
         if (!get('reloadAudit').disabled) loadAudit();
         if (!adminAccess && !adminAccessLoading) loadAdminAccess();
@@ -1285,6 +1286,8 @@
 
     let paymentSettings;
     let pendingQr = null;
+    let bankBusy = false;
+    let campaignBusy = false;
     const bankFields = { name: 'settingsBankName', holder: 'settingsBankHolder', account: 'settingsBankAccount' };
 
     function showPaymentQr(source, crop = false) {
@@ -1298,11 +1301,13 @@
     }
 
     function paymentSettingsBusy(busy) {
+      bankBusy = busy;
       const locked = busy || !paymentSettings?.editable;
       Object.values(bankFields).forEach(id => { get(id).disabled = locked; });
       get('settingsQrFile').disabled = locked;
       get('savePaymentSettings').disabled = locked;
       get('reloadPaymentSettings').disabled = busy;
+      updateSettingsActions();
     }
 
     function showPaymentSettings(data) {
@@ -1332,10 +1337,11 @@
       const status = get('paymentSettingsStatus');
       pendingQr = null;
       showPaymentQr(paymentSettings.qrImage, paymentSettings.qrCrop);
-      if (!file) return;
+      if (!file) { updateSettingsActions(); return; }
       if (!['image/jpeg', 'image/png'].includes(file.type) || file.size < 1 || file.size > 120000) {
         get('settingsQrFile').value = '';
         status.textContent = 'Pilih imej QR JPG atau PNG sehingga 120 KB.';
+        updateSettingsActions();
         return;
       }
       paymentSettingsBusy(true);
@@ -1343,7 +1349,7 @@
       reader.onload = () => {
         pendingQr = { mimeType: file.type, base64: reader.result.split(',', 2)[1] };
         showPaymentQr(reader.result);
-        status.textContent = 'Pratonton QR baharu. Simpan butiran bayaran untuk menggunakannya.';
+        status.textContent = 'Pratonton QR baharu. Simpan tetapan untuk menggunakannya.';
         paymentSettingsBusy(false);
       };
       reader.onerror = () => {
@@ -1354,12 +1360,26 @@
       reader.readAsDataURL(file);
     });
 
+    function readPaymentDraft() {
+      return {
+        ...Object.fromEntries(Object.entries(bankFields).map(([key, id]) => [key, get(id).value.trim()])),
+        qr: pendingQr, revision: paymentSettings?.revision
+      };
+    }
+
+    function paymentHasChanges() {
+      if (!paymentSettings?.editable) return false;
+      const draft = readPaymentDraft();
+      return Boolean(draft.qr) || Object.keys(bankFields).some(key => draft[key] !== paymentSettings[key]);
+    }
+
+    get('paymentSettingsForm').addEventListener('input', updateSettingsActions);
     get('reloadPaymentSettings').addEventListener('click', loadPaymentSettings);
     get('paymentSettingsForm').addEventListener('submit', event => {
       event.preventDefault();
       if (!paymentSettings?.editable || get('savePaymentSettings').disabled) return;
       const status = get('paymentSettingsStatus');
-      const input = Object.fromEntries(Object.entries(bankFields).map(([key, id]) => [key, get(id).value.trim()]));
+      const input = readPaymentDraft();
       paymentSettingsBusy(true);
       status.textContent = 'Menyimpan butiran bayaran…';
       google.script.run.withSuccessHandler(data => {
@@ -1368,7 +1388,7 @@
       }).withFailureHandler(error => {
         status.textContent = error.message || 'Butiran bayaran gagal disimpan.';
         paymentSettingsBusy(false);
-      }).saveAdminCampaign({ paymentSettings: { ...input, qr: pendingQr, revision: paymentSettings.revision } });
+      }).saveAdminCampaign({ paymentSettings: input });
     });
 
     function availabilityMessage(text, error = false) {
@@ -1558,6 +1578,7 @@
     }
 
     function availabilityBusy(busy) {
+      campaignBusy = busy;
       const disabled = busy || savedAvailability === null;
       get('ordersOpen').disabled = disabled;
       for (const id of campaignInputs) get(id).disabled = disabled;
@@ -1568,11 +1589,24 @@
         for (const control of get(id).querySelectorAll('select,input,button')) control.disabled = disabled;
       }
       get('addChurch').disabled = disabled || !get('settingsZoneChurches').children.length || get('newChurches').children.length >= 12;
-      const draft = readCampaign();
-      get('saveAvailability').disabled = disabled || !Object.keys(draft).some(key =>
-        JSON.stringify(draft[key]) !== JSON.stringify(
-          key === 'newChurches' ? [] : key === 'zoneChurches' ? Object.entries(savedAvailability.zoneChurches) : savedAvailability[key]
-        ));
+      updateSettingsActions();
+    }
+
+    function campaignHasChanges(draft) {
+      if (!savedAvailability) return false;
+      const normalize = value => {
+        if (Array.isArray(value)) return value.map(normalize);
+        if (!value || typeof value !== 'object') return value;
+        return Object.fromEntries(Object.keys(value).sort().map(key => [key, normalize(value[key])]));
+      };
+      return Object.keys(draft).some(key => JSON.stringify(normalize(draft[key])) !== JSON.stringify(normalize(
+        key === 'newChurches' ? [] : key === 'zoneChurches' ? Object.entries(savedAvailability.zoneChurches) : savedAvailability[key]
+      )));
+    }
+
+    function updateSettingsActions() {
+      const busy = campaignBusy || bankBusy;
+      get('saveAvailability').disabled = busy || !(paymentHasChanges() || (savedAvailability && campaignHasChanges(readCampaign())));
       get('reloadAvailability').disabled = busy;
     }
 
@@ -1606,28 +1640,47 @@
     }
 
     function saveAvailability() {
+      if (campaignBusy || bankBusy) return;
       const draft = readCampaign();
-      const inputs = [...campaignInputs.map(get), ...get('campaignPics').querySelectorAll('input'), ...get('newChurches').querySelectorAll('select,input'), ...get('settingsZoneChurches').querySelectorAll('input:not([readonly])')];
+      const saveCampaign = campaignHasChanges(draft);
+      const saveBank = paymentHasChanges();
+      if (!saveCampaign && !saveBank) return;
+
+      const inputs = [];
+      if (saveCampaign) inputs.push(...campaignInputs.map(get), ...get('campaignPics').querySelectorAll('input'),
+        ...get('newChurches').querySelectorAll('select,input'), ...get('settingsZoneChurches').querySelectorAll('input:not([readonly])'));
+      if (saveBank) inputs.push(...Object.values(bankFields).map(get));
       for (const input of inputs) {
         if (input.validity.valid) continue;
         const section = input.closest('details');
         if (section) section.open = true;
+        availabilityMessage('Semak medan ' + (input.labels?.[0]?.textContent.trim() ||
+          input.getAttribute('aria-label') || 'yang ditandakan') + ' sebelum menyimpan.', true);
         input.reportValidity();
         return;
       }
-      if (draft.start && draft.end && draft.start > draft.end) {
+      if (saveCampaign && draft.start && draft.end && draft.start > draft.end) {
         availabilityMessage('Tarikh tutup mesti pada atau selepas tarikh mula.', true);
         return;
       }
-      availabilityBusy(true);
+
+      const payload = saveCampaign ? { ...draft, revision: savedAvailability.revision } : {};
+      if (saveBank) payload.paymentSettings = readPaymentDraft();
+      if (saveCampaign) availabilityBusy(true);
+      if (saveBank) paymentSettingsBusy(true);
       availabilityMessage('Menyimpan tetapan…');
       google.script.run.withSuccessHandler(settings => {
-        showAvailability(settings);
-        availabilityMessage('Tetapan kempen disimpan.');
+        if (saveBank) {
+          showPaymentSettings(saveCampaign ? settings.paymentSettings : settings);
+          get('paymentSettingsStatus').textContent = 'Butiran bayaran disimpan.';
+        }
+        if (saveCampaign) showAvailability(settings);
+        availabilityMessage('Tetapan berjaya disimpan. Muat semula Borang Tempahan untuk melihat perubahan.');
       }).withFailureHandler(error => {
-        availabilityMessage(error.message || 'Tetapan gagal disimpan.', true);
-        availabilityBusy(false);
-      }).saveAdminCampaign({ ...draft, revision: savedAvailability.revision });
+        if (saveCampaign) availabilityBusy(false);
+        if (saveBank) paymentSettingsBusy(false);
+        availabilityMessage(error.message || 'Tetapan gagal disimpan. Perubahan draf masih ada.', true);
+      }).saveAdminCampaign(payload);
     }
 
     function renderSupplierMatrix(rows) {
@@ -2063,7 +2116,10 @@
     for (const id of campaignInputs) get(id).addEventListener('input', () => availabilityBusy(false));
     for (const control of variantInputs()) control.addEventListener('change', () => availabilityBusy(false));
     get('saveAvailability').addEventListener('click', saveAvailability);
-    get('reloadAvailability').addEventListener('click', loadAvailability);
+    get('reloadAvailability').addEventListener('click', () => {
+      loadAvailability();
+      loadPaymentSettings();
+    });
     for (const id of Object.values(supplierFields)) {
       get(id).addEventListener('input', () => {
         get('supplierSave').disabled = !Object.entries(supplierFields).some(([field, input]) =>

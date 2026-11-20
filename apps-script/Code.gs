@@ -923,9 +923,7 @@ function getAdminPaymentSettings_() {
   return { ...readPaymentSettings_(props), editable: canEditPaymentSettings_(props) };
 }
 
-function saveAdminPaymentSettings_(input) {
-  if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
-  const props = PropertiesService.getScriptProperties();
+function preparePaymentSettings_(props, input) {
   if (!canEditPaymentSettings_(props)) throw new Error('Hanya admin utama boleh mengubah butiran bayaran.');
   if (!input || typeof input.revision !== 'string') throw new Error('Muat semula tetapan bayaran.');
   const name = requiredText_(input.name, 'nama bank', 100);
@@ -950,20 +948,26 @@ function saveAdminPaymentSettings_(input) {
     updates.PAYMENT_QR_MIME = mimeType;
   }
 
+  if ((props.getProperty('PAYMENT_SETTINGS_REVISION') || '') !== input.revision) {
+    throw new Error('Tetapan bayaran sudah berubah. Muat semula sebelum menyimpan.');
+  }
+  if (parts.length) {
+    const oldCount = Math.min(20, Number(props.getProperty('PAYMENT_QR_PARTS')) || 0);
+    for (let index = 0; index < Math.max(parts.length, oldCount); index++) {
+      updates['PAYMENT_QR_' + (index + 1)] = parts[index] || '';
+    }
+  }
+  updates.PAYMENT_SETTINGS_REVISION = Utilities.getUuid();
+  return updates;
+}
+
+function saveAdminPaymentSettings_(input) {
+  if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
+  const props = PropertiesService.getScriptProperties();
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    if ((props.getProperty('PAYMENT_SETTINGS_REVISION') || '') !== input.revision) {
-      throw new Error('Tetapan bayaran sudah berubah. Muat semula sebelum menyimpan.');
-    }
-    if (parts.length) {
-      const oldCount = Math.min(20, Number(props.getProperty('PAYMENT_QR_PARTS')) || 0);
-      for (let index = 0; index < Math.max(parts.length, oldCount); index++) {
-        updates['PAYMENT_QR_' + (index + 1)] = parts[index] || '';
-      }
-    }
-    updates.PAYMENT_SETTINGS_REVISION = Utilities.getUuid();
-    props.setProperties(updates);
+    props.setProperties(preparePaymentSettings_(props, input));
     return { ...readPaymentSettings_(props), editable: true };
   } finally {
     lock.releaseLock();
@@ -1180,7 +1184,7 @@ function validateCampaignContacts_(contacts) {
 
 function saveAdminCampaign(input) {
   if (input?.adminAccess) return saveAdminAccess_(input.adminAccess);
-  if (input?.paymentSettings) return saveAdminPaymentSettings_(input.paymentSettings);
+  if (input?.paymentSettings && input.open === undefined) return saveAdminPaymentSettings_(input.paymentSettings);
   if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
   if (!input || typeof input.open !== 'boolean' || typeof input.revision !== 'string' ||
       !validCampaignDate_(input.start) || !validCampaignDate_(input.end) ||
@@ -1215,8 +1219,20 @@ function saveAdminCampaign(input) {
     next.contacts = input.contacts === undefined ? current.contacts : validateCampaignContacts_(input.contacts);
     next.prices = input.prices === undefined ? current.prices : validateCampaignPrices_(input.prices);
     next.variants = input.variants === undefined ? current.variants : validateCampaignVariants_(input.variants);
-    PropertiesService.getScriptProperties().setProperty('CAMPAIGN_SETTINGS', JSON.stringify(next));
-    return { ...next, ...campaignAvailability_(next) };
+    const props = PropertiesService.getScriptProperties();
+    const campaign = JSON.stringify(next);
+    if (encodeURIComponent(campaign).replace(/%[0-9A-F]{2}/g, 'x').length > 9000) {
+      throw new Error('Tetapan terlalu panjang untuk disimpan. Pendekkan teks atau senarai dan cuba semula.');
+    }
+    const output = { ...next, ...campaignAvailability_(next) };
+    if (input.paymentSettings) {
+      const payment = preparePaymentSettings_(props, input.paymentSettings);
+      props.setProperties({ ...payment, CAMPAIGN_SETTINGS: campaign });
+      output.paymentSettings = { ...readPaymentSettings_(props), editable: true };
+    } else {
+      props.setProperty('CAMPAIGN_SETTINGS', campaign);
+    }
+    return output;
   } finally {
     lock.releaseLock();
   }
