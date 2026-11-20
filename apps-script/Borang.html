@@ -1092,6 +1092,7 @@
         document.getElementById('slipStatus').innerText = 'Status: Baharu';
         loadPublicCampaign();
       }
+      populateParishZones();
       generateRequestToken();
       renderSizeButtons();
       renderCartUI();
@@ -1477,6 +1478,24 @@
     // =========================================================================
     // PEMILIHAN ZON & GEREJA
     // =========================================================================
+    function populateParishZones() {
+      const select = document.getElementById('selectZone');
+      const previous = select.value;
+      const outside = select.querySelector('option[value="LUAR PAROKI KOTA BELUD"]');
+      const placeholder = new Option('-- Sila Pilih Zon Paroki --', '', true, true);
+      placeholder.disabled = true;
+      const local = Object.entries(PARISH_ZONES_DATA)
+        .filter(([, churches]) => churches.length)
+        .map(([name]) => new Option(name, name));
+      select.replaceChildren(placeholder, ...local, outside);
+      if ([...select.options].some(option => option.value === previous)) select.value = previous;
+      if (select.value) handleZoneChange(select.value);
+      else {
+        document.getElementById('sectionChurchSelect').classList.add('hidden');
+        document.getElementById('selectChurch').required = false;
+      }
+    }
+
     function handleZoneChange(zone) {
       const churchSec = document.getElementById('sectionChurchSelect');
       const customSec = document.getElementById('sectionCustomParish');
@@ -1671,20 +1690,7 @@
       window.google.script.run.withSuccessHandler(campaign => {
         if (campaign.zoneChurches) {
           PARISH_ZONES_DATA = campaign.zoneChurches;
-          const select = document.getElementById('selectZone');
-          for (const option of select.options) {
-            const churches = PARISH_ZONES_DATA[option.value];
-            if (churches) {
-              option.disabled = !churches.length;
-              option.hidden = !churches.length;
-            }
-          }
-          if (PARISH_ZONES_DATA[select.value]?.length) handleZoneChange(select.value);
-          else if (PARISH_ZONES_DATA[select.value]) {
-            select.value = '';
-            document.getElementById('sectionChurchSelect').classList.add('hidden');
-            document.getElementById('selectChurch').required = false;
-          }
+          populateParishZones();
         }
         const branding = campaign.branding || {};
         document.getElementById('campaignHeading').textContent = branding.heroTitle || campaign.title;

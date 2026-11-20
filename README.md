@@ -43,7 +43,7 @@ Susunan tab **Tempahan** ialah ID Tempahan, Tarikh, Nama Pembeli, Nombor Telefon
 
 Dalam **Tetapan Sistem → Konfigurasi Kempen & Maklumat Jualan**, bahagian **Penjenamaan Header & Teks Borang** mengawal tajuk jenama, lencana, subteks, tajuk utama, alu-aluan dan nota pada borang pembeli. Kosongkan tajuk utama untuk menggunakan tajuk kempen.
 
-Dalam **Tetapan Sistem → Pengurusan Borang & Senarai Zon Paroki**, tekan **Tambah Chapel**, pilih zon tempatan, isi nama dan tekan **Simpan Semua Tetapan**. Gunakan **Edit** atau **Padam** pada nama sedia ada. Tekan **Simpan Semua Tetapan** untuk menggunakan perubahan dalam pilihan pembeli. Zon tanpa gereja tidak boleh dipilih sehingga ada gereja ditambah. Nama gereja pada rekod tempahan lama kekal seperti ketika dihantar. Untuk luar paroki, pembeli masih mengisi nama paroki dan gereja dalam medan berasingan.
+Dalam **Tetapan Sistem → Pengurusan Borang & Senarai Zon Paroki**, tekan **Tambah Chapel**, pilih zon tempatan, isi nama dan tekan **Simpan Semua Tetapan**. Gunakan **Edit** atau **Padam** pada nama gereja sedia ada. **Edit Zon** menamakan semula zon bersama senarai gerejanya. **Padam Zon** mengeluarkan zon dan semua pilihan gerejanya daripada borang. Perubahan nama dan pemadaman tidak menulis semula rekod tempahan lama. Tekan **Simpan Semua Tetapan** untuk menggunakan perubahan dalam pilihan pembeli. Zon tanpa gereja tidak boleh dipilih sehingga ada gereja ditambah. Nama gereja pada rekod tempahan lama kekal seperti ketika dihantar. Untuk luar paroki, pembeli masih mengisi nama paroki dan gereja dalam medan berasingan.
 
 Akaun admin yang dibenarkan boleh membuka **Panel Admin** daripada header borang pembeli.
 

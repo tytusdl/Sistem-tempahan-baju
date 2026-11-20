@@ -58,7 +58,8 @@ function saveOrder(input, receipt) {
 
     if (!previous) {
       const settings = campaignSettings_();
-      if (order.zone !== OUTSIDE_ZONE && !settings.zoneChurches[order.zone].includes(order.church)) {
+      if (order.zone !== OUTSIDE_ZONE && (!Object.prototype.hasOwnProperty.call(settings.zoneChurches, order.zone) ||
+          !settings.zoneChurches[order.zone].includes(order.church))) {
         throw new Error('Sila pilih gereja atau chapel yang sepadan dengan zon anda.');
       }
       if (!campaignAvailability_(settings).acceptOrders) throw new Error('Tempahan sedang ditutup.');
@@ -133,8 +134,7 @@ function validateOrder_(input) {
     throw new Error('Sila semak nombor telefon.');
   }
 
-  const zone = input.zone;
-  if (zone !== OUTSIDE_ZONE && !Object.prototype.hasOwnProperty.call(PARISH_ZONES_DATA, zone)) throw new Error('Sila pilih zon tempahan.');
+  const zone = requiredText_(input.zone, 'zon tempahan', 80);
 
   const parish = zone === OUTSIDE_ZONE ? requiredText_(input.parish, 'nama paroki asal', 150) : '';
   const church = requiredText_(input.church, 'nama gereja atau chapel', 150);
@@ -818,14 +818,19 @@ function saveAdminPaymentSettings_(input) {
 }
 
 function validateCampaignChurches_(map) {
-  const zones = Object.keys(PARISH_ZONES_DATA);
-  if (!map || typeof map !== 'object' || Object.keys(map).length !== zones.length ||
-      !zones.every(zone => Array.isArray(map[zone]))) {
-    throw new Error('Sila semak senarai gereja mengikut zon tempatan.');
-  }
-  const result = Object.fromEntries(zones.map(zone => {
+  if (!map || typeof map !== 'object') throw new Error('Sila semak senarai zon tempatan.');
+  const rows = Array.isArray(map) ? map : Object.entries(map);
+  const seenZones = new Set([OUTSIDE_ZONE.toLowerCase(), '__proto__', 'constructor', 'prototype']);
+  const result = Object.fromEntries(rows.map(row => {
+    if (!Array.isArray(row) || row.length !== 2 || !Array.isArray(row[1])) {
+      throw new Error('Sila semak senarai gereja mengikut zon tempatan.');
+    }
+    const zone = requiredText_(row[0], 'nama zon', 80).replace(/\s+/g, ' ');
+    const zoneKey = zone.toLowerCase();
+    if (seenZones.has(zoneKey)) throw new Error('Nama zon sudah digunakan atau dikhaskan.');
+    seenZones.add(zoneKey);
     const seen = new Set();
-    const churches = map[zone].map(value => {
+    const churches = row[1].map(value => {
       const name = requiredText_(value, 'nama gereja atau chapel', 100).replace(/\s+/g, ' ');
       const key = name.toLowerCase();
       if (seen.has(key)) throw new Error('Chapel sudah ada dalam ' + zone + '.');
@@ -844,7 +849,7 @@ function appendCampaignChurches_(current, additions) {
   const result = Object.fromEntries(Object.entries(current).map(([zone, churches]) => [zone, [...churches]]));
   for (const addition of additions) {
     const zone = addition?.zone;
-    if (!Object.prototype.hasOwnProperty.call(PARISH_ZONES_DATA, zone)) throw new Error('Sila pilih zon tempatan.');
+    if (!Object.prototype.hasOwnProperty.call(result, zone)) throw new Error('Sila pilih zon tempatan.');
     result[zone].push(addition?.name);
   }
   return validateCampaignChurches_(result);
