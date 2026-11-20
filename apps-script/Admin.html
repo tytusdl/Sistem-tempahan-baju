@@ -702,7 +702,7 @@
           <section class="access-lock" aria-labelledby="masterLockTitle">
             <div class="access-list-head"><h3 id="masterLockTitle"><span class="icon" aria-hidden="true">enhanced_encryption</span> Pengesahan Kunci Keselamatan Pentadbir Utama</h3><span class="badge done" id="masterLockBadge" hidden>Akses Disahkan</span></div>
             <div class="access-lock-actions">
-              <p><strong>PIN Induk diperlukan.</strong> Sahkan PIN untuk menambah, menggantung, membuang atau menukar PIN pentadbir.</p>
+              <p><strong>PIN Induk diperlukan.</strong> Sahkan PIN di sini untuk memulakan sesi admin utama. Tindakan seperti menggantung, membuang atau menukar PIN memerlukan pengesahan semula.</p>
               <form class="master-unlock" id="masterUnlockForm" hidden>
                 <label><span class="icon" aria-hidden="true">key</span><input name="pin" type="password" aria-label="PIN induk empat digit" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" required> 4 DIGIT</label>
                 <button type="submit"><span class="icon" aria-hidden="true">lock_open</span> Buka PIN</button>
@@ -721,7 +721,7 @@
               </div>
             </div>
             <form id="addAdminForm" class="access-add">
-              <div class="access-list-head"><h3><span class="icon" aria-hidden="true">person_add</span> Daftar Pentadbir Baharu (Whitelist)</h3><span class="badge">Memerlukan PIN Induk</span></div>
+              <div class="access-list-head"><h3><span class="icon" aria-hidden="true">person_add</span> Daftar Pentadbir Baharu (Whitelist)</h3><span class="badge">Memerlukan sesi admin utama</span></div>
               <div class="config-grid campaign-fields">
                 <label>Nama Penuh Petugas<input name="name" maxlength="90" required></label>
                 <label>Nama Pengguna<input name="username" maxlength="40" required></label>
@@ -790,7 +790,7 @@
     <p id="adminAccessTarget"></p>
     <form id="confirmAdminAccessForm">
       <div id="adminAccessFields"></div>
-      <label>PIN Induk Semasa<input name="currentPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+      <label id="adminCurrentPinLabel">PIN Induk Semasa<input name="currentPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
       <p id="adminAccessDialogStatus" role="status"></p>
       <div class="controls">
         <button class="quiet" type="button" id="cancelAdminAccess">Batal</button>
@@ -1292,6 +1292,8 @@
       const form = get('confirmAdminAccessForm');
       form.reset();
       accessDraft = { action, ...values };
+      get('adminCurrentPinLabel').hidden = action === 'add';
+      form.elements.currentPin.disabled = action === 'add';
       get('adminAccessDialogTitle').textContent = accessTitles[action];
       get('adminAccessTarget').textContent = values.email || (action === 'profile' ? adminAccess.primary.email : action === 'sharedPin' ? 'PIN ini menggantikan PIN semua pentadbir dan menjadi PIN lalai untuk pentadbir baharu.' : '');
       get('adminAccessDialogStatus').textContent = '';
@@ -1372,11 +1374,19 @@
       const action = accessDraft.action;
       const pending = busy => {
         for (const control of form.elements) control.disabled = busy;
+        form.elements.currentPin.disabled = busy || get('adminCurrentPinLabel').hidden;
       };
       pending(true);
       status.textContent = 'Menyimpan tetapan akses…';
       google.script.run.withSuccessHandler(data => {
         pending(false);
+        if (data.requireCurrentPin) {
+          get('adminCurrentPinLabel').hidden = false;
+          form.elements.currentPin.disabled = false;
+          status.textContent = 'Sesi PIN tamat. Masukkan PIN Induk Semasa untuk meneruskan.';
+          form.elements.currentPin.focus();
+          return;
+        }
         get('adminAccessDialog').close();
         if (data.reauthenticate) {
           get('adminAccessContent').hidden = true;

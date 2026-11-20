@@ -1137,10 +1137,14 @@ function saveAdminAccess_(input) {
     const directory = adminDirectory_(props);
     if (directory.revision !== input.revision) throw new Error('Tetapan akses sudah berubah. Muat semula dahulu.');
     const master = adminPinProfile_(props, primary);
-    verifyAdminPin_(props, master, input.currentPin);
-    CacheService.getScriptCache().put(adminPinSessionKey_(primary), adminPinSessionValue_(master), 3600);
-    const values = {};
     const action = input.action;
+    if (action === 'add' && input.currentPin === undefined) {
+      if (!hasAdminPinSession_(primary, master)) return { requireCurrentPin: true };
+    } else {
+      verifyAdminPin_(props, master, input.currentPin);
+      CacheService.getScriptCache().put(adminPinSessionKey_(primary), adminPinSessionValue_(master), 3600);
+    }
+    const values = {};
     const emails = legacyAdminEmails_(props);
     const roster = adminRoster_(props, directory);
 
