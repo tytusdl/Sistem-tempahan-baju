@@ -915,7 +915,7 @@
       </label>
       <div class="relative">
         <span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-neutral-400" aria-hidden="true">mail</span>
-        <input id="adminLoginIdentifier" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="Masukkan e-mel atau nama pengguna" class="min-h-[42px] w-full rounded-xl border border-neutral-300 bg-neutral-50 py-2.5 pl-9 pr-3 text-xs outline-none focus:border-maroon-700 focus:bg-white focus:ring-1 focus:ring-maroon-700 sm:bg-white sm:text-sm">
+        <input id="adminLoginIdentifier" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="Masukkan e-mel atau nama pengguna" class="min-h-[42px] w-full rounded-xl border border-neutral-300 bg-neutral-50 py-2.5 pl-9 pr-3 text-xs outline-none focus:border-maroon-700 focus:bg-white focus:ring-1 focus:ring-maroon-700 sm:bg-white sm:text-sm">
       </div>
     </div>
     <fieldset class="space-y-1.5">
@@ -1167,14 +1167,14 @@
         link.setAttribute('aria-haspopup', 'dialog');
         link.addEventListener('click', event => {
           event.preventDefault();
-          identifier.value = entry.username || entry.email;
+          identifier.value = '';
           document.getElementById('adminForgotPin').href = 'mailto:' + entry.email + '?subject=Lupa%20PIN%20Panel%20Admin';
           document.getElementById('adminLoginHelp').href = 'mailto:' + entry.email + '?subject=Bantuan%20Panel%20Admin';
           continueLink.classList.add('hidden');
           form.classList.remove('hidden');
           status.textContent = '';
           modal.showModal();
-          digits[0].focus();
+          identifier.focus();
         });
       }).getAdminLoginEntry();
     }
