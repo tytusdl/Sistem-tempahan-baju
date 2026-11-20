@@ -1432,6 +1432,19 @@ function validateCampaignContacts_(contacts) {
   });
 }
 
+function removeCampaignMockup(slot, revision) {
+  if (!isAdmin_() || !canEditPaymentSettings_(PropertiesService.getScriptProperties())) {
+    throw new Error('Hanya admin utama boleh membuang gambar mockup.');
+  }
+  if (!Object.prototype.hasOwnProperty.call(MOCKUP_SLOTS, slot)) throw new Error('Pandangan mockup tidak sah.');
+  const { title, pickup, start, end, closedMessage, open } = campaignSettings_();
+  const result = saveAdminCampaign({
+    title, pickup, start, end, closedMessage, open, revision,
+    ['mockup_' + slot]: '', mockupChanges: { [slot]: null }
+  });
+  return { revision: result.revision, mockupFiles: result.mockupFiles, cleanupPending: result.mockupCleanupPending };
+}
+
 function saveAdminCampaign(input) {
   if (input?.adminAccess) return saveAdminAccess_(input.adminAccess);
   if (input?.paymentSettings && input.open === undefined) return saveAdminPaymentSettings_(input.paymentSettings);

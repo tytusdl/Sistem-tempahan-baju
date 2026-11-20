@@ -162,6 +162,9 @@
     .preview-tile { display:grid; align-content:start; gap:9px; min-width:0; padding:12px; background:#fff; border:1px solid var(--line); border-radius:12px }
     .mockup-card-head { min-height:26px }
     .mockup-card-head strong { color:var(--deep) }
+    .mockup-frame { position:relative }
+    .mockup-frame .mockup-remove { position:absolute; top:7px; right:7px; display:grid; place-items:center; min-width:34px; min-height:34px; padding:0; background:#fff; color:var(--wine); border:1px solid var(--line); border-radius:50%; box-shadow:0 2px 5px #4d021119 }
+    .mockup-frame .mockup-remove:hover { color:#fff; background:var(--wine) }
     .mockup-frame { aspect-ratio:1; display:grid; place-items:center; overflow:hidden; background:#faf5ed; border:1px solid var(--line); border-radius:8px; color:var(--muted); text-align:center }
     .mockup-frame img { display:block; width:100%; height:100%; object-fit:contain }
     .mockup-empty { display:grid; gap:6px; justify-items:center; font-size:12px }
@@ -622,46 +625,46 @@
             <div class="mockup-grid">
             <div class="preview-tile">
               <div class="mockup-card-head"><strong>Depan</strong><span class="badge" id="mockupState-front">Tiada gambar</span></div>
-              <div class="mockup-frame"><img data-preview="front" alt="Mockup Depan" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span></div>
+              <div class="mockup-frame"><img data-preview="front" alt="Mockup Depan" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span><button type="button" class="mockup-remove" data-remove-mockup="front" aria-label="Buang gambar" title="Buang gambar" hidden disabled><span class="icon" aria-hidden="true">close</span></button></div>
               <label class="mockup-upload"><span class="icon" aria-hidden="true">upload</span> Pilih gambar<input type="file" data-mockup-file="front" aria-label="Pilih gambar Depan" accept="image/jpeg,image/png" disabled></label>
               <span class="mockup-file-name" id="mockupName-front" hidden></span>
               <details class="mockup-options"><summary>Pilihan paparan</summary>
                 <label>Paparan <select id="product-view_front"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
                 <label>URL imej <input type="url" id="product-mockup_front" maxlength="500" placeholder="https://"></label>
-                <button type="button" class="quiet" data-remove-mockup="front" disabled>Buang gambar</button>
+
               </details>
             </div>
             <div class="preview-tile">
               <div class="mockup-card-head"><strong>Belakang</strong><span class="badge" id="mockupState-back">Tiada gambar</span></div>
-              <div class="mockup-frame"><img data-preview="back" alt="Mockup Belakang" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span></div>
+              <div class="mockup-frame"><img data-preview="back" alt="Mockup Belakang" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span><button type="button" class="mockup-remove" data-remove-mockup="back" aria-label="Buang gambar" title="Buang gambar" hidden disabled><span class="icon" aria-hidden="true">close</span></button></div>
               <label class="mockup-upload"><span class="icon" aria-hidden="true">upload</span> Pilih gambar<input type="file" data-mockup-file="back" aria-label="Pilih gambar Belakang" accept="image/jpeg,image/png" disabled></label>
               <span class="mockup-file-name" id="mockupName-back" hidden></span>
               <details class="mockup-options"><summary>Pilihan paparan</summary>
                 <label>Paparan <select id="product-view_back"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
                 <label>URL imej <input type="url" id="product-mockup_back" maxlength="500" placeholder="https://"></label>
-                <button type="button" class="quiet" data-remove-mockup="back" disabled>Buang gambar</button>
+
               </details>
             </div>
             <div class="preview-tile">
               <div class="mockup-card-head"><strong>Lengan Kiri</strong><span class="badge" id="mockupState-left">Tiada gambar</span></div>
-              <div class="mockup-frame"><img data-preview="left" alt="Mockup Lengan Kiri" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span></div>
+              <div class="mockup-frame"><img data-preview="left" alt="Mockup Lengan Kiri" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span><button type="button" class="mockup-remove" data-remove-mockup="left" aria-label="Buang gambar" title="Buang gambar" hidden disabled><span class="icon" aria-hidden="true">close</span></button></div>
               <label class="mockup-upload"><span class="icon" aria-hidden="true">upload</span> Pilih gambar<input type="file" data-mockup-file="left" aria-label="Pilih gambar Lengan Kiri" accept="image/jpeg,image/png" disabled></label>
               <span class="mockup-file-name" id="mockupName-left" hidden></span>
               <details class="mockup-options"><summary>Pilihan paparan</summary>
                 <label>Paparan <select id="product-view_left"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
                 <label>URL imej <input type="url" id="product-mockup_left" maxlength="500" placeholder="https://"></label>
-                <button type="button" class="quiet" data-remove-mockup="left" disabled>Buang gambar</button>
+
               </details>
             </div>
             <div class="preview-tile">
               <div class="mockup-card-head"><strong>Lengan Kanan</strong><span class="badge" id="mockupState-right">Tiada gambar</span></div>
-              <div class="mockup-frame"><img data-preview="right" alt="Mockup Lengan Kanan" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span></div>
+              <div class="mockup-frame"><img data-preview="right" alt="Mockup Lengan Kanan" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span><button type="button" class="mockup-remove" data-remove-mockup="right" aria-label="Buang gambar" title="Buang gambar" hidden disabled><span class="icon" aria-hidden="true">close</span></button></div>
               <label class="mockup-upload"><span class="icon" aria-hidden="true">upload</span> Pilih gambar<input type="file" data-mockup-file="right" aria-label="Pilih gambar Lengan Kanan" accept="image/jpeg,image/png" disabled></label>
               <span class="mockup-file-name" id="mockupName-right" hidden></span>
               <details class="mockup-options"><summary>Pilihan paparan</summary>
                 <label>Paparan <select id="product-view_right"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
                 <label>URL imej <input type="url" id="product-mockup_right" maxlength="500" placeholder="https://"></label>
-                <button type="button" class="quiet" data-remove-mockup="right" disabled>Buang gambar</button>
+
               </details>
             </div>
             </div>
@@ -1625,6 +1628,11 @@
         const name = get('mockupName-' + slot);
         const draft = mockupEdits.get(slot);
         const savedFile = savedAvailability?.mockupFiles?.[slot];
+        const remove = image.parentElement.querySelector('[data-remove-mockup]');
+        remove.hidden = !(draft || savedFile || url);
+        const label = draft ? 'Batalkan gambar yang belum disimpan' : 'Buang ' + image.alt.toLowerCase();
+        remove.setAttribute('aria-label', label);
+        remove.title = label;
         state.textContent = mockupEdits.has(slot) ? (draft ? 'Belum disimpan' : 'Akan dibuang')
           : savedFile ? '' : url ? 'Pautan imej' : 'Tiada gambar';
         state.hidden = !state.textContent;
@@ -2426,14 +2434,38 @@
       });
     }
     for (const button of document.querySelectorAll('[data-remove-mockup]')) button.addEventListener('click', () => {
+      if (!savedAvailability || campaignBusy || bankBusy) return;
       const slot = button.dataset.removeMockup;
-      if (savedAvailability?.mockupFiles?.[slot]) mockupEdits.set(slot, null);
-      else mockupEdits.delete(slot);
-      get('product-mockup_' + slot).value = '';
-      document.querySelector('[data-mockup-file="' + slot + '"]').value = '';
-      refreshMockupPreviews();
-      updateSettingsActions();
-      get('mockupStatus').textContent = 'Gambar akan dibuang apabila tetapan disimpan.';
+      const key = 'mockup_' + slot;
+      const url = get('product-' + key);
+      const file = document.querySelector('[data-mockup-file="' + slot + '"]');
+      const status = get('mockupStatus');
+      if (mockupEdits.has(slot) || url.value.trim() !== savedAvailability[key]) {
+        mockupEdits.delete(slot);
+        url.value = savedAvailability[key];
+        file.value = '';
+        refreshMockupPreviews();
+        updateSettingsActions();
+        status.textContent = 'Pilihan gambar belum disimpan dibatalkan.';
+        return;
+      }
+      availabilityBusy(true);
+      status.textContent = 'Membuang gambar…';
+      google.script.run.withSuccessHandler(result => {
+        savedAvailability.revision = result.revision;
+        savedAvailability.mockupFiles = result.mockupFiles;
+        savedAvailability[key] = '';
+        url.value = '';
+        file.value = '';
+        refreshMockupPreviews();
+        availabilityBusy(false);
+        status.textContent = result.cleanupPending
+          ? 'Gambar dibuang daripada borang. Pemindahan fail ke Sampah Drive masih menunggu.'
+          : 'Gambar berjaya dibuang.';
+      }).withFailureHandler(error => {
+        availabilityBusy(false);
+        status.textContent = error.message || 'Gambar gagal dibuang.';
+      }).removeCampaignMockup(slot, savedAvailability.revision);
     });
     get('saveAvailability').addEventListener('click', saveAvailability);
     get('saveMockupSettings').addEventListener('click', saveAvailability);
