@@ -823,6 +823,50 @@ const CAMPAIGN_DEFAULTS = {
 };
 
 const CAMPAIGN_BRANDING = Object.freeze({
+  mockup_front: {"value":"","max":500,"kind":"url"},
+  view_front: {"value":"on","max":2,"kind":"toggle"},
+  mockup_back: {"value":"","max":500,"kind":"url"},
+  view_back: {"value":"on","max":2,"kind":"toggle"},
+  mockup_left: {"value":"","max":500,"kind":"url"},
+  view_left: {"value":"on","max":2,"kind":"toggle"},
+  mockup_right: {"value":"","max":500,"kind":"url"},
+  view_right: {"value":"on","max":2,"kind":"toggle"},
+  shirtFabric: {"value":"","max":80,"kind":"text"},
+  chartVisible: {"value":"on","max":2,"kind":"toggle"},
+  measure_5_0: {"value":"48 cm","max":30,"kind":"measurement"},
+  measure_5_1: {"value":"68 cm","max":30,"kind":"measurement"},
+  measure_5_2: {"value":"41 cm","max":30,"kind":"measurement"},
+  measure_6_0: {"value":"50 cm","max":30,"kind":"measurement"},
+  measure_6_1: {"value":"70 cm","max":30,"kind":"measurement"},
+  measure_6_2: {"value":"43 cm","max":30,"kind":"measurement"},
+  measure_7_0: {"value":"53 cm","max":30,"kind":"measurement"},
+  measure_7_1: {"value":"73 cm","max":30,"kind":"measurement"},
+  measure_7_2: {"value":"45 cm","max":30,"kind":"measurement"},
+  measure_8_0: {"value":"56 cm","max":30,"kind":"measurement"},
+  measure_8_1: {"value":"75 cm","max":30,"kind":"measurement"},
+  measure_8_2: {"value":"48 cm","max":30,"kind":"measurement"},
+  measure_9_0: {"value":"58 - 63 cm","max":30,"kind":"measurement"},
+  measure_9_1: {"value":"77 - 81 cm","max":30,"kind":"measurement"},
+  measure_9_2: {"value":"50 - 54 cm","max":30,"kind":"measurement"},
+  measure_10_0: {"value":"66 - 74 cm","max":30,"kind":"measurement"},
+  measure_10_1: {"value":"83 - 87 cm","max":30,"kind":"measurement"},
+  measure_10_2: {"value":"56 - 60 cm","max":30,"kind":"measurement"},
+  measure_0_0: {"value":"33 cm","max":30,"kind":"measurement"},
+  measure_0_1: {"value":"45 cm","max":30,"kind":"measurement"},
+  measure_0_2: {"value":"29 cm","max":30,"kind":"measurement"},
+  measure_1_0: {"value":"36 cm","max":30,"kind":"measurement"},
+  measure_1_1: {"value":"49 cm","max":30,"kind":"measurement"},
+  measure_1_2: {"value":"31 cm","max":30,"kind":"measurement"},
+  measure_2_0: {"value":"39 cm","max":30,"kind":"measurement"},
+  measure_2_1: {"value":"53 cm","max":30,"kind":"measurement"},
+  measure_2_2: {"value":"33 cm","max":30,"kind":"measurement"},
+  measure_3_0: {"value":"42 cm","max":30,"kind":"measurement"},
+  measure_3_1: {"value":"57 cm","max":30,"kind":"measurement"},
+  measure_3_2: {"value":"35 cm","max":30,"kind":"measurement"},
+  measure_4_0: {"value":"44 cm","max":30,"kind":"measurement"},
+  measure_4_1: {"value":"61 cm","max":30,"kind":"measurement"},
+  measure_4_2: {"value":"37 cm","max":30,"kind":"measurement"},
+  chartPdf: {"value":"","max":500,"kind":"url"},
   "footerOrganization": {
     "max": 120,
     "value": "Paroki Divine Mercy Kota Belud"
@@ -1157,7 +1201,7 @@ function getAdminCampaign(section) {
   if (section === 'payment') return getAdminPaymentSettings_();
   if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
   const settings = campaignSettings_();
-  return { ...settings, ...campaignAvailability_(settings) };
+  return { ...settings, ...campaignAvailability_(settings), productEditable: canEditPaymentSettings_(PropertiesService.getScriptProperties()) };
 }
 
 function validCampaignDate_(value) {
@@ -1210,24 +1254,37 @@ function saveAdminCampaign(input) {
     if (current.revision !== input.revision) {
       throw new Error('Tetapan sudah berubah. Tekan Pulihkan Asal dan cuba lagi.');
     }
+    const props = PropertiesService.getScriptProperties();
+    const productEditable = canEditPaymentSettings_(props);
     for (const [key, field] of Object.entries(CAMPAIGN_BRANDING)) {
       const value = input[key] === undefined ? current[key] : input[key];
       if (typeof value !== 'string' || value.trim().length > field.max) {
         throw new Error('Semak panjang teks penjenamaan borang.');
       }
-      next[key] = value.trim();
+      const text = value.trim();
+      if (field.kind && text !== current[key] && !productEditable) {
+        throw new Error('Hanya admin utama boleh mengubah mockup dan carta saiz.');
+      }
+      if (field.kind === 'url' && text && !/^https:\/\/[^\s]+$/i.test(text)) {
+        throw new Error('Gunakan pautan HTTPS untuk imej dan PDF.');
+      }
+      if (field.kind === 'toggle' && text !== '' && text !== 'on') throw new Error('Pilihan paparan tidak sah.');
+      if (field.kind === 'measurement' && !text) throw new Error('Lengkapkan semua ukuran dalam carta saiz.');
+      next[key] = text;
     }
     const churches = input.zoneChurches === undefined ? current.zoneChurches : validateCampaignChurches_(input.zoneChurches);
     next.zoneChurches = appendCampaignChurches_(churches, input.newChurches);
     next.contacts = input.contacts === undefined ? current.contacts : validateCampaignContacts_(input.contacts);
     next.prices = input.prices === undefined ? current.prices : validateCampaignPrices_(input.prices);
     next.variants = input.variants === undefined ? current.variants : validateCampaignVariants_(input.variants);
-    const props = PropertiesService.getScriptProperties();
-    const campaign = JSON.stringify(next);
+    const campaign = JSON.stringify(next, (key, value) => {
+      const field = CAMPAIGN_BRANDING[key];
+      return field?.kind && value === field.value ? undefined : value;
+    });
     if (encodeURIComponent(campaign).replace(/%[0-9A-F]{2}/g, 'x').length > 9000) {
       throw new Error('Tetapan terlalu panjang untuk disimpan. Pendekkan teks atau senarai dan cuba semula.');
     }
-    const output = { ...next, ...campaignAvailability_(next) };
+    const output = { ...next, ...campaignAvailability_(next), productEditable };
     if (input.paymentSettings) {
       const payment = preparePaymentSettings_(props, input.paymentSettings);
       props.setProperties({ ...payment, CAMPAIGN_SETTINGS: campaign });

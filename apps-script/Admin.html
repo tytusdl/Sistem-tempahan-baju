@@ -149,9 +149,13 @@
     .settings-tags.children span { background:#27344a }
     .settings-note { color:var(--muted); font-size:13px; margin-top:10px }
     .configuration-row { align-items:start; margin-top:12px }
+    .mockup-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:10px }
+    .mockup-frame { aspect-ratio:1; display:grid; place-items:center; background:var(--sand); border-radius:8px; color:var(--muted); text-align:center }
+    .mockup-frame img { max-width:100%; max-height:100%; object-fit:contain }
+    .size-reference input { min-width:65px; width:100% }
+    @media(max-width:480px) { .mockup-grid { grid-template-columns:1fr } }
     .preview-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:12px }
     .preview-tile { padding:14px; background:#f4efe7; text-align:center; border-radius:7px }
-    .settings-preview { display:block; width:min(100%,255px); height:auto; margin:auto }
     .size-reference { border:1px solid var(--line); border-radius:7px; overflow:auto }
     .size-reference table { min-width:560px }
     .size-reference caption { color:var(--deep); text-align:left; padding:10px 14px; font-weight:700 }
@@ -540,65 +544,60 @@
           </div>
         </div></details>
       <details class="card config-card settings-fold" aria-labelledby="preview-title" open>
-        <summary class="card-head"><span class="icon" aria-hidden="true">straighten</span><div><h2 id="preview-title">Mockup T-Shirt &amp; Panduan Ukuran Saiz</h2><p>Ilustrasi dan ukuran rujukan daripada borang pembeli.</p></div></summary>
-        <div class="config-body preview-grid">
-          <div class="preview-tile"><strong>Pandangan Hadapan</strong><svg class="settings-preview" role="img" aria-label="Ilustrasi hadapan baju Divine Mercy Vol. 2" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<linearGradient id="maroonShade" x1="0%" x2="100%" y1="0%" y2="100%">
-<stop offset="0%" stop-color="#8A192B"></stop>
-<stop offset="60%" stop-color="#6B1A24"></stop>
-<stop offset="100%" stop-color="#4D0211"></stop>
-</linearGradient>
-<linearGradient id="redRay" x1="0%" x2="0%" y1="0%" y2="100%">
-<stop offset="0%" stop-color="#FF5C5C" stop-opacity="0.85"></stop>
-<stop offset="100%" stop-color="#8A192B" stop-opacity="0"></stop>
-</linearGradient>
-<linearGradient id="blueRay" x1="0%" x2="0%" y1="0%" y2="100%">
-<stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.9"></stop>
-<stop offset="100%" stop-color="#0284C7" stop-opacity="0"></stop>
-</linearGradient>
-</defs>
-<g id="shirtBody">
-<!-- Lengan Pendek Default -->
-<path d="M120 78 L55 135 L88 165 L140 130 Z" fill="url(#maroonShade)" stroke="#4D0211" stroke-width="2"></path>
-<path d="M280 78 L345 135 L312 165 L260 130 Z" fill="url(#maroonShade)" stroke="#4D0211" stroke-width="2"></path>
-<!-- Torso -->
-<path d="M120 78 L160 90 C180 98 220 98 240 90 L280 78 L262 135 L266 385 C266 390 262 395 256 395 L144 395 C138 395 134 390 134 385 L138 135 Z" fill="url(#maroonShade)" stroke="#4D0211" stroke-width="2"></path>
-<!-- Kolar Round Neck -->
-<path d="M160 90 C175 125 225 125 240 90 C220 102 180 102 160 90 Z" fill="#FAF6EE" stroke="#C59B27" stroke-width="1.5"></path>
-<line opacity="0.6" stroke="#C59B27" stroke-dasharray="3,3" stroke-width="1" x1="136" x2="264" y1="388" y2="388"></line>
-</g>
-<!-- Corak Hadapan Lambang Kerahiman Ilahi -->
-<g id="frontDesign" transform="translate(200, 205)">
-<path d="M-2 -55 H2 V-15 H15 V-11 H2 V55 H-2 V-11 H-15 V-15 H-2 Z" fill="#FAF6EE" opacity="0.95"></path>
-<polygon fill="url(#redRay)" points="0,-12 40,85 10,95 0,-10"></polygon>
-<polygon fill="url(#blueRay)" points="0,-12 -10,95 -40,85 0,-10"></polygon>
-<text fill="#FAF6EE" font-family="'Newsreader', serif" font-size="12" font-weight="bold" letter-spacing="2" text-anchor="middle" x="0" y="115">
-                      DIVINE MERCY
-                    </text>
-<text fill="#E2BF65" font-family="'Plus Jakarta Sans', sans-serif" font-size="8" font-weight="700" letter-spacing="3" text-anchor="middle" x="0" y="128">
-                      VOLUME 2
-                    </text>
-</g>
-</svg></div>
-          <div class="size-reference" tabindex="0" role="region" aria-label="Carta ukuran baju">
-            <table>
-              <caption>Carta Ukuran · Dewasa &amp; Kanak-kanak</caption>
-              <thead><tr><th>Saiz</th><th>Varian</th><th>Lebar Dada</th><th>Labuh</th><th>Bahu</th></tr></thead>
-              <tbody><tr><td>24 (3-4 thn)</td><td>Round Neck / Pendek</td><td>33 cm</td><td>45 cm</td><td>29 cm</td></tr>
-<tr><td>26 (5-6 thn)</td><td>Round Neck / Pendek</td><td>36 cm</td><td>49 cm</td><td>31 cm</td></tr>
-<tr><td>28 (7-8 thn)</td><td>Round Neck / Pendek</td><td>39 cm</td><td>53 cm</td><td>33 cm</td></tr>
-<tr><td>30 (9-10 thn)</td><td>Round Neck / Pendek</td><td>42 cm</td><td>57 cm</td><td>35 cm</td></tr>
-<tr><td>32 (11-12 thn)</td><td>Round Neck / Pendek</td><td>44 cm</td><td>61 cm</td><td>37 cm</td></tr>
-<tr><td>S</td><td>Round Neck / Polo</td><td>48 cm</td><td>68 cm</td><td>41 cm</td></tr>
-<tr><td>M</td><td>Round Neck / Polo</td><td>50 cm</td><td>70 cm</td><td>43 cm</td></tr>
-<tr><td>L</td><td>Round Neck / Polo</td><td>53 cm</td><td>73 cm</td><td>45 cm</td></tr>
-<tr><td>XL</td><td>Round Neck / Polo</td><td>56 cm</td><td>75 cm</td><td>48 cm</td></tr>
-<tr><td>2XL - 4XL</td><td>Round Neck / Polo</td><td>58 - 63 cm</td><td>77 - 81 cm</td><td>50 - 54 cm</td></tr>
-<tr><td>5XL - 8XL</td><td>Round Neck / Polo</td><td>66 - 74 cm</td><td>83 - 87 cm</td><td>56 - 60 cm</td></tr></tbody>
-            </table>
+        <summary class="card-head"><span class="icon" aria-hidden="true">straighten</span><div><h2 id="preview-title">Mockup T-Shirt &amp; Panduan Ukuran Saiz</h2><p>Urus mockup, fabrik dan carta ukuran untuk borang pembeli.</p></div></summary>
+        <div class="config-body">
+          <label>Jenis Fabrik <input id="product-shirtFabric" maxlength="80" placeholder="Contoh: Cotton Comb 24s"></label>
+          <p class="settings-note">Gunakan pautan HTTPS awam untuk imej dan PDF. Tekan Simpan Semua Tetapan selepas mengedit.</p>
+          <div class="preview-grid">
+            <div class="mockup-grid">
+            <div class="preview-tile">
+              <strong>Depan</strong>
+              <div class="mockup-frame"><img data-preview="front" alt="Mockup Depan" referrerpolicy="no-referrer" hidden><span>Tiada imej tersuai</span></div>
+              <label>URL imej <input type="url" id="product-mockup_front" maxlength="500" placeholder="https://"></label>
+              <label>Paparan <select id="product-view_front"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+            </div>
+            <div class="preview-tile">
+              <strong>Belakang</strong>
+              <div class="mockup-frame"><img data-preview="back" alt="Mockup Belakang" referrerpolicy="no-referrer" hidden><span>Tiada imej tersuai</span></div>
+              <label>URL imej <input type="url" id="product-mockup_back" maxlength="500" placeholder="https://"></label>
+              <label>Paparan <select id="product-view_back"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+            </div>
+            <div class="preview-tile">
+              <strong>Lengan Kiri</strong>
+              <div class="mockup-frame"><img data-preview="left" alt="Mockup Lengan Kiri" referrerpolicy="no-referrer" hidden><span>Tiada imej tersuai</span></div>
+              <label>URL imej <input type="url" id="product-mockup_left" maxlength="500" placeholder="https://"></label>
+              <label>Paparan <select id="product-view_left"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+            </div>
+            <div class="preview-tile">
+              <strong>Lengan Kanan</strong>
+              <div class="mockup-frame"><img data-preview="right" alt="Mockup Lengan Kanan" referrerpolicy="no-referrer" hidden><span>Tiada imej tersuai</span></div>
+              <label>URL imej <input type="url" id="product-mockup_right" maxlength="500" placeholder="https://"></label>
+              <label>Paparan <select id="product-view_right"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+            </div>
+            </div>
+            <div class="size-reference" tabindex="0" role="region" aria-label="Carta ukuran baju">
+              <h3>Carta Dimensi Ukuran Saiz</h3>
+              <label>Modal Carta <select id="product-chartVisible"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+              <table><caption>Dewasa · S hingga 8XL</caption><thead><tr><th>Saiz</th><th>Lebar Dada</th><th>Labuh</th><th>Bahu</th></tr></thead><tbody>
+              <tr><th scope="row">S</th><td><input id="product-measure_5_0" maxlength="30" aria-label="S · Lebar dada" required></td><td><input id="product-measure_5_1" maxlength="30" aria-label="S · Labuh" required></td><td><input id="product-measure_5_2" maxlength="30" aria-label="S · Bahu" required></td></tr>
+              <tr><th scope="row">M</th><td><input id="product-measure_6_0" maxlength="30" aria-label="M · Lebar dada" required></td><td><input id="product-measure_6_1" maxlength="30" aria-label="M · Labuh" required></td><td><input id="product-measure_6_2" maxlength="30" aria-label="M · Bahu" required></td></tr>
+              <tr><th scope="row">L</th><td><input id="product-measure_7_0" maxlength="30" aria-label="L · Lebar dada" required></td><td><input id="product-measure_7_1" maxlength="30" aria-label="L · Labuh" required></td><td><input id="product-measure_7_2" maxlength="30" aria-label="L · Bahu" required></td></tr>
+              <tr><th scope="row">XL</th><td><input id="product-measure_8_0" maxlength="30" aria-label="XL · Lebar dada" required></td><td><input id="product-measure_8_1" maxlength="30" aria-label="XL · Labuh" required></td><td><input id="product-measure_8_2" maxlength="30" aria-label="XL · Bahu" required></td></tr>
+              <tr><th scope="row">2XL - 4XL</th><td><input id="product-measure_9_0" maxlength="30" aria-label="2XL - 4XL · Lebar dada" required></td><td><input id="product-measure_9_1" maxlength="30" aria-label="2XL - 4XL · Labuh" required></td><td><input id="product-measure_9_2" maxlength="30" aria-label="2XL - 4XL · Bahu" required></td></tr>
+              <tr><th scope="row">5XL - 8XL</th><td><input id="product-measure_10_0" maxlength="30" aria-label="5XL - 8XL · Lebar dada" required></td><td><input id="product-measure_10_1" maxlength="30" aria-label="5XL - 8XL · Labuh" required></td><td><input id="product-measure_10_2" maxlength="30" aria-label="5XL - 8XL · Bahu" required></td></tr>
+            </tbody></table>
+              <table><caption>Kanak-kanak · Saiz 24 hingga 32</caption><thead><tr><th>Saiz</th><th>Lebar Dada</th><th>Labuh</th><th>Bahu</th></tr></thead><tbody>
+              <tr><th scope="row">24 (3-4 thn)</th><td><input id="product-measure_0_0" maxlength="30" aria-label="24 (3-4 thn) · Lebar dada" required></td><td><input id="product-measure_0_1" maxlength="30" aria-label="24 (3-4 thn) · Labuh" required></td><td><input id="product-measure_0_2" maxlength="30" aria-label="24 (3-4 thn) · Bahu" required></td></tr>
+              <tr><th scope="row">26 (5-6 thn)</th><td><input id="product-measure_1_0" maxlength="30" aria-label="26 (5-6 thn) · Lebar dada" required></td><td><input id="product-measure_1_1" maxlength="30" aria-label="26 (5-6 thn) · Labuh" required></td><td><input id="product-measure_1_2" maxlength="30" aria-label="26 (5-6 thn) · Bahu" required></td></tr>
+              <tr><th scope="row">28 (7-8 thn)</th><td><input id="product-measure_2_0" maxlength="30" aria-label="28 (7-8 thn) · Lebar dada" required></td><td><input id="product-measure_2_1" maxlength="30" aria-label="28 (7-8 thn) · Labuh" required></td><td><input id="product-measure_2_2" maxlength="30" aria-label="28 (7-8 thn) · Bahu" required></td></tr>
+              <tr><th scope="row">30 (9-10 thn)</th><td><input id="product-measure_3_0" maxlength="30" aria-label="30 (9-10 thn) · Lebar dada" required></td><td><input id="product-measure_3_1" maxlength="30" aria-label="30 (9-10 thn) · Labuh" required></td><td><input id="product-measure_3_2" maxlength="30" aria-label="30 (9-10 thn) · Bahu" required></td></tr>
+              <tr><th scope="row">32 (11-12 thn)</th><td><input id="product-measure_4_0" maxlength="30" aria-label="32 (11-12 thn) · Lebar dada" required></td><td><input id="product-measure_4_1" maxlength="30" aria-label="32 (11-12 thn) · Labuh" required></td><td><input id="product-measure_4_2" maxlength="30" aria-label="32 (11-12 thn) · Bahu" required></td></tr>
+            </tbody></table>
+              <label>URL PDF Carta Lengkap <input type="url" id="product-chartPdf" maxlength="500" placeholder="https://"></label>
+            </div>
           </div>
-        </div></details>
+        </div>
+      </details>
       <details class="card config-card settings-fold" aria-labelledby="parish-title" open>
         <summary class="card-head"><span class="icon" aria-hidden="true">location_on</span><div><h2 id="parish-title">Pengurusan Borang &amp; Senarai Zon Paroki</h2><p>Senarai gereja dan chapel yang tersedia mengikut zon.</p></div></summary>
         <div class="config-body">
@@ -1420,6 +1419,20 @@
       adult: 'priceAdult', kids: 'priceKids', polo: 'pricePolo',
       longSleeve: 'priceLong', large: 'priceLarge'
     };
+    for (const input of document.querySelectorAll('[id^="product-"]')) campaignFields[input.id.slice(8)] = input.id;
+
+    function refreshMockupPreviews() {
+      for (const image of document.querySelectorAll('[data-preview]')) {
+        const url = get('product-mockup_' + image.dataset.preview).value.trim();
+        if (image.getAttribute('src') === url) continue;
+        image.hidden = true;
+        image.nextElementSibling.hidden = false;
+        image.onload = () => { image.hidden = false; image.nextElementSibling.hidden = true; };
+        if (/^https:\/\/[^\s]+$/i.test(url)) image.src = url;
+        else image.removeAttribute('src');
+      }
+    }
+
     const campaignInputs = [...Object.values(campaignFields), ...Object.values(priceFields)];
 
     function variantInputs() {
@@ -1593,7 +1606,9 @@
       campaignBusy = busy;
       const disabled = busy || savedAvailability === null;
       get('ordersOpen').disabled = disabled;
-      for (const id of campaignInputs) get(id).disabled = disabled;
+      for (const id of campaignInputs) {
+        get(id).disabled = disabled || (id.startsWith('product-') && savedAvailability?.productEditable === false);
+      }
       for (const control of variantInputs()) control.disabled = disabled;
       for (const control of get('campaignPics').querySelectorAll('input,button')) control.disabled = disabled;
       get('addCampaignPic').disabled = disabled || get('campaignPics').children.length >= 8;
@@ -1632,6 +1647,7 @@
       for (const contact of settings.contacts) addCampaignPic(contact);
       for (const [key, id] of Object.entries(campaignFields)) get(id).value = settings[key];
       for (const [key, id] of Object.entries(priceFields)) get(id).value = (settings.prices[key] / 100).toFixed(2);
+      refreshMockupPreviews();
       const status = get('availabilityBadge');
       status.textContent = settings.acceptOrders ? 'Aktif / Buka' : 'Ditutup';
       status.className = settings.acceptOrders ? 'badge done' : 'badge wait';
@@ -1663,7 +1679,7 @@
         ...get('newChurches').querySelectorAll('select,input'), ...get('settingsZoneChurches').querySelectorAll('input:not([readonly])'));
       if (saveBank) inputs.push(...Object.values(bankFields).map(get));
       for (const input of inputs) {
-        if (input.validity.valid) continue;
+        if (input.disabled || input.validity.valid) continue;
         const section = input.closest('details');
         if (section) section.open = true;
         availabilityMessage('Semak medan ' + (input.labels?.[0]?.textContent.trim() ||
@@ -2127,6 +2143,7 @@
     });
     for (const id of campaignInputs) get(id).addEventListener('input', () => availabilityBusy(false));
     for (const control of variantInputs()) control.addEventListener('change', () => availabilityBusy(false));
+    for (const image of document.querySelectorAll('[data-preview]')) get('product-mockup_' + image.dataset.preview).addEventListener('change', refreshMockupPreviews);
     get('saveAvailability').addEventListener('click', saveAvailability);
     get('reloadAvailability').addEventListener('click', () => {
       loadAvailability();

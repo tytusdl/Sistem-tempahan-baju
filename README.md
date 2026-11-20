@@ -55,6 +55,8 @@ Dalam **Tetapan Sistem → Kawalan Keselamatan & Akses Pentadbir**, admin utama 
 
 Dalam **Tetapan Sistem → Kaedah Pembayaran & Butiran Bank Rasmi**, admin utama boleh ubah nama bank, pemegang dan nombor akaun. Pilih fail JPG atau PNG sehingga 120 KB untuk melihat pratonton QR, kemudian tekan **Simpan Semua Tetapan** untuk menyimpan butiran bank dan QR bersama suntingan kempen. Butang **Simpan Butiran Bayaran** juga tersedia untuk menyimpan bahagian bayaran sahaja. Simpan tanpa memilih fail untuk mengekalkan QR semasa.
 
+Dalam **Tetapan Sistem → Mockup T-Shirt & Panduan Ukuran Saiz**, admin utama boleh mengurus pautan HTTPS imej depan, belakang dan lengan, paparan setiap pandangan, jenis fabrik, ukuran dan pautan PDF. Tekan **Simpan Semua Tetapan** untuk menggunakan kemas kini pada borang.
+
 Dalam **Tetapan Sistem → Panduan Bayaran Tunai (PIC)**, sunting tajuk, arahan bayaran atau nota selepas bayaran. Tekan **Simpan Semua Tetapan** untuk memaparkan teks baharu kepada pembeli yang memilih tunai.
 
 Untuk akaun admin utama, tetapkan sifat skrip PRIMARY_ADMIN_EMAIL kepada e-mel Google dalam huruf kecil. Tetapkan PRIMARY_ADMIN_PIN_SALT kepada nilai rawak dan PRIMARY_ADMIN_PIN_HASH kepada SHA-256 bagi gabungan salt dan PIN, dalam Base64. Dalam popup Log Masuk Admin, admin utama boleh menggunakan e-mel Google atau nama pengguna `Titus`. Nama pengguna boleh ditukar melalui sifat skrip `PRIMARY_ADMIN_USERNAME`. PIN empat digit diperlukan selepas pengesahan akaun Google. Selepas lima cubaan salah dalam tempoh 15 minit, percubaan seterusnya dihadkan sehingga tempoh tersebut tamat. Akses selepas PIN disahkan bertahan sehingga satu jam.
