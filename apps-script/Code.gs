@@ -262,7 +262,8 @@ function adminPinSessionValue_(profile) {
   return profile.hash + ':' + (profile.sessionEpoch || '');
 }
 
-function getAdminPanelUrl() {
+function getAdminPanelUrl(action) {
+  if (action === 'logout') return logoutAdmin_();
   if (!adminEmail_()) return '';
   const url = ScriptApp.getService().getUrl();
   return url ? url + '?page=admin' : '';
@@ -303,7 +304,7 @@ function verifyAdminPin_(props, profile, pin) {
   props.deleteProperty(profile.attemptsKey);
 }
 
-function logoutAdmin() {
+function logoutAdmin_() {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
