@@ -153,6 +153,11 @@
     .mockup-toolbar,.mockup-card-head { justify-content:space-between }
     .mockup-toolbar { margin-bottom:14px }
     .mockup-toolbar h3,.size-reference h3 { margin:0 }
+    .mockup-drive-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:8px 12px; border:1px solid #d8c3b4; border-radius:8px; background:#faf5ed; color:var(--deep); text-decoration:none; font-size:13px; font-weight:700 }
+    .mockup-drive-button:hover { background:#f4e8da; border-color:var(--wine) }
+    .mockup-drive-button:focus-visible { outline:2px solid var(--wine); outline-offset:3px }
+    .mockup-drive-button .icon { font-size:18px; color:var(--wine) }
+    .mockup-drive-button .drive-external-icon { font-size:14px; margin-left:2px }
     .mockup-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:20px }
     .preview-tile { display:grid; align-content:start; gap:9px; min-width:0; padding:12px; background:#fff; border:1px solid var(--line); border-radius:12px }
     .mockup-card-head { min-height:26px }
@@ -610,7 +615,7 @@
           <label>Jenis Fabrik <input id="product-shirtFabric" maxlength="80" placeholder="Contoh: Cotton Comb 24s"></label>
           <div class="mockup-toolbar">
             <div><h3>Gambar Mockup Baju</h3><p class="settings-note">JPG atau PNG · sehingga 2 MB setiap gambar. Muat naik dan tekan Simpan Semua Tetapan.</p></div>
-            <div class="mockup-links"><a id="mockupFolderLink" target="_blank" rel="noopener noreferrer" hidden>Buka folder gambar baju</a></div>
+            <div class="mockup-links"><a class="mockup-drive-button" id="mockupFolderLink" target="_blank" rel="noopener noreferrer" aria-label="Buka folder gambar baju di Google Drive dalam tab baharu" hidden><span class="icon" aria-hidden="true">folder_open</span> Buka Google Drive <span class="icon drive-external-icon" aria-hidden="true">open_in_new</span></a></div>
           </div>
           <p id="mockupStatus" role="status"></p>
           <div>
