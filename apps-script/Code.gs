@@ -1121,12 +1121,15 @@ function saveAdminAccess_(input) {
   try {
     const props = PropertiesService.getScriptProperties();
     const primary = props.getProperty('PRIMARY_ADMIN_EMAIL');
-    if (!primary || adminEmail_() !== primary || !isAdmin_()) throw new Error('Akses khas admin utama.');
+    if (!primary || adminEmail_() !== primary) {
+      throw new Error('Log masuk dengan akaun Google admin utama untuk mengurus pentadbir.');
+    }
     if (!input || typeof input.revision !== 'string') throw new Error('Muat semula tetapan akses.');
     const directory = adminDirectory_(props);
     if (directory.revision !== input.revision) throw new Error('Tetapan akses sudah berubah. Muat semula dahulu.');
     const master = adminPinProfile_(props, primary);
     verifyAdminPin_(props, master, input.currentPin);
+    CacheService.getScriptCache().put(adminPinSessionKey_(primary), adminPinSessionValue_(master), 3600);
     const values = {};
     const action = input.action;
     const emails = legacyAdminEmails_(props);
