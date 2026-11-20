@@ -233,9 +233,13 @@
     .access-add input,#adminAccessDialog input { width:100%; min-width:0; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; background:white }
     .access-lock,.access-policy { border:1px solid var(--line); border-radius:10px; padding:14px; margin:0 0 14px; background:#faf4ee }
     #access-section { background:#fffdf9 }
-    #access-section > summary { flex-wrap:wrap }
-    #access-section > summary > div { flex:1 1 330px }
-    .access-owner-only { display:inline-flex; align-items:center; gap:6px; background:var(--wine); color:#fff; border-radius:999px; padding:6px 11px; font-size:11px; font-weight:700 }
+    #access-section > summary { flex-wrap:nowrap; align-items:flex-start }
+    #access-section > summary > div { flex:1; min-width:0 }
+    #access-section > summary::after { align-self:center }
+    .access-owner-only { display:inline-flex; align-items:center; gap:4px; margin-top:7px; background:#f9f0e2; color:var(--deep); border:1px solid #e9d8bc; border-radius:999px; padding:3px 8px; font-size:11px; font-weight:700 }
+    #access-section > summary .access-owner-only .icon { background:none; padding:0; font-size:13px; color:var(--wine) }
+    .settings-audit-fold .audit-card { border:0; box-shadow:none }
+    .settings-audit-fold .audit-heading { display:none }
     .access-lock { border:2px solid var(--wine); background:linear-gradient(110deg,#f3e2e2,#faf6ee 62%,#f7ecd6); box-shadow:0 2px 5px #4d02111a }
     .access-lock h3,.access-add h3,.access-list-head h3,.access-policy h3 { color:var(--deep) }
     .access-lock .access-list-head,.access-add .access-list-head { border-bottom:1px solid #e7d6d2; padding-bottom:8px; margin-bottom:10px }
@@ -520,7 +524,7 @@
         </div>
       </div>
       <p id="availabilityMessage" role="status"></p>
-      <details class="card config-card settings-fold" aria-labelledby="campaign-title" open>
+      <details class="card config-card settings-fold" aria-labelledby="campaign-title">
         <summary class="card-head"><span class="icon" aria-hidden="true">event_note</span><div><h2 id="campaign-title">Konfigurasi Kempen &amp; Maklumat Jualan</h2><p>Kawal penerimaan pesanan daripada borang pembeli.</p></div></summary>
         <div class="config-body">
           <div class="status-switch">
@@ -562,7 +566,7 @@
             </template>
           </section>
         </div></details>
-      <details class="card config-card settings-fold" aria-labelledby="variants-title" open>
+      <details class="card config-card settings-fold" aria-labelledby="variants-title">
         <summary class="card-head"><span class="icon" aria-hidden="true">apparel</span><div><h2 id="variants-title">Varian Baju, Kolar, Lengan &amp; Saiz</h2><p>Tetapkan pilihan aktif, harga asas dan surcaj yang digunakan oleh borang.</p></div></summary>
         <div class="config-body">
           <div class="config-grid variant-grid">
@@ -580,7 +584,7 @@
             <div><h3>Saiz Kanak-kanak</h3><div class="size-options"><label><input type="checkbox" data-variant="kidsSizes" value="24"> 24</label><label><input type="checkbox" data-variant="kidsSizes" value="26"> 26</label><label><input type="checkbox" data-variant="kidsSizes" value="28"> 28</label><label><input type="checkbox" data-variant="kidsSizes" value="30"> 30</label><label><input type="checkbox" data-variant="kidsSizes" value="32"> 32</label></div></div>
           </div>
         </div></details>
-      <details class="card config-card settings-fold" aria-labelledby="preview-title" open>
+      <details class="card config-card settings-fold" aria-labelledby="preview-title">
         <summary class="card-head"><span class="icon" aria-hidden="true">straighten</span><div><h2 id="preview-title">Mockup T-Shirt &amp; Panduan Ukuran Saiz</h2><p>Urus mockup, fabrik dan carta ukuran untuk borang pembeli.</p></div></summary>
         <div class="config-body">
           <label>Jenis Fabrik <input id="product-shirtFabric" maxlength="80" placeholder="Contoh: Cotton Comb 24s"></label>
@@ -635,7 +639,7 @@
           </div>
         </div>
       </details>
-      <details class="card config-card settings-fold" aria-labelledby="parish-title" open>
+      <details class="card config-card settings-fold" aria-labelledby="parish-title">
         <summary class="card-head"><span class="icon" aria-hidden="true">location_on</span><div><h2 id="parish-title">Pengurusan Borang &amp; Senarai Zon Paroki</h2><p>Senarai gereja dan chapel yang tersedia mengikut zon.</p></div></summary>
         <div class="config-body">
           <div class="config-grid parish-grid" id="settingsZoneChurches"></div>
@@ -655,7 +659,7 @@
           </div>
           <div class="config-grid configuration-row"><div><h3>Luar Paroki Kota Belud</h3><p>Pembeli mengisi nama paroki asal dan nama gereja atau chapel dalam medan berasingan.</p></div></div>
         </div></details>
-      <details class="card config-card settings-fold" aria-labelledby="payment-title" open>
+      <details class="card config-card settings-fold" aria-labelledby="payment-title">
         <summary class="card-head"><span class="icon" aria-hidden="true">payments</span><div><h2 id="payment-title">Kaedah Pembayaran &amp; Butiran Bank Rasmi</h2><p>Butiran ini dipaparkan dalam Borang Tempahan.</p></div></summary>
         <div class="config-body payment-settings-grid">
           <form id="paymentSettingsForm" class="payment-settings-form">
@@ -678,7 +682,7 @@
           <p class="payment-receipt-rule">Bukti bayaran wajib untuk pindahan. Pembeli boleh bayar tunai kepada PIC.</p>
         </div>
       </details>
-      <details class="card config-card settings-fold" aria-labelledby="cash-guide-title" open>
+      <details class="card config-card settings-fold" aria-labelledby="cash-guide-title">
         <summary class="card-head"><span class="icon" aria-hidden="true">payments</span><div><h2 id="cash-guide-title">Panduan Bayaran Tunai (PIC)</h2><p>Dipaparkan apabila pembeli memilih Tunai. Tekan Simpan Semua Tetapan untuk mengemas kini panduan.</p></div></summary>
         <div class="config-body config-grid campaign-fields">
           <label>Tajuk panduan <input id="settingsCashGuideTitle" maxlength="100"></label>
@@ -686,7 +690,7 @@
           <label class="campaign-message">Nota selepas bayaran <textarea id="settingsCashGuideConfirmation" rows="2" maxlength="250"></textarea></label>
         </div>
       </details>
-      <details class="card config-card settings-fold" aria-labelledby="footer-title" open>
+      <details class="card config-card settings-fold" aria-labelledby="footer-title">
         <summary class="card-head"><span class="icon" aria-hidden="true">copyright</span><div><h2 id="footer-title">Kaki Halaman (Footer) &amp; Maklumat Hak Cipta</h2><p>Teks di bahagian bawah Borang Tempahan.</p></div></summary>
         <div class="config-body config-grid campaign-fields">
             <label>Nama Organisasi / Paroki<input id="branding-footerOrganization" maxlength="120"></label>
@@ -695,8 +699,8 @@
             <label>Subteks Pengurusan / Sistem<input id="branding-footerService" maxlength="200"></label>
         </div>
       </details>
-      <details class="card config-card settings-fold" id="access-section" aria-labelledby="access-title" open>
-        <summary class="card-head"><span class="icon" aria-hidden="true">admin_panel_settings</span><div><h2 id="access-title">Kawalan Keselamatan &amp; Pengurusan Akses Pentadbir</h2><p>Urus senarai akaun Google yang dibenarkan dan tetapan PIN keselamatan.</p></div><span class="access-owner-only"><span class="icon" aria-hidden="true">lock</span> KHAS ADMIN UTAMA</span></summary>
+      <details class="card config-card settings-fold" id="access-section" aria-labelledby="access-title">
+        <summary class="card-head"><span class="icon" aria-hidden="true">admin_panel_settings</span><div><h2 id="access-title">Kawalan Keselamatan &amp; Pengurusan Akses Pentadbir</h2><p>Urus senarai akaun Google yang dibenarkan dan tetapan PIN keselamatan.</p><span class="access-owner-only"><span class="icon" aria-hidden="true">lock</span> Khas Admin Utama</span></div></summary>
         <div class="config-body access-settings">
           <p id="adminAccessStatus" role="status"></p>
           <section class="access-lock" aria-labelledby="masterLockTitle">
@@ -718,7 +722,7 @@
                 <button class="quiet" id="editPrimaryAdmin" type="button"><span class="icon" aria-hidden="true">manage_accounts</span> Sunting Profil</button>
                 <button class="quiet" id="changeSharedPin" type="button">Tetapkan PIN Semua Admin</button>
                 <button class="quiet" id="changePrimaryPin" type="button"><span class="icon" aria-hidden="true">vpn_key</span> Tukar PIN Induk</button>
-                <a class="quiet" href="#settingsAudit"><span class="icon" aria-hidden="true">history</span> Jejak Audit</a>
+                <a class="quiet" id="accessAuditLink" href="#settingsAuditFold"><span class="icon" aria-hidden="true">history</span> Jejak Audit</a>
               </div>
             </div>
             <form id="addAdminForm" class="access-add">
@@ -752,7 +756,9 @@
           </div>
         </div>
       </details>
-      <div id="settingsAudit">
+      <details id="settingsAuditFold" class="card config-card settings-fold settings-audit-fold" aria-labelledby="settingsAuditTitle">
+        <summary class="card-head"><span class="icon" aria-hidden="true">history</span><div><h2 id="settingsAuditTitle">Jejak Audit &amp; Log Aktiviti</h2><p>Sehingga 100 perubahan status dan catatan PIC terkini.</p></div></summary>
+        <div id="settingsAudit">
         <section class="card audit-card" id="auditCard" aria-labelledby="auditTitle">
     <div class="card-head audit-head">
       <div class="audit-heading"><span class="icon" aria-hidden="true">history</span><div><h2 id="auditTitle">Jejak Audit &amp; Log Aktiviti</h2><p>Sehingga 100 perubahan status dan catatan PIC terkini.</p></div></div>
@@ -777,8 +783,9 @@
       <button type="button" class="quiet" id="auditNext" disabled>Seterusnya</button>
     </div>
         </section>
-      </div>
-      <details class="card config-card settings-fold" aria-labelledby="data-title" open>
+        </div>
+      </details>
+      <details class="card config-card settings-fold" aria-labelledby="data-title">
         <summary class="card-head"><span class="icon" aria-hidden="true">database</span><div><h2 id="data-title">Integrasi Google Sheets &amp; Google Drive</h2><p>Pangkalan data tempahan dan simpanan resit.</p></div></summary>
         <div class="config-body config-grid">
           <div><h3>Google Sheets</h3><p>Tempahan · Item Tempahan</p><a id="settingsSheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Lembaran Paroki</a></div>
@@ -1136,11 +1143,6 @@
         page = 0;
         render();
       });
-    }
-    if (typeof matchMedia === 'function' && matchMedia('(max-width:680px)').matches) {
-      for (const section of document.querySelectorAll('.settings-fold')) {
-        section.open = section.getAttribute('aria-labelledby') === 'campaign-title';
-      }
     }
 
     let noteOrder;
@@ -1807,8 +1809,9 @@
       if (saveBank) inputs.push(...Object.values(bankFields).map(get));
       for (const input of inputs) {
         if (input.disabled || input.validity.valid) continue;
-        const section = input.closest('details');
-        if (section) section.open = true;
+        for (let section = input.closest('details'); section; section = section.parentElement.closest('details')) {
+          section.open = true;
+        }
         availabilityMessage('Semak medan ' + (input.labels?.[0]?.textContent.trim() ||
           input.getAttribute('aria-label') || 'yang ditandakan') + ' sebelum menyimpan.', true);
         input.reportValidity();
@@ -2228,6 +2231,7 @@
     get('printSummary').addEventListener('click', () => window.print());
     get('exportOrders').addEventListener('click', () => exportOrderRows(orders));
     get('exportZones').addEventListener('click', exportZoneOverview);
+    get('accessAuditLink').addEventListener('click', () => { get('settingsAuditFold').open = true; });
     get('showAudit').addEventListener('click', () => {
       get('auditDialog').append(get('auditCard'));
       get('closeAuditDialog').hidden = false;
