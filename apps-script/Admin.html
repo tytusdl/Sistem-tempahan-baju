@@ -1771,7 +1771,8 @@
       const meta = document.createElement('div');
       meta.className = 'audit-event-meta';
       const auditId = document.createElement('span');
-      auditId.textContent = 'ID Audit ' + event.eventId;
+      auditId.textContent = 'Audit #' + event.eventId.slice(0, 8);
+      auditId.title = 'ID Audit ' + event.eventId;
       meta.append(auditId);
       item.append(head, summary, meta);
       if (!event.canUndo) return item;
