@@ -149,23 +149,36 @@
     .settings-tags.children span { background:#27344a }
     .settings-note { color:var(--muted); font-size:13px; margin-top:10px }
     .configuration-row { align-items:start; margin-top:12px }
-    .mockup-toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px }
-    .mockup-toolbar h3 { margin:0 }
-    .mockup-grid { margin-bottom:18px }
-    #settings .mockup-file { display:grid; gap:5px; text-align:left }
-    .mockup-file input { width:100%; min-width:0; font-size:12px }
-    .mockup-file input::file-selector-button { border:0; border-radius:6px; background:var(--wine); color:white; padding:7px 9px; font-weight:700; cursor:pointer }
-    .mockup-links { display:flex; flex-wrap:wrap; gap:8px 16px }
-    .mockup-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-content:start; gap:12px }
-    .mockup-frame { aspect-ratio:1; display:grid; place-items:center; background:var(--sand); border-radius:8px; color:var(--muted); text-align:center }
-    .mockup-frame img { max-width:100%; max-height:100%; object-fit:contain }
-    .size-reference input { min-width:65px; width:100% }
-    @media(max-width:850px) { .mockup-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
-    @media(max-width:460px) { .mockup-grid { grid-template-columns:1fr } }
-    .preview-tile { padding:14px; background:#f4efe7; text-align:center; border-radius:7px }
-    .size-reference { border:1px solid var(--line); border-radius:7px; overflow:auto }
-    .size-reference table { min-width:560px }
+    .mockup-toolbar,.mockup-card-head,.mockup-actions,.mockup-links { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px }
+    .mockup-toolbar,.mockup-card-head { justify-content:space-between }
+    .mockup-toolbar { margin-bottom:14px }
+    .mockup-toolbar h3,.size-reference h3 { margin:0 }
+    .mockup-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:20px }
+    .preview-tile { display:grid; align-content:start; gap:9px; min-width:0; padding:12px; background:#fff; border:1px solid var(--line); border-radius:12px }
+    .mockup-card-head { min-height:26px }
+    .mockup-card-head strong { color:var(--deep) }
+    .mockup-frame { aspect-ratio:1; display:grid; place-items:center; overflow:hidden; background:#faf5ed; border:1px solid var(--line); border-radius:8px; color:var(--muted); text-align:center }
+    .mockup-frame img { display:block; width:100%; height:100%; object-fit:contain }
+    .mockup-empty { display:grid; gap:6px; justify-items:center; font-size:12px }
+    .mockup-empty .icon { font-size:27px }
+    .mockup-upload { position:relative; display:flex; justify-content:center; align-items:center; gap:7px; min-height:39px; padding:6px 8px; border-radius:7px; background:var(--wine); color:white; font-size:12px; font-weight:700; cursor:pointer }
+    .mockup-upload input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
+    .mockup-upload:focus-within { outline:2px solid var(--wine); outline-offset:3px }
+    .mockup-upload:has(input:disabled) { opacity:.55; cursor:default }
+    .mockup-file-name { min-width:0; overflow-wrap:anywhere; color:var(--muted); font-size:11px }
+    .mockup-options { border-top:1px solid var(--line); padding-top:7px; font-size:12px }
+    .mockup-options summary { cursor:pointer; color:var(--deep); font-weight:650 }
+    #settings .mockup-options label,#settings .mockup-card-head label { margin:5px 0; gap:5px; font-size:12px }
+    .mockup-options input { min-width:0; width:100% }
+    .mockup-actions { margin-top:12px }
+    #mockupStatus:empty,#mockupLocalStatus:empty { display:none }
+    .size-reference { padding:14px; border:1px solid var(--line); border-radius:10px; background:var(--paper) }
+    .size-reference input { width:100%; min-width:70px }
+    .size-table-scroll { overflow-x:auto; border:1px solid var(--line); border-radius:8px; margin:8px 0 14px }
+    .size-table-scroll table { min-width:400px; margin:0 }
     .size-reference caption { color:var(--deep); text-align:left; padding:10px 14px; font-weight:700 }
+    @media(max-width:950px) { .mockup-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+    @media(max-width:460px) { .mockup-grid { grid-template-columns:1fr } }
     @media(max-width:850px) { .variant-grid,.parish-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
     @media(max-width:560px) { .variant-grid,.parish-grid { grid-template-columns:1fr } }
     #auditDialog { width:min(1040px, calc(100% - 24px)); max-height:85vh; border:1px solid var(--line); border-radius:12px; padding:0; color:var(--ink); background:var(--paper) }
@@ -603,58 +616,71 @@
           <div>
             <div class="mockup-grid">
             <div class="preview-tile">
-              <strong>Depan</strong>
-              <div class="mockup-frame"><img data-preview="front" alt="Mockup Depan" referrerpolicy="no-referrer" hidden><span>Tiada imej tersuai</span></div>
-              <label class="mockup-file">Muat naik gambar<input type="file" data-mockup-file="front" accept="image/jpeg,image/png" disabled></label>
-              <button type="button" class="quiet" data-remove-mockup="front" disabled>Buang gambar</button>
-              <details><summary>Pautan imej</summary><label>URL imej <input type="url" id="product-mockup_front" maxlength="500" placeholder="https://"></label></details>
-              <label>Paparan <select id="product-view_front"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+              <div class="mockup-card-head"><strong>Depan</strong><span class="badge" id="mockupState-front">Tiada gambar</span></div>
+              <div class="mockup-frame"><img data-preview="front" alt="Mockup Depan" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span></div>
+              <label class="mockup-upload"><span class="icon" aria-hidden="true">upload</span> Pilih gambar<input type="file" data-mockup-file="front" aria-label="Pilih gambar Depan" accept="image/jpeg,image/png" disabled></label>
+              <span class="mockup-file-name" id="mockupName-front" hidden></span>
+              <details class="mockup-options"><summary>Pilihan paparan</summary>
+                <label>Paparan <select id="product-view_front"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+                <label>URL imej <input type="url" id="product-mockup_front" maxlength="500" placeholder="https://"></label>
+                <button type="button" class="quiet" data-remove-mockup="front" disabled>Buang gambar</button>
+              </details>
             </div>
             <div class="preview-tile">
-              <strong>Belakang</strong>
-              <div class="mockup-frame"><img data-preview="back" alt="Mockup Belakang" referrerpolicy="no-referrer" hidden><span>Tiada imej tersuai</span></div>
-              <label class="mockup-file">Muat naik gambar<input type="file" data-mockup-file="back" accept="image/jpeg,image/png" disabled></label>
-              <button type="button" class="quiet" data-remove-mockup="back" disabled>Buang gambar</button>
-              <details><summary>Pautan imej</summary><label>URL imej <input type="url" id="product-mockup_back" maxlength="500" placeholder="https://"></label></details>
-              <label>Paparan <select id="product-view_back"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+              <div class="mockup-card-head"><strong>Belakang</strong><span class="badge" id="mockupState-back">Tiada gambar</span></div>
+              <div class="mockup-frame"><img data-preview="back" alt="Mockup Belakang" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span></div>
+              <label class="mockup-upload"><span class="icon" aria-hidden="true">upload</span> Pilih gambar<input type="file" data-mockup-file="back" aria-label="Pilih gambar Belakang" accept="image/jpeg,image/png" disabled></label>
+              <span class="mockup-file-name" id="mockupName-back" hidden></span>
+              <details class="mockup-options"><summary>Pilihan paparan</summary>
+                <label>Paparan <select id="product-view_back"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+                <label>URL imej <input type="url" id="product-mockup_back" maxlength="500" placeholder="https://"></label>
+                <button type="button" class="quiet" data-remove-mockup="back" disabled>Buang gambar</button>
+              </details>
             </div>
             <div class="preview-tile">
-              <strong>Lengan Kiri</strong>
-              <div class="mockup-frame"><img data-preview="left" alt="Mockup Lengan Kiri" referrerpolicy="no-referrer" hidden><span>Tiada imej tersuai</span></div>
-              <label class="mockup-file">Muat naik gambar<input type="file" data-mockup-file="left" accept="image/jpeg,image/png" disabled></label>
-              <button type="button" class="quiet" data-remove-mockup="left" disabled>Buang gambar</button>
-              <details><summary>Pautan imej</summary><label>URL imej <input type="url" id="product-mockup_left" maxlength="500" placeholder="https://"></label></details>
-              <label>Paparan <select id="product-view_left"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+              <div class="mockup-card-head"><strong>Lengan Kiri</strong><span class="badge" id="mockupState-left">Tiada gambar</span></div>
+              <div class="mockup-frame"><img data-preview="left" alt="Mockup Lengan Kiri" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span></div>
+              <label class="mockup-upload"><span class="icon" aria-hidden="true">upload</span> Pilih gambar<input type="file" data-mockup-file="left" aria-label="Pilih gambar Lengan Kiri" accept="image/jpeg,image/png" disabled></label>
+              <span class="mockup-file-name" id="mockupName-left" hidden></span>
+              <details class="mockup-options"><summary>Pilihan paparan</summary>
+                <label>Paparan <select id="product-view_left"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+                <label>URL imej <input type="url" id="product-mockup_left" maxlength="500" placeholder="https://"></label>
+                <button type="button" class="quiet" data-remove-mockup="left" disabled>Buang gambar</button>
+              </details>
             </div>
             <div class="preview-tile">
-              <strong>Lengan Kanan</strong>
-              <div class="mockup-frame"><img data-preview="right" alt="Mockup Lengan Kanan" referrerpolicy="no-referrer" hidden><span>Tiada imej tersuai</span></div>
-              <label class="mockup-file">Muat naik gambar<input type="file" data-mockup-file="right" accept="image/jpeg,image/png" disabled></label>
-              <button type="button" class="quiet" data-remove-mockup="right" disabled>Buang gambar</button>
-              <details><summary>Pautan imej</summary><label>URL imej <input type="url" id="product-mockup_right" maxlength="500" placeholder="https://"></label></details>
-              <label>Paparan <select id="product-view_right"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+              <div class="mockup-card-head"><strong>Lengan Kanan</strong><span class="badge" id="mockupState-right">Tiada gambar</span></div>
+              <div class="mockup-frame"><img data-preview="right" alt="Mockup Lengan Kanan" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span></div>
+              <label class="mockup-upload"><span class="icon" aria-hidden="true">upload</span> Pilih gambar<input type="file" data-mockup-file="right" aria-label="Pilih gambar Lengan Kanan" accept="image/jpeg,image/png" disabled></label>
+              <span class="mockup-file-name" id="mockupName-right" hidden></span>
+              <details class="mockup-options"><summary>Pilihan paparan</summary>
+                <label>Paparan <select id="product-view_right"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+                <label>URL imej <input type="url" id="product-mockup_right" maxlength="500" placeholder="https://"></label>
+                <button type="button" class="quiet" data-remove-mockup="right" disabled>Buang gambar</button>
+              </details>
             </div>
             </div>
             <div class="size-reference" tabindex="0" role="region" aria-label="Carta ukuran baju">
               <h3>Carta Dimensi Ukuran Saiz</h3>
               <label>Modal Carta <select id="product-chartVisible"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
-              <table><caption>Dewasa · S hingga 8XL</caption><thead><tr><th>Saiz</th><th>Lebar Dada</th><th>Labuh</th><th>Bahu</th></tr></thead><tbody>
+              <div class="size-table-scroll" tabindex="0"><table><caption>Dewasa · S hingga 8XL</caption><thead><tr><th>Saiz</th><th>Lebar Dada</th><th>Labuh</th><th>Bahu</th></tr></thead><tbody>
               <tr><th scope="row">S</th><td><input id="product-measure_5_0" maxlength="30" aria-label="S · Lebar dada" required></td><td><input id="product-measure_5_1" maxlength="30" aria-label="S · Labuh" required></td><td><input id="product-measure_5_2" maxlength="30" aria-label="S · Bahu" required></td></tr>
               <tr><th scope="row">M</th><td><input id="product-measure_6_0" maxlength="30" aria-label="M · Lebar dada" required></td><td><input id="product-measure_6_1" maxlength="30" aria-label="M · Labuh" required></td><td><input id="product-measure_6_2" maxlength="30" aria-label="M · Bahu" required></td></tr>
               <tr><th scope="row">L</th><td><input id="product-measure_7_0" maxlength="30" aria-label="L · Lebar dada" required></td><td><input id="product-measure_7_1" maxlength="30" aria-label="L · Labuh" required></td><td><input id="product-measure_7_2" maxlength="30" aria-label="L · Bahu" required></td></tr>
               <tr><th scope="row">XL</th><td><input id="product-measure_8_0" maxlength="30" aria-label="XL · Lebar dada" required></td><td><input id="product-measure_8_1" maxlength="30" aria-label="XL · Labuh" required></td><td><input id="product-measure_8_2" maxlength="30" aria-label="XL · Bahu" required></td></tr>
               <tr><th scope="row">2XL - 4XL</th><td><input id="product-measure_9_0" maxlength="30" aria-label="2XL - 4XL · Lebar dada" required></td><td><input id="product-measure_9_1" maxlength="30" aria-label="2XL - 4XL · Labuh" required></td><td><input id="product-measure_9_2" maxlength="30" aria-label="2XL - 4XL · Bahu" required></td></tr>
               <tr><th scope="row">5XL - 8XL</th><td><input id="product-measure_10_0" maxlength="30" aria-label="5XL - 8XL · Lebar dada" required></td><td><input id="product-measure_10_1" maxlength="30" aria-label="5XL - 8XL · Labuh" required></td><td><input id="product-measure_10_2" maxlength="30" aria-label="5XL - 8XL · Bahu" required></td></tr>
-            </tbody></table>
-              <table><caption>Kanak-kanak · Saiz 24 hingga 32</caption><thead><tr><th>Saiz</th><th>Lebar Dada</th><th>Labuh</th><th>Bahu</th></tr></thead><tbody>
+            </tbody></table></div>
+              <div class="size-table-scroll" tabindex="0"><table><caption>Kanak-kanak · Saiz 24 hingga 32</caption><thead><tr><th>Saiz</th><th>Lebar Dada</th><th>Labuh</th><th>Bahu</th></tr></thead><tbody>
               <tr><th scope="row">24 (3-4 thn)</th><td><input id="product-measure_0_0" maxlength="30" aria-label="24 (3-4 thn) · Lebar dada" required></td><td><input id="product-measure_0_1" maxlength="30" aria-label="24 (3-4 thn) · Labuh" required></td><td><input id="product-measure_0_2" maxlength="30" aria-label="24 (3-4 thn) · Bahu" required></td></tr>
               <tr><th scope="row">26 (5-6 thn)</th><td><input id="product-measure_1_0" maxlength="30" aria-label="26 (5-6 thn) · Lebar dada" required></td><td><input id="product-measure_1_1" maxlength="30" aria-label="26 (5-6 thn) · Labuh" required></td><td><input id="product-measure_1_2" maxlength="30" aria-label="26 (5-6 thn) · Bahu" required></td></tr>
               <tr><th scope="row">28 (7-8 thn)</th><td><input id="product-measure_2_0" maxlength="30" aria-label="28 (7-8 thn) · Lebar dada" required></td><td><input id="product-measure_2_1" maxlength="30" aria-label="28 (7-8 thn) · Labuh" required></td><td><input id="product-measure_2_2" maxlength="30" aria-label="28 (7-8 thn) · Bahu" required></td></tr>
               <tr><th scope="row">30 (9-10 thn)</th><td><input id="product-measure_3_0" maxlength="30" aria-label="30 (9-10 thn) · Lebar dada" required></td><td><input id="product-measure_3_1" maxlength="30" aria-label="30 (9-10 thn) · Labuh" required></td><td><input id="product-measure_3_2" maxlength="30" aria-label="30 (9-10 thn) · Bahu" required></td></tr>
               <tr><th scope="row">32 (11-12 thn)</th><td><input id="product-measure_4_0" maxlength="30" aria-label="32 (11-12 thn) · Lebar dada" required></td><td><input id="product-measure_4_1" maxlength="30" aria-label="32 (11-12 thn) · Labuh" required></td><td><input id="product-measure_4_2" maxlength="30" aria-label="32 (11-12 thn) · Bahu" required></td></tr>
-            </tbody></table>
+            </tbody></table></div>
               <label>URL PDF Carta Lengkap <input type="url" id="product-chartPdf" maxlength="500" placeholder="https://"></label>
             </div>
+            <div class="mockup-actions"><button type="button" id="saveMockupSettings" disabled><span class="icon" aria-hidden="true">save</span> Simpan Semua Tetapan</button><span id="mockupLocalStatus" role="status"></span></div>
           </div>
         </div>
       </details>
@@ -1590,14 +1616,22 @@
       for (const image of document.querySelectorAll('[data-preview]')) {
         const slot = image.dataset.preview;
         const url = get('product-mockup_' + slot).value.trim();
+        const state = get('mockupState-' + slot);
+        const name = get('mockupName-' + slot);
+        const draft = mockupEdits.get(slot);
+        const savedFile = savedAvailability?.mockupFiles?.[slot];
+        state.textContent = mockupEdits.has(slot) ? (draft ? 'Belum disimpan' : 'Akan dibuang')
+          : savedFile ? 'Disimpan di Drive' : url ? 'Pautan imej' : 'Tiada gambar';
+        state.className = 'badge' + (mockupEdits.has(slot) ? ' wait' : savedFile || url ? ' done' : '');
+        name.textContent = draft?.name || '';
+        name.hidden = !draft?.name;
         image.hidden = true;
         image.removeAttribute('src');
         image.nextElementSibling.hidden = false;
         image.onload = () => { image.hidden = false; image.nextElementSibling.hidden = true; };
         if (mockupEdits.has(slot)) {
-          const draft = mockupEdits.get(slot);
           if (draft?.preview || draft?.url) image.src = draft.preview || draft.url;
-        } else if (savedAvailability?.mockupFiles?.[slot]) {
+        } else if (savedFile) {
           google.script.run.withSuccessHandler(data => {
             if (data && revision === mockupPreviewRevision) image.src = data;
           }).withFailureHandler(() => {}).getCampaignMockup(slot);
@@ -1813,6 +1847,7 @@
     function updateSettingsActions() {
       const busy = campaignBusy || bankBusy;
       get('saveAvailability').disabled = busy || !(paymentHasChanges() || (savedAvailability && campaignHasChanges(readCampaign())));
+      get('saveMockupSettings').disabled = get('saveAvailability').disabled;
       get('reloadAvailability').disabled = busy;
     }
 
@@ -1881,6 +1916,7 @@
       if (mockupEdits.size) payload.mockupChanges = Object.fromEntries([...mockupEdits].map(([slot, edit]) => [slot, edit?.upload ?? null]));
       if (saveCampaign) availabilityBusy(true);
       if (saveBank) paymentSettingsBusy(true);
+      get('mockupLocalStatus').textContent = 'Menyimpan tetapan…';
       availabilityMessage('Menyimpan tetapan…');
       google.script.run.withSuccessHandler(settings => {
         if (saveBank) {
@@ -1888,10 +1924,12 @@
           get('paymentSettingsStatus').textContent = 'Butiran bayaran disimpan.';
         }
         if (saveCampaign) showAvailability(settings);
+        get('mockupLocalStatus').textContent = 'Tetapan berjaya disimpan.';
         availabilityMessage('Semua perubahan tetapan berjaya disimpan.', false, true);
       }).withFailureHandler(error => {
         if (saveCampaign) availabilityBusy(false);
         if (saveBank) paymentSettingsBusy(false);
+        get('mockupLocalStatus').textContent = error.message || 'Tetapan gagal disimpan.';
         availabilityMessage(error.message || 'Tetapan gagal disimpan. Perubahan draf masih ada.', true);
       }).saveAdminCampaign(payload);
     }
@@ -2367,7 +2405,7 @@
         const reader = new FileReader();
         availabilityBusy(true);
         reader.onload = () => {
-          mockupEdits.set(slot, { preview: reader.result, upload: { mimeType: file.type, base64: reader.result.split(',')[1] } });
+          mockupEdits.set(slot, { name: file.name, preview: reader.result, upload: { mimeType: file.type, base64: reader.result.split(',')[1] } });
           url.value = '';
           refreshMockupPreviews();
           availabilityBusy(false);
@@ -2392,6 +2430,7 @@
       get('mockupStatus').textContent = 'Gambar akan dibuang apabila tetapan disimpan.';
     });
     get('saveAvailability').addEventListener('click', saveAvailability);
+    get('saveMockupSettings').addEventListener('click', saveAvailability);
     get('reloadAvailability').addEventListener('click', () => {
       loadAvailability();
       loadPaymentSettings();
