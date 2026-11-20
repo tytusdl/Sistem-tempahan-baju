@@ -157,13 +157,27 @@
     @media(max-width:560px) { .variant-grid,.parish-grid { grid-template-columns:1fr } }
     #auditDialog { width:min(1040px, calc(100% - 24px)); max-height:85vh; border:1px solid var(--line); border-radius:12px; padding:0; color:var(--ink); background:var(--paper) }
     #auditDialog::backdrop { background:#24181888 }
-    #auditDialog .card-head { display:flex; align-items:start; justify-content:space-between; gap:12px; flex-wrap:wrap }
-    #auditDialog .summary-scroll { padding:0 16px 16px }
-    #auditDialog table { min-width:720px; background:white }
+    .audit-card .card-head { display:flex; align-items:start; justify-content:space-between; gap:12px; flex-wrap:wrap }
+    .audit-card .summary-scroll { padding:0 16px 16px }
+    .audit-card table { min-width:720px; background:white }
     #auditMessage { padding:12px 16px }
     #auditMessage:empty { display:none }
-    #auditDialog .pager { flex-wrap:wrap; padding:0 16px 16px }
-    #auditDialog .pager label { display:flex; align-items:center; gap:6px; margin-right:auto }
+    .audit-heading { display:flex; align-items:flex-start; gap:8px }
+    .audit-card .audit-head { background:var(--sand) }
+    .audit-filters { border-bottom:1px solid var(--line) }
+    .audit-filters label { min-width:0 }
+    .audit-filters input,.audit-filters select { max-width:100% }
+    @media(max-width:680px) {
+      .audit-card table { min-width:0; width:100% }
+      .audit-card thead { display:none }
+      .audit-card tbody { display:grid; gap:8px }
+      .audit-card tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); background:white; border:1px solid var(--line); border-radius:8px; padding:5px }
+      .audit-card td { min-width:0; padding:4px; border:0; overflow-wrap:anywhere }
+      .audit-card td[data-label]::before { content:attr(data-label); display:block; color:var(--muted); font-size:10px; font-weight:600 }
+      .audit-card td:first-child,.audit-card td:nth-child(2),.audit-card td:nth-child(6),.audit-card td[colspan] { grid-column:1/-1 }
+    }
+    .audit-card .pager { flex-wrap:wrap; padding:0 16px 16px }
+    .audit-card .pager label { display:flex; align-items:center; gap:6px; margin-right:auto }
     .campaign-fields input,.campaign-fields textarea { width:100%; border:1px solid #d9cbba; background:#fffdf9; border-radius:5px; padding:8px 10px; font:inherit; color:var(--ink) }
     .campaign-fields textarea { resize:vertical }
     .campaign-message { grid-column:1/-1 }
@@ -607,28 +621,21 @@
             <label>Subteks Pengurusan / Sistem<input id="branding-footerService" maxlength="200"></label>
         </div>
       </details>
-      <details class="card config-card settings-fold" aria-labelledby="settings-audit-title" open>
-        <summary class="card-head"><span class="icon" aria-hidden="true">history</span><div><h2 id="settings-audit-title">Jejak Audit &amp; Log Aktiviti</h2><p>Semak perubahan status tempahan oleh urus setia.</p></div></summary>
-        <div class="config-body">
-          <button class="quiet" type="button" id="showSettingsAudit"><span class="icon" aria-hidden="true">history</span> Buka Log Aktiviti</button>
-        </div>
-      </details>
-      <details class="card config-card settings-fold" aria-labelledby="data-title" open>
-        <summary class="card-head"><span class="icon" aria-hidden="true">database</span><div><h2 id="data-title">Integrasi Google Sheets &amp; Google Drive</h2><p>Pangkalan data tempahan dan simpanan resit.</p></div></summary>
-        <div class="config-body config-grid">
-          <div><h3>Google Sheets</h3><p>Tempahan · Item Tempahan</p><a id="settingsSheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Lembaran Paroki</a></div>
-          <div><h3>Google Drive</h3><p id="receiptFolderLabel">Resit Tempahan Baju Divine Mercy</p><a id="settingsDriveLink" target="_blank" rel="noopener noreferrer" hidden>Buka folder resit</a></div>
-        </div></details>
-    </section>
-  </main>
-  <dialog id="auditDialog" aria-labelledby="auditTitle">
-    <div class="card-head">
-      <div><h2 id="auditTitle">Jejak Audit &amp; Log Aktiviti</h2><p>Sehingga 100 perubahan status tempahan terkini.</p></div>
+      <div id="settingsAudit">
+        <section class="card audit-card" id="auditCard" aria-labelledby="auditTitle">
+    <div class="card-head audit-head">
+      <div class="audit-heading"><span class="icon" aria-hidden="true">history</span><div><h2 id="auditTitle">Jejak Audit &amp; Log Aktiviti</h2><p>Sehingga 100 perubahan status tempahan terkini.</p></div></div>
       <div class="controls">
         <button type="button" id="exportAudit" disabled><span class="icon" aria-hidden="true">download</span> Muat Turun Log CSV</button>
         <button type="button" class="quiet" id="reloadAudit">Kemas Kini Log</button>
-        <form method="dialog"><button type="submit" class="quiet">Tutup</button></form>
+        <form id="closeAuditDialog" method="dialog" hidden><button type="submit" class="quiet">Tutup</button></form>
       </div>
+    </div>
+    <div class="toolbar audit-filters">
+      <label class="search">Cari ID Tempahan <input id="auditSearch" type="search" placeholder="ID tempahan"></label>
+      <label>Tarikh <input id="auditDate" type="date"></label>
+      <label>Petugas <select id="auditActor"><option value="">Semua petugas</option></select></label>
+      <label>Tindakan <select id="auditAction"><option value="">Semua tindakan</option></select></label>
     </div>
     <p id="auditMessage" role="status"></p>
     <div class="summary-scroll" tabindex="0" role="region" aria-label="Rekod perubahan status">
@@ -643,7 +650,17 @@
       <button type="button" class="quiet" id="auditPrevious" disabled>Sebelumnya</button>
       <button type="button" class="quiet" id="auditNext" disabled>Seterusnya</button>
     </div>
-  </dialog>
+        </section>
+      </div>
+      <details class="card config-card settings-fold" aria-labelledby="data-title" open>
+        <summary class="card-head"><span class="icon" aria-hidden="true">database</span><div><h2 id="data-title">Integrasi Google Sheets &amp; Google Drive</h2><p>Pangkalan data tempahan dan simpanan resit.</p></div></summary>
+        <div class="config-body config-grid">
+          <div><h3>Google Sheets</h3><p>Tempahan · Item Tempahan</p><a id="settingsSheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Lembaran Paroki</a></div>
+          <div><h3>Google Drive</h3><p id="receiptFolderLabel">Resit Tempahan Baju Divine Mercy</p><a id="settingsDriveLink" target="_blank" rel="noopener noreferrer" hidden>Buka folder resit</a></div>
+        </div></details>
+    </section>
+  </main>
+  <dialog id="auditDialog" aria-labelledby="auditTitle"></dialog>
   <footer><div class="wrap">Paroki Divine Mercy Kota Belud</div></footer>
   <script>
     const get = id => document.getElementById(id);
@@ -976,6 +993,7 @@
       if (section === 'settings') {
         if (!get('reloadAvailability').disabled) loadAvailability();
         if (!paymentSettings && !get('reloadPaymentSettings').disabled) loadPaymentSettings();
+        if (!get('reloadAudit').disabled) loadAudit();
       }
     }
 
@@ -1581,30 +1599,44 @@
     let auditEvents = [];
     let auditPage = 0;
 
+    function filteredAuditEvents() {
+      const query = get('auditSearch').value.trim().toLowerCase();
+      const date = get('auditDate').value;
+      const actor = get('auditActor').value;
+      const action = get('auditAction').value;
+      return auditEvents.filter(event => (!query || event.orderId.toLowerCase().includes(query)) &&
+        (!date || event.time.slice(0, 10) === date) && (!actor || event.actor === actor) &&
+        (!action || event.action === action));
+    }
+
     function renderAudit() {
+      const filtered = filteredAuditEvents();
       const size = Number(get('auditPageSize').value);
-      const pageCount = Math.ceil(auditEvents.length / size);
+      const pageCount = Math.ceil(filtered.length / size);
       auditPage = Math.min(auditPage, Math.max(0, pageCount - 1));
-      const rows = auditEvents.slice(auditPage * size, (auditPage + 1) * size);
+      const rows = filtered.slice(auditPage * size, (auditPage + 1) * size);
       get('auditRows').replaceChildren(...(rows.length
         ? rows.map(makeAuditRow)
-        : [emptyRow('Belum ada perubahan status direkodkan.', 7)]));
+        : [emptyRow(auditEvents.length ? 'Tiada rekod sepadan.' : 'Belum ada perubahan status direkodkan.', 7)]));
       get('auditPageNumber').textContent = pageCount ? 'Halaman ' + (auditPage + 1) + ' / ' + pageCount : '';
       get('auditPrevious').disabled = auditPage === 0;
       get('auditNext').disabled = auditPage + 1 >= pageCount;
-      get('exportAudit').disabled = !auditEvents.length;
+      get('exportAudit').disabled = !filtered.length;
     }
 
     function loadAudit(notice = '') {
       get('reloadAudit').disabled = true;
       get('auditRows').replaceChildren();
       get('auditPageNumber').textContent = '';
-      for (const id of ['exportAudit', 'auditPageSize', 'auditPrevious', 'auditNext']) get(id).disabled = true;
+      for (const id of ['exportAudit', 'auditPageSize', 'auditPrevious', 'auditNext', 'auditSearch', 'auditDate', 'auditActor', 'auditAction']) get(id).disabled = true;
       auditEvents = [];
       auditPage = 0;
       auditMessage('Memuatkan sejarah…');
       google.script.run.withSuccessHandler(events => {
         auditEvents = events;
+        setOptions(get('auditActor'), 'Semua petugas', distinct(events.map(event => event.actor)));
+        setOptions(get('auditAction'), 'Semua tindakan', distinct(events.map(event => event.action)));
+        for (const id of ['auditSearch', 'auditDate', 'auditActor', 'auditAction']) get(id).disabled = false;
         renderAudit();
         get('reloadAudit').disabled = false;
         get('auditPageSize').disabled = false;
@@ -1616,17 +1648,23 @@
     }
 
     function exportAuditCsv() {
-      if (!auditEvents.length) return;
+      const events = filteredAuditEvents();
+      if (!events.length) return;
       downloadCsv('jejak-audit-tempahan.csv', [
         ['ID Log', 'Tarikh', 'ID Tempahan', 'Status Asal', 'Status Baharu', 'Tindakan', 'Akaun Admin'],
-        ...auditEvents.map(event => [event.eventId, event.time, event.orderId, event.previous, event.next, event.action, event.actor])
+        ...events.map(event => [event.eventId, event.time, event.orderId, event.previous, event.next, event.action, event.actor])
       ]);
     }
 
     function makeAuditRow(event) {
       const row = document.createElement('tr');
-      for (const value of [event.time, event.orderId, event.previous, event.next, event.action, event.actor]) {
-        row.insertCell().textContent = value || '—';
+      for (const [label, value] of [
+        ['Tarikh', event.time], ['ID Tempahan', event.orderId], ['Status Asal', event.previous],
+        ['Status Baharu', event.next], ['Tindakan', event.action], ['Petugas', event.actor]
+      ]) {
+        const cell = row.insertCell();
+        cell.dataset.label = label;
+        cell.textContent = value || '—';
       }
       const action = row.insertCell();
       if (!event.canUndo) {
@@ -1660,10 +1698,20 @@
     get('printSummary').addEventListener('click', () => window.print());
     get('exportOrders').addEventListener('click', () => exportOrderRows(orders));
     get('exportZones').addEventListener('click', exportZoneOverview);
-    for (const id of ['showAudit', 'showSettingsAudit']) {
-      get(id).addEventListener('click', () => {
-        get('auditDialog').showModal();
-        loadAudit();
+    get('showAudit').addEventListener('click', () => {
+      get('auditDialog').append(get('auditCard'));
+      get('closeAuditDialog').hidden = false;
+      get('auditDialog').showModal();
+      if (!get('reloadAudit').disabled) loadAudit();
+    });
+    get('auditDialog').addEventListener('close', () => {
+      get('settingsAudit').append(get('auditCard'));
+      get('closeAuditDialog').hidden = true;
+    });
+    for (const id of ['auditSearch', 'auditDate', 'auditActor', 'auditAction']) {
+      get(id).addEventListener(id === 'auditSearch' ? 'input' : 'change', () => {
+        auditPage = 0;
+        renderAudit();
       });
     }
     get('reloadAudit').addEventListener('click', () => loadAudit());
