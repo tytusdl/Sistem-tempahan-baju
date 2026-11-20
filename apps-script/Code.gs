@@ -698,22 +698,87 @@ function campaignAvailability_(settings) {
   return { acceptOrders: true, notice: '' };
 }
 
-function getPublicCampaign() {
-  const settings = campaignSettings_();
-  const props = PropertiesService.getScriptProperties();
+function readPaymentSettings_(props) {
   const name = (props.getProperty('PAYMENT_BANK_NAME') || '').trim();
   const holder = (props.getProperty('PAYMENT_BANK_HOLDER') || '').trim();
   const account = (props.getProperty('PAYMENT_BANK_ACCOUNT') || '').trim();
-  const bank = name && holder && account ? { name, holder, account } : null;
-  const qrPartCount = Number(props.getProperty('PAYMENT_QR_PARTS'));
-  if (bank && Number.isInteger(qrPartCount) && qrPartCount > 0 && qrPartCount <= 20) {
-    const parts = Array.from({ length: qrPartCount }, (_, index) =>
-      props.getProperty('PAYMENT_QR_' + (index + 1)));
-    if (parts.every(part => part)) {
-      bank.qrImage = 'data:image/jpeg;base64,' + parts.join('');
-      bank.qrCrop = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, parts.join(''))) === PAYMENT_QR_CROP_DIGEST;
-    }
+  const revision = props.getProperty('PAYMENT_SETTINGS_REVISION') || '';
+  const result = { name, holder, account, revision, qrImage: '', qrCrop: false };
+  const count = Number(props.getProperty('PAYMENT_QR_PARTS'));
+  if (!Number.isInteger(count) || count < 1 || count > 20) return result;
+  const parts = Array.from({ length: count }, (_, index) => props.getProperty('PAYMENT_QR_' + (index + 1)));
+  if (parts.every(Boolean)) {
+    const base64 = parts.join('');
+    const mime = props.getProperty('PAYMENT_QR_MIME') === 'image/png' ? 'image/png' : 'image/jpeg';
+    result.qrImage = 'data:' + mime + ';base64,' + base64;
+    result.qrCrop = mime === 'image/jpeg' &&
+      Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, base64)) === PAYMENT_QR_CROP_DIGEST;
   }
+  return result;
+}
+
+function canEditPaymentSettings_(props) {
+  const primary = props.getProperty('PRIMARY_ADMIN_EMAIL');
+  return !primary || adminEmail_() === primary;
+}
+
+function getAdminPaymentSettings() {
+  if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
+  const props = PropertiesService.getScriptProperties();
+  return { ...readPaymentSettings_(props), editable: canEditPaymentSettings_(props) };
+}
+
+function saveAdminPaymentSettings(input) {
+  if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
+  const props = PropertiesService.getScriptProperties();
+  if (!canEditPaymentSettings_(props)) throw new Error('Hanya admin utama boleh mengubah butiran bayaran.');
+  if (!input || typeof input.revision !== 'string') throw new Error('Muat semula tetapan bayaran.');
+  const name = requiredText_(input.name, 'nama bank', 100);
+  const holder = requiredText_(input.holder, 'nama pemegang akaun', 150);
+  const account = requiredText_(input.account, 'nombor akaun', 40);
+  if (!/^[0-9 -]+$/.test(account) || !/^\d{6,25}$/.test(account.replace(/[ -]/g, ''))) {
+    throw new Error('Sila semak nombor akaun. Gunakan digit, ruang atau sengkang.');
+  }
+
+  const updates = { PAYMENT_BANK_NAME: name, PAYMENT_BANK_HOLDER: holder, PAYMENT_BANK_ACCOUNT: account };
+  let parts = [];
+  if (input.qr != null) {
+    const { mimeType, base64 } = input.qr;
+    if (!['image/jpeg', 'image/png'].includes(mimeType) || typeof base64 !== 'string' ||
+        !base64.length || base64.length > 160000 || base64.length % 4 !== 0 ||
+        !/^[A-Za-z0-9+/]+={0,2}$/.test(base64) ||
+        !(mimeType === 'image/png' ? base64.startsWith('iVBORw0KGgo') : base64.startsWith('/9j/'))) {
+      throw new Error('Pilih imej QR dalam format JPG atau PNG sehingga 120 KB.');
+    }
+    parts = base64.match(/.{1,8000}/g);
+    updates.PAYMENT_QR_PARTS = String(parts.length);
+    updates.PAYMENT_QR_MIME = mimeType;
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    if ((props.getProperty('PAYMENT_SETTINGS_REVISION') || '') !== input.revision) {
+      throw new Error('Tetapan bayaran sudah berubah. Muat semula sebelum menyimpan.');
+    }
+    if (parts.length) {
+      const oldCount = Math.min(20, Number(props.getProperty('PAYMENT_QR_PARTS')) || 0);
+      for (let index = 0; index < Math.max(parts.length, oldCount); index++) {
+        updates['PAYMENT_QR_' + (index + 1)] = parts[index] || '';
+      }
+    }
+    updates.PAYMENT_SETTINGS_REVISION = Utilities.getUuid();
+    props.setProperties(updates);
+    return { ...readPaymentSettings_(props), editable: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getPublicCampaign() {
+  const settings = campaignSettings_();
+  const { name, holder, account, qrImage, qrCrop } = readPaymentSettings_(PropertiesService.getScriptProperties());
+  const bank = name && holder && account ? { name, holder, account, qrImage, qrCrop } : null;
   return { bank, title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
 }
 

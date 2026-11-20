@@ -168,6 +168,17 @@
     #settings input[data-variant] { accent-color:var(--wine) }
 
     .workspace-mobile-title { display:none }
+    .payment-settings-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,260px); gap:16px }
+    .payment-settings-form,.payment-qr-settings { display:grid; align-content:start; gap:10px; min-width:0 }
+    .payment-settings-form input,.payment-qr-settings input { display:block; width:100%; padding:8px; border:1px solid var(--line); border-radius:6px; background:white; font:inherit }
+    .payment-settings-form .controls { margin:0 }
+    .payment-qr-settings { border:1px solid var(--line); border-radius:8px; background:var(--sand); padding:12px }
+    .settings-qr-frame { position:relative; width:min(100%,216px); margin:auto; background:white }
+    .settings-qr-frame img { display:block; width:100% }
+    .settings-qr-frame.cropped { aspect-ratio:1; overflow:hidden }
+    .settings-qr-frame.cropped img { position:absolute; max-width:none; width:187.695%; left:-43.945%; top:-58.984% }
+    .payment-receipt-rule { grid-column:1/-1 }
+    @media(max-width:680px) { .payment-settings-grid { grid-template-columns:minmax(0,1fr) } }
     .settings-fold > summary { cursor:pointer; list-style:none }
     .settings-fold > summary::-webkit-details-marker { display:none }
     .settings-fold > summary::after { content:'expand_more'; font-family:'Material Symbols Outlined'; margin-left:auto; color:var(--wine) }
@@ -531,15 +542,28 @@
           <div class="config-grid configuration-row"><div><h3>Luar Paroki Kota Belud</h3><p>Pembeli mengisi nama paroki asal dan nama gereja atau chapel dalam medan berasingan.</p></div></div>
         </div></details>
       <details class="card config-card settings-fold" aria-labelledby="payment-title" open>
-        <summary class="card-head"><span class="icon" aria-hidden="true">payments</span><div><h2 id="payment-title">Kaedah Pembayaran &amp; Butiran Bank</h2><p>Semak pilihan bayaran yang menunggu konfigurasi dan cara resit diterima.</p></div></summary>
-        <div class="config-body">
-          <div class="config-grid">
-            <div><h3>Pindahan Bank / DuitNow QR</h3><p>Arahan bayaran dan butiran akaun belum diaktifkan dalam borang.</p></div>
-            <div><h3>Bayaran Tunai</h3><p>Aliran bayaran tunai belum diaktifkan dalam borang.</p></div>
-            <div><h3>Lampiran Resit</h3><p>Wajib untuk pindahan bank. Satu fail PDF, JPG atau PNG sehingga 5 MB.</p></div>
+        <summary class="card-head"><span class="icon" aria-hidden="true">payments</span><div><h2 id="payment-title">Kaedah Pembayaran &amp; Butiran Bank Rasmi</h2><p>Butiran ini dipaparkan dalam Borang Tempahan.</p></div></summary>
+        <div class="config-body payment-settings-grid">
+          <form id="paymentSettingsForm" class="payment-settings-form">
+            <label>Nama Bank<input id="settingsBankName" maxlength="100" required disabled></label>
+            <label>Nama Pemegang Akaun<input id="settingsBankHolder" maxlength="150" required disabled></label>
+            <label>Nombor Akaun<input id="settingsBankAccount" inputmode="numeric" maxlength="40" required disabled></label>
+            <div class="controls">
+              <button class="quiet" type="button" id="reloadPaymentSettings">Muat semula</button>
+              <button type="submit" id="savePaymentSettings" disabled>Simpan Butiran Bayaran</button>
+            </div>
+            <p id="paymentSettingsStatus" role="status"></p>
+          </form>
+          <div class="payment-qr-settings">
+            <h3>QR DuitNow</h3>
+            <div id="settingsQrFrame" class="settings-qr-frame" hidden><img id="settingsQrImage" alt="Pratonton QR DuitNow"></div>
+            <p id="settingsQrEmpty">Tiada QR DuitNow disimpan.</p>
+            <label>Muat Naik QR Baharu<input id="settingsQrFile" type="file" accept="image/jpeg,image/png" aria-describedby="settingsQrHelp" disabled></label>
+            <p id="settingsQrHelp">JPG atau PNG sehingga 120 KB. QR baharu diterbitkan apabila butiran bayaran disimpan.</p>
           </div>
-          <p class="settings-note">Butiran penerima bayaran perlu disahkan sebelum digunakan oleh pembeli.</p>
-        </div></details>
+          <p class="payment-receipt-rule">Bukti bayaran wajib untuk pindahan. Pembeli boleh bayar tunai kepada PIC.</p>
+        </div>
+      </details>
       <details class="card config-card settings-fold" aria-labelledby="data-title" open>
         <summary class="card-head"><span class="icon" aria-hidden="true">database</span><div><h2 id="data-title">Integrasi Google Sheets &amp; Google Drive</h2><p>Pangkalan data tempahan dan simpanan resit.</p></div></summary>
         <div class="config-body config-grid">
@@ -893,8 +917,99 @@
         get(button).setAttribute('aria-pressed', String(id === section));
       }
       if (section === 'supplier' && !get('supplierReload').disabled) loadSupplier();
-      if (section === 'settings' && !get('reloadAvailability').disabled) loadAvailability();
+      if (section === 'settings') {
+        if (!get('reloadAvailability').disabled) loadAvailability();
+        if (!paymentSettings && !get('reloadPaymentSettings').disabled) loadPaymentSettings();
+      }
     }
+
+    let paymentSettings;
+    let pendingQr = null;
+    const bankFields = { name: 'settingsBankName', holder: 'settingsBankHolder', account: 'settingsBankAccount' };
+
+    function showPaymentQr(source, crop = false) {
+      const frame = get('settingsQrFrame');
+      const image = get('settingsQrImage');
+      frame.hidden = !source;
+      get('settingsQrEmpty').hidden = Boolean(source);
+      frame.classList.toggle('cropped', crop);
+      if (source) image.src = source;
+      else image.removeAttribute('src');
+    }
+
+    function paymentSettingsBusy(busy) {
+      const locked = busy || !paymentSettings?.editable;
+      Object.values(bankFields).forEach(id => { get(id).disabled = locked; });
+      get('settingsQrFile').disabled = locked;
+      get('savePaymentSettings').disabled = locked;
+      get('reloadPaymentSettings').disabled = busy;
+    }
+
+    function showPaymentSettings(data) {
+      paymentSettings = data;
+      pendingQr = null;
+      get('settingsQrFile').value = '';
+      Object.entries(bankFields).forEach(([key, id]) => { get(id).value = data[key]; });
+      showPaymentQr(data.qrImage, data.qrCrop);
+      paymentSettingsBusy(false);
+    }
+
+    function loadPaymentSettings() {
+      const status = get('paymentSettingsStatus');
+      status.textContent = 'Memuatkan butiran bayaran…';
+      paymentSettingsBusy(true);
+      google.script.run.withSuccessHandler(data => {
+        showPaymentSettings(data);
+        status.textContent = data.editable ? '' : 'Hanya admin utama boleh mengubah butiran bayaran.';
+      }).withFailureHandler(error => {
+        status.textContent = error.message || 'Tetapan bayaran gagal dimuatkan.';
+        paymentSettingsBusy(false);
+      }).getAdminPaymentSettings();
+    }
+
+    get('settingsQrFile').addEventListener('change', event => {
+      const file = event.currentTarget.files[0];
+      const status = get('paymentSettingsStatus');
+      pendingQr = null;
+      showPaymentQr(paymentSettings.qrImage, paymentSettings.qrCrop);
+      if (!file) return;
+      if (!['image/jpeg', 'image/png'].includes(file.type) || file.size < 1 || file.size > 120000) {
+        get('settingsQrFile').value = '';
+        status.textContent = 'Pilih imej QR JPG atau PNG sehingga 120 KB.';
+        return;
+      }
+      paymentSettingsBusy(true);
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingQr = { mimeType: file.type, base64: reader.result.split(',', 2)[1] };
+        showPaymentQr(reader.result);
+        status.textContent = 'Pratonton QR baharu. Simpan butiran bayaran untuk menggunakannya.';
+        paymentSettingsBusy(false);
+      };
+      reader.onerror = () => {
+        status.textContent = 'Fail QR tidak dapat dibaca. Pilih semula fail.';
+        get('settingsQrFile').value = '';
+        paymentSettingsBusy(false);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    get('reloadPaymentSettings').addEventListener('click', loadPaymentSettings);
+    get('paymentSettingsForm').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!paymentSettings?.editable || get('savePaymentSettings').disabled) return;
+      const status = get('paymentSettingsStatus');
+      const input = Object.fromEntries(Object.entries(bankFields).map(([key, id]) => [key, get(id).value.trim()]));
+      paymentSettingsBusy(true);
+      status.textContent = 'Menyimpan butiran bayaran…';
+      google.script.run.withSuccessHandler(data => {
+        showPaymentSettings(data);
+        status.textContent = 'Butiran bayaran disimpan.';
+      }).withFailureHandler(error => {
+        status.textContent = error.message || 'Butiran bayaran gagal disimpan.';
+        paymentSettingsBusy(false);
+      }).saveAdminPaymentSettings({ ...input, qr: pendingQr, revision: paymentSettings.revision });
+    });
 
     function availabilityMessage(text, error = false) {
       const message = get('availabilityMessage');

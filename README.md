@@ -43,6 +43,8 @@ Susunan tab **Tempahan** ialah ID Tempahan, Tarikh, Nama Pembeli, Nombor Telefon
 
 Akaun admin yang dibenarkan boleh membuka **Panel Admin** daripada header borang pembeli.
 
+Dalam **Tetapan Sistem → Kaedah Pembayaran & Butiran Bank Rasmi**, admin utama boleh ubah nama bank, pemegang dan nombor akaun. Pilih fail JPG atau PNG sehingga 120 KB untuk melihat pratonton QR, kemudian tekan **Simpan Butiran Bayaran**. Simpan tanpa memilih fail untuk mengekalkan QR semasa.
+
 Untuk akaun admin utama, tetapkan sifat skrip PRIMARY_ADMIN_EMAIL kepada e-mel Google dalam huruf kecil. Tetapkan PRIMARY_ADMIN_PIN_SALT kepada nilai rawak dan PRIMARY_ADMIN_PIN_HASH kepada SHA-256 bagi gabungan salt dan PIN, dalam Base64. Dalam popup Log Masuk Admin, admin utama boleh menggunakan e-mel Google atau nama pengguna `Titus`. Nama pengguna boleh ditukar melalui sifat skrip `PRIMARY_ADMIN_USERNAME`. PIN empat digit diperlukan selepas pengesahan akaun Google. Selepas lima cubaan salah dalam tempoh 15 minit, percubaan seterusnya dihadkan sehingga tempoh tersebut tamat. Akses selepas PIN disahkan bertahan sehingga satu jam.
 
 Panel memaparkan kad ringkasan, pecahan mengikut zon, perincian item dan carian nama, telefon atau ID tempahan. Penapis zon, gereja dan status boleh digunakan bersama. Gunakan **Cetak Ringkasan** untuk mencetak kad dan jadual zon. **Eksport CSV Penuh** dan **CSV Zon** memuat turun rekod tempahan, manakala **Eksport Semua Zon** memuat turun jumlah agregat. Tekan **Simpan** pada baris yang diubah untuk mengemas kini statusnya dalam Google Sheets.
