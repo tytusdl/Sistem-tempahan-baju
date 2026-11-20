@@ -598,14 +598,10 @@
 <div class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 text-xs text-amber-950 space-y-2" id="sectionCashNotice">
 <div class="flex items-center gap-2 font-bold text-amber-900 text-sm">
 <span class="material-symbols-outlined text-[20px] text-amber-700">info</span>
-<span>Panduan Pembayaran Tunai (Cash to PIC):</span>
+<span id="public-cashGuideTitle">Panduan Pembayaran Tunai (Cash to PIC):</span>
 </div>
-<p class="leading-relaxed">
-                  Sila sediakan wang tunai yang secukupnya dan serahkan terus kepada <b>PIC Urusetia Tempahan di Foyer Gereja St. Edmund Kota Belud</b> atau mengikut penyelaras zon masing-masing.
-                </p>
-<div class="text-[11px] bg-white/80 p-2.5 rounded-lg border border-amber-200">
-                  Tempahan akan disemak oleh urus setia selepas bayaran diterima.
-                </div>
+<p class="leading-relaxed whitespace-pre-line" id="public-cashGuideInstructions">Sila sediakan wang tunai yang secukupnya dan serahkan terus kepada PIC Urusetia Tempahan di Foyer Gereja St. Edmund Kota Belud atau mengikut penyelaras zon masing-masing.</p>
+<div class="text-[11px] bg-white/80 p-2.5 rounded-lg border border-amber-200 whitespace-pre-line" id="public-cashGuideConfirmation">Tempahan akan disemak oleh urus setia selepas bayaran diterima.</div>
 </div>
 </div>
 <!-- =============================================================== -->
@@ -1703,13 +1699,16 @@
         const branding = campaign.branding || {};
         document.getElementById('campaignHeading').textContent = branding.heroTitle || campaign.title;
         for (const key of ['brandName', 'brandTag', 'brandSubtitle', 'heroBadge', 'welcome', 'buyerNote',
-          'footerOrganization', 'footerLocation', 'footerCopyright', 'footerService']) {
+          'footerOrganization', 'footerLocation', 'footerCopyright', 'footerService',
+          'cashGuideTitle', 'cashGuideInstructions', 'cashGuideConfirmation']) {
           const field = document.getElementById('public-' + key);
           if (typeof branding[key] === 'string') {
             field.textContent = branding[key];
-            (key === 'heroBadge' ? field.parentElement : field).hidden = !branding[key];
+            (['heroBadge', 'cashGuideTitle'].includes(key) ? field.parentElement : field).hidden = !branding[key];
           }
         }
+        document.getElementById('sectionCashNotice').toggleAttribute('hidden',
+          ['cashGuideTitle', 'cashGuideInstructions', 'cashGuideConfirmation'].every(key => branding[key] === ''));
         document.getElementById('pickupLocation').value = campaign.pickup;
         document.title = campaign.title;
         if (campaign.end) {

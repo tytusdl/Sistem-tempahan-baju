@@ -863,6 +863,9 @@ const CAMPAIGN_BRANDING = Object.freeze({
     "max": 450,
     "value": "Shalom! Sila pilih saiz & kuantiti baju Divine Mercy Vol. 2 di bawah. Pastikan nombor telefon dan zon serahan adalah tepat bagi melancarkan edaran rasmi."
   },
+  cashGuideTitle: { max: 100, value: 'Panduan Pembayaran Tunai (Cash to PIC):' },
+  cashGuideInstructions: { max: 500, value: 'Sila sediakan wang tunai yang secukupnya dan serahkan terus kepada PIC Urusetia Tempahan di Foyer Gereja St. Edmund Kota Belud atau mengikut penyelaras zon masing-masing.' },
+  cashGuideConfirmation: { max: 250, value: 'Tempahan akan disemak oleh urus setia selepas bayaran diterima.' },
   "buyerNote": {
     "max": 250,
     "value": "Sahkan saiz & zon dengan teliti sebelum hantar. Resit bayaran diperlukan bagi pengesahan."
