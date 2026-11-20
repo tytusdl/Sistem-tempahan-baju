@@ -817,6 +817,27 @@ function saveAdminPaymentSettings_(input) {
   }
 }
 
+function validateCampaignChurches_(map) {
+  const zones = Object.keys(PARISH_ZONES_DATA);
+  if (!map || typeof map !== 'object' || Object.keys(map).length !== zones.length ||
+      !zones.every(zone => Array.isArray(map[zone]))) {
+    throw new Error('Sila semak senarai gereja mengikut zon tempatan.');
+  }
+  const result = Object.fromEntries(zones.map(zone => {
+    const seen = new Set();
+    const churches = map[zone].map(value => {
+      const name = requiredText_(value, 'nama gereja atau chapel', 100).replace(/\s+/g, ' ');
+      const key = name.toLowerCase();
+      if (seen.has(key)) throw new Error('Chapel sudah ada dalam ' + zone + '.');
+      seen.add(key);
+      return name;
+    });
+    return [zone, churches];
+  }));
+  if (JSON.stringify(result).length > 2000) throw new Error('Senarai zon dan chapel sudah mencapai had simpanan.');
+  return result;
+}
+
 function appendCampaignChurches_(current, additions) {
   if (additions === undefined || (Array.isArray(additions) && !additions.length)) return current;
   if (!Array.isArray(additions) || additions.length > 12) throw new Error('Tambah sehingga 12 chapel setiap kali simpan.');
@@ -824,15 +845,9 @@ function appendCampaignChurches_(current, additions) {
   for (const addition of additions) {
     const zone = addition?.zone;
     if (!Object.prototype.hasOwnProperty.call(PARISH_ZONES_DATA, zone)) throw new Error('Sila pilih zon tempatan.');
-    const name = requiredText_(addition?.name, 'nama chapel', 100).replace(/\s+/g, ' ');
-    const churches = result[zone];
-    if (churches.some(church => church.toLowerCase() === name.toLowerCase())) {
-      throw new Error('Chapel sudah ada dalam ' + zone + '.');
-    }
-    churches.push(name);
+    result[zone].push(addition?.name);
   }
-  if (JSON.stringify(result).length > 2000) throw new Error('Senarai zon dan chapel sudah mencapai had simpanan.');
-  return result;
+  return validateCampaignChurches_(result);
 }
 
 function getPublicCampaign() {
@@ -906,7 +921,8 @@ function saveAdminCampaign(input) {
       }
       next[key] = value.trim();
     }
-    next.zoneChurches = appendCampaignChurches_(current.zoneChurches, input.newChurches);
+    const churches = input.zoneChurches === undefined ? current.zoneChurches : validateCampaignChurches_(input.zoneChurches);
+    next.zoneChurches = appendCampaignChurches_(churches, input.newChurches);
     next.contacts = input.contacts === undefined ? current.contacts : validateCampaignContacts_(input.contacts);
     next.prices = input.prices === undefined ? current.prices : validateCampaignPrices_(input.prices);
     next.variants = input.variants === undefined ? current.variants : validateCampaignVariants_(input.variants);

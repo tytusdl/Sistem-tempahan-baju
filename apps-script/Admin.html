@@ -131,7 +131,13 @@
     @media(max-width:900px) { .supplier-metrics { grid-template-columns:repeat(3,minmax(0,1fr)) } }
     @media(max-width:560px) { .supplier-metrics { grid-template-columns:repeat(2,minmax(0,1fr)) } .config-grid { grid-template-columns:1fr } }
     .variant-grid,.parish-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
-    .config-grid .zone-card { border-left:4px solid var(--wine) }
+    .config-grid .zone-card { border-left:4px solid var(--wine); min-width:0 }
+    .church-list { list-style:none; margin:8px 0 0; padding:0 }
+    .church-row { display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:6px 0; border-top:1px solid var(--line) }
+    .church-row input { min-width:0; flex:1 1 145px; padding:5px 7px; font:inherit; border:1px solid var(--line); border-radius:5px }
+    .church-row input[readonly] { background:transparent; border-color:transparent; padding-left:0 }
+    .church-row button { padding:4px 7px; font-size:12px }
+    .church-row button:first-of-type { margin-left:auto }
     .settings-tags { display:flex; gap:5px; flex-wrap:wrap; margin-top:9px }
     .settings-tags span { color:white; background:var(--wine); border-radius:4px; padding:3px 7px; font-size:12px; font-weight:700 }
     .settings-tags span.extra { background:#8c4b0e }
@@ -548,6 +554,7 @@
         <summary class="card-head"><span class="icon" aria-hidden="true">location_on</span><div><h2 id="parish-title">Pengurusan Borang &amp; Senarai Zon Paroki</h2><p>Senarai gereja dan chapel yang tersedia mengikut zon.</p></div></summary>
         <div class="config-body">
           <div class="config-grid parish-grid" id="settingsZoneChurches"></div>
+          <p class="settings-note">Edit, tambah atau padam gereja. Perubahan digunakan selepas menekan Simpan Semua Tetapan.</p>
           <div class="campaign-fields">
             <div id="newChurches"></div>
             <button class="quiet" type="button" id="addChurch" disabled><span class="icon" aria-hidden="true">add_location_alt</span> Tambah Chapel</button>
@@ -1084,11 +1091,53 @@
       const cards = Object.entries(zoneChurches).map(([zone, churches]) => {
         const card = document.createElement('div');
         card.className = 'zone-card';
+        card.dataset.zone = zone;
         const heading = document.createElement('h3');
         heading.textContent = zone;
-        const names = document.createElement('p');
-        names.textContent = churches.join(', ');
-        card.append(heading, names);
+        const list = document.createElement('ul');
+        list.className = 'church-list';
+        for (const name of churches) {
+          const row = document.createElement('li');
+          row.className = 'church-row';
+          const label = document.createElement('span');
+          label.textContent = name;
+          label.style.flex = '1 1 145px';
+          const input = document.createElement('input');
+          input.value = name;
+          input.required = true;
+          input.maxLength = 100;
+          input.hidden = true;
+          input.readOnly = true;
+          input.setAttribute('aria-label', 'Nama gereja atau chapel dalam ' + zone);
+          input.addEventListener('input', () => availabilityBusy(false));
+          const edit = document.createElement('button');
+          edit.type = 'button';
+          edit.className = 'quiet';
+          edit.textContent = 'Edit';
+          edit.setAttribute('aria-label', 'Edit ' + name);
+          edit.addEventListener('click', () => {
+            const editing = input.readOnly;
+            if (!editing && !input.reportValidity()) return;
+            input.readOnly = !editing;
+            input.hidden = !editing;
+            label.hidden = editing;
+            edit.textContent = editing ? 'Selesai' : 'Edit';
+            label.textContent = input.value.trim();
+            if (editing) input.select();
+          });
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'quiet';
+          remove.textContent = 'Padam';
+          remove.setAttribute('aria-label', 'Padam ' + name);
+          remove.addEventListener('click', () => {
+            row.remove();
+            availabilityBusy(false);
+          });
+          row.append(label, input, edit, remove);
+          list.append(row);
+        }
+        card.append(heading, list);
         return card;
       });
       get('settingsZoneChurches').replaceChildren(...cards);
@@ -1109,6 +1158,9 @@
     function readCampaign() {
       return {
         open: get('ordersOpen').checked,
+        zoneChurches: Object.fromEntries([...get('settingsZoneChurches').children].map(card => [
+          card.dataset.zone, [...card.querySelectorAll('input')].map(input => input.value.trim())
+        ])),
         newChurches: [...get('newChurches').children].map(row => ({
           zone: row.querySelector('select').value,
           name: row.querySelector('input').value.trim()
@@ -1131,7 +1183,9 @@
       for (const control of variantInputs()) control.disabled = disabled;
       for (const control of get('campaignPics').querySelectorAll('input,button')) control.disabled = disabled;
       get('addCampaignPic').disabled = disabled || get('campaignPics').children.length >= 8;
-      for (const control of get('newChurches').querySelectorAll('select,input,button')) control.disabled = disabled;
+      for (const id of ['settingsZoneChurches', 'newChurches']) {
+        for (const control of get(id).querySelectorAll('select,input,button')) control.disabled = disabled;
+      }
       get('addChurch').disabled = disabled || get('newChurches').children.length >= 12;
       const draft = readCampaign();
       get('saveAvailability').disabled = disabled || !Object.keys(draft).some(key =>
@@ -1170,7 +1224,7 @@
 
     function saveAvailability() {
       const draft = readCampaign();
-      const inputs = [...campaignInputs.map(get), ...get('campaignPics').querySelectorAll('input'), ...get('newChurches').querySelectorAll('select,input')];
+      const inputs = [...campaignInputs.map(get), ...get('campaignPics').querySelectorAll('input'), ...get('newChurches').querySelectorAll('select,input'), ...get('settingsZoneChurches').querySelectorAll('input:not([readonly])')];
       for (const input of inputs) {
         if (input.validity.valid) continue;
         const section = input.closest('details');

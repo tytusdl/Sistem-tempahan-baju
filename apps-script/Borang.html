@@ -1671,8 +1671,20 @@
       window.google.script.run.withSuccessHandler(campaign => {
         if (campaign.zoneChurches) {
           PARISH_ZONES_DATA = campaign.zoneChurches;
-          const currentZone = document.getElementById('selectZone').value;
-          if (PARISH_ZONES_DATA[currentZone]) handleZoneChange(currentZone);
+          const select = document.getElementById('selectZone');
+          for (const option of select.options) {
+            const churches = PARISH_ZONES_DATA[option.value];
+            if (churches) {
+              option.disabled = !churches.length;
+              option.hidden = !churches.length;
+            }
+          }
+          if (PARISH_ZONES_DATA[select.value]?.length) handleZoneChange(select.value);
+          else if (PARISH_ZONES_DATA[select.value]) {
+            select.value = '';
+            document.getElementById('sectionChurchSelect').classList.add('hidden');
+            document.getElementById('selectChurch').required = false;
+          }
         }
         const branding = campaign.branding || {};
         document.getElementById('campaignHeading').textContent = branding.heroTitle || campaign.title;
@@ -1811,6 +1823,11 @@
         if (message === 'Pilihan baju sudah berubah.') {
           showError('Pilihan baju sudah berubah. Pilihan terkini sedang dimuatkan.');
           loadPublicCampaign(() => showError('Pilihan baju dikemas kini. Sila semak troli sebelum menghantar semula.'));
+          return;
+        }
+        if (message === 'Sila pilih gereja atau chapel yang sepadan dengan zon anda.') {
+          loadPublicCampaign();
+          showError(message);
           return;
         }
         if (message === 'Harga tempahan sudah berubah.') {
