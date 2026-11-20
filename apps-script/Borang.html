@@ -919,8 +919,9 @@
       </label>
       <div class="relative">
         <span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-neutral-400" aria-hidden="true">mail</span>
-        <input id="adminLoginIdentifier" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="Masukkan e-mel atau nama pengguna" class="min-h-[42px] w-full rounded-xl border border-neutral-300 bg-neutral-50 py-2.5 pl-9 pr-3 text-xs outline-none focus:border-maroon-700 focus:bg-white focus:ring-1 focus:ring-maroon-700 sm:bg-white sm:text-sm">
+        <input id="adminLoginIdentifier" aria-describedby="adminIdentifierStatus" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="Masukkan e-mel atau nama pengguna" class="min-h-[42px] w-full rounded-xl border border-neutral-300 bg-neutral-50 py-2.5 pl-9 pr-3 text-xs outline-none focus:border-maroon-700 focus:bg-white focus:ring-1 focus:ring-maroon-700 sm:bg-white sm:text-sm">
       </div>
+      <p id="adminIdentifierStatus" role="status" class="min-h-8 text-xs"></p>
     </div>
     <fieldset class="space-y-1.5">
       <legend class="sr-only">PIN empat digit</legend>
@@ -1121,6 +1122,31 @@
       const continueLink = document.getElementById('adminLoginContinue');
       const visibility = document.getElementById('adminPinVisibility');
       const identifier = document.getElementById('adminLoginIdentifier');
+      const identifierStatus = document.getElementById('adminIdentifierStatus');
+      let identifierCheck = 0;
+      function resetIdentifierCheck() {
+        ++identifierCheck;
+        identifierStatus.textContent = '';
+        identifier.removeAttribute('aria-invalid');
+      }
+      identifier.addEventListener('input', resetIdentifierCheck);
+      identifier.addEventListener('blur', () => {
+        const value = identifier.value.trim();
+        if (!value || !modal.open) return;
+        const check = ++identifierCheck;
+        identifierStatus.className = 'min-h-8 text-xs text-neutral-600';
+        identifierStatus.textContent = 'Menyemak nama pengguna atau e-mel…';
+        google.script.run.withSuccessHandler(result => {
+          if (check !== identifierCheck || !modal.open) return;
+          identifier.setAttribute('aria-invalid', String(!result.valid));
+          identifierStatus.className = 'min-h-8 text-xs font-semibold ' + (result.valid ? 'text-emerald-800' : 'text-maroon-900');
+          identifierStatus.textContent = result.valid
+            ? 'Butiran sah. Teruskan dengan PIN Panel Admin.'
+            : 'Butiran tidak sepadan dengan akaun Google aktif. Semak nama pengguna atau e-mel.';
+        }).withFailureHandler(() => {
+          if (check === identifierCheck && modal.open) identifierStatus.textContent = 'Semakan belum tersedia. Kau masih boleh cuba log masuk.';
+        }).getAdminLoginEntry(value);
+      });
       const setPinVisibility = visible => {
         digits.forEach(input => { input.type = visible ? 'text' : 'password'; });
         document.getElementById('adminPinVisibilityText').textContent = visible ? 'Sembunyi PIN' : 'Papar PIN';
@@ -1131,6 +1157,7 @@
       document.getElementById('adminLoginClose').addEventListener('click', () => modal.close());
       modal.addEventListener('close', () => {
         form.reset();
+        resetIdentifierCheck();
         setPinVisibility(false);
         link.focus();
       });

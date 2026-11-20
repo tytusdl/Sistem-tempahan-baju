@@ -363,7 +363,12 @@ function getAdminPanelUrl(action) {
   return url ? url + '?page=admin' : '';
 }
 
-function getAdminLoginEntry() {
+function getAdminLoginEntry(identifier) {
+  if (identifier !== undefined) {
+    const email = adminEmail_();
+    const profile = email && adminPinProfile_(PropertiesService.getScriptProperties(), email);
+    return { valid: Boolean(profile && adminIdentifierMatches_(identifier, email, profile)) };
+  }
   const url = getAdminPanelUrl();
   if (!url) {
     const config = adminGoogleConfig_();
@@ -416,6 +421,11 @@ function logoutAdmin_() {
   }
 }
 
+function adminIdentifierMatches_(identifier, email, profile) {
+  const name = typeof identifier === 'string' ? identifier.trim().toLowerCase().replace(/^@/, '') : '';
+  return Boolean(name && (name === email || name === profile.username.toLowerCase()));
+}
+
 function unlockAdminPinFromPopup(identifier, pin) {
   return unlockAdminPin(pin, identifier);
 }
@@ -428,11 +438,8 @@ function unlockAdminPin(pin, identifier) {
     const props = PropertiesService.getScriptProperties();
     const profile = email && adminPinProfile_(props, email);
     if (!profile) throw new Error('Akses panel admin ditolak.');
-    if (identifier !== undefined) {
-      const name = typeof identifier === 'string' ? identifier.trim().toLowerCase().replace(/^@/, '') : '';
-      if (name !== email && name !== profile.username.toLowerCase()) {
-        throw new Error('E-mel atau nama pengguna tidak sepadan dengan akaun Google ini.');
-      }
+    if (identifier !== undefined && !adminIdentifierMatches_(identifier, email, profile)) {
+      throw new Error('E-mel atau nama pengguna tidak sepadan dengan akaun Google ini.');
     }
     verifyAdminPin_(props, profile, pin);
     CacheService.getScriptCache().put(adminPinSessionKey_(email), adminPinSessionValue_(profile), 3600);
