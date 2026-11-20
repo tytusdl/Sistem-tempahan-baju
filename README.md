@@ -45,6 +45,8 @@ Dalam **Tetapan Sistem → Konfigurasi Kempen & Maklumat Jualan**, bahagian **Pe
 
 Dalam **Tetapan Sistem → Pengurusan Borang & Senarai Zon Paroki**, tekan **Tambah Chapel**, pilih zon tempatan, isi nama dan tekan **Simpan Semua Tetapan**. Gunakan **Edit** atau **Padam** pada nama gereja sedia ada. **Edit Zon** menamakan semula zon bersama senarai gerejanya. **Padam Zon** mengeluarkan zon dan semua pilihan gerejanya daripada borang. Perubahan nama dan pemadaman tidak menulis semula rekod tempahan lama. Tekan **Simpan Semua Tetapan** untuk menggunakan perubahan dalam pilihan pembeli. Zon tanpa gereja tidak boleh dipilih sehingga ada gereja ditambah. Nama gereja pada rekod tempahan lama kekal seperti ketika dihantar. Untuk luar paroki, pembeli masih mengisi nama paroki dan gereja dalam medan berasingan.
 
+Dalam **Tetapan Sistem → Kaki Halaman (Footer) & Maklumat Hak Cipta**, ubah nama organisasi, lokasi, teks hak cipta atau keterangan pengurusan. Tekan **Simpan Semua Tetapan** untuk mengemas kini kaki halaman borang. Medan yang dikosongkan disembunyikan.
+
 Akaun admin yang dibenarkan boleh membuka **Panel Admin** daripada header borang pembeli.
 
 Dalam **Tetapan Sistem → Kaedah Pembayaran & Butiran Bank Rasmi**, admin utama boleh ubah nama bank, pemegang dan nombor akaun. Pilih fail JPG atau PNG sehingga 120 KB untuk melihat pratonton QR, kemudian tekan **Simpan Butiran Bayaran**. Simpan tanpa memilih fail untuk mengekalkan QR semasa.

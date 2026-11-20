@@ -686,6 +686,22 @@ const CAMPAIGN_DEFAULTS = {
 };
 
 const CAMPAIGN_BRANDING = Object.freeze({
+  "footerOrganization": {
+    "max": 120,
+    "value": "Paroki Divine Mercy Kota Belud"
+  },
+  "footerLocation": {
+    "max": 200,
+    "value": "Pusat Pengurusan Pastoral & Liturgi Keuskupan Agung Kota Kinabalu, Sabah."
+  },
+  "footerCopyright": {
+    "max": 160,
+    "value": "© 2025 Paroki Divine Mercy Kota Belud. Hak Cipta Terpelihara."
+  },
+  "footerService": {
+    "max": 200,
+    "value": "Sistem Pengurusan Tempahan Vol. 2 · Dikelola oleh Jawatankuasa IT Paroki"
+  },
   "brandName": {
     "max": 80,
     "value": "DIVINE MERCY"

@@ -596,6 +596,15 @@
           <p class="payment-receipt-rule">Bukti bayaran wajib untuk pindahan. Pembeli boleh bayar tunai kepada PIC.</p>
         </div>
       </details>
+      <details class="card config-card settings-fold" aria-labelledby="footer-title" open>
+        <summary class="card-head"><span class="icon" aria-hidden="true">copyright</span><div><h2 id="footer-title">Kaki Halaman (Footer) &amp; Maklumat Hak Cipta</h2><p>Teks di bahagian bawah Borang Tempahan.</p></div></summary>
+        <div class="config-body config-grid campaign-fields">
+            <label>Nama Organisasi / Paroki<input id="branding-footerOrganization" maxlength="120"></label>
+            <label>Subteks / Keterangan Lokasi<input id="branding-footerLocation" maxlength="200"></label>
+            <label>Teks Hak Cipta &amp; Tahun<input id="branding-footerCopyright" maxlength="160"></label>
+            <label>Subteks Pengurusan / Sistem<input id="branding-footerService" maxlength="200"></label>
+        </div>
+      </details>
       <details class="card config-card settings-fold" aria-labelledby="data-title" open>
         <summary class="card-head"><span class="icon" aria-hidden="true">database</span><div><h2 id="data-title">Integrasi Google Sheets &amp; Google Drive</h2><p>Pangkalan data tempahan dan simpanan resit.</p></div></summary>
         <div class="config-body config-grid">
@@ -1052,7 +1061,8 @@
     const campaignFields = {
       title: 'campaignTitle', pickup: 'campaignPickup', start: 'campaignStart',
       end: 'campaignEnd', closedMessage: 'campaignMessage',
-      brandName: 'branding-brandName', brandTag: 'branding-brandTag', brandSubtitle: 'branding-brandSubtitle', heroTitle: 'branding-heroTitle', heroBadge: 'branding-heroBadge', welcome: 'branding-welcome', buyerNote: 'branding-buyerNote'
+      brandName: 'branding-brandName', brandTag: 'branding-brandTag', brandSubtitle: 'branding-brandSubtitle', heroTitle: 'branding-heroTitle', heroBadge: 'branding-heroBadge', welcome: 'branding-welcome', buyerNote: 'branding-buyerNote',
+      footerOrganization: 'branding-footerOrganization', footerLocation: 'branding-footerLocation', footerCopyright: 'branding-footerCopyright', footerService: 'branding-footerService'
     };
 
     const priceFields = {
