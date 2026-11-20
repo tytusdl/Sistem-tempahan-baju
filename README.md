@@ -43,6 +43,8 @@ Susunan tab **Tempahan** ialah ID Tempahan, Tarikh, Nama Pembeli, Nombor Telefon
 
 Akaun admin yang dibenarkan boleh membuka **Panel Admin** daripada header borang pembeli.
 
+Untuk akaun admin utama, tetapkan sifat skrip PRIMARY_ADMIN_EMAIL kepada e-mel Google dalam huruf kecil. Tetapkan PRIMARY_ADMIN_PIN_SALT kepada nilai rawak dan PRIMARY_ADMIN_PIN_HASH kepada SHA-256 bagi gabungan salt dan PIN, dalam Base64. PIN empat digit ini diperlukan selepas pengesahan akaun Google. Selepas lima cubaan salah dalam tempoh 15 minit, percubaan seterusnya dihadkan sehingga tempoh tersebut tamat. Akses selepas PIN disahkan bertahan sehingga satu jam.
+
 Panel memaparkan kad ringkasan, pecahan mengikut zon, perincian item dan carian nama, telefon atau ID tempahan. Penapis zon, gereja dan status boleh digunakan bersama. Gunakan **Cetak Ringkasan** untuk mencetak kad dan jadual zon. **Eksport CSV Penuh** dan **CSV Zon** memuat turun rekod tempahan, manakala **Eksport Semua Zon** memuat turun jumlah agregat. Tekan **Simpan** pada baris yang diubah untuk mengemas kini statusnya dalam Google Sheets.
 
 ## Lampiran resit Google Drive

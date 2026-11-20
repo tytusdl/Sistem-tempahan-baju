@@ -8,10 +8,11 @@ const ITEM_COLUMNS = ['ID Tempahan', 'Jenis Baju', 'Saiz', 'Kuantiti', 'Harga Se
 
 function doGet(event) {
   const isAdmin = event?.parameter?.page === 'admin';
-  if (isAdmin && !isAdmin_()) {
+  if (isAdmin && !adminEmail_()) {
     return HtmlService.createHtmlOutput('<h1>Akses panel admin ditolak</h1>')
       .setTitle('Akses ditolak');
   }
+  if (isAdmin && !isAdmin_()) return adminPinPage_();
   return HtmlService.createHtmlOutputFromFile(isAdmin ? 'Admin' : 'Borang')
     .setTitle(isAdmin ? 'Panel Admin Tempahan' : 'Sistem Tempahan Baju Divine Mercy')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
@@ -179,16 +180,106 @@ function validateItem_(item) {
 
 const ADMIN_STATUSES = ['Baharu', 'Pending', 'Disahkan', 'Ditolak'];
 
-function isAdmin_() {
+function adminEmail_() {
   const email = Session.getActiveUser().getEmail().trim().toLowerCase();
-  const configured = PropertiesService.getScriptProperties().getProperty('ADMIN_EMAILS') || '';
-  return Boolean(email) && configured.split(',').some(value => value.trim().toLowerCase() === email);
+  const props = PropertiesService.getScriptProperties();
+  const configured = (props.getProperty('ADMIN_EMAILS') || '').split(',');
+  configured.push(props.getProperty('PRIMARY_ADMIN_EMAIL') || '');
+  return email && configured.some(value => value.trim().toLowerCase() === email) ? email : '';
+}
+
+function isAdmin_() {
+  const email = adminEmail_();
+  if (!email) return false;
+  const props = PropertiesService.getScriptProperties();
+  if (email !== props.getProperty('PRIMARY_ADMIN_EMAIL')) return true;
+  const hash = props.getProperty('PRIMARY_ADMIN_PIN_HASH');
+  return Boolean(hash) && CacheService.getScriptCache().get(adminPinSessionKey_(email)) === hash;
+}
+
+function adminPinSessionKey_(email) {
+  return 'admin-pin:' + email + ':' + Session.getTemporaryActiveUserKey();
 }
 
 function getAdminPanelUrl() {
-  if (!isAdmin_()) return '';
+  if (!adminEmail_()) return '';
   const url = ScriptApp.getService().getUrl();
   return url ? url + '?page=admin' : '';
+}
+
+function unlockAdminPin(pin) {
+  const email = adminEmail_();
+  const props = PropertiesService.getScriptProperties();
+  if (!email || email !== props.getProperty('PRIMARY_ADMIN_EMAIL')) {
+    throw new Error('Akses panel admin ditolak.');
+  }
+  if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) throw new Error('Masukkan PIN empat digit.');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const now = Date.now();
+    const attempts = JSON.parse(props.getProperty('PRIMARY_ADMIN_PIN_ATTEMPTS') || '{}');
+    const limitUntil = attempts.until > now ? attempts.until : now + 15 * 60 * 1000;
+    const count = attempts.until > now ? attempts.count : 0;
+    if (count >= 5) throw new Error('Terlalu banyak percubaan. Cuba lagi selepas 15 minit.');
+    const salt = props.getProperty('PRIMARY_ADMIN_PIN_SALT');
+    const expected = props.getProperty('PRIMARY_ADMIN_PIN_HASH');
+    if (!salt || !expected) throw new Error('PIN admin belum dikonfigurasi.');
+    const digest = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + pin));
+    if (digest !== expected) {
+      props.setProperty('PRIMARY_ADMIN_PIN_ATTEMPTS', JSON.stringify({count: count + 1, until: limitUntil}));
+      throw new Error('PIN tidak sepadan.');
+    }
+    props.deleteProperty('PRIMARY_ADMIN_PIN_ATTEMPTS');
+    CacheService.getScriptCache().put(adminPinSessionKey_(email), expected, 3600);
+    return getAdminPanelUrl();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function adminPinPage_() {
+  return HtmlService.createHtmlOutput(`<!doctype html>
+<html lang="ms"><head><base target="_top"><style>
+body{margin:0;background:#faf7f2;color:#282020;font:16px system-ui,sans-serif;padding:24px}
+main{max-width:350px;margin:8vh auto;background:white;border:1px solid #ded3c7;border-radius:16px;padding:24px}
+h1{margin:0 0 18px;color:#6b1a24} input,button,a{font:inherit}
+input{display:block;box-sizing:border-box;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #ac9b91;border-radius:6px}
+button,a{display:inline-block;background:#6b1a24;color:white;border:0;border-radius:6px;padding:10px 14px;text-decoration:none}
+[hidden]{display:none!important}
+</style></head><body><main><h1>Panel Admin</h1>
+<form id="pinForm">
+<label for="pin">PIN empat digit</label>
+<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
+<button type="submit">Sahkan PIN</button>
+</form><p id="message" role="status"></p><a id="open" hidden>Buka Panel Admin</a>
+<script>
+const form = document.getElementById('pinForm');
+const pin = document.getElementById('pin');
+const button = form.querySelector('button');
+const message = document.getElementById('message');
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  button.disabled = true;
+  message.textContent = 'Mengesahkan PIN…';
+  google.script.run.withSuccessHandler(url => {
+    pin.value = '';
+    form.hidden = true;
+    message.textContent = 'PIN disahkan.';
+    const link = document.getElementById('open');
+    link.href = url;
+    link.hidden = false;
+    link.focus();
+  }).withFailureHandler(error => {
+    pin.value = '';
+    message.textContent = error.message || 'PIN gagal disahkan.';
+    button.disabled = false;
+    pin.focus();
+  }).unlockAdminPin(pin.value);
+});
+</script></main></body></html>`).setTitle('PIN Panel Admin')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 function openAdminSpreadsheet_() {
