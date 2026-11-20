@@ -163,14 +163,14 @@
 <!-- Bingkai Interaktif SVG Baju -->
 <div class="relative w-full aspect-[4/4.1] bg-[#FAF7F2] rounded-xl border border-neutral-200 flex items-center justify-center p-4 overflow-hidden">
 <div class="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
-  <span class="bg-maroon-900/80 backdrop-blur-xs text-gold-light text-[10px] font-semibold px-2 py-0.5 rounded-full border border-gold/30" id="badgeIllustration">Ilustrasi Vektor</span>
-  <button type="button" id="shirtZoom" onclick="openZoomModal()" class="bg-white/90 hover:bg-white text-maroon-900 text-[10px] font-bold px-2 py-0.5 rounded-full border border-neutral-300 shadow-xs flex items-center gap-1 transition">
+  <span class="bg-maroon-900/80 backdrop-blur-xs text-gold-light text-[10px] font-semibold px-2 py-0.5 rounded-full border border-gold/30" id="badgeIllustration" role="status">Memuatkan gambar…</span>
+  <button type="button" id="shirtZoom" style="display:none" onclick="openZoomModal()" class="bg-white/90 hover:bg-white text-maroon-900 text-[10px] font-bold px-2 py-0.5 rounded-full border border-neutral-300 shadow-xs flex items-center gap-1 transition">
     <span class="material-symbols-outlined text-[13px]">zoom_in</span>
     <span>🔍 Tekan untuk besarkan (Zoom)</span>
   </button>
 </div>
 <img alt="Pratonton Rasmi T-shirt" class="hidden max-h-full max-w-full object-contain drop-shadow-sm transition-all duration-300" id="imgRealShirt" referrerpolicy="no-referrer">
-<div class="w-full h-full flex items-center justify-center transition-transform duration-300 ease-out origin-center" id="svgShirtContainer">
+<div class="w-full h-full flex items-center justify-center transition-transform duration-300 ease-out origin-center" id="svgShirtContainer" style="display:none">
 <!-- SVG Baju Maroon Elegan -->
 <svg class="w-full h-full drop-shadow-md select-none" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -1100,6 +1100,8 @@
         setPaymentMethod('CASH');
         document.getElementById('slipStatus').innerText = 'Status: Baharu';
         loadPublicCampaign();
+      } else {
+        setShirtView(appState.shirtView);
       }
       populateParishZones();
       generateRequestToken();
@@ -1340,14 +1342,19 @@
       const badge = document.getElementById('badgeIllustration');
       const zoom = document.getElementById('shirtZoom');
       image.classList.add('hidden');
-      illustration.classList.remove('hidden');
-      badge.textContent = 'Ilustrasi Vektor';
-      zoom.classList.add('hidden');
+      illustration.style.display = 'none';
+      badge.textContent = 'Memuatkan gambar…';
+      zoom.style.display = 'none';
+      const showIllustration = (label = 'Ilustrasi Vektor') => {
+        illustration.style.display = '';
+        badge.textContent = label;
+      };
+      image.onerror = () => showIllustration('Gambar tidak dapat dimuat');
       image.onload = () => {
         image.classList.remove('hidden');
-        illustration.classList.add('hidden');
+        illustration.style.display = 'none';
         badge.textContent = 'Mockup T-Shirt';
-        zoom.classList.remove('hidden');
+        zoom.style.display = '';
       };
       const request = ++shirtRenderRequest;
       image.removeAttribute('src');
@@ -1357,12 +1364,18 @@
           image.src = driveMockupImages.get(view);
         } else {
           google.script.run.withSuccessHandler(data => {
-            if (!data) return;
+            if (!data) {
+              if (request === shirtRenderRequest) showIllustration('Gambar tidak dapat dimuat');
+              return;
+            }
             driveMockupImages.set(view, data);
             if (request === shirtRenderRequest) image.src = data;
-          }).withFailureHandler(() => {}).getCampaignMockup(view);
+          }).withFailureHandler(() => {
+            if (request === shirtRenderRequest) showIllustration('Gambar tidak dapat dimuat');
+          }).getCampaignMockup(view);
         }
       } else if (url) image.src = url;
+      else showIllustration();
     }
 
     function openZoomModal() {
@@ -1756,11 +1769,12 @@
         const branding = campaign.branding || {};
         productSettings = branding;
         driveMockupViews = campaign.mockupViews || [];
+        driveMockupImages.clear();
         const activeViews = Object.keys(viewButtons).filter(view => branding['view_' + view] !== '');
         for (const [view, id] of Object.entries(viewButtons)) {
           document.getElementById(id).classList.toggle('hidden', !activeViews.includes(view));
         }
-        setShirtView(activeViews[0] || '');
+        setShirtView(activeViews.includes(appState.shirtView) ? appState.shirtView : activeViews[0] || '');
         document.getElementById('showSizeChart').classList.toggle('hidden', branding.chartVisible === '');
         document.getElementById('chartFabric').textContent = branding.shirtFabric || 'Standard Fabrik Lembut';
         document.getElementById('previewFabric').textContent = branding.shirtFabric || 'Ukuran Anggaran Baju';
@@ -1815,6 +1829,8 @@
           onVariantsChanged();
         }
         if (!campaign.acceptOrders) showOrdersClosed(campaign.notice);
+      }).withFailureHandler(() => {
+        setShirtView(appState.shirtView);
       }).getPublicCampaign();
     }
 
