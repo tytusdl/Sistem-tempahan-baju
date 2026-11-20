@@ -97,6 +97,7 @@
     #supplier .controls,#settings .controls { margin-top:12px }
     #settings label { display:flex; align-items:center; margin:10px 0; gap:8px }
     #availabilityMessage { margin:0 0 12px; padding:9px 12px; border:1px solid var(--line); border-radius:6px; background:var(--sand) }
+    #availabilityMessage[data-saved="true"] { background:#eefbf4; border-color:#b7ead1; color:var(--green); font-weight:700 }
     #availabilityMessage:empty { display:none }
     footer { background:var(--sand); border-top:1px solid var(--line); color:var(--deep); padding:21px 0; font-family:Newsreader,Georgia,serif; font-size:18px }
     @media(max-width:900px) { .metrics { grid-template-columns:repeat(3,minmax(0,1fr)) } }
@@ -1391,10 +1392,11 @@
       }).saveAdminCampaign({ paymentSettings: input });
     });
 
-    function availabilityMessage(text, error = false) {
+    function availabilityMessage(text, error = false, saved = false) {
       const message = get('availabilityMessage');
       message.textContent = text;
       message.className = error ? 'error' : '';
+      message.dataset.saved = String(saved);
     }
 
     const campaignFields = {
@@ -1675,7 +1677,7 @@
           get('paymentSettingsStatus').textContent = 'Butiran bayaran disimpan.';
         }
         if (saveCampaign) showAvailability(settings);
-        availabilityMessage('Tetapan berjaya disimpan. Muat semula Borang Tempahan untuk melihat perubahan.');
+        availabilityMessage('Semua perubahan tetapan berjaya disimpan.', false, true);
       }).withFailureHandler(error => {
         if (saveCampaign) availabilityBusy(false);
         if (saveBank) paymentSettingsBusy(false);
