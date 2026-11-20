@@ -965,7 +965,7 @@
       }).withFailureHandler(error => {
         status.textContent = error.message || 'Tetapan bayaran gagal dimuatkan.';
         paymentSettingsBusy(false);
-      }).getAdminPaymentSettings();
+      }).getAdminCampaign('payment');
     }
 
     get('settingsQrFile').addEventListener('change', event => {
@@ -1009,7 +1009,7 @@
       }).withFailureHandler(error => {
         status.textContent = error.message || 'Butiran bayaran gagal disimpan.';
         paymentSettingsBusy(false);
-      }).saveAdminPaymentSettings({ ...input, qr: pendingQr, revision: paymentSettings.revision });
+      }).saveAdminCampaign({ paymentSettings: { ...input, qr: pendingQr, revision: paymentSettings.revision } });
     });
 
     function availabilityMessage(text, error = false) {

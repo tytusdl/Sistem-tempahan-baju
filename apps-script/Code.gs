@@ -722,13 +722,13 @@ function canEditPaymentSettings_(props) {
   return !primary || adminEmail_() === primary;
 }
 
-function getAdminPaymentSettings() {
+function getAdminPaymentSettings_() {
   if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
   const props = PropertiesService.getScriptProperties();
   return { ...readPaymentSettings_(props), editable: canEditPaymentSettings_(props) };
 }
 
-function saveAdminPaymentSettings(input) {
+function saveAdminPaymentSettings_(input) {
   if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
   const props = PropertiesService.getScriptProperties();
   if (!canEditPaymentSettings_(props)) throw new Error('Hanya admin utama boleh mengubah butiran bayaran.');
@@ -782,7 +782,8 @@ function getPublicCampaign() {
   return { bank, title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
 }
 
-function getAdminCampaign() {
+function getAdminCampaign(section) {
+  if (section === 'payment') return getAdminPaymentSettings_();
   if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
   const settings = campaignSettings_();
   return { ...settings, ...campaignAvailability_(settings) };
@@ -814,6 +815,7 @@ function validateCampaignContacts_(contacts) {
 }
 
 function saveAdminCampaign(input) {
+  if (input?.paymentSettings) return saveAdminPaymentSettings_(input.paymentSettings);
   if (!isAdmin_()) throw new Error('Akses panel admin ditolak.');
   if (!input || typeof input.open !== 'boolean' || typeof input.revision !== 'string' ||
       !validCampaignDate_(input.start) || !validCampaignDate_(input.end) ||
