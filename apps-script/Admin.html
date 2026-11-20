@@ -232,7 +232,26 @@
     #settings .access-add label { display:grid; gap:4px; margin:0 }
     .access-add input,#adminAccessDialog input { width:100%; min-width:0; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; background:white }
     .access-lock,.access-policy { border:1px solid var(--line); border-radius:10px; padding:14px; margin:0 0 14px; background:#faf4ee }
-    .access-lock { border-left:4px solid var(--wine) }
+    #access-section { background:#fffdf9 }
+    #access-section > summary { flex-wrap:wrap }
+    #access-section > summary > div { flex:1 1 330px }
+    .access-owner-only { display:inline-flex; align-items:center; gap:6px; background:var(--wine); color:#fff; border-radius:999px; padding:6px 11px; font-size:11px; font-weight:700 }
+    .access-lock { border:2px solid var(--wine); background:linear-gradient(110deg,#f3e2e2,#faf6ee 62%,#f7ecd6); box-shadow:0 2px 5px #4d02111a }
+    .access-lock h3,.access-add h3,.access-list-head h3,.access-policy h3 { color:var(--deep) }
+    .access-lock .access-list-head,.access-add .access-list-head { border-bottom:1px solid #e7d6d2; padding-bottom:8px; margin-bottom:10px }
+    .access-lock-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px }
+    .access-lock-actions p { flex:1 1 260px }
+    #access-section .master-unlock { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+    #access-section .master-unlock label { margin:0; font-size:11px; font-weight:700; background:#fff; border:1px solid var(--wine); border-radius:7px; padding:4px 8px }
+    #access-section .master-unlock input { width:58px; min-width:0; border:0; font:inherit; text-align:center; letter-spacing:3px }
+    #access-section .access-profile,.access-add,.access-policy { background:#faf6ee; border-color:#ebdcd8 }
+    .access-profile .access-avatar { background:var(--wine); color:#fff7e5; width:44px; height:44px }
+    #access-section .config-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)) }
+    #access-section .access-add select { width:100%; min-width:0; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; background:#fff }
+    #access-section .access-add > button { display:flex; margin:12px 0 0 auto }
+    #access-section .access-list-wrap thead { background:#f4ece7 }
+    #access-section .access-list-wrap tbody tr:nth-child(even) { background:#faf6ee }
+    .access-session-value { display:inline-block; margin-top:9px; padding:3px 7px; border-radius:6px; background:#eefbf4; color:var(--green); font-size:11px; font-weight:700 }
     .access-lock h3,.access-policy h3,.access-list-head h3 { margin:0 }
     .access-lock p,.access-policy p { margin:6px 0 0 }
     .access-list-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; margin:8px 0 14px }
@@ -676,36 +695,49 @@
             <label>Subteks Pengurusan / Sistem<input id="branding-footerService" maxlength="200"></label>
         </div>
       </details>
-      <details class="card config-card settings-fold" aria-labelledby="access-title" open>
-        <summary class="card-head"><span class="icon" aria-hidden="true">admin_panel_settings</span><div><h2 id="access-title">Kawalan Keselamatan &amp; Akses Pentadbir</h2><p>Urus senarai akaun Google yang dibenarkan dan tetapan PIN.</p></div></summary>
+      <details class="card config-card settings-fold" id="access-section" aria-labelledby="access-title" open>
+        <summary class="card-head"><span class="icon" aria-hidden="true">admin_panel_settings</span><div><h2 id="access-title">Kawalan Keselamatan &amp; Pengurusan Akses Pentadbir</h2><p>Urus senarai akaun Google yang dibenarkan dan tetapan PIN keselamatan.</p></div><span class="access-owner-only"><span class="icon" aria-hidden="true">lock</span> KHAS ADMIN UTAMA</span></summary>
         <div class="config-body access-settings">
           <p id="adminAccessStatus" role="status"></p>
           <section class="access-lock" aria-labelledby="masterLockTitle">
-            <div class="access-list-head"><h3 id="masterLockTitle"><span class="icon" aria-hidden="true">lock</span> Pengesahan Kunci Keselamatan Admin Utama</h3><span class="badge done">Pengesahan PIN Induk</span></div>
-            <p>Admin utama perlu memasukkan PIN Induk Semasa untuk menambah, menggantung, membuang atau menukar PIN pentadbir.</p>
+            <div class="access-list-head"><h3 id="masterLockTitle"><span class="icon" aria-hidden="true">enhanced_encryption</span> Pengesahan Kunci Keselamatan Pentadbir Utama</h3><span class="badge done" id="masterLockBadge" hidden>Akses Disahkan</span></div>
+            <div class="access-lock-actions">
+              <p><strong>PIN Induk diperlukan.</strong> Sahkan PIN untuk menambah, menggantung, membuang atau menukar PIN pentadbir.</p>
+              <form class="master-unlock" id="masterUnlockForm" hidden>
+                <label><span class="icon" aria-hidden="true">key</span><input name="pin" type="password" aria-label="PIN induk empat digit" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" required> 4 DIGIT</label>
+                <button type="submit"><span class="icon" aria-hidden="true">lock_open</span> Buka PIN</button>
+              </form>
+            </div>
+            <p id="masterUnlockStatus" role="status"></p>
           </section>
           <div id="adminAccessContent" hidden>
             <div class="access-profile">
               <div class="access-identity"><span class="access-avatar icon" aria-hidden="true">admin_panel_settings</span><div><span class="badge done">Admin Utama</span><h3 id="primaryAdminName"></h3><p id="primaryAdminDetails"></p></div></div>
               <div class="controls">
-                <button class="quiet" id="editPrimaryAdmin" type="button">Sunting Profil</button>
+                <button class="quiet" id="editPrimaryAdmin" type="button"><span class="icon" aria-hidden="true">manage_accounts</span> Sunting Profil</button>
                 <button class="quiet" id="changeSharedPin" type="button">Tetapkan PIN Semua Admin</button>
-                <button class="quiet" id="changePrimaryPin" type="button">Tukar PIN Induk</button>
+                <button class="quiet" id="changePrimaryPin" type="button"><span class="icon" aria-hidden="true">vpn_key</span> Tukar PIN Induk</button>
+                <a class="quiet" href="#settingsAudit"><span class="icon" aria-hidden="true">history</span> Jejak Audit</a>
               </div>
             </div>
             <form id="addAdminForm" class="access-add">
-              <div class="access-list-head"><h3><span class="icon" aria-hidden="true">person_add</span> Daftar Pentadbir Baharu</h3><span class="badge">Memerlukan PIN Induk</span></div>
+              <div class="access-list-head"><h3><span class="icon" aria-hidden="true">person_add</span> Daftar Pentadbir Baharu (Whitelist)</h3><span class="badge">Memerlukan PIN Induk</span></div>
               <div class="config-grid campaign-fields">
                 <label>Nama Penuh Petugas<input name="name" maxlength="90" required></label>
                 <label>Nama Pengguna<input name="username" maxlength="40" required></label>
                 <label>E-mel Akaun Google<input name="email" type="email" maxlength="160" required></label>
-                <label>Peranan / Jawatan<input name="role" maxlength="90" required></label>
+                <label>Peranan / Skop Tugas<select name="role" required>
+                  <option value="">Pilih peranan</option>
+                  <option>Pengesahan &amp; Semakan Resit</option><option>Unit Kewangan &amp; Audit Bayaran</option>
+                  <option>Pengurusan Logistik &amp; Kilang</option><option>Penyelaras Serahan Kring / Zon</option>
+                  <option>Pangkalan Data &amp; IT Paroki</option><option>Pentadbir</option>
+                </select></label>
                 <label id="addTemporaryPinLabel">PIN Sementara<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
               </div>
               <p class="settings-note" id="addAdminHint"></p>
               <button type="submit"><span class="icon" aria-hidden="true">person_add</span> Tambah Pentadbir</button>
             </form>
-            <div class="access-list-head"><h3 id="registeredAdminsTitle"><span class="icon" aria-hidden="true">verified_user</span> Senarai Pentadbir Berdaftar</h3><div class="controls"><span class="badge" id="adminAccessCount"></span><button class="quiet" id="reloadAdminAccess" type="button">Muat semula</button></div></div>
+            <div class="access-list-head"><h3 id="registeredAdminsTitle"><span class="icon" aria-hidden="true">verified_user</span> Senarai Pentadbir Berdaftar (Whitelist)</h3><div class="controls"><span class="badge" id="adminAccessCount"></span><button class="quiet" id="reloadAdminAccess" type="button">Muat semula</button></div></div>
             <div class="access-list-wrap" tabindex="0" role="region" aria-labelledby="registeredAdminsTitle">
               <table aria-labelledby="registeredAdminsTitle">
                 <thead><tr><th scope="col">Petugas / Nama Pengguna</th><th scope="col">E-mel Google</th><th scope="col">Peranan</th><th scope="col">Tarikh Daftar</th><th scope="col">Status Akses</th><th scope="col">Tindakan</th></tr></thead>
@@ -713,8 +745,8 @@
               </table>
             </div>
             <div class="access-policy-grid">
-              <div class="access-policy"><h3><span class="icon" aria-hidden="true">timer</span> Tempoh Sesi PIN</h3><p>Sesi PIN sah sehingga 1 jam.</p></div>
-              <div class="access-policy"><h3><span class="icon" aria-hidden="true">security</span> Percubaan PIN Gagal</h3><p>Selepas 5 percubaan gagal, cubaan PIN disekat sehingga tempoh 15 minit tamat.</p></div>
+              <div class="access-policy"><h3><span class="icon" aria-hidden="true">timer</span> Tempoh Sesi PIN</h3><p>Sesi PIN sah sehingga 1 jam.</p><span class="access-session-value">1 Jam</span></div>
+              <div class="access-policy"><h3><span class="icon" aria-hidden="true">security</span> Percubaan PIN Gagal</h3><p>Selepas 5 percubaan gagal, cubaan PIN disekat sehingga tempoh 15 minit tamat.</p><span class="access-session-value">Perlindungan Aktif</span></div>
             </div>
           </div>
         </div>
@@ -1194,6 +1226,8 @@
       get('reloadAdminAccess').disabled = false;
       get('adminAccessContent').hidden = !data.editable;
       get('adminAccessStatus').textContent = data.editable ? '' : 'Kawalan ini dikhaskan untuk admin utama.';
+      get('masterUnlockForm').hidden = !data.editable;
+      get('masterLockBadge').hidden = !data.editable;
       if (!data.editable) return;
       const pin = get('addAdminForm').elements.pin;
       pin.disabled = Boolean(data.sharedPinEnabled);
@@ -1288,6 +1322,25 @@
       get('adminAccessDialog').showModal();
     }
 
+    get('masterUnlockForm').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!adminAccess?.editable) return;
+      const form = event.currentTarget;
+      const pin = form.elements.pin.value;
+      form.reset();
+      const button = form.querySelector('button');
+      const status = get('masterUnlockStatus');
+      button.disabled = true;
+      status.textContent = 'Mengesahkan PIN…';
+      google.script.run.withSuccessHandler(() => {
+        button.disabled = false;
+        get('masterLockBadge').hidden = false;
+        status.textContent = 'PIN induk disahkan. Sesi PIN diperbaharui.';
+      }).withFailureHandler(error => {
+        button.disabled = false;
+        status.textContent = error.message || 'PIN gagal disahkan.';
+      }).unlockAdminPinFromPopup(adminAccess.primary.email, pin);
+    });
     get('reloadAdminAccess').addEventListener('click', loadAdminAccess);
     get('editPrimaryAdmin').addEventListener('click', () => openAdminAccess('profile'));
     get('changeSharedPin').addEventListener('click', () => openAdminAccess('sharedPin'));
