@@ -211,7 +211,24 @@ function getAdminLoginEntry() {
   const url = getAdminPanelUrl();
   if (!url) return null;
   const email = adminEmail_();
-  return { url, email, pinRequired: email === PropertiesService.getScriptProperties().getProperty('PRIMARY_ADMIN_EMAIL') };
+  const props = PropertiesService.getScriptProperties();
+  const pinRequired = email === props.getProperty('PRIMARY_ADMIN_EMAIL');
+  return { url, email, pinRequired, username: pinRequired ? primaryAdminUsername_(props) : '' };
+}
+
+function primaryAdminUsername_(props) {
+  return (props.getProperty('PRIMARY_ADMIN_USERNAME') || 'Titus').trim();
+}
+
+function unlockAdminPinFromPopup(identifier, pin) {
+  const email = adminEmail_();
+  const props = PropertiesService.getScriptProperties();
+  if (!email || email !== props.getProperty('PRIMARY_ADMIN_EMAIL')) throw new Error('Akses panel admin ditolak.');
+  const name = typeof identifier === 'string' ? identifier.trim().toLowerCase().replace(/^@/, '') : '';
+  if (name !== email && name !== primaryAdminUsername_(props).toLowerCase()) {
+    throw new Error('E-mel atau nama pengguna tidak sepadan dengan akaun Google ini.');
+  }
+  return unlockAdminPin(pin);
 }
 
 function unlockAdminPin(pin) {

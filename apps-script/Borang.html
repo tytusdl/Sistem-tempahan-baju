@@ -888,34 +888,66 @@
 <!-- ========================================================================= -->
 <!-- MODAL 2: CARTA SAIZ LENGKAP (DEWASA & KANAK-KANAK)                        -->
 <!-- ========================================================================= -->
-<dialog id="adminLoginModal" aria-labelledby="adminLoginTitle" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-2 border-amber-200 bg-[#FDF9F3] p-5 text-neutral-800 shadow-2xl backdrop:bg-black/60 sm:p-6">
-  <div class="mb-4 flex items-center justify-between border-b border-neutral-200 pb-3">
-    <div class="flex items-center gap-2.5">
-      <span class="material-symbols-outlined rounded-xl bg-maroon-700 p-2 text-gold-light" aria-hidden="true">lock</span>
-      <h2 id="adminLoginTitle" class="font-serif text-lg font-bold text-maroon-900">Log Masuk Admin</h2>
+<dialog id="adminLoginModal" aria-labelledby="adminLoginTitle" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-neutral-200 bg-white p-5 text-neutral-800 shadow-2xl backdrop:bg-neutral-950/85 backdrop:backdrop-blur-md sm:max-w-md sm:border-2 sm:border-amber-200/80 sm:bg-[#FDF9F3] sm:p-6 sm:ring-2 sm:ring-gold/30 sm:backdrop:bg-black/60 sm:backdrop:backdrop-blur-sm">
+  <div class="mb-4 flex items-start justify-between gap-2 border-b border-neutral-200 pb-3.5 sm:items-center sm:pb-3">
+    <div class="flex items-center gap-3 sm:gap-2.5">
+      <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-maroon-800 bg-maroon-700 text-gold-light sm:h-9 sm:w-9 sm:border-0">
+        <span class="material-symbols-outlined text-[22px] sm:hidden" aria-hidden="true">admin_panel_settings</span>
+        <span class="material-symbols-outlined hidden text-[20px] sm:block" aria-hidden="true">lock</span>
+      </div>
+      <div>
+        <h2 id="adminLoginTitle" class="font-serif text-base font-bold leading-tight text-maroon-900 sm:text-lg">
+          <span class="sm:hidden">Log Masuk Pentadbir</span><span class="hidden sm:inline">Log Masuk Admin</span>
+        </h2>
+        <p class="mt-0.5 text-[11px] font-medium text-neutral-500 sm:hidden">Sistem Pengurusan Tempahan Paroki</p>
+      </div>
     </div>
-    <button id="adminLoginClose" type="button" aria-label="Tutup" class="rounded-lg bg-neutral-100 px-2.5 py-1.5">✕</button>
+    <button id="adminLoginClose" type="button" aria-label="Tutup" title="Tutup" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-neutral-100 text-neutral-500 hover:bg-neutral-200 sm:rounded-lg sm:border-0">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+    </button>
   </div>
-  <form id="adminLoginForm" class="space-y-4">
-    <div>
-      <label for="adminLoginEmail" class="text-xs font-bold">E-mel Pentadbir</label>
-      <input id="adminLoginEmail" type="email" readonly class="mt-1 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm">
+  <form id="adminLoginForm" class="space-y-4 pt-1">
+    <div class="space-y-1.5">
+      <label for="adminLoginIdentifier" class="flex items-center gap-1 text-xs font-bold text-neutral-700">
+        <span class="material-symbols-outlined text-[15px] text-maroon-700 sm:hidden" aria-hidden="true">badge</span>
+        E-mel / Nama Pengguna
+      </label>
+      <div class="relative">
+        <span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-neutral-400" aria-hidden="true">mail</span>
+        <input id="adminLoginIdentifier" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="Masukkan e-mel atau nama pengguna" class="min-h-[42px] w-full rounded-xl border border-neutral-300 bg-neutral-50 py-2.5 pl-9 pr-3 text-xs outline-none focus:border-maroon-700 focus:bg-white focus:ring-1 focus:ring-maroon-700 sm:bg-white sm:text-sm">
+      </div>
     </div>
-    <fieldset>
+    <fieldset class="space-y-1.5">
       <legend class="sr-only">PIN empat digit</legend>
       <div class="flex items-center justify-between">
-        <span class="text-xs font-bold">PIN empat digit</span>
-        <button id="adminPinVisibility" type="button" aria-pressed="false" class="text-xs font-semibold text-maroon-800">Papar PIN</button>
+        <span class="flex items-center gap-1 text-xs font-bold text-neutral-700">
+          <span class="material-symbols-outlined text-[15px] text-maroon-700 sm:hidden" aria-hidden="true">pin</span> PIN empat digit
+        </span>
+        <button id="adminPinVisibility" type="button" aria-pressed="false" class="inline-flex items-center gap-1 text-[11px] font-semibold text-maroon-800 hover:underline">
+          <span id="adminPinVisibilityIcon" class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
+          <span id="adminPinVisibilityText">Papar PIN</span>
+        </button>
       </div>
-      <div id="adminPinDigits" class="mt-2 grid grid-cols-4 gap-2.5">
-        <input aria-label="Digit 1" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" required class="min-w-0 w-full h-11 text-center text-lg font-bold rounded-xl border border-neutral-300 bg-white text-maroon-900">
-        <input aria-label="Digit 2" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" required class="min-w-0 w-full h-11 text-center text-lg font-bold rounded-xl border border-neutral-300 bg-white text-maroon-900">
-        <input aria-label="Digit 3" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" required class="min-w-0 w-full h-11 text-center text-lg font-bold rounded-xl border border-neutral-300 bg-white text-maroon-900">
-        <input aria-label="Digit 4" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" required class="min-w-0 w-full h-11 text-center text-lg font-bold rounded-xl border border-neutral-300 bg-white text-maroon-900">
+      <div id="adminPinDigits" class="grid grid-cols-4 gap-2.5">
+        <input aria-label="Digit 1" autocomplete="off" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" required class="h-12 min-w-0 w-full rounded-xl border border-neutral-300 bg-neutral-50 text-center font-mono text-xl font-bold text-maroon-900 outline-none focus:border-maroon-700 focus:bg-white focus:ring-1 focus:ring-maroon-700 sm:h-11 sm:bg-white">
+        <input aria-label="Digit 2" autocomplete="off" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" required class="h-12 min-w-0 w-full rounded-xl border border-neutral-300 bg-neutral-50 text-center font-mono text-xl font-bold text-maroon-900 outline-none focus:border-maroon-700 focus:bg-white focus:ring-1 focus:ring-maroon-700 sm:h-11 sm:bg-white">
+        <input aria-label="Digit 3" autocomplete="off" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" required class="h-12 min-w-0 w-full rounded-xl border border-neutral-300 bg-neutral-50 text-center font-mono text-xl font-bold text-maroon-900 outline-none focus:border-maroon-700 focus:bg-white focus:ring-1 focus:ring-maroon-700 sm:h-11 sm:bg-white">
+        <input aria-label="Digit 4" autocomplete="off" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" required class="h-12 min-w-0 w-full rounded-xl border border-neutral-300 bg-neutral-50 text-center font-mono text-xl font-bold text-maroon-900 outline-none focus:border-maroon-700 focus:bg-white focus:ring-1 focus:ring-maroon-700 sm:h-11 sm:bg-white">
       </div>
     </fieldset>
+    <div class="flex items-center justify-between pt-0.5 text-[11px]">
+      <span class="text-neutral-600 sm:invisible">Sesi sehingga 1 jam</span>
+      <a id="adminForgotPin" class="font-semibold text-maroon-800 hover:underline">Lupa PIN?</a>
+    </div>
     <p id="adminLoginStatus" role="status" class="empty:hidden text-xs text-maroon-900"></p>
-    <button type="submit" class="w-full rounded-xl bg-maroon-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-60">Masuk Panel Admin</button>
+    <div class="space-y-3 pt-1">
+      <button type="submit" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-maroon-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-maroon-800 disabled:opacity-60">
+        <span class="material-symbols-outlined hidden text-[18px] sm:block" aria-hidden="true">login</span>
+        <span class="font-serif sm:hidden">Sahkan &amp; Masuk Panel Admin</span><span class="hidden sm:inline">Masuk Panel Admin</span>
+        <span class="material-symbols-outlined text-base text-gold-light sm:hidden" aria-hidden="true">arrow_forward</span>
+      </button>
+      <p class="text-center text-[11px] text-neutral-500">Perlukan bantuan akses? <a id="adminLoginHelp" class="font-semibold text-maroon-800 hover:underline">Hubungi Admin</a></p>
+    </div>
   </form>
   <a id="adminLoginContinue" target="_top" class="hidden block rounded-xl bg-maroon-700 px-4 py-3 text-center text-sm font-bold text-white">Buka Panel Admin</a>
 </dialog>
@@ -1075,9 +1107,11 @@
       const status = document.getElementById('adminLoginStatus');
       const continueLink = document.getElementById('adminLoginContinue');
       const visibility = document.getElementById('adminPinVisibility');
+      const identifier = document.getElementById('adminLoginIdentifier');
       const setPinVisibility = visible => {
         digits.forEach(input => { input.type = visible ? 'text' : 'password'; });
-        visibility.textContent = visible ? 'Sembunyi PIN' : 'Papar PIN';
+        document.getElementById('adminPinVisibilityText').textContent = visible ? 'Sembunyi PIN' : 'Papar PIN';
+        document.getElementById('adminPinVisibilityIcon').textContent = visible ? 'visibility_off' : 'visibility';
         visibility.setAttribute('aria-pressed', String(visible));
       };
       visibility.addEventListener('click', () => setPinVisibility(visibility.getAttribute('aria-pressed') === 'false'));
@@ -1121,7 +1155,7 @@
           digits.forEach(input => { input.value = ''; });
           status.textContent = error.message || 'PIN gagal disahkan.';
           digits[0].focus();
-        }).unlockAdminPin(digits.map(input => input.value).join(''));
+        }).unlockAdminPinFromPopup(identifier.value, digits.map(input => input.value).join(''));
       });
       google.script.run.withSuccessHandler(entry => {
         if (!entry?.url) return;
@@ -1131,7 +1165,9 @@
         link.setAttribute('aria-haspopup', 'dialog');
         link.addEventListener('click', event => {
           event.preventDefault();
-          document.getElementById('adminLoginEmail').value = entry.email;
+          identifier.value = entry.username || entry.email;
+          document.getElementById('adminForgotPin').href = 'mailto:' + entry.email + '?subject=Lupa%20PIN%20Panel%20Admin';
+          document.getElementById('adminLoginHelp').href = 'mailto:' + entry.email + '?subject=Bantuan%20Panel%20Admin';
           continueLink.classList.add('hidden');
           form.classList.remove('hidden');
           status.textContent = '';
