@@ -547,12 +547,26 @@
       <details class="card config-card settings-fold" aria-labelledby="parish-title" open>
         <summary class="card-head"><span class="icon" aria-hidden="true">location_on</span><div><h2 id="parish-title">Pengurusan Borang &amp; Senarai Zon Paroki</h2><p>Senarai gereja dan chapel yang tersedia mengikut zon.</p></div></summary>
         <div class="config-body">
-          <div class="config-grid parish-grid"><div class="zone-card"><h3>ZON PEKAN</h3><p>St Edmund Kota Belud, St Cecelia Piasau, St Anastasia Ratau, St Flora Lasau Tintapon</p></div>
-<div class="zone-card"><h3>ZON TAMBULION</h3><p>St Dominic Tambulion, St William Tempasuk 1, St Augustine Tempasuk 2</p></div>
-<div class="zone-card"><h3>ZON TIMBANG</h3><p>St Joseph Mantanau, St Alphonsus Ulu Kukut, St Hilary Timbang, Salib Suci Dudar</p></div>
-<div class="zone-card"><h3>ZON KELAWAT</h3><p>St Thomas Kelawat, St Raphael Pompod, St John Vianney, St Anthony Pituru, St Francis Assisi</p></div>
-<div class="zone-card"><h3>ZON PURAK OGIS</h3><p>St William Purak Ogis, St Nancy Melangkap, St Cathrine Kebayau, St Martin Sogoh</p></div>
-<div class="zone-card"><h3>ZON BANGKAHAK</h3><p>Santa Maria Ratu Bangkahak, St John of the Cross Gonok, St Theresa Kalibungan, St Francis Xavier Sumsum</p></div></div>
+          <div class="config-grid parish-grid" id="settingsZoneChurches"></div>
+          <div class="campaign-fields">
+            <div id="newChurches"></div>
+            <button class="quiet" type="button" id="addChurch" disabled><span class="icon" aria-hidden="true">add_location_alt</span> Tambah Chapel</button>
+            <template id="newChurchTemplate">
+              <div class="campaign-pic">
+                <label>Zon <select data-field="zone" required>
+                  <option value="">Pilih zon tempatan</option>
+                  <option>ZON PEKAN</option>
+                  <option>ZON TAMBULION</option>
+                  <option>ZON TIMBANG</option>
+                  <option>ZON KELAWAT</option>
+                  <option>ZON PURAK OGIS</option>
+                  <option>ZON BANGKAHAK</option>
+                </select></label>
+                <label>Nama Gereja / Chapel <input data-field="name" maxlength="100" required></label>
+                <button type="button" class="quiet" data-remove>Buang</button>
+              </div>
+            </template>
+          </div>
           <div class="config-grid configuration-row"><div><h3>Luar Paroki Kota Belud</h3><p>Pembeli mengisi nama paroki asal dan nama gereja atau chapel dalam medan berasingan.</p></div></div>
         </div></details>
       <details class="card config-card settings-fold" aria-labelledby="payment-title" open>
@@ -1066,9 +1080,39 @@
       return row;
     }
 
+    function showZoneChurches(zoneChurches) {
+      const cards = Object.entries(zoneChurches).map(([zone, churches]) => {
+        const card = document.createElement('div');
+        card.className = 'zone-card';
+        const heading = document.createElement('h3');
+        heading.textContent = zone;
+        const names = document.createElement('p');
+        names.textContent = churches.join(', ');
+        card.append(heading, names);
+        return card;
+      });
+      get('settingsZoneChurches').replaceChildren(...cards);
+    }
+
+    get('addChurch').addEventListener('click', () => {
+      const row = get('newChurchTemplate').content.firstElementChild.cloneNode(true);
+      row.querySelector('[data-remove]').addEventListener('click', () => {
+        row.remove();
+        availabilityBusy(false);
+      });
+      row.addEventListener('input', () => availabilityBusy(false));
+      get('newChurches').append(row);
+      row.querySelector('select').focus();
+      availabilityBusy(false);
+    });
+
     function readCampaign() {
       return {
         open: get('ordersOpen').checked,
+        newChurches: [...get('newChurches').children].map(row => ({
+          zone: row.querySelector('select').value,
+          name: row.querySelector('input').value.trim()
+        })),
         variants: readVariants(),
         prices: Object.fromEntries(Object.entries(priceFields).map(([key, id]) =>
           [key, Math.round(get(id).valueAsNumber * 100)]
@@ -1087,14 +1131,18 @@
       for (const control of variantInputs()) control.disabled = disabled;
       for (const control of get('campaignPics').querySelectorAll('input,button')) control.disabled = disabled;
       get('addCampaignPic').disabled = disabled || get('campaignPics').children.length >= 8;
+      for (const control of get('newChurches').querySelectorAll('select,input,button')) control.disabled = disabled;
+      get('addChurch').disabled = disabled || get('newChurches').children.length >= 12;
       const draft = readCampaign();
       get('saveAvailability').disabled = disabled || !Object.keys(draft).some(key =>
-        JSON.stringify(draft[key]) !== JSON.stringify(savedAvailability[key]));
+        JSON.stringify(draft[key]) !== JSON.stringify(key === 'newChurches' ? [] : savedAvailability[key]));
       get('reloadAvailability').disabled = busy;
     }
 
     function showAvailability(settings) {
       savedAvailability = settings;
+      get('newChurches').replaceChildren();
+      showZoneChurches(settings.zoneChurches);
       get('ordersOpen').checked = settings.open;
       for (const control of variantInputs()) control.checked = settings.variants[control.dataset.variant].includes(control.value);
       get('campaignPics').replaceChildren();
@@ -1122,7 +1170,7 @@
 
     function saveAvailability() {
       const draft = readCampaign();
-      const inputs = [...campaignInputs.map(get), ...get('campaignPics').querySelectorAll('input')];
+      const inputs = [...campaignInputs.map(get), ...get('campaignPics').querySelectorAll('input'), ...get('newChurches').querySelectorAll('select,input')];
       for (const input of inputs) {
         if (input.validity.valid) continue;
         const section = input.closest('details');

@@ -43,6 +43,8 @@ Susunan tab **Tempahan** ialah ID Tempahan, Tarikh, Nama Pembeli, Nombor Telefon
 
 Dalam **Tetapan Sistem → Konfigurasi Kempen & Maklumat Jualan**, bahagian **Penjenamaan Header & Teks Borang** mengawal tajuk jenama, lencana, subteks, tajuk utama, alu-aluan dan nota pada borang pembeli. Kosongkan tajuk utama untuk menggunakan tajuk kempen.
 
+Dalam **Tetapan Sistem → Pengurusan Borang & Senarai Zon Paroki**, tekan **Tambah Chapel**, pilih zon tempatan, isi nama dan tekan **Simpan Semua Tetapan**. Gereja baharu muncul dalam senarai pembeli bagi zon tersebut. Untuk luar paroki, pembeli masih mengisi nama paroki dan gereja dalam medan berasingan.
+
 Akaun admin yang dibenarkan boleh membuka **Panel Admin** daripada header borang pembeli.
 
 Dalam **Tetapan Sistem → Kaedah Pembayaran & Butiran Bank Rasmi**, admin utama boleh ubah nama bank, pemegang dan nombor akaun. Pilih fail JPG atau PNG sehingga 120 KB untuk melihat pratonton QR, kemudian tekan **Simpan Butiran Bayaran**. Simpan tanpa memilih fail untuk mengekalkan QR semasa.

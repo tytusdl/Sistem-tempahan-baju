@@ -4,6 +4,14 @@ const ORDER_COLUMNS = [
   'ID Tempahan', 'Tarikh', 'Nama Pembeli', 'Nombor Telefon', 'Zon',
   'Nama Paroki Asal', 'Nama Gereja / Chapel', 'Jumlah Bayaran (RM)', 'Status'
 ];
+const PARISH_ZONES_DATA = {
+  'ZON PEKAN': ['St Edmund Kota Belud', 'St Cecelia Piasau', 'St Anastasia Ratau', 'St Flora Lasau Tintapon'],
+  'ZON TAMBULION': ['St Dominic Tambulion', 'St William Tempasuk 1', 'St Augustine Tempasuk 2'],
+  'ZON TIMBANG': ['St Joseph Mantanau', 'St Alphonsus Ulu Kukut', 'St Hilary Timbang', 'Salib Suci Dudar'],
+  'ZON KELAWAT': ['St Thomas Kelawat', 'St Raphael Pompod', 'St John Vianney', 'St Anthony Pituru', 'St Francis Assisi'],
+  'ZON PURAK OGIS': ['St William Purak Ogis', 'St Nancy Melangkap', 'St Cathrine Kebayau', 'St Martin Sogoh'],
+  'ZON BANGKAHAK': ['Santa Maria Ratu Bangkahak', 'St John of the Cross Gonok', 'St Theresa Kalibungan', 'St Francis Xavier Sumsum']
+};
 const ITEM_COLUMNS = ['ID Tempahan', 'Jenis Baju', 'Saiz', 'Kuantiti', 'Harga Seunit (RM)'];
 
 function doGet(event) {
@@ -50,6 +58,9 @@ function saveOrder(input, receipt) {
 
     if (!previous) {
       const settings = campaignSettings_();
+      if (order.zone !== OUTSIDE_ZONE && !settings.zoneChurches[order.zone].includes(order.church)) {
+        throw new Error('Sila pilih gereja atau chapel yang sepadan dengan zon anda.');
+      }
       if (!campaignAvailability_(settings).acceptOrders) throw new Error('Tempahan sedang ditutup.');
       if (order.items.some(item => !campaignVariantAllowed_(item, settings.variants))) {
         throw new Error('Pilihan baju sudah berubah.');
@@ -123,9 +134,7 @@ function validateOrder_(input) {
   }
 
   const zone = input.zone;
-  const zones = ['ZON PEKAN', 'ZON TAMBULION', 'ZON TIMBANG', 'ZON KELAWAT',
-    'ZON PURAK OGIS', 'ZON BANGKAHAK', OUTSIDE_ZONE];
-  if (!zones.includes(zone)) throw new Error('Sila pilih zon tempahan.');
+  if (zone !== OUTSIDE_ZONE && !Object.prototype.hasOwnProperty.call(PARISH_ZONES_DATA, zone)) throw new Error('Sila pilih zon tempahan.');
 
   const parish = zone === OUTSIDE_ZONE ? requiredText_(input.parish, 'nama paroki asal', 150) : '';
   const church = requiredText_(input.church, 'nama gereja atau chapel', 150);
@@ -715,7 +724,8 @@ function campaignSettings_() {
     ...Object.fromEntries(Object.entries(CAMPAIGN_BRANDING).map(([key, field]) => [key, field.value])),
     open: properties.getProperty('ORDERS_CLOSED') !== 'true',
     revision: '',
-    ...saved
+    ...saved,
+    zoneChurches: saved.zoneChurches || PARISH_ZONES_DATA
   };
 }
 
@@ -807,12 +817,30 @@ function saveAdminPaymentSettings_(input) {
   }
 }
 
+function appendCampaignChurches_(current, additions) {
+  if (additions === undefined || (Array.isArray(additions) && !additions.length)) return current;
+  if (!Array.isArray(additions) || additions.length > 12) throw new Error('Tambah sehingga 12 chapel setiap kali simpan.');
+  const result = Object.fromEntries(Object.entries(current).map(([zone, churches]) => [zone, [...churches]]));
+  for (const addition of additions) {
+    const zone = addition?.zone;
+    if (!Object.prototype.hasOwnProperty.call(PARISH_ZONES_DATA, zone)) throw new Error('Sila pilih zon tempatan.');
+    const name = requiredText_(addition?.name, 'nama chapel', 100).replace(/\s+/g, ' ');
+    const churches = result[zone];
+    if (churches.some(church => church.toLowerCase() === name.toLowerCase())) {
+      throw new Error('Chapel sudah ada dalam ' + zone + '.');
+    }
+    churches.push(name);
+  }
+  if (JSON.stringify(result).length > 2000) throw new Error('Senarai zon dan chapel sudah mencapai had simpanan.');
+  return result;
+}
+
 function getPublicCampaign() {
   const settings = campaignSettings_();
   const { name, holder, account, qrImage, qrCrop } = readPaymentSettings_(PropertiesService.getScriptProperties());
   const bank = name && holder && account ? { name, holder, account, qrImage, qrCrop } : null;
   const branding = Object.fromEntries(Object.keys(CAMPAIGN_BRANDING).map(key => [key, settings[key]]));
-  return { bank, branding, title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
+  return { bank, branding, zoneChurches: settings.zoneChurches, title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
 }
 
 function getAdminCampaign(section) {
@@ -878,6 +906,7 @@ function saveAdminCampaign(input) {
       }
       next[key] = value.trim();
     }
+    next.zoneChurches = appendCampaignChurches_(current.zoneChurches, input.newChurches);
     next.contacts = input.contacts === undefined ? current.contacts : validateCampaignContacts_(input.contacts);
     next.prices = input.prices === undefined ? current.prices : validateCampaignPrices_(input.prices);
     next.variants = input.variants === undefined ? current.variants : validateCampaignVariants_(input.variants);

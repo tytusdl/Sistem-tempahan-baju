@@ -1033,7 +1033,7 @@
       adultSizes: ADULT_SIZES, kidsSizes: KIDS_SIZES
     };
 
-    const PARISH_ZONES_DATA = {
+    let PARISH_ZONES_DATA = {
       'ZON PEKAN': ['St Edmund Kota Belud', 'St Cecelia Piasau', 'St Anastasia Ratau', 'St Flora Lasau Tintapon'],
       'ZON TAMBULION': ['St Dominic Tambulion', 'St William Tempasuk 1', 'St Augustine Tempasuk 2'],
       'ZON TIMBANG': ['St Joseph Mantanau', 'St Alphonsus Ulu Kukut', 'St Hilary Timbang', 'Salib Suci Dudar'],
@@ -1498,11 +1498,15 @@
         churchSec.classList.remove('hidden');
         churchSelect.setAttribute('required', 'required');
 
-        let options = '<option value="" disabled selected>-- Sila Pilih Gereja / Chapel --</option>';
-        PARISH_ZONES_DATA[zone].forEach(ch => {
-          options += `<option value="${ch}">${ch}</option>`;
-        });
-        churchSelect.innerHTML = options;
+        const previous = churchSelect.value;
+        const placeholder = new Option('-- Sila Pilih Gereja / Chapel --', '', true, true);
+        placeholder.disabled = true;
+        churchSelect.replaceChildren(placeholder, ...PARISH_ZONES_DATA[zone].map(name => new Option(name, name)));
+        if (PARISH_ZONES_DATA[zone].includes(previous)) churchSelect.value = previous;
+        if (churchSelect.value) {
+          handleChurchChange(churchSelect.value);
+          return;
+        }
         hiddenInput.value = zone;
       }
     }
@@ -1665,6 +1669,11 @@
 
     function loadPublicCampaign(onVariantsChanged) {
       window.google.script.run.withSuccessHandler(campaign => {
+        if (campaign.zoneChurches) {
+          PARISH_ZONES_DATA = campaign.zoneChurches;
+          const currentZone = document.getElementById('selectZone').value;
+          if (PARISH_ZONES_DATA[currentZone]) handleZoneChange(currentZone);
+        }
         const branding = campaign.branding || {};
         document.getElementById('campaignHeading').textContent = branding.heroTitle || campaign.title;
         for (const key of ['brandName', 'brandTag', 'brandSubtitle', 'heroBadge', 'welcome', 'buyerNote']) {
