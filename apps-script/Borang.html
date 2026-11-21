@@ -624,7 +624,6 @@
 <div class="space-y-0.5">
 <span data-pic-role class="text-[10px] uppercase font-bold tracking-wider text-neutral-400 block">Urusetia Tempahan</span>
 <strong data-pic-name class="text-xs sm:text-sm font-bold text-maroon-950 block">Pn. Agnes Gomez</strong>
-<span data-pic-phone class="text-[11px] text-neutral-600 font-mono block">012-889 2110</span>
 </div>
 <a class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-xs transition" href="https://wa.me/60128892110?text=Salam%20Pn.%20Agnes%2C%20saya%20ada%20pertanyaan%20mengenai%20tempahan%20T-shirt%20Divine%20Mercy%20Vol.%202" rel="noopener" target="_blank">
 <span class="material-symbols-outlined text-[16px]">chat</span>
@@ -635,7 +634,6 @@
 <div class="space-y-0.5">
 <span class="text-[10px] uppercase font-bold tracking-wider text-neutral-400 block">Penyelaras Edaran &amp; Belia</span>
 <strong class="text-xs sm:text-sm font-bold text-maroon-950 block">En. Dominic Tan</strong>
-<span class="text-[11px] text-neutral-600 font-mono block">019-342 5519</span>
 </div>
 <a class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-xs transition" href="https://wa.me/60193425519?text=Salam%20En.%20Dominic%2C%20saya%20ada%20pertanyaan%20mengenai%20edaran%20T-shirt%20Divine%20Mercy%20Vol.%202" rel="noopener" target="_blank">
 <span class="material-symbols-outlined text-[16px]">chat</span>
@@ -1764,7 +1762,7 @@
         const card = campaignContactCard.cloneNode(true);
         card.querySelector('[data-pic-role]').textContent = person.role;
         card.querySelector('[data-pic-name]').textContent = person.name;
-        card.querySelector('[data-pic-phone]').textContent = person.phone;
+
         card.querySelector('a').href = url(person);
         return card;
       }));
