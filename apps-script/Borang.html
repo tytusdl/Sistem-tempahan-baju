@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ms"><head>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
-<title>Sistem Tempahan Rasmi T-shirt Divine Mercy Volume 2</title>
+<title>Sistem Tempahan Baju</title>
 <!-- Tailwind CSS via Play CDN -->
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>
@@ -815,7 +815,7 @@
             <g>
               <path d="M110 55 C160 52 230 75 285 105 C275 160 260 240 248 315 L108 285 C102 230 98 160 110 55 Z" fill="#6B1A24" stroke="#4D0211" stroke-width="2.5"></path>
               <circle cx="195" cy="180" r="42" fill="#38010C" stroke="#E2BF65" stroke-width="3"></circle>
-              <text x="195" y="185" fill="#FAF6EE" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">DIVINE MERCY</text>
+              <text id="vectorCampaignLabel" x="195" y="185" fill="#FAF6EE" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">DIVINE MERCY</text>
             </g>
           </svg>
         </div>
@@ -839,7 +839,7 @@
 <span>Tempahan Berjaya Didaftarkan!</span>
 </div>
 <h3 class="font-serif font-bold text-xl text-maroon-900">Slip Tempahan Rasmi</h3>
-<p class="text-xs text-neutral-500">T-shirt Divine Mercy Volume 2 · Paroki Kota Belud</p>
+<p class="text-xs text-neutral-500" id="slipCampaignTitle">Tempahan Baju</p>
 </div>
 <div class="bg-[#FAF7F2] rounded-xl p-3.5 border border-neutral-200 text-xs space-y-1.5">
 <div class="flex justify-between">
@@ -966,7 +966,7 @@
 <div class="flex items-center justify-between border-b border-neutral-200 pb-3">
 <div>
 <h3 class="font-serif font-bold text-lg text-maroon-900">Carta Ukuran Saiz Rasmi (cm)</h3>
-<p class="text-xs text-neutral-500">T-shirt Divine Mercy Volume 2 · <span id="chartFabric">Standard Fabrik Lembut</span></p>
+<p class="text-xs text-neutral-500"><span id="chartCampaignTitle">Tempahan Baju</span> · <span id="chartFabric">Standard Fabrik Lembut</span></p>
 <a id="chartPdf" class="hidden underline text-sm" target="_blank" rel="noopener noreferrer">Buka PDF Carta Lengkap</a>
 </div>
 <button class="w-8 h-8 rounded-full bg-neutral-100 text-neutral-500 flex items-center justify-center font-bold hover:bg-neutral-200" onclick="closeSizeChartModal()" type="button">✕</button>
@@ -1395,6 +1395,8 @@
     }
 
     let productSettings = {};
+    let currentCampaignId = "";
+    let currentCampaignTitle = "Tempahan Baju";
     let driveMockupViews = [];
     const driveMockupImages = new Map();
     let shirtRenderRequest = 0;
@@ -1834,6 +1836,11 @@
 
     function loadPublicCampaign(onVariantsChanged) {
       window.google.script.run.withSuccessHandler(campaign => {
+        currentCampaignId = campaign.campaignId || "";
+        currentCampaignTitle = campaign.title || "Tempahan Baju";
+        document.getElementById('slipCampaignTitle').textContent = currentCampaignTitle;
+        document.getElementById('chartCampaignTitle').textContent = currentCampaignTitle;
+        document.getElementById('vectorCampaignLabel').textContent = currentCampaignId ? '' : 'DIVINE MERCY';
         if (campaign.zoneChurches) {
           PARISH_ZONES_DATA = campaign.zoneChurches;
           populateParishZones();
@@ -1943,6 +1950,7 @@
       const isOutside = zone === 'LUAR PAROKI KOTA BELUD';
       const paymentMethod = value('selectedPaymentMethodInput');
       const payload = {
+        campaignId: currentCampaignId,
         paymentMethod,
         paymentReference: paymentMethod === 'TRANSFER' ? value('paymentRefInput') : '',
         requestToken: value('requestTokenInput'),
@@ -2200,7 +2208,7 @@
       const phone = document.getElementById('adminModalBuyerPhone').value;
       const name = document.getElementById('adminModalBuyerName').value;
       const id = document.getElementById('adminModalOrderId').value;
-      const msg = `Salam ${name}, pihak urusetia T-shirt Divine Mercy Vol. 2 Kota Belud mengesahkan tempahan anda [${id}]. Terima kasih!`;
+      const msg = `Salam ${name}, pihak urusetia ${currentCampaignTitle} mengesahkan tempahan anda [${id}]. Terima kasih!`;
       window.open(`https://wa.me/6${phone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 

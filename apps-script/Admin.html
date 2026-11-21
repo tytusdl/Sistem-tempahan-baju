@@ -430,7 +430,7 @@
     <div class="wrap">
       <div class="brand">
         <span class="icon brand-icon" aria-hidden="true">church</span>
-        <div><strong>DIVINE MERCY</strong><span class="edition">Vol. 2</span><small>Sistem Pengurusan Tempahan Paroki Kota Belud</small></div>
+        <div><strong id="admin-brandName">Sistem Tempahan Baju</strong><span class="edition" id="admin-brandTag" hidden></span><small id="admin-brandSubtitle" hidden></small></div>
       </div>
       <div class="header-actions">
       <nav class="head-nav" aria-label="Navigasi utama">
@@ -579,6 +579,21 @@
         </div>
       </div>
       <p id="availabilityMessage" role="status"></p>
+      <details class="card config-card settings-fold" aria-labelledby="campaign-history-title">
+        <summary class="card-head"><span class="icon" aria-hidden="true">folder_open</span><div><h2 id="campaign-history-title">Kempen Baju &amp; Arkib</h2><p>Cipta kempen baharu dan semak rekod kempen terdahulu.</p></div></summary>
+        <div class="config-body">
+          <p id="activeCampaignLabel"></p>
+          <form id="newShirtCampaign" class="campaign-pics" hidden>
+            <div class="config-grid">
+              <label>Nama Kempen Baju Baharu <input id="newShirtCampaignTitle" maxlength="80" required></label>
+            </div>
+            <p class="settings-note">Borang pembeli akan bertukar kepada kempen baharu dan ditutup sementara. Semak harga, mockup dan tetapan sebelum membuka tempahan.</p>
+            <div class="config-actions"><button type="submit" id="createShirtCampaign">Buat Kempen Baju Baharu</button></div>
+          </form>
+          <p id="campaignTabsStatus" role="status"></p>
+          <ul id="campaignArchiveLinks" aria-label="Kempen terdahulu"></ul>
+        </div>
+      </details>
       <details class="card config-card settings-fold" aria-labelledby="campaign-title">
         <summary class="card-head"><span class="icon" aria-hidden="true">event_note</span><div><h2 id="campaign-title">Konfigurasi Kempen &amp; Maklumat Jualan</h2><p>Kawal penerimaan pesanan daripada borang pembeli.</p></div></summary>
         <div class="config-body">
@@ -907,7 +922,7 @@
       </div>
     </form>
   </dialog>
-  <footer><div class="wrap">Paroki Divine Mercy Kota Belud</div></footer>
+  <footer><div class="wrap" id="admin-footerOrganization"></div></footer>
   <script>
     const get = id => document.getElementById(id);
     const pageSize = 25;
@@ -1067,11 +1082,24 @@
         return button;
       }));
     }
+    let adminCampaignTitle = 'Tempahan Baju';
+
+    function applyAdminBranding(settings) {
+      if (!settings) return;
+      adminCampaignTitle = settings.title || 'Tempahan Baju';
+      for (const key of ['brandName', 'brandTag', 'brandSubtitle', 'footerOrganization']) {
+        const field = get('admin-' + key);
+        field.textContent = settings[key] || '';
+        field.hidden = !settings[key];
+      }
+    }
+
     function loadOrders() {
       const button = get('reload');
       button.disabled = true;
       report('Memuatkan tempahan…');
       google.script.run.withSuccessHandler(data => {
+        applyAdminBranding(data.branding);
         orders = data.orders;
         statuses = data.statuses;
         get('sheetLink').href = data.sheetUrl;
@@ -1935,6 +1963,7 @@
 
     function showAvailability(settings) {
       savedAvailability = settings;
+      applyAdminBranding(settings);
       mockupEdits.clear();
       for (const input of mockupInputs) input.value = '';
       get('mockupStatus').textContent = settings.mockupCleanupPending ? 'Gambar baharu disimpan. Google Drive belum dapat memindahkan satu atau lebih gambar lama ke Sampah.' : '';
@@ -1956,7 +1985,63 @@
       availabilityBusy(false);
     }
 
+    function campaignSheetLink(label, url) {
+      const link = document.createElement('a');
+      link.textContent = label;
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      return link;
+    }
+
+    function loadCampaignTabs() {
+      google.script.run.withSuccessHandler(({ active, orders, history, canCreate }) => {
+        get('activeCampaignLabel').textContent = 'Kempen semasa · ' + active + ' ';
+        if (orders) get('activeCampaignLabel').append(campaignSheetLink('Buka tab tempahan', orders));
+        get('newShirtCampaign').hidden = !canCreate;
+        get('campaignArchiveLinks').replaceChildren(...history.map(campaign => {
+          const item = document.createElement('li');
+          const title = document.createElement('strong');
+          title.textContent = campaign.title;
+          item.append(title, ' · ', campaignSheetLink('Tempahan', campaign.orders),
+            ' · ', campaignSheetLink('Item baju', campaign.items));
+          if (campaign.audit) item.append(' · ', campaignSheetLink('Jejak audit', campaign.audit));
+          return item;
+        }));
+      }).withFailureHandler(error => {
+        get('campaignTabsStatus').textContent = error.message || 'Arkib kempen gagal dimuatkan.';
+      }).listCampaignTabs();
+    }
+
+    get('newShirtCampaign').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!savedAvailability || campaignBusy || bankBusy) return;
+      const status = get('campaignTabsStatus');
+      if (!get('saveAvailability').disabled) {
+        status.textContent = 'Simpan perubahan tetapan dahulu sebelum membuat kempen baharu.';
+        return;
+      }
+      const title = get('newShirtCampaignTitle').value.trim();
+      if (!title || !window.confirm('Tukar borang pembeli kepada kempen “' + title + '”? Tempahan kempen baharu akan ditutup sementara.')) return;
+      get('createShirtCampaign').disabled = true;
+      availabilityBusy(true);
+      status.textContent = 'Membuat tab Google Sheets…';
+      google.script.run.withSuccessHandler(({ title }) => {
+        get('createShirtCampaign').disabled = false;
+        get('newShirtCampaignTitle').value = '';
+        status.textContent = 'Kempen “' + title + '” sudah dicipta. Tempahan masih ditutup.';
+        loadAvailability();
+        loadOrders();
+        loadSupplier();
+      }).withFailureHandler(error => {
+        get('createShirtCampaign').disabled = false;
+        availabilityBusy(false);
+        status.textContent = error.message || 'Kempen gagal dibuat.';
+      }).createShirtCampaign(title, savedAvailability.revision);
+    });
+
     function loadAvailability() {
+      loadCampaignTabs();
       savedAvailability = null;
       get('availabilityBadge').hidden = true;
       availabilityBusy(true);
@@ -2194,7 +2279,7 @@
       const costSummary = supplierCostSummary();
       if (costSummary[0] !== '—') metadata.push('Anggaran kos kilang: ' + costSummary[0]);
       if (costSummary[1] !== '—') metadata.push('Anggaran deposit: ' + costSummary[1], 'Anggaran baki: ' + costSummary[2]);
-      const text = ['Pesanan Kilang · Divine Mercy Vol. 2', ...metadata, '', ...lines].join('\n');
+      const text = ['Pesanan Kilang · ' + adminCampaignTitle, ...metadata, '', ...lines].join('\n');
       const message = get('supplier-total');
       try {
         await navigator.clipboard.writeText(text);

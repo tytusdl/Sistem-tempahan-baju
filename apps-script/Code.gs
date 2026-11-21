@@ -25,7 +25,7 @@ function doGet(event) {
     return adminPinPage_(Boolean(pin?.temporary && hasAdminPinSession_(email, pin)), Boolean(verifiedAdminGoogleEmail_()));
   }
   return HtmlService.createHtmlOutputFromFile(isAdmin ? 'Admin' : 'Borang')
-    .setTitle(isAdmin ? 'Panel Admin Tempahan' : 'Sistem Tempahan Baju Divine Mercy')
+    .setTitle(isAdmin ? 'Panel Admin Tempahan' : 'Sistem Tempahan Baju')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -53,10 +53,15 @@ function saveOrder(input, receipt) {
   lock.waitLock(15000);
   try {
     const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
-    const orders = getOrderSheet_(spreadsheet, 'Tempahan', ORDER_COLUMNS);
-    const items = getOrderSheet_(spreadsheet, 'Item Tempahan', ITEM_COLUMNS);
+    const settings = campaignSettings_();
+    const campaignId = settings.campaignId || '';
+    if ((input?.campaignId || '') !== campaignId) throw new Error('Kempen sudah bertukar. Muat semula borang sebelum menghantar tempahan.');
+    const tabs = campaignTabs_(spreadsheet, settings);
+    const orders = getOrderSheet_(spreadsheet, tabs.orders, ORDER_COLUMNS);
+    const items = getOrderSheet_(spreadsheet, tabs.items, ITEM_COLUMNS);
 
-    const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(attachment ? [order, attachment.hash] : order));
+    const identity = campaignId ? [campaignId, order, attachment?.hash || ''] : attachment ? [order, attachment.hash] : order;
+    const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(identity));
     const id = 'DM2-' + digest.slice(0, 12).map(byte =>
       (byte & 255).toString(16).padStart(2, '0')
     ).join('').toUpperCase();
@@ -70,7 +75,6 @@ function saveOrder(input, receipt) {
     const totalAmountCents = order.items.reduce((sum, item) => sum + item.subtotal, 0);
 
     if (!previous) {
-      const settings = campaignSettings_();
       if (order.zone !== OUTSIDE_ZONE && (!Object.prototype.hasOwnProperty.call(settings.zoneChurches, order.zone) ||
           !settings.zoneChurches[order.zone].includes(order.church))) {
         throw new Error('Sila pilih gereja atau chapel yang sepadan dengan zon anda.');
@@ -526,13 +530,17 @@ function openAdminSpreadsheet_() {
 
 function listAdminOrders() {
   const spreadsheet = openAdminSpreadsheet_();
-  const sheet = getOrderSheet_(spreadsheet, 'Tempahan', ORDER_COLUMNS);
-  const itemSheet = getOrderSheet_(spreadsheet, 'Item Tempahan', ITEM_COLUMNS);
+  const settings = campaignSettings_();
+  const tabs = campaignTabs_(spreadsheet, settings);
+  const sheet = getOrderSheet_(spreadsheet, tabs.orders, ORDER_COLUMNS);
+  const itemSheet = getOrderSheet_(spreadsheet, tabs.items, ITEM_COLUMNS);
   const count = sheet.getLastRow() - 1;
-  const sheetUrl = spreadsheet.getUrl();
+  const sheetUrl = spreadsheet.getUrl() + '#gid=' + sheet.getSheetId();
   const folderId = PropertiesService.getScriptProperties().getProperty('RECEIPTS_FOLDER_ID') || '';
   const receiptFolderUrl = /^[\w-]+$/.test(folderId) ? 'https://drive.google.com/drive/folders/' + folderId : '';
-  if (count < 1) return { orders: [], statuses: ADMIN_STATUSES, sheetUrl, receiptFolderUrl };
+  const branding = Object.fromEntries(['title', 'brandName', 'brandTag', 'brandSubtitle', 'footerOrganization']
+    .map(key => [key, settings[key]]));
+  if (count < 1) return { orders: [], statuses: ADMIN_STATUSES, sheetUrl, receiptFolderUrl, branding };
   const itemsById = new Map();
   const itemCount = itemSheet.getLastRow() - 1;
   const items = itemCount > 0 ? itemSheet.getRange(2, 1, itemCount, 4).getDisplayValues() : [];
@@ -551,13 +559,13 @@ function listAdminOrders() {
     })
     .filter(order => order.id)
     .reverse();
-  return { orders, statuses: ADMIN_STATUSES, sheetUrl, receiptFolderUrl };
+  return { orders, statuses: ADMIN_STATUSES, sheetUrl, receiptFolderUrl, branding };
 }
 
 function getAdminOrderReceipt(id) {
   const spreadsheet = openAdminSpreadsheet_();
   if (typeof id !== 'string' || !id || id.length > 100) throw new Error('ID tempahan tidak sah.');
-  const sheet = getOrderSheet_(spreadsheet, 'Tempahan', ORDER_COLUMNS);
+  const sheet = getOrderSheet_(spreadsheet, campaignTabs_(spreadsheet).orders, ORDER_COLUMNS);
   const count = sheet.getLastRow() - 1;
   const cell = count > 0 && sheet.getRange(2, 1, count, 1).createTextFinder(id)
     .matchEntireCell(true).matchCase(true).findNext();
@@ -612,9 +620,10 @@ function undoAdminOrderStatus(id, eventId) {
 
 function listAdminAudit() {
   const spreadsheet = openAdminSpreadsheet_();
-  const audit = spreadsheet.getSheetByName(AUDIT_SHEET);
+  const { audit: name } = campaignTabs_(spreadsheet);
+  const audit = spreadsheet.getSheetByName(name);
   if (!audit) return [];
-  getOrderSheet_(spreadsheet, AUDIT_SHEET, AUDIT_COLUMNS);
+  getOrderSheet_(spreadsheet, name, AUDIT_COLUMNS);
   const last = audit.getLastRow();
   if (last < 2) return [];
   const start = Math.max(2, last - 99);
@@ -639,7 +648,6 @@ function listAdminAudit() {
 
 function changeOrderStatus_(id, expected, next, undoId) {
   const spreadsheet = openAdminSpreadsheet_();
-  const sheet = getOrderSheet_(spreadsheet, 'Tempahan', ORDER_COLUMNS);
   if (typeof id !== 'string' || !id.trim() || id.length > 100 ||
       (!undoId && (typeof expected !== 'string' || !ADMIN_STATUSES.includes(next)))) {
     throw new Error('Tempahan atau status tidak sah.');
@@ -648,6 +656,8 @@ function changeOrderStatus_(id, expected, next, undoId) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
+    const tabs = campaignTabs_(spreadsheet);
+    const sheet = getOrderSheet_(spreadsheet, tabs.orders, ORDER_COLUMNS);
     const count = sheet.getLastRow() - 1;
     const match = count > 0 && sheet.getRange(2, 1, count, 1).createTextFinder(id)
       .matchEntireCell(true).matchCase(true).findNext();
@@ -656,9 +666,9 @@ function changeOrderStatus_(id, expected, next, undoId) {
     const row = match.getRow();
     const current = sheet.getRange(row, ORDER_COLUMNS.length).getDisplayValue();
     if (!undoId && current === next) return current;
-    const audit = spreadsheet.getSheetByName(AUDIT_SHEET);
+    const audit = spreadsheet.getSheetByName(tabs.audit);
     const requests = [];
-    const auditId = prepareAuditSheet_(spreadsheet, audit, requests);
+    const auditId = prepareAuditSheet_(spreadsheet, tabs.audit, audit, requests);
 
     if (undoId) {
       const auditCount = audit ? audit.getLastRow() - 1 : 0;
@@ -696,19 +706,18 @@ function changeOrderStatus_(id, expected, next, undoId) {
   }
 }
 
-function prepareAuditSheet_(spreadsheet, audit, requests) {
-  if (audit) return getOrderSheet_(spreadsheet, AUDIT_SHEET, AUDIT_COLUMNS).getSheetId();
+function prepareAuditSheet_(spreadsheet, name, audit, requests) {
+  if (audit) return getOrderSheet_(spreadsheet, name, AUDIT_COLUMNS).getSheetId();
   const ids = new Set(spreadsheet.getSheets().map(tab => tab.getSheetId()));
   let id = 13003;
   while (ids.has(id)) id++;
-  requests.push({ addSheet: { properties: { sheetId: id, title: AUDIT_SHEET,
+  requests.push({ addSheet: { properties: { sheetId: id, title: name,
     gridProperties: { frozenRowCount: 1 } } } }, appendRows_(id, [AUDIT_COLUMNS]));
   return id;
 }
 
 function saveAdminOrderNote(id, expectedNote, text) {
   const spreadsheet = openAdminSpreadsheet_();
-  const sheet = getOrderSheet_(spreadsheet, 'Tempahan', ORDER_COLUMNS);
   const note = requiredText_(text, 'nota PIC', 450);
   if (typeof id !== 'string' || !id.trim() || id.length > 100 || typeof expectedNote !== 'string') {
     throw new Error('Tempahan tidak sah.');
@@ -716,6 +725,8 @@ function saveAdminOrderNote(id, expectedNote, text) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
+    const tabs = campaignTabs_(spreadsheet);
+    const sheet = getOrderSheet_(spreadsheet, tabs.orders, ORDER_COLUMNS);
     const count = sheet.getLastRow() - 1;
     const match = count > 0 && sheet.getRange(2, 1, count, 1).createTextFinder(id)
       .matchEntireCell(true).matchCase(true).findNext();
@@ -726,7 +737,7 @@ function saveAdminOrderNote(id, expectedNote, text) {
     if ((metadata.picNote || '') !== expectedNote) throw new Error('Nota PIC sudah berubah. Segerak semula tempahan.');
     metadata.picNote = note;
     const requests = [];
-    const auditId = prepareAuditSheet_(spreadsheet, spreadsheet.getSheetByName(AUDIT_SHEET), requests);
+    const auditId = prepareAuditSheet_(spreadsheet, tabs.audit, spreadsheet.getSheetByName(tabs.audit), requests);
     const time = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm:ss');
     const log = appendRows_(auditId, [[Utilities.getUuid(), time, id, '', '', 'Nota PIC',
       adminEmail_(), '']]);
@@ -914,10 +925,14 @@ function saveReceipt_(orderId, receipt) {
 
 const SUPPLIER_FIELDS = ['po', 'factory', 'due', 'contact', 'fabric', 'printing', 'instructions', 'unitCost', 'depositRate'];
 
-function supplierDetails_() {
+function supplierProperty_(campaignId) {
+  return campaignId ? 'SUPPLIER_DETAILS_' + campaignId : 'SUPPLIER_DETAILS';
+}
+
+function supplierDetails_(campaignId = campaignSettings_().campaignId) {
   const defaults = Object.fromEntries(SUPPLIER_FIELDS.map(key => [key, '']));
-  const saved = PropertiesService.getScriptProperties().getProperty('SUPPLIER_DETAILS');
-  return { ...defaults, revision: '', ...JSON.parse(saved || '{}') };
+  const saved = PropertiesService.getScriptProperties().getProperty(supplierProperty_(campaignId));
+  return { ...defaults, revision: campaignId || '', ...JSON.parse(saved || '{}') };
 }
 
 function saveSupplierDetails(input) {
@@ -951,7 +966,7 @@ function saveSupplierDetails(input) {
     if (details.unitCost === undefined) details.unitCost = current.unitCost;
     if (details.depositRate === undefined) details.depositRate = current.depositRate;
     details.revision = Utilities.getUuid();
-    PropertiesService.getScriptProperties().setProperty('SUPPLIER_DETAILS', JSON.stringify(details));
+    PropertiesService.getScriptProperties().setProperty(supplierProperty_(campaignSettings_().campaignId), JSON.stringify(details));
     return details;
   } finally {
     lock.releaseLock();
@@ -959,11 +974,13 @@ function saveSupplierDetails(input) {
 }
 function listSupplierSummary() {
   const spreadsheet = openAdminSpreadsheet_();
-  const orders = getOrderSheet_(spreadsheet, 'Tempahan', ORDER_COLUMNS);
-  const items = getOrderSheet_(spreadsheet, 'Item Tempahan', ITEM_COLUMNS);
+  const settings = campaignSettings_();
+  const tabs = campaignTabs_(spreadsheet, settings);
+  const orders = getOrderSheet_(spreadsheet, tabs.orders, ORDER_COLUMNS);
+  const items = getOrderSheet_(spreadsheet, tabs.items, ITEM_COLUMNS);
   const orderCount = orders.getLastRow() - 1;
   const itemCount = items.getLastRow() - 1;
-  if (orderCount < 1) return { rows: [], pieces: 0, orders: 0, details: supplierDetails_() };
+  if (orderCount < 1) return { rows: [], pieces: 0, orders: 0, details: supplierDetails_(settings.campaignId) };
 
   const eligible = new Set(orders.getRange(2, 1, orderCount, ORDER_COLUMNS.length).getDisplayValues()
     .filter(row => row[0] && row[8] === 'Disahkan' && !/^UJIAN\b/i.test(row[2].trim()))
@@ -992,7 +1009,7 @@ function listSupplierSummary() {
   }
   const rows = [...variants.values()].sort((a, b) =>
     a.type.localeCompare(b.type) || sizes.indexOf(a.size) - sizes.indexOf(b.size));
-  return { rows, pieces, orders: included.size, details: supplierDetails_() };
+  return { rows, pieces, orders: included.size, details: supplierDetails_(settings.campaignId) };
 }
 
 
@@ -1330,7 +1347,7 @@ function getPublicCampaign() {
   const { name, holder, account, qrImage, qrCrop } = readPaymentSettings_(PropertiesService.getScriptProperties());
   const bank = name && holder && account ? { name, holder, account, qrImage, qrCrop } : null;
   const branding = Object.fromEntries(Object.keys(CAMPAIGN_BRANDING).map(key => [key, settings[key]]));
-  return { bank, branding, mockupViews: Object.keys(settings.mockupFiles || {}), zoneChurches: settings.zoneChurches, title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
+  return { campaignId: settings.campaignId || '', bank, branding, mockupViews: Object.keys(settings.mockupFiles || {}), zoneChurches: settings.zoneChurches, title: settings.title, pickup: settings.pickup, end: settings.end, contacts: settings.contacts, prices: settings.prices, variants: settings.variants, ...campaignAvailability_(settings) };
 }
 
 function serializeAdminDirectory_(directory) {
@@ -1622,6 +1639,10 @@ function saveAdminCampaign(input) {
     }
     const props = PropertiesService.getScriptProperties();
     const productEditable = canEditPaymentSettings_(props);
+    if (current.campaignId) {
+      next.campaignId = current.campaignId;
+      next.campaignSheetLabel = current.campaignSheetLabel;
+    }
     for (const [key, field] of Object.entries(CAMPAIGN_BRANDING)) {
       const value = input[key] === undefined ? current[key] : input[key];
       if (typeof value !== 'string' || value.trim().length > field.max) {
@@ -1695,6 +1716,111 @@ function saveAdminCampaign(input) {
     }
     if (input.paymentSettings) output.paymentSettings = { ...readPaymentSettings_(props), editable: true };
     return output;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+const CAMPAIGN_TAB_SUFFIXES = { orders: ' · Tempahan', items: ' · Item Tempahan', audit: ' · Audit' };
+const LEGACY_CAMPAIGN_LABEL = 'Divine Mercy Vol. 2';
+
+function namedCampaignTabs_(label) {
+  return Object.fromEntries(Object.entries(CAMPAIGN_TAB_SUFFIXES).map(([key, suffix]) => [key, label + suffix]));
+}
+
+function campaignTabs_(spreadsheet, settings = campaignSettings_()) {
+  if (settings.campaignSheetLabel) return namedCampaignTabs_(settings.campaignSheetLabel);
+  return spreadsheet.getSheetByName('Tempahan')
+    ? { orders: 'Tempahan', items: 'Item Tempahan', audit: AUDIT_SHEET }
+    : namedCampaignTabs_(LEGACY_CAMPAIGN_LABEL);
+}
+
+function listCampaignTabs() {
+  const spreadsheet = openAdminSpreadsheet_();
+  const settings = campaignSettings_();
+  const active = campaignTabs_(spreadsheet, settings);
+  const link = name => {
+    const sheet = spreadsheet.getSheetByName(name);
+    return sheet ? spreadsheet.getUrl() + '#gid=' + sheet.getSheetId() : '';
+  };
+  const suffix = CAMPAIGN_TAB_SUFFIXES.orders;
+  const history = spreadsheet.getSheets().map(sheet => sheet.getName())
+    .filter(name => name.endsWith(suffix) && name !== active.orders)
+    .map(name => {
+      const label = name.slice(0, -suffix.length);
+      const tabs = namedCampaignTabs_(label);
+      return { title: label.replace(/ \[[a-f0-9]{12}\]$/, ''), orders: link(tabs.orders),
+        items: link(tabs.items), audit: link(tabs.audit) };
+    }).filter(campaign => campaign.items);
+  const props = PropertiesService.getScriptProperties();
+  return { active: settings.title, orders: link(active.orders), history,
+    canCreate: adminEmail_() === props.getProperty('PRIMARY_ADMIN_EMAIL') };
+}
+
+function createShirtCampaign(title, revision) {
+  const spreadsheet = openAdminSpreadsheet_();
+  const props = PropertiesService.getScriptProperties();
+  if (adminEmail_() !== props.getProperty('PRIMARY_ADMIN_EMAIL')) {
+    throw new Error('Hanya admin utama boleh membuat kempen baju baharu.');
+  }
+  title = requiredText_(title, 'nama kempen baju', 80);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const current = campaignSettings_();
+    if (current.revision !== revision) throw new Error('Kempen sudah berubah. Muat semula halaman dan cuba lagi.');
+    if (current.title.toLowerCase() === title.toLowerCase()) throw new Error('Masukkan nama kempen baharu yang berbeza.');
+    const campaignId = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify([revision, title]))
+      .slice(0, 6).map(byte => (byte & 255).toString(16).padStart(2, '0')).join('');
+    const cleanLabel = title.replace(/[\[\]:*?\/\\]/g, '-').slice(0, 65).trim();
+    const campaignSheetLabel = cleanLabel + ' [' + campaignId + ']';
+    const tabs = namedCampaignTabs_(campaignSheetLabel);
+    const previous = campaignTabs_(spreadsheet, current);
+    getOrderSheet_(spreadsheet, previous.orders, ORDER_COLUMNS);
+    getOrderSheet_(spreadsheet, previous.items, ITEM_COLUMNS);
+    const requests = [];
+    if (previous.orders === 'Tempahan') {
+      const legacy = namedCampaignTabs_(LEGACY_CAMPAIGN_LABEL);
+      for (const key of Object.keys(legacy)) {
+        const sheet = spreadsheet.getSheetByName(previous[key]);
+        if (sheet) requests.push({ updateSheetProperties: {
+          properties: { sheetId: sheet.getSheetId(), title: legacy[key] }, fields: 'title'
+        } });
+      }
+    }
+    const ids = new Set(spreadsheet.getSheets().map(sheet => sheet.getSheetId()));
+    let id = 13004;
+    for (const [key, columns] of [['orders', ORDER_COLUMNS], ['items', ITEM_COLUMNS], ['audit', AUDIT_COLUMNS]]) {
+      if (spreadsheet.getSheetByName(tabs[key])) {
+        getOrderSheet_(spreadsheet, tabs[key], columns);
+        continue;
+      }
+      while (ids.has(id)) id++;
+      requests.push({ addSheet: { properties: { sheetId: id, title: tabs[key],
+        gridProperties: { frozenRowCount: 1 } } } }, appendRows_(id, [columns]));
+      ids.add(id);
+    }
+    const previousKey = current.campaignId || 'divine_mercy';
+    const raw = props.getProperty('CAMPAIGN_SETTINGS') || '{}';
+    const next = {
+      ...JSON.parse(raw), title, campaignId, campaignSheetLabel, revision: Utilities.getUuid(),
+      start: '', end: '', open: false, closedMessage: 'Tempahan belum dibuka.',
+      heroTitle: '', brandName: /divine mercy/i.test(current.brandName) ? 'Sistem Tempahan Baju' : current.brandName,
+      brandTag: '', heroBadge: '', footerService: 'Sistem Pengurusan Tempahan Baju', welcome: 'Selamat datang. Sila semak pilihan baju dan lokasi serahan anda.',
+      mockupFiles: {}, chartPdf: '', chartVisible: '', shirtFabric: ''
+    };
+    for (const key of Object.keys(CAMPAIGN_BRANDING)) {
+      if (key.startsWith('measure_')) delete next[key];
+      if (key.startsWith('mockup_')) next[key] = '';
+    }
+    const encoded = JSON.stringify(next);
+    if (Utilities.newBlob(encoded).getBytes().length > 9000) throw new Error('Tetapan kempen terlalu panjang.');
+    if (requests.length) Sheets.Spreadsheets.batchUpdate({ requests }, spreadsheet.getId());
+    props.setProperties({
+      ['CAMPAIGN_ARCHIVE_' + previousKey]: raw,
+      CAMPAIGN_SETTINGS: encoded
+    });
+    return { title };
   } finally {
     lock.releaseLock();
   }

@@ -100,3 +100,11 @@ Bahagian kempen turut membenarkan admin menambah, menyunting atau membuang sehin
 Ambil perubahan terbaru dengan `git pull` sebelum mula mengedit. Selepas menyemak perubahan, buat commit dan push ke GitHub supaya versi terkini tersedia dalam repositori. Simpan rekod pembeli dan sebarang kelayakan akses di luar repositori.
 
 Urus setia boleh menambah atau mengemas kini **Nota PIC** daripada tindakan pada baris tempahan. Catatan semasa muncul pada tempahan, dan setiap simpanan baharu direkodkan dalam Jejak Audit.
+
+## Kempen baju baharu
+
+Dalam **Tetapan Sistem → Kempen Baju & Arkib**, admin utama boleh menamakan dan mencipta kempen baharu. Borang awam menggunakan pautan yang sama dan kempen baharu bermula dengan tempahan ditutup. Semak tetapan, harga, mockup, carta saiz dan butiran bayaran sebelum menghidupkan **Terima tempahan baharu** dan menyimpan tetapan.
+
+Google Sheets mencipta tab Tempahan, Item Tempahan dan Audit bagi setiap kempen. Pada pertukaran pertama, tab asal dinamakan semula dengan nama Divine Mercy Vol. 2, termasuk pautan resit dalam catatan baris. Klik pautan arkib dalam Tetapan untuk melihat tab kempen terdahulu menggunakan akaun yang mempunyai akses kepada Google Sheets. Panel Admin dan pesanan pembekal menggunakan data kempen semasa. Zon, PIC, pilihan produk dan harga lama boleh digunakan sebagai titik mula. Butiran pembayaran dikongsi oleh sistem dan boleh disemak dalam Tetapan.
+
+Tajuk jenama, label, subteks dan nama organisasi pada Panel Admin menggunakan tetapan yang sama dengan borang pembeli.
