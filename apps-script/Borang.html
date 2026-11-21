@@ -331,10 +331,6 @@
 <span class="text-[11px] font-semibold bg-maroon-50 text-maroon-800 border border-maroon-200/80 px-2.5 py-0.5 rounded-full" id="cartCountBadge">2 Item · 12 Helai</span>
 </div>
 </div>
-<button class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-neutral-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition touch-manipulation border border-transparent hover:border-red-200" onclick="clearCart()" type="button">
-<span class="material-symbols-outlined text-[16px]">delete_sweep</span>
-<span>Kosongkan</span>
-</button>
 </div>
 <!-- Senarai Baris Item Tempahan (Compact Horizontal Card Layout) -->
 <div class="space-y-2.5" id="cartItemsList">
@@ -1530,16 +1526,6 @@
         removeCartItem(idx);
       } else {
         appState.cart[idx].subtotal = appState.cart[idx].quantity * appState.cart[idx].unitPrice;
-        renderCartUI();
-      }
-    }
-
-    function clearCart() {
-      if (confirm('Kosongkan semua item dalam senarai tempahan?')) {
-        fileInput.value = '';
-        document.getElementById('paymentRefInput').value = '';
-        setPaymentMethod('CASH');
-        appState.cart = [];
         renderCartUI();
       }
     }
