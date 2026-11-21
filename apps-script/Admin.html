@@ -1355,7 +1355,7 @@
 
     const accessTitles = {
       add: 'Tambah Pentadbir', edit: 'Edit Maklumat Pentadbir', profile: 'Sunting Profil Admin Utama', masterPin: 'Tukar PIN Induk', sharedPin: 'Tetapkan PIN Semua Admin',
-      resetPin: 'Tukar PIN Sementara', suspend: 'Gantung Pentadbir', activate: 'Aktifkan Pentadbir', remove: 'Buang Pentadbir'
+      resetPin: 'Tukar PIN Sementara', useSharedPin: 'Guna PIN Lalai', suspend: 'Gantung Pentadbir', activate: 'Aktifkan Pentadbir', remove: 'Buang Pentadbir'
     };
     let adminAccess = null;
     let adminAccessLoading = false;
@@ -1429,6 +1429,7 @@
         const controls = document.createElement('div');
         controls.className = 'controls access-row-actions';
         const labels = [['edit','Edit'], ['resetPin','Tukar PIN'], [staff.active ? 'suspend' : 'activate', staff.active ? 'Gantung' : 'Aktifkan'], ['remove','Buang']];
+        if (data.sharedPinEnabled && staff.pinState === 'Sementara') labels.splice(2, 0, ['useSharedPin', 'Guna PIN Lalai']);
         for (const [action, label] of labels) {
           const button = document.createElement('button');
           button.type = 'button';

@@ -1540,6 +1540,13 @@ function saveAdminAccess_(input) {
           } else if (action === 'suspend' || action === 'activate') {
             record.active = action === 'activate';
             if (!record.active && (record.hash || sharedAdminPin_(props))) record.sessionEpoch = Utilities.getUuid();
+          } else if (action === 'useSharedPin') {
+            if (!sharedAdminPin_(props)) throw new Error('PIN lalai belum ditetapkan.');
+            delete record.salt;
+            delete record.hash;
+            record.temporary = false;
+            record.sessionEpoch = Utilities.getUuid();
+            props.deleteProperty('STAFF_PIN_ATTEMPTS_' + pinDigest_(email));
           } else if (action === 'resetPin') {
             if (!record.username) {
               record.username = validateAdminUsername_(input.username);
