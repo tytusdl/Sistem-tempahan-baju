@@ -702,11 +702,21 @@ export async function saveOrder(input, receipt) {
   // 1. Mampatkan gambar resit di sisi pelayar sebelum transaksi
   const preparedReceipt = receipt ? await prepareReceiptForUpload(receipt) : null;
 
-  // 2. Jana nombor siri tempahan secara atomik (elak ID bertindih)
+  // 2. Sahkan status tempahan masih dibuka & jana nombor siri secara atomik
   const campKey = campaignKeyFor(campaignId);
   const counterRef = doc(db, 'counters', `orders_${campKey}`);
+  const campaignRef = doc(db, 'settings', 'public_campaign');
   const nextNumber = await runTransaction(db, async tx => {
-    const snap = await tx.get(counterRef);
+    const [campSnap, snap] = await Promise.all([tx.get(campaignRef), tx.get(counterRef)]);
+    if (campSnap.exists()) {
+      const latestSettings = { ...defaultCampaignObject(), ...campSnap.data() };
+      if ((latestSettings.campaignId || '') !== campaignId) {
+        throw new Error('Kempen sudah bertukar. Muat semula borang sebelum menghantar tempahan.');
+      }
+      if (!campaignAvailability(latestSettings).acceptOrders) {
+        throw new Error('Tempahan sedang ditutup.');
+      }
+    }
     const current = snap.exists() && Number.isInteger(snap.data().lastNumber) ? snap.data().lastNumber : 0;
     const next = current + 1;
     tx.set(counterRef, { lastNumber: next, updatedAt: serverTimestamp() });

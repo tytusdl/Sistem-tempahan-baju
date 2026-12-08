@@ -68,6 +68,10 @@ service cloud.firestore {
     // =========================================================================
     match /orders/{orderId} {
       allow create: if isActiveAdmin() || (
+        (
+          !exists(/databases/$(database)/documents/settings/public_campaign) ||
+          get(/databases/$(database)/documents/settings/public_campaign).data.open == true
+        ) &&
         request.resource.data.status == 'Baharu' &&
         request.resource.data.id == orderId &&
         request.resource.data.fullName is string &&
