@@ -1,0 +1,2702 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<!-- Lapisan Sambungan Firebase (Cloud Firestore + Storage) -->
+<script>
+  document.documentElement.dataset.firebasePage = "admin";
+  (function () {
+    const queue = (window.__FIREBASE_GAS_QUEUE__ = []);
+    function stub(onSuccess, onFailure) {
+      return new Proxy(
+        {
+          withSuccessHandler(fn) { return stub(fn, onFailure); },
+          withFailureHandler(fn) { return stub(onSuccess, fn); }
+        },
+        {
+          get(target, prop) {
+            if (prop in target) return target[prop];
+            if (typeof prop !== 'string') return undefined;
+            return function (...args) {
+              queue.push({ method: prop, args, onSuccess, onFailure });
+            };
+          }
+        }
+      );
+    }
+    window.google = window.google || {};
+    window.google.script = window.google.script || {};
+    window.google.script.run = stub(null, null);
+  })();
+</script>
+<script type="module" src="./js/gas-firebase-bridge.js"></script>
+
+  <meta charset="utf-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Material+Symbols+Outlined&display=swap">
+  <style>
+    :root { --ink:#251d1c; --muted:#665353; --wine:#6b1a24; --deep:#4d0211; --paper:#faf7f2; --panel:#fff; --line:#e6ded4; --sand:#f2ece3; --green:#087850; --gold:#99500d; --red:#a92442 }
+    * { box-sizing:border-box }
+    [hidden] { display:none !important }
+    body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.5 'Hanken Grotesk',system-ui,sans-serif }
+    a { color:var(--deep) }
+    h1,h2,.brand strong,.metric strong { font-family:Newsreader,Georgia,serif; color:var(--deep) }
+    h1 { font-size:clamp(32px,4vw,49px); line-height:1.02; margin:0 0 8px; font-weight:600 }
+    h2 { font-size:clamp(22px,2vw,29px); line-height:1.12; margin:0; font-weight:600 }
+    p { margin:0 }
+    .wrap { max-width:1600px; margin:auto; padding-inline:clamp(16px,3vw,40px) }
+    .topbar { border-bottom:1px solid var(--line); background:var(--paper) }
+    .topbar .wrap,.sync .wrap { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; padding-block:12px }
+    .brand { display:flex; gap:12px; align-items:center }
+    .brand-icon { padding:9px; background:var(--wine); color:white; border-radius:7px }
+    .brand strong { font-size:22px; line-height:1.1; letter-spacing:.045em }
+    .brand small { display:block; color:var(--muted); font-size:11px }
+    .edition { color:var(--wine); background:var(--sand); border:1px solid var(--line); padding:2px 8px; border-radius:999px; font-size:11px; margin-left:5px }
+    .header-actions { position:relative; display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:8px }
+    .logout-button { display:inline-flex; align-items:center; gap:5px; background:#fff9f8; color:#a92442; border:1px solid #edcbd0; border-radius:999px; padding:6px 10px; font-size:12px }
+    .logout-button:hover { background:#fce6e6; color:var(--deep) }
+    .logout-button .icon { font-size:16px }
+    #signedOut { width:min(440px,calc(100% - 32px)); margin:12vh auto 0; padding:24px }
+    #signedOut h1 { margin:0 0 12px }
+    .logout-status { color:var(--muted); font-size:12px; position:absolute; top:100%; right:0; z-index:2; background:var(--paper); padding:3px 6px; border-radius:4px }
+    .logout-status:empty { display:none }
+    .head-nav { display:flex; align-items:center; flex-wrap:wrap; gap:3px; border:1px solid var(--line); background:#f5f0e8; border-radius:999px; padding:4px }
+    .head-nav a,.head-nav button { text-decoration:none; padding:6px 13px; border-radius:999px; font-size:14px; border:1px solid transparent; background:transparent; color:var(--muted); font-weight:600 }
+    .head-nav a:hover,.head-nav button:hover { background:var(--sand); color:var(--deep) }
+    .head-nav [aria-pressed=true],.head-nav [aria-pressed=true]:hover { color:#fff; background:var(--wine); font-weight:700 }
+    .sync { background:var(--sand); border-bottom:1px solid var(--line); color:var(--muted) }
+    .sync .wrap { padding-block:8px }
+    .sync-status,.controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+    .dot { width:8px; height:8px; border-radius:50%; background:#908578 }
+    .dot[data-ready=true] { background:var(--green) }
+    main { padding-top:30px; padding-bottom:56px }
+    .intro { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; padding-bottom:23px; border-bottom:1px solid var(--line); margin-bottom:27px }
+    .intro p,.section-lead { color:var(--muted) }
+    .metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-bottom:26px }
+    .metric { border:1px solid var(--line); border-radius:10px; padding:15px; background:var(--panel); min-width:0 }
+    .metric span:first-child { display:flex; align-items:center; justify-content:space-between; gap:5px; font-weight:600 }
+    .metric strong { display:block; font-size:clamp(21px,2.7vw,35px); margin-top:7px; overflow-wrap:anywhere }
+    .metric.wait { background:#fff9f0; border-color:#f3d6aa; color:var(--gold) }
+    .metric.done { background:#f2faf5; border-color:#c6e9d5; color:var(--green) }
+    .metric.wait strong,.metric.done strong,.metric.total strong { color:inherit }
+    .metric.total { background:var(--wine); color:white; border-color:var(--wine) }
+    .card { border:1px solid var(--line); border-radius:10px; background:var(--panel); margin-bottom:24px; overflow:hidden }
+    .card-head { padding:16px 20px; background:var(--paper); border-bottom:1px solid var(--line) }
+    .card-head p { font-size:13px; margin-top:4px; color:var(--muted) }
+    .summary-scroll,.scroll { overflow:auto }
+    table { border-collapse:collapse; width:100%; min-width:920px; text-align:left }
+    th,td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:middle }
+    th { color:var(--deep); text-transform:uppercase; letter-spacing:.035em; font-size:12px; background:#f5f0e8 }
+    .orders-table th { background:var(--wine); color:white }
+    tbody tr:nth-child(even) { background:#fcfaf6 }
+    tbody tr:hover { background:#faf2e9 }
+    tr:last-child td { border-bottom:0 }
+    td small { display:block; color:var(--muted); margin-top:2px }
+    .order-id,.amount { color:var(--deep); font-weight:700 }
+    .amount { white-space:nowrap; font-variant-numeric:tabular-nums }
+    .order-id { font:700 12px ui-monospace,monospace }
+    .name { font-weight:700 }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:10px; padding:15px }
+    label { display:grid; gap:4px; font-size:13px; font-weight:650 }
+    .search { flex:1 1 230px }
+    select,button,input[type=search],.button-link { padding:7px 10px; border:1px solid #d9cbba; border-radius:5px; font:inherit; background:var(--paper); color:inherit }
+    button,.button-link { cursor:pointer; color:white; background:var(--wine); border-color:var(--wine); text-decoration:none; font-weight:650; font-size:13px }
+    button:hover,.button-link:hover { background:var(--deep) }
+    button:disabled { opacity:.5; cursor:default }
+    button.quiet { background:white; color:var(--deep); border-color:#d9cbba }
+    button.quiet:hover { background:var(--sand) }
+    :focus-visible { outline:2px solid #9c662e; outline-offset:2px }
+    .icon { font-family:'Material Symbols Outlined'; font-size:19px; vertical-align:middle; line-height:1 }
+    .chips { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:8px 15px 12px; border-top:1px solid var(--line) }
+    .badge,.chips button { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:3px 9px; font-size:12px; font-weight:700; background:#f5f0e8; color:var(--muted); white-space:nowrap }
+    .badge.done { background:#eefbf4; color:var(--green); border-color:#b7ead1 }
+    .badge.wait { background:#fff8e8; color:var(--gold); border-color:#f4d89f }
+    .badge.reject { background:#fff2f4; color:var(--red); border-color:#f3c5ce }
+    .chips button[aria-pressed=true] { background:var(--wine); border-color:var(--wine); color:white }
+    .actions { display:flex; align-items:center; gap:6px }
+    .actions select { max-width:130px; font-size:13px }
+    .order-payment { min-width:0; overflow-wrap:anywhere }
+    .payment-title { display:none }
+    .payment-method { display:block; font-weight:650 }
+    .payment-missing { color:var(--muted) }
+    .order-payment .receipt-link { margin-top:5px }
+    .receipt-link { display:inline-block; white-space:nowrap; text-decoration:none; background:var(--sand); border:1px solid var(--line); border-radius:4px; padding:5px 8px; font-size:12px; font-weight:650 }
+    .receipt-link:hover { text-decoration:underline }
+    .empty { color:var(--muted); text-align:center }
+    #notice { margin:0 0 10px }
+    #notice:empty { display:none }
+    .error { color:var(--red) }
+    .pager { display:flex; flex-wrap:wrap; align-items:center; gap:9px; padding:12px 14px; background:var(--paper); border-top:1px solid var(--line) }
+    #paging { margin-right:auto; color:var(--muted) }
+    #supplier,#settings { padding:20px }
+    #supplier table { min-width:420px }
+    #supplier-total { font-weight:650; margin:12px 0 }
+    #supplier .controls,#settings .controls { margin-top:12px }
+    #settings label { display:flex; align-items:center; margin:10px 0; gap:8px }
+    #availabilityMessage { margin:0 0 12px; padding:9px 12px; border:1px solid var(--line); border-radius:6px; background:var(--sand) }
+    #availabilityMessage[data-saved="true"] { background:#eefbf4; border-color:#b7ead1; color:var(--green); font-weight:700 }
+    #availabilityMessage:empty { display:none }
+    footer { background:var(--sand); border-top:1px solid var(--line); color:var(--deep); padding:21px 0; font-family:Newsreader,Georgia,serif; font-size:18px }
+    @media(max-width:900px) { .metrics { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+    @media(max-width:560px) { .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px } .metric { padding:11px } .metric.total { grid-column:span 2 } .toolbar label { flex:1 1 135px; min-width:0 } .toolbar .search { flex-basis:100% } .topbar .wrap { gap:8px } }
+    .module-heading { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:18px }
+    .module-heading h1 { margin-bottom:5px }
+    .module-heading .section-lead { max-width:64ch }
+    .module-heading .controls { margin:0 }
+    .sync-banner { display:flex; align-items:center; gap:12px; background:#252f40; color:#fff; border-radius:8px; padding:13px 16px; margin-bottom:18px }
+    .sync-banner .icon { color:#e0c69c }
+    .supplier-metrics { grid-template-columns:repeat(5,minmax(0,1fr)); margin-bottom:18px }
+    .supplier-metrics .metric:first-child { border-top:3px solid var(--wine) }
+    .supplier-metrics .metric strong { font-size:clamp(22px,3vw,32px) }
+    #supplier-total { min-height:1.5em }
+    #supplier .matrix { min-width:630px }
+    #supplier .matrix td:not(:first-child),#supplier .matrix th:not(:first-child) { text-align:center }
+    #supplier .matrix td:first-child { min-width:185px; font-weight:650 }
+    .config-card .card-head { display:flex; align-items:center; flex-wrap:wrap; gap:12px; background:#fff }
+    .config-card .card-head .icon { background:#fce6e6; color:var(--wine); border-radius:6px; padding:9px }
+    .config-body { padding:17px 20px }
+    .config-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+    .config-grid > div { padding:12px 14px; background:#f4efe7; border-radius:7px; overflow-wrap:anywhere }
+    .config-grid h3 { color:var(--deep); margin:0 0 4px; font-size:15px }
+    .config-grid p { color:var(--muted) }
+    .config-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px }
+    .status-switch { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin-bottom:14px; padding:10px 12px; background:var(--sand); border-radius:7px }
+    #settings .status-switch label { margin:0; min-height:28px }
+    .switch { appearance:none; display:inline-grid; align-items:center; width:39px; height:23px; border:1px solid transparent; border-radius:99px; background:#817670; padding:2px; cursor:pointer; margin:0 }
+    .switch::before { content:''; width:17px; height:17px; border-radius:50%; background:white }
+    .switch:checked { background:var(--wine) }
+    .switch:checked::before { justify-self:end }
+    .switch:disabled { opacity:.55; cursor:default }
+    @media(max-width:900px) { .supplier-metrics { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+    @media(max-width:560px) { .supplier-metrics { grid-template-columns:repeat(2,minmax(0,1fr)) } .config-grid { grid-template-columns:1fr } }
+    .variant-grid,.parish-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+    .config-grid .zone-card { border-left:4px solid var(--wine); min-width:0 }
+    .zone-card-actions { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 }
+    .zone-card-actions button { padding:4px 7px; font-size:12px }
+    .zone-name-input { width:100%; min-width:0; padding:5px 7px; font:inherit; border:1px solid var(--line); border-radius:5px }
+    .church-list { list-style:none; margin:8px 0 0; padding:0 }
+    .church-row { display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:6px 0; border-top:1px solid var(--line) }
+    .church-row input { min-width:0; flex:1 1 145px; padding:5px 7px; font:inherit; border:1px solid var(--line); border-radius:5px }
+    .church-row input[readonly] { background:transparent; border-color:transparent; padding-left:0 }
+    .church-row button { padding:4px 7px; font-size:12px }
+    .church-row button:first-of-type { margin-left:auto }
+    .settings-tags { display:flex; gap:5px; flex-wrap:wrap; margin-top:9px }
+    .settings-tags span { color:white; background:var(--wine); border-radius:4px; padding:3px 7px; font-size:12px; font-weight:700 }
+    .settings-tags span.extra { background:#8c4b0e }
+    .settings-tags.children span { background:#27344a }
+    .settings-note { color:var(--muted); font-size:13px; margin-top:10px }
+    .configuration-row { align-items:start; margin-top:12px }
+    .mockup-toolbar,.mockup-card-head,.mockup-actions,.mockup-links { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px }
+    .mockup-toolbar,.mockup-card-head { justify-content:space-between }
+    .mockup-toolbar { margin-bottom:14px }
+    .mockup-toolbar h3,.size-reference h3 { margin:0 }
+    .mockup-drive-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:8px 12px; border:1px solid #d8c3b4; border-radius:8px; background:#faf5ed; color:var(--deep); text-decoration:none; font-size:13px; font-weight:700 }
+    .mockup-drive-button:hover { background:#f4e8da; border-color:var(--wine) }
+    .mockup-drive-button:focus-visible { outline:2px solid var(--wine); outline-offset:3px }
+    .mockup-drive-button .icon { font-size:18px; color:var(--wine) }
+    .mockup-drive-button .drive-external-icon { font-size:14px; margin-left:2px }
+    .mockup-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:20px }
+    .preview-tile { display:grid; align-content:start; gap:9px; min-width:0; padding:12px; background:#fff; border:1px solid var(--line); border-radius:12px }
+    .mockup-card-head { min-height:26px }
+    .mockup-card-head strong { color:var(--deep) }
+    .mockup-frame { position:relative }
+    .mockup-frame .mockup-remove { position:absolute; top:7px; right:7px; display:grid; place-items:center; min-width:34px; min-height:34px; padding:0; background:#fff; color:var(--wine); border:1px solid var(--line); border-radius:50%; box-shadow:0 2px 5px #4d021119 }
+    .mockup-frame .mockup-remove:hover { color:#fff; background:var(--wine) }
+    .mockup-frame { aspect-ratio:1; display:grid; place-items:center; overflow:hidden; background:#faf5ed; border:1px solid var(--line); border-radius:8px; color:var(--muted); text-align:center }
+    .mockup-frame img { display:block; width:100%; height:100%; object-fit:contain }
+    .mockup-empty { display:grid; gap:6px; justify-items:center; font-size:12px }
+    .mockup-empty .icon { font-size:27px }
+    .mockup-upload { position:relative; display:flex; justify-content:center; align-items:center; gap:7px; min-height:39px; padding:6px 8px; border-radius:7px; background:var(--wine); color:white; font-size:12px; font-weight:700; cursor:pointer }
+    .mockup-upload input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
+    .mockup-upload:focus-within { outline:2px solid var(--wine); outline-offset:3px }
+    .mockup-upload:has(input:disabled) { opacity:.55; cursor:default }
+    .mockup-file-name { min-width:0; overflow-wrap:anywhere; color:var(--muted); font-size:11px }
+    .mockup-options { border-top:1px solid var(--line); padding-top:7px; font-size:12px }
+    .mockup-options summary { cursor:pointer; color:var(--deep); font-weight:650 }
+    #settings .mockup-options label,#settings .mockup-card-head label { margin:5px 0; gap:5px; font-size:12px }
+    .mockup-options input { min-width:0; width:100% }
+    .mockup-actions { margin-top:12px }
+    #mockupStatus:empty,#mockupLocalStatus:empty { display:none }
+    .size-reference { padding:14px; border:1px solid var(--line); border-radius:10px; background:var(--paper) }
+    .size-reference input { width:100%; min-width:70px }
+    .size-table-scroll { overflow-x:auto; border:1px solid var(--line); border-radius:8px; margin:8px 0 14px }
+    .size-table-scroll table { min-width:400px; margin:0 }
+    .size-reference caption { color:var(--deep); text-align:left; padding:10px 14px; font-weight:700 }
+    @media(max-width:950px) { .mockup-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+    @media(max-width:460px) { .mockup-grid { grid-template-columns:1fr } }
+    @media(max-width:850px) { .variant-grid,.parish-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+    @media(max-width:560px) { .variant-grid,.parish-grid { grid-template-columns:1fr } }
+    #auditDialog { width:min(1040px, calc(100% - 24px)); max-height:85vh; border:1px solid var(--line); border-radius:12px; padding:0; color:var(--ink); background:var(--paper) }
+    #receiptDialog { width:min(760px,calc(100% - 24px)); max-height:90vh; padding:16px; border:1px solid var(--line); border-radius:12px; color:var(--ink); background:white }
+    #receiptDialog::backdrop { background:#24181888 }
+    #receiptDialog h2 { margin:0 }
+    .receipt-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:16px; padding-top:12px; border-top:1px solid var(--line) }
+    .receipt-actions button,.receipt-download { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:700 }
+    .receipt-download { background:var(--wine); color:white; text-decoration:none }
+    .receipt-download:hover { background:var(--deep); color:white }
+    .receipt-download:focus-visible { outline:2px solid var(--wine); outline-offset:3px }
+    #receiptViewer img { display:block; max-width:100%; max-height:65vh; margin:auto; object-fit:contain }
+    #receiptViewer iframe { width:100%; height:60vh; border:1px solid var(--line); border-radius:6px }
+    button.receipt-link { padding:4px 8px; background:white; color:var(--wine); border-color:var(--line) }
+    #picNoteDialog { width:min(480px, calc(100% - 24px)); border:1px solid var(--line); border-radius:12px; padding:16px; background:var(--paper); color:var(--ink) }
+    #picNoteDialog::backdrop { background:#24181888 }
+    #picNoteDialog textarea { width:100%; min-height:95px; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; resize:vertical }
+    .order-pic-note { white-space:pre-wrap; overflow-wrap:anywhere; margin-top:5px }
+    .audit-event[data-kind="note"] { border-left-color:#5b6292 }
+    .audit-event-summary { white-space:pre-wrap }
+    #auditDialog::backdrop { background:#24181888 }
+    .audit-card .card-head { display:flex; align-items:start; justify-content:space-between; gap:12px; flex-wrap:wrap }
+    #auditMessage { padding:12px 16px }
+    #auditMessage:empty { display:none }
+    .audit-heading { display:flex; align-items:flex-start; gap:8px }
+    .audit-card .audit-head { background:var(--sand) }
+    .audit-filters { border-bottom:1px solid var(--line) }
+    .audit-filters label { min-width:0 }
+    .audit-filters input,.audit-filters select { max-width:100% }
+    .audit-events { display:grid; gap:8px; list-style:none; padding:14px 16px; margin:0 }
+    .audit-event { border:1px solid var(--line); border-left:4px solid var(--wine); border-radius:8px; padding:12px; background:#fff; min-width:0 }
+    .audit-event[data-kind="approved"] { border-left-color:#237347 }
+    .audit-event[data-kind="undo"] { border-left-color:#a5692b }
+    .audit-event-head,.audit-event-person,.audit-event-meta { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px }
+    .audit-event-head { justify-content:space-between }
+    .audit-event-person { min-width:0; flex:1 }
+    .audit-event-person strong,.audit-event-meta span { overflow-wrap:anywhere }
+    .audit-event time,.audit-event-meta { color:var(--muted); font-size:12px }
+    .audit-event-summary { margin:8px 0 5px; overflow-wrap:anywhere }
+    .audit-event-meta button { margin-left:auto }
+    .audit-empty { color:var(--muted); padding:6px 0 }
+    @media(max-width:680px) {
+      .audit-events { padding:10px }
+      .audit-event { padding:9px }
+      .audit-event-person { flex-basis:100% }
+      .audit-event-summary { margin:6px 0 4px }
+    }
+    .audit-card .pager { flex-wrap:wrap; padding:0 16px 16px }
+    .audit-card .pager label { display:flex; align-items:center; gap:6px; margin-right:auto }
+    .campaign-fields input,.campaign-fields textarea { width:100%; border:1px solid #d9cbba; background:#fffdf9; border-radius:5px; padding:8px 10px; font:inherit; color:var(--ink) }
+    .campaign-fields textarea { resize:vertical }
+    .campaign-message { grid-column:1/-1 }
+    .campaign-pics { margin-top:15px; padding:14px; border-radius:8px; background:var(--sand) }
+    .campaign-pics header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px }
+    #settings .campaign-fields label { display:grid; align-items:initial; margin:0; gap:4px }
+    .campaign-pics h3 { color:var(--deep); margin:0 }
+    .campaign-pic { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; align-items:end; gap:8px; background:#fff; border-radius:7px; padding:10px; margin:8px 0 }
+    @media(max-width:780px) { .campaign-pic { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+    @media(max-width:480px) { .campaign-pic { grid-template-columns:1fr } }
+    .size-options { display:flex; flex-wrap:wrap; gap:4px }
+    #settings .size-options label { margin:0; border:1px solid var(--line); border-radius:5px; background:#fff; padding:3px 7px }
+    #settings input[data-variant] { accent-color:var(--wine) }
+
+    .workspace-mobile-title { display:none }
+    .payment-settings-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,260px); gap:16px }
+    .payment-settings-form,.payment-qr-settings { display:grid; align-content:start; gap:10px; min-width:0 }
+    #settings .payment-settings-form label,#settings .payment-qr-settings label { display:grid; align-items:initial; margin:0; gap:4px }
+    .payment-settings-form input,.payment-qr-settings input { display:block; width:100%; padding:8px; border:1px solid var(--line); border-radius:6px; background:white; font:inherit }
+    .payment-settings-form .controls { margin:0 }
+    .payment-qr-settings { border:1px solid var(--line); border-radius:8px; background:var(--sand); padding:12px }
+    .settings-qr-frame { position:relative; width:min(100%,216px); margin:auto; background:white }
+    .settings-qr-frame img { display:block; width:100% }
+    .settings-qr-frame.cropped { aspect-ratio:1; overflow:hidden }
+    .settings-qr-frame.cropped img { position:absolute; max-width:none; width:187.695%; left:-43.945%; top:-58.984% }
+    .payment-receipt-rule { grid-column:1/-1 }
+    @media(max-width:680px) { .payment-settings-grid { grid-template-columns:minmax(0,1fr) } }
+    .access-profile,.access-list-head { display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap }
+    .access-profile,.access-add { border:1px solid var(--line); border-radius:8px; background:var(--sand); padding:14px; margin-bottom:14px }
+    .access-profile h3,.access-add h3 { margin:8px 0 }
+    .access-profile p p { margin:4px 0; overflow-wrap:anywhere }
+    .access-profile .controls .controls { margin:0; flex-wrap:wrap }
+    #settings .access-add label { display:grid; gap:4px; margin:0 }
+    .access-add input,#adminAccessDialog input { width:100%; min-width:0; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; background:white }
+    .access-lock,.access-policy { border:1px solid var(--line); border-radius:10px; padding:14px; margin:0 0 14px; background:#faf4ee }
+    #access-section { background:#fffdf9 }
+    #access-section > summary { flex-wrap:nowrap; align-items:flex-start }
+    #access-section > summary > div { flex:1; min-width:0 }
+    #access-section > summary::after { align-self:center }
+    .access-owner-only { display:inline-flex; align-items:center; gap:4px; margin-top:7px; background:#f9f0e2; color:var(--deep); border:1px solid #e9d8bc; border-radius:999px; padding:3px 8px; font-size:11px; font-weight:700 }
+    #access-section > summary .access-owner-only .icon { background:none; padding:0; font-size:13px; color:var(--wine) }
+    .settings-audit-fold .audit-card { border:0; box-shadow:none }
+    .settings-audit-fold .audit-heading { display:none }
+    .access-lock { border:2px solid var(--wine); background:linear-gradient(110deg,#f3e2e2,#faf6ee 62%,#f7ecd6); box-shadow:0 2px 5px #4d02111a }
+    .access-lock h3,.access-add h3,.access-list-head h3,.access-policy h3 { color:var(--deep) }
+    .access-lock .access-list-head,.access-add .access-list-head { border-bottom:1px solid #e7d6d2; padding-bottom:8px; margin-bottom:10px }
+    .access-lock-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px }
+    .access-lock-actions p { flex:1 1 260px }
+    #access-section .master-unlock { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+    #access-section .master-unlock label { margin:0; font-size:11px; font-weight:700; background:#fff; border:1px solid var(--wine); border-radius:7px; padding:4px 8px }
+    #access-section .master-unlock input { width:58px; min-width:0; border:0; font:inherit; text-align:center; letter-spacing:3px }
+    #access-section .access-profile,.access-add,.access-policy { background:#faf6ee; border-color:#ebdcd8 }
+    .access-profile .access-avatar { background:var(--wine); color:#fff7e5; width:44px; height:44px }
+    #access-section .config-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)) }
+    #access-section .access-add select { width:100%; min-width:0; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; background:#fff }
+    #access-section .access-add > button { display:flex; margin:12px 0 0 auto }
+    #access-section .access-list-wrap thead { background:#f4ece7 }
+    #access-section .access-list-wrap tbody tr:nth-child(even) { background:#faf6ee }
+    .access-session-value { display:inline-block; margin-top:9px; padding:3px 7px; border-radius:6px; background:#eefbf4; color:var(--green); font-size:11px; font-weight:700 }
+    .access-lock h3,.access-policy h3,.access-list-head h3 { margin:0 }
+    .access-lock p,.access-policy p { margin:6px 0 0 }
+    .access-list-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; margin:8px 0 14px }
+    .access-list-wrap table { min-width:730px; margin:0 }
+    .access-list-wrap td { vertical-align:middle; overflow-wrap:anywhere }
+    .access-list-wrap td:last-child { min-width:195px }
+    #settings .access-row-actions { margin:0; gap:5px; flex-wrap:wrap }
+    .access-policy-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:12px }
+    .access-avatar { display:inline-grid; place-items:center; width:34px; height:34px; flex:none; border-radius:50%; color:var(--wine); background:#f6e7e5; font-weight:700 }
+    .access-identity { display:flex; align-items:center; gap:8px }
+    .access-identity small { display:block; color:var(--muted) }
+    @media(max-width:650px) {
+      .access-list-wrap table { min-width:0 }
+      .access-list-wrap thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+      .access-list-wrap tbody,.access-list-wrap tr,.access-list-wrap td { display:block }
+      .access-list-wrap tr { padding:8px; border-bottom:1px solid var(--line) }
+      .access-list-wrap td { padding:5px 8px; border:0 }
+      .access-list-wrap td:last-child { min-width:0 }
+      .access-list-wrap td[data-label]::before { content:attr(data-label); display:block; color:var(--muted); font-size:11px; font-weight:700 }
+    }
+    #adminAccessStatus:empty,#adminAccessDialogStatus:empty { display:none }
+    #adminAccessDialog { width:min(490px,calc(100% - 24px)); border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); padding:16px }
+    #adminAccessDialog::backdrop { background:#24181888 }
+    #adminAccessDialog label { margin:9px 0 }
+    .settings-fold > summary { cursor:pointer; list-style:none }
+    .settings-fold > summary::-webkit-details-marker { display:none }
+    .settings-fold > summary::after { content:'expand_more'; font-family:'Material Symbols Outlined'; margin-left:auto; color:var(--wine) }
+    .settings-fold[open] > summary::after { content:'expand_less' }
+    .factory-cards { display:none }
+    .zone-overview td:first-child { color:var(--deep); font-weight:700 }
+    @media(max-width:680px) {
+      .zone-overview table,.zone-overview tbody { display:block; min-width:0 }
+      .zone-overview thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+      .zone-overview tbody { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:9px }
+      .zone-overview tr { display:flex; flex-wrap:wrap; gap:4px; padding:8px; border:1px solid var(--line); border-radius:6px; background:#fff }
+      .zone-overview td { display:block; border:0; padding:0; font-size:12px; overflow-wrap:anywhere }
+      .zone-overview td:nth-child(1),.zone-overview td:nth-child(5),.zone-overview td.empty { width:100% }
+      .zone-overview td:nth-child(6),.zone-overview td:nth-child(7) { margin-top:4px }
+      .zone-overview .badge { padding:1px 5px; font-size:10px }
+    }
+    @media(max-width:680px) {
+      .topbar .wrap { display:block }
+      .topbar .brand { margin-bottom:9px }
+      .header-actions { justify-content:flex-start }
+      .head-nav { width:100%; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; border-radius:8px; text-align:center; gap:0 }
+      .head-nav a,.head-nav button { min-width:0; white-space:normal; padding:7px 3px; font-size:11px; border-radius:5px }
+      .sync .wrap { gap:7px }
+      .sync .controls { gap:5px }
+      .sync .controls > * { font-size:11px; padding:5px 7px }
+      main { padding-top:16px }
+      .intro,.module-heading { padding:13px; background:white; border:1px solid var(--line); border-radius:8px }
+      .module-heading h1,.intro h1 { font-size:clamp(22px,6vw,32px) }
+      .workspace-desktop-title { display:none }
+      .workspace-mobile-title { display:inline }
+      .metrics,.supplier-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+      .metric.total { grid-column:span 2 }
+      .metric { padding:10px }
+      .settings-fold > summary.card-head { background:var(--sand); padding:11px }
+      .settings-fold > summary h2 { font-size:19px }
+      .settings-fold > summary p { display:none }
+      .settings-fold > summary .icon { padding:4px }
+      .config-body { padding:12px }
+      #supplier .matrix { display:none }
+      .factory-cards { display:grid; gap:10px; padding:10px }
+      .factory-variant { border:1px solid var(--line); background:white; border-radius:8px; padding:10px }
+      .factory-variant h3 { margin:0 0 7px; color:var(--deep); font-size:14px }
+      .factory-sizes { display:grid; grid-template-columns:repeat(auto-fit,minmax(57px,1fr)); gap:5px }
+      .factory-sizes span { text-align:center; background:var(--sand); border-radius:5px; padding:5px; font-size:12px }
+      .factory-sizes strong { display:block; color:var(--deep); font-size:17px }
+      .order-records { background:transparent; border:0; overflow:visible }
+      .order-records .scroll { overflow:visible }
+      .orders-table,.orders-table tbody { display:block; min-width:0 }
+      .orders-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+      .orders-table tr { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 9px; padding:11px; margin-bottom:9px; border:1px solid var(--line); border-radius:8px; background:white }
+      .orders-table td { display:block; min-width:0; padding:0; border:0; overflow-wrap:anywhere }
+      .orders-table td:nth-child(1) { grid-area:1 / 1 }
+      .orders-table td:nth-child(7) { grid-area:1 / 2; justify-self:end }
+      .orders-table td:nth-child(2) { grid-column:1/-1; font-size:17px }
+      .orders-table td:nth-child(3) { grid-column:1/-1; color:var(--muted); font-size:12px }
+      .orders-table td:nth-child(4),.orders-table td:nth-child(5) { background:var(--sand); border-radius:4px; padding:6px; align-self:start }
+      .orders-table td:nth-child(6) { grid-column:1/-1; padding:8px; background:var(--sand); border-radius:4px }
+      .orders-table .payment-title { display:block; font-size:11px; color:var(--muted); margin-bottom:3px }
+      .orders-table td:nth-child(8) { grid-column:1/-1 }
+      .orders-table td:nth-child(8) .actions { justify-content:flex-end; flex-wrap:wrap }
+      .orders-table td.empty { grid-column:1/-1 }
+    }
+    #metricTotal { font-size:clamp(20px,2.15vw,30px); overflow-wrap:normal }
+    .metric.reject { background:#fff4f4; color:var(--red); border-color:#f3c5ce }
+    .metric.reject strong { color:inherit }
+    .zone-actions { display:flex; flex-wrap:wrap; gap:5px }
+    .zone-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px }
+    @media(min-width:681px) and (max-width:1249px) { #order-panel .metrics { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+    @media(min-width:1250px) { #order-panel .metrics { grid-template-columns:repeat(6,minmax(0,1fr)) } }
+    @media print {
+      .topbar,.sync,footer,.head-nav,.order-records,#order-panel > .card[aria-label="Carian dan penapis tempahan"],#notice,.zone-actions,#exportZones { display:none !important }
+      body { background:white; color:black }
+      main.wrap { max-width:none; padding:0 }
+      .metric { break-inside:avoid }
+      .zone-overview { overflow:visible }
+      .zone-overview table { min-width:0 }
+      .zone-overview th:last-child,.zone-overview td:last-child { display:none }
+    }
+    .supplier-po { background:var(--deep); color:#fff; padding:17px 20px }
+    .supplier-po h2 { color:#fff; margin:4px 0 10px }
+    .po-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px }
+    .po-grid span { display:block; color:#f0d6d6; font-size:12px }
+    .supplier-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+    .supplier-fields input,.supplier-fields textarea { padding:8px 10px; border:1px solid #d9cbba; border-radius:5px; font:inherit; color:var(--ink); background:#fffdf9; width:100% }
+    .supplier-fields textarea { resize:vertical }
+    .supplier-print-notes { display:none; white-space:pre-wrap }
+    @media(max-width:680px) { .supplier-fields { grid-template-columns:1fr } }
+    @media print {
+      #supplier .controls,#supplierSource,#supplierStatus,#supplierEdit,#supplierTechnical .supplier-fields,#supplierInfo .supplier-fields { display:none !important }
+      #supplier .supplier-print-notes { display:block }
+      #supplier .supplier-po { background:white; color:black; border:1px solid #ddd }
+      #supplier .supplier-po h2,#supplier .po-grid span { color:black }
+      #supplier .matrix { display:table; min-width:0 }
+      #supplier .factory-cards { display:none }
+      #supplier .matrix th,#supplier .matrix td { padding:4px; font-size:10px }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand">
+        <span class="icon brand-icon" aria-hidden="true">church</span>
+        <div><strong id="admin-brandName">Sistem Tempahan Baju</strong><span class="edition" id="admin-brandTag" hidden></span><small id="admin-brandSubtitle" hidden></small></div>
+      </div>
+      <div class="header-actions">
+      <nav class="head-nav" aria-label="Navigasi utama">
+        <a id="buyerLink" target="_top" hidden>Borang Tempahan</a>
+        <button type="button" id="showOrders" aria-controls="order-panel" aria-pressed="true">Panel Admin</button>
+        <button type="button" id="showSupplier" aria-controls="supplier" aria-pressed="false">Pesanan Pembekal</button>
+        <button type="button" id="showSettings" aria-controls="settings" aria-pressed="false">Tetapan Sistem</button>
+      </nav>
+      <button type="button" id="logoutAdmin" class="logout-button"><span class="icon" aria-hidden="true">logout</span> Log Keluar</button>
+      <span class="logout-status" id="logoutStatus" role="status"></span>
+      </div>
+    </div>
+  </header>
+  <section class="card" id="signedOut" hidden aria-labelledby="signedOutTitle">
+    <h1 id="signedOutTitle" tabindex="-1">Anda sudah log keluar</h1>
+    <a class="button-link" id="signedOutBuyerLink" target="_top" hidden>Kembali ke Borang Tempahan</a>
+  </section>
+  <div class="sync">
+    <div class="wrap">
+      <div class="sync-status"><span class="dot" id="syncDot" aria-hidden="true"></span><span id="syncLabel">Memuatkan data Google Sheets…</span></div>
+      <div class="controls"><button class="quiet" type="button" id="showAudit"><span class="icon" aria-hidden="true">history</span> Sejarah &amp; Undo</button><button class="quiet" type="button" id="printSummary" disabled><span class="icon" aria-hidden="true">print</span> Cetak Ringkasan</button><button type="button" id="exportOrders" disabled><span class="icon" aria-hidden="true">download</span> Eksport CSV Penuh</button><button class="quiet" type="button" id="reload"><span class="icon" aria-hidden="true">refresh</span> Segerak Sekarang</button><a class="button-link" id="sheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Lembaran Paroki</a></div>
+    </div>
+  </div>
+  <main class="wrap">
+    <section id="order-panel" aria-label="Pengurusan tempahan">
+      <div class="intro">
+        <div><h1><span class="workspace-desktop-title">Panel Pentadbir &amp; Status Mengikut Zon</span><span class="workspace-mobile-title">Pengurusan Tempahan</span></h1><p>Semak tempahan, bukti bayaran dan pecahan baju mengikut zon.</p></div>
+      </div>
+      <div class="metrics" aria-label="Ringkasan keseluruhan">
+        <div class="metric"><span>Jumlah Tempahan <span class="icon" aria-hidden="true">receipt_long</span></span><strong id="metricOrders">—</strong></div>
+        <div class="metric wait"><span>Menunggu Semakan <span class="icon" aria-hidden="true">pending_actions</span></span><strong id="metricPending">—</strong></div>
+        <div class="metric reject"><span>Tempahan Ditolak <span class="icon" aria-hidden="true">cancel</span></span><strong id="metricRejected">—</strong></div>
+        <div class="metric done"><span>Tempahan Disahkan <span class="icon" aria-hidden="true">check_circle</span></span><strong id="metricConfirmed">—</strong></div>
+        <div class="metric"><span>Jumlah Helai Baju <span class="icon" aria-hidden="true">apparel</span></span><strong id="metricPieces">—</strong></div>
+        <div class="metric total"><span>Jumlah Disahkan <span class="icon" aria-hidden="true">payments</span></span><strong id="metricTotal">—</strong></div>
+      </div>
+      <section class="card" aria-labelledby="zone-title">
+        <div class="card-head zone-heading">
+          <div><h2 id="zone-title">Ringkasan Status Mengikut Zon &amp; Kawasan</h2><p>Bilangan tempahan, jumlah helai dan kutipan disahkan bagi setiap zon.</p></div>
+          <button type="button" class="quiet" id="exportZones" disabled>Eksport Semua Zon</button>
+        </div>
+        <div class="summary-scroll zone-overview" tabindex="0" role="region" aria-label="Ringkasan mengikut zon">
+          <table>
+            <thead><tr><th>Zon / Kawasan &amp; Gereja</th><th>Jumlah Tempahan</th><th>Jumlah Helai</th><th>Kutipan Disahkan (RM)</th><th>Tindakan / Eksport</th></tr></thead>
+            <tbody id="zoneSummary"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card" aria-label="Carian dan penapis tempahan">
+        <div class="toolbar">
+          <label class="search">Carian <input type="search" id="search" placeholder="Nama, no. telefon atau ID tempahan"></label>
+          <label>Zon <select id="zone"></select></label>
+          <label>Gereja / Chapel <select id="church"></select></label>
+          <label>Status <select id="status"></select></label>
+          <label>Kaedah bayaran <select id="paymentMethod">
+            <option value="">Semua kaedah</option>
+            <option value="CASH">Tunai</option>
+            <option value="TRANSFER">Pindahan Bank / DuitNow</option>
+            <option value="unrecorded">Belum direkodkan</option>
+          </select></label>
+        </div>
+        <div class="chips" id="statusChips" aria-label="Penapis status pantas"></div>
+        <div class="chips" id="zoneChips" aria-label="Penapis zon pantas"></div>
+      </section>
+      <p id="notice" role="status"></p>
+      <section class="card order-records" aria-label="Rekod tempahan">
+        <div class="scroll" tabindex="0" role="region" aria-label="Senarai tempahan">
+          <table class="orders-table">
+            <thead><tr><th>ID dan Tarikh Tempahan</th><th>Pembeli &amp; Telefon</th><th>Zon / Gereja</th><th>Perincian Pesanan</th><th>Jumlah</th><th>Bayaran &amp; Resit</th><th>Status</th><th>Tindakan</th></tr></thead>
+            <tbody id="orders"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span id="paging"></span>
+          <button class="quiet" type="button" id="previous">Sebelum</button>
+          <button class="quiet" type="button" id="next">Seterusnya</button>
+        </div>
+      </section>
+    </section>
+    <section id="supplier" aria-labelledby="supplier-title" hidden>
+      <div class="module-heading">
+        <div><h1 id="supplier-title">Pesanan Pembekal (Kilang) &amp; Pecahan Saiz</h1><p class="section-lead">Kuantiti tempahan disahkan untuk semakan sebelum dihantar ke kilang.</p></div>
+        <div class="controls">
+          <button class="quiet" type="button" id="supplierCopy" disabled><span class="icon" aria-hidden="true">content_copy</span> Salin Format WhatsApp Kilang</button>
+          <button class="quiet" type="button" id="supplierReload"><span class="icon" aria-hidden="true">refresh</span> Muat semula ringkasan</button>
+          <button class="quiet" type="button" id="supplierPrint" disabled><span class="icon" aria-hidden="true">print</span> Cetak / Simpan PDF</button>
+          <button type="button" id="supplierCsv" disabled><span class="icon" aria-hidden="true">download</span> Eksport CSV Kilang</button>
+        </div>
+      </div>
+      <div class="sync-banner"><span class="icon" aria-hidden="true">sync</span><span id="supplierSource">Sumber data: Google Sheets · Item Tempahan</span></div>
+      <section class="card supplier-po" aria-labelledby="poPreview">
+        <p>No. Pesanan Pembekal</p>
+        <h2 id="poPreview">Belum ditetapkan</h2>
+        <div class="po-grid">
+          <div><span>Sasaran Siap</span><strong id="poDue">—</strong></div>
+          <div><span>Kilang</span><strong id="poFactory">—</strong></div>
+          <div><span>Urusetia Logistik</span><strong id="poContact">—</strong></div>
+        </div>
+      </section>
+      <section class="card supplier-po" aria-label="Anggaran kos kilang">
+        <div class="po-grid">
+          <div><span>Anggaran Keseluruhan Kilang</span><strong id="supplierEstimate">—</strong></div>
+          <div><span>Anggaran Deposit</span><strong id="supplierDeposit">—</strong></div>
+          <div><span>Anggaran Baki</span><strong id="supplierBalance">—</strong></div>
+        </div>
+      </section>
+      <div class="metrics supplier-metrics" aria-label="Ringkasan kuantiti kilang">
+        <div class="metric"><span>Jumlah Helai</span><strong id="supplierPieces">—</strong></div>
+        <div class="metric"><span>Dewasa</span><strong id="supplierAdult">—</strong></div>
+        <div class="metric"><span>Kanak-kanak</span><strong id="supplierKids">—</strong></div>
+        <div class="metric"><span>Lengan Pendek</span><strong id="supplierShort">—</strong></div>
+        <div class="metric"><span>Lengan Panjang</span><strong id="supplierLong">—</strong></div>
+      </div>
+      <section class="card" aria-labelledby="factory-matrix-title">
+        <div class="card-head"><h2 id="factory-matrix-title">Matriks Pengeluaran Mengikut Varian &amp; Saiz</h2><p>Rekod bertanda UJIAN dikecualikan.</p><p id="supplier-total" role="status"></p></div>
+        <div id="supplierMatrix"></div>
+      </section>
+      <section class="card config-card" id="supplierTechnical" aria-labelledby="supplier-tech-title">
+        <div class="card-head"><span class="icon" aria-hidden="true">precision_manufacturing</span><div><h2 id="supplier-tech-title">Spesifikasi Teknikal &amp; Arahan Pembuatan</h2></div></div>
+        <div class="config-body supplier-fields">
+          <label>Fabrik &amp; Potongan <textarea id="supplierFabric" rows="3" maxlength="450" disabled></textarea></label>
+          <label>Cetakan &amp; Artwork <textarea id="supplierPrinting" rows="3" maxlength="450" disabled></textarea></label>
+        </div>
+        <p class="config-body supplier-print-notes" id="supplierTechPrint"></p>
+      </section>
+      <section class="card config-card" id="supplierInfo" aria-labelledby="supplier-info-title">
+        <div class="card-head"><span class="icon" aria-hidden="true">assignment</span><div><h2 id="supplier-info-title">Maklumat Pembekal &amp; Arahan Pesanan Rasmi</h2></div></div>
+        <div class="config-body supplier-fields">
+          <label>No. Pesanan Pembekal <input id="supplierPo" maxlength="450" disabled></label>
+          <label>Nama Kilang <input id="supplierFactory" maxlength="450" disabled></label>
+          <label>Sasaran Siap <input type="date" id="supplierDue" disabled></label>
+          <label>Urusetia Logistik <input id="supplierContact" maxlength="450" disabled></label>
+          <label>Kos Kilang Sehelai (RM)<input id="supplierUnitCost" type="number" min="0" max="999999" step="0.01" disabled></label>
+          <label>Deposit (%)<input id="supplierDepositRate" type="number" min="0" max="100" step="0.01" disabled></label>
+          <label class="campaign-message">Arahan Kilang <textarea id="supplierInstructions" rows="3" maxlength="450" disabled></textarea></label>
+        </div>
+        <p class="config-body supplier-print-notes" id="supplierInstructionsPrint"></p>
+        <div class="config-body" id="supplierEdit"><button type="button" id="supplierSave" disabled>Simpan Butiran Pesanan</button><p id="supplierStatus" role="status"></p></div>
+      </section>
+    </section>
+    <section id="settings" aria-labelledby="settings-title" hidden>
+      <div class="module-heading">
+        <div><h1 id="settings-title"><span class="workspace-desktop-title">Tetapan Sistem &amp; Konfigurasi Kempen</span><span class="workspace-mobile-title">Kawalan &amp; Tetapan Borang</span></h1><p class="section-lead">Semak kempen, pilihan baju, zon, kaedah bayaran dan sambungan data.</p></div>
+        <div class="config-actions">
+          <button type="button" id="saveAvailability" disabled><span class="icon" aria-hidden="true">save</span> Simpan Semua Tetapan</button>
+        </div>
+      </div>
+      <p id="availabilityMessage" role="status"></p>
+      <details class="card config-card settings-fold" aria-labelledby="campaign-history-title">
+        <summary class="card-head"><span class="icon" aria-hidden="true">folder_open</span><div><h2 id="campaign-history-title">Kempen Baju &amp; Arkib</h2><p>Cipta kempen baharu dan semak rekod kempen terdahulu.</p></div></summary>
+        <div class="config-body">
+          <p id="activeCampaignLabel"></p>
+          <form id="newShirtCampaign" class="campaign-pics" hidden>
+            <div class="config-grid">
+              <label>Nama Kempen Baju Baharu <input id="newShirtCampaignTitle" maxlength="80" required></label>
+            </div>
+            <p class="settings-note">Borang pembeli akan bertukar kepada kempen baharu dan ditutup sementara. Semak harga, mockup dan tetapan sebelum membuka tempahan.</p>
+            <div class="config-actions"><button type="submit" id="createShirtCampaign">Buat Kempen Baju Baharu</button></div>
+          </form>
+          <p id="campaignTabsStatus" role="status"></p>
+          <ul id="campaignArchiveLinks" aria-label="Kempen terdahulu"></ul>
+        </div>
+      </details>
+      <details class="card config-card settings-fold" aria-labelledby="campaign-title">
+        <summary class="card-head"><span class="icon" aria-hidden="true">event_note</span><div><h2 id="campaign-title">Konfigurasi Kempen &amp; Maklumat Jualan</h2><p>Kawal penerimaan pesanan daripada borang pembeli.</p></div></summary>
+        <div class="config-body">
+          <div class="status-switch">
+            <label><input type="checkbox" class="switch" id="ordersOpen" disabled> Terima tempahan baharu</label>
+            <span class="badge" id="availabilityBadge" hidden></span>
+          </div>
+          <div class="config-grid campaign-fields">
+            <label>Tajuk Kempen <input id="campaignTitle" type="text" maxlength="120" required></label>
+            <label>Lokasi Pengambilan <input id="campaignPickup" type="text" maxlength="180" required></label>
+            <label>Tarikh Mula Tempahan <input id="campaignStart" type="date"></label>
+            <label>Tarikh Tutup Tempahan <input id="campaignEnd" type="date"></label>
+            <label class="campaign-message">Mesej Penutupan <textarea id="campaignMessage" rows="3" maxlength="450" required></textarea></label>
+          </div>
+          <p class="settings-note">Tarikh ikut waktu Malaysia. Tempahan diterima sehingga akhir tarikh tutup. Kosongkan tarikh untuk kawalan manual.</p>
+          <section class="campaign-pics campaign-fields" aria-labelledby="branding-title">
+            <header><h3 id="branding-title">Penjenamaan Header &amp; Teks Borang</h3></header>
+            <div class="config-grid">
+              <label>Tajuk Jenama / Header Utama <input id="branding-brandName" maxlength="80"></label>
+              <label>Label / Lencana Header <input id="branding-brandTag" maxlength="30"></label>
+              <label>Subteks Header <input id="branding-brandSubtitle" maxlength="150"></label>
+              <label>Tajuk Utama Borang Tempahan <input id="branding-heroTitle" maxlength="120"></label>
+              <label>Label Lencana Tajuk <input id="branding-heroBadge" maxlength="100"></label>
+              <label class="campaign-message">Kata Alu-aluan<textarea id="branding-welcome" rows="3" maxlength="450"></textarea></label>
+              <label class="campaign-message">Nota &amp; Panduan Tempahan<textarea id="branding-buyerNote" rows="3" maxlength="250"></textarea></label>
+            </div>
+            <p class="settings-note">Kosongkan tajuk utama untuk menggunakan Tajuk Kempen.</p>
+          </section>
+          <section class="campaign-pics campaign-fields" aria-labelledby="pic-title">
+            <header><h3 id="pic-title">Senarai PIC &amp; Talian WhatsApp</h3><button type="button" class="quiet" id="addCampaignPic" disabled>+ Tambah PIC</button></header>
+            <p class="settings-note">PIC pertama digunakan untuk pautan Bantuan di header borang.</p>
+            <div id="campaignPics"></div>
+            <template id="campaignPicTemplate">
+              <div class="campaign-pic">
+                <label>Nama PIC <input type="text" data-field="name" maxlength="90" required></label>
+                <label>Peranan <input type="text" data-field="role" maxlength="90" required></label>
+                <label>Nombor WhatsApp <input type="tel" data-field="phone" maxlength="25" placeholder="+60..." required></label>
+                <button type="button" class="quiet" data-remove>Buang PIC</button>
+              </div>
+            </template>
+          </section>
+        </div></details>
+      <details class="card config-card settings-fold" aria-labelledby="variants-title">
+        <summary class="card-head"><span class="icon" aria-hidden="true">apparel</span><div><h2 id="variants-title">Varian Baju, Kolar, Lengan &amp; Saiz</h2><p>Tetapkan pilihan aktif, harga asas dan surcaj yang digunakan oleh borang.</p></div></summary>
+        <div class="config-body">
+          <div class="config-grid variant-grid">
+            <div><h3>Kategori</h3><label><input type="checkbox" data-variant="categories" value="ADULT"> Dewasa</label><label><input type="checkbox" data-variant="categories" value="KIDS"> Kanak-kanak</label></div>
+            <div><h3>Jenis Kolar</h3><label><input type="checkbox" data-variant="collars" value="ROUND"> Round Neck</label><label><input type="checkbox" data-variant="collars" value="POLO"> Polo</label></div>
+            <div><h3>Panjang Lengan</h3><label><input type="checkbox" data-variant="sleeves" value="SHORT"> Pendek</label><label><input type="checkbox" data-variant="sleeves" value="LONG"> Panjang</label></div>
+          </div>
+          <div class="config-grid configuration-row">
+            <div class="campaign-fields"><label>Harga Asas Dewasa (RM) <input type="number" id="priceAdult" min="0" max="1000" step="0.01" required disabled></label></div>
+            <div class="campaign-fields"><label>Harga Asas Kanak-kanak (RM) <input type="number" id="priceKids" min="0" max="1000" step="0.01" required disabled></label></div>
+            <div class="campaign-fields"><label>Surcaj Kolar Polo (RM) <input type="number" id="pricePolo" min="0" max="1000" step="0.01" required disabled></label></div>
+            <div class="campaign-fields"><label>Surcaj Lengan Panjang (RM) <input type="number" id="priceLong" min="0" max="1000" step="0.01" required disabled></label></div>
+            <div class="campaign-fields"><label>Surcaj Dewasa 5XL–8XL (RM) <input type="number" id="priceLarge" min="0" max="1000" step="0.01" required disabled></label></div>
+            <div><h3>Saiz Dewasa</h3><div class="size-options"><label><input type="checkbox" data-variant="adultSizes" value="S"> S</label><label><input type="checkbox" data-variant="adultSizes" value="M"> M</label><label><input type="checkbox" data-variant="adultSizes" value="L"> L</label><label><input type="checkbox" data-variant="adultSizes" value="XL"> XL</label><label><input type="checkbox" data-variant="adultSizes" value="2XL"> 2XL</label><label><input type="checkbox" data-variant="adultSizes" value="3XL"> 3XL</label><label><input type="checkbox" data-variant="adultSizes" value="4XL"> 4XL</label><label><input type="checkbox" data-variant="adultSizes" value="5XL"> 5XL</label><label><input type="checkbox" data-variant="adultSizes" value="6XL"> 6XL</label><label><input type="checkbox" data-variant="adultSizes" value="7XL"> 7XL</label><label><input type="checkbox" data-variant="adultSizes" value="8XL"> 8XL</label></div></div>
+            <div><h3>Saiz Kanak-kanak</h3><div class="size-options"><label><input type="checkbox" data-variant="kidsSizes" value="24"> 24</label><label><input type="checkbox" data-variant="kidsSizes" value="26"> 26</label><label><input type="checkbox" data-variant="kidsSizes" value="28"> 28</label><label><input type="checkbox" data-variant="kidsSizes" value="30"> 30</label><label><input type="checkbox" data-variant="kidsSizes" value="32"> 32</label></div></div>
+          </div>
+        </div></details>
+      <details class="card config-card settings-fold" aria-labelledby="preview-title">
+        <summary class="card-head"><span class="icon" aria-hidden="true">straighten</span><div><h2 id="preview-title">Mockup T-Shirt &amp; Panduan Ukuran Saiz</h2><p>Urus mockup, fabrik dan carta ukuran untuk borang pembeli.</p></div></summary>
+        <div class="config-body">
+          <label>Jenis Fabrik <input id="product-shirtFabric" maxlength="80" placeholder="Contoh: Cotton Comb 24s"></label>
+          <div class="mockup-toolbar">
+            <div><h3>Gambar Mockup Baju</h3><p class="settings-note">JPG atau PNG · sehingga 2 MB setiap gambar. Muat naik dan tekan Simpan Semua Tetapan.</p></div>
+            <div class="mockup-links"><a class="mockup-drive-button" id="mockupFolderLink" target="_blank" rel="noopener noreferrer" aria-label="Buka folder gambar baju di Google Drive dalam tab baharu" hidden><span class="icon" aria-hidden="true">folder_open</span> Buka Google Drive <span class="icon drive-external-icon" aria-hidden="true">open_in_new</span></a></div>
+          </div>
+          <p id="mockupStatus" role="status"></p>
+          <div>
+            <div class="mockup-grid">
+            <div class="preview-tile">
+              <div class="mockup-card-head"><strong>Depan</strong><span class="badge" id="mockupState-front">Tiada gambar</span></div>
+              <div class="mockup-frame"><img data-preview="front" alt="Mockup Depan" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span><button type="button" class="mockup-remove" data-remove-mockup="front" aria-label="Buang gambar" title="Buang gambar" hidden disabled><span class="icon" aria-hidden="true">close</span></button></div>
+              <label class="mockup-upload"><span class="icon" aria-hidden="true">upload</span> Pilih gambar<input type="file" data-mockup-file="front" aria-label="Pilih gambar Depan" accept="image/jpeg,image/png" disabled></label>
+              <span class="mockup-file-name" id="mockupName-front" hidden></span>
+              <details class="mockup-options"><summary>Pilihan paparan</summary>
+                <label>Paparan <select id="product-view_front"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+                <label>URL imej <input type="url" id="product-mockup_front" maxlength="500" placeholder="https://"></label>
+
+              </details>
+            </div>
+            <div class="preview-tile">
+              <div class="mockup-card-head"><strong>Belakang</strong><span class="badge" id="mockupState-back">Tiada gambar</span></div>
+              <div class="mockup-frame"><img data-preview="back" alt="Mockup Belakang" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span><button type="button" class="mockup-remove" data-remove-mockup="back" aria-label="Buang gambar" title="Buang gambar" hidden disabled><span class="icon" aria-hidden="true">close</span></button></div>
+              <label class="mockup-upload"><span class="icon" aria-hidden="true">upload</span> Pilih gambar<input type="file" data-mockup-file="back" aria-label="Pilih gambar Belakang" accept="image/jpeg,image/png" disabled></label>
+              <span class="mockup-file-name" id="mockupName-back" hidden></span>
+              <details class="mockup-options"><summary>Pilihan paparan</summary>
+                <label>Paparan <select id="product-view_back"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+                <label>URL imej <input type="url" id="product-mockup_back" maxlength="500" placeholder="https://"></label>
+
+              </details>
+            </div>
+            <div class="preview-tile">
+              <div class="mockup-card-head"><strong>Lengan Kiri</strong><span class="badge" id="mockupState-left">Tiada gambar</span></div>
+              <div class="mockup-frame"><img data-preview="left" alt="Mockup Lengan Kiri" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span><button type="button" class="mockup-remove" data-remove-mockup="left" aria-label="Buang gambar" title="Buang gambar" hidden disabled><span class="icon" aria-hidden="true">close</span></button></div>
+              <label class="mockup-upload"><span class="icon" aria-hidden="true">upload</span> Pilih gambar<input type="file" data-mockup-file="left" aria-label="Pilih gambar Lengan Kiri" accept="image/jpeg,image/png" disabled></label>
+              <span class="mockup-file-name" id="mockupName-left" hidden></span>
+              <details class="mockup-options"><summary>Pilihan paparan</summary>
+                <label>Paparan <select id="product-view_left"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+                <label>URL imej <input type="url" id="product-mockup_left" maxlength="500" placeholder="https://"></label>
+
+              </details>
+            </div>
+            <div class="preview-tile">
+              <div class="mockup-card-head"><strong>Lengan Kanan</strong><span class="badge" id="mockupState-right">Tiada gambar</span></div>
+              <div class="mockup-frame"><img data-preview="right" alt="Mockup Lengan Kanan" referrerpolicy="no-referrer" hidden><span class="mockup-empty"><span class="icon" aria-hidden="true">image</span><span>Tiada gambar</span></span><button type="button" class="mockup-remove" data-remove-mockup="right" aria-label="Buang gambar" title="Buang gambar" hidden disabled><span class="icon" aria-hidden="true">close</span></button></div>
+              <label class="mockup-upload"><span class="icon" aria-hidden="true">upload</span> Pilih gambar<input type="file" data-mockup-file="right" aria-label="Pilih gambar Lengan Kanan" accept="image/jpeg,image/png" disabled></label>
+              <span class="mockup-file-name" id="mockupName-right" hidden></span>
+              <details class="mockup-options"><summary>Pilihan paparan</summary>
+                <label>Paparan <select id="product-view_right"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+                <label>URL imej <input type="url" id="product-mockup_right" maxlength="500" placeholder="https://"></label>
+
+              </details>
+            </div>
+            </div>
+            <div class="size-reference" tabindex="0" role="region" aria-label="Carta ukuran baju">
+              <h3>Carta Dimensi Ukuran Saiz</h3>
+              <label>Modal Carta <select id="product-chartVisible"><option value="on">Aktif</option><option value="">Sorok</option></select></label>
+              <div class="size-table-scroll" tabindex="0"><table><caption>Dewasa · S hingga 8XL</caption><thead><tr><th>Saiz</th><th>Lebar Dada</th><th>Labuh</th><th>Bahu</th></tr></thead><tbody>
+              <tr><th scope="row">S</th><td><input id="product-measure_5_0" maxlength="30" aria-label="S · Lebar dada" required></td><td><input id="product-measure_5_1" maxlength="30" aria-label="S · Labuh" required></td><td><input id="product-measure_5_2" maxlength="30" aria-label="S · Bahu" required></td></tr>
+              <tr><th scope="row">M</th><td><input id="product-measure_6_0" maxlength="30" aria-label="M · Lebar dada" required></td><td><input id="product-measure_6_1" maxlength="30" aria-label="M · Labuh" required></td><td><input id="product-measure_6_2" maxlength="30" aria-label="M · Bahu" required></td></tr>
+              <tr><th scope="row">L</th><td><input id="product-measure_7_0" maxlength="30" aria-label="L · Lebar dada" required></td><td><input id="product-measure_7_1" maxlength="30" aria-label="L · Labuh" required></td><td><input id="product-measure_7_2" maxlength="30" aria-label="L · Bahu" required></td></tr>
+              <tr><th scope="row">XL</th><td><input id="product-measure_8_0" maxlength="30" aria-label="XL · Lebar dada" required></td><td><input id="product-measure_8_1" maxlength="30" aria-label="XL · Labuh" required></td><td><input id="product-measure_8_2" maxlength="30" aria-label="XL · Bahu" required></td></tr>
+              <tr><th scope="row">2XL - 4XL</th><td><input id="product-measure_9_0" maxlength="30" aria-label="2XL - 4XL · Lebar dada" required></td><td><input id="product-measure_9_1" maxlength="30" aria-label="2XL - 4XL · Labuh" required></td><td><input id="product-measure_9_2" maxlength="30" aria-label="2XL - 4XL · Bahu" required></td></tr>
+              <tr><th scope="row">5XL - 8XL</th><td><input id="product-measure_10_0" maxlength="30" aria-label="5XL - 8XL · Lebar dada" required></td><td><input id="product-measure_10_1" maxlength="30" aria-label="5XL - 8XL · Labuh" required></td><td><input id="product-measure_10_2" maxlength="30" aria-label="5XL - 8XL · Bahu" required></td></tr>
+            </tbody></table></div>
+              <div class="size-table-scroll" tabindex="0"><table><caption>Kanak-kanak · Saiz 24 hingga 32</caption><thead><tr><th>Saiz</th><th>Lebar Dada</th><th>Labuh</th><th>Bahu</th></tr></thead><tbody>
+              <tr><th scope="row">24 (3-4 thn)</th><td><input id="product-measure_0_0" maxlength="30" aria-label="24 (3-4 thn) · Lebar dada" required></td><td><input id="product-measure_0_1" maxlength="30" aria-label="24 (3-4 thn) · Labuh" required></td><td><input id="product-measure_0_2" maxlength="30" aria-label="24 (3-4 thn) · Bahu" required></td></tr>
+              <tr><th scope="row">26 (5-6 thn)</th><td><input id="product-measure_1_0" maxlength="30" aria-label="26 (5-6 thn) · Lebar dada" required></td><td><input id="product-measure_1_1" maxlength="30" aria-label="26 (5-6 thn) · Labuh" required></td><td><input id="product-measure_1_2" maxlength="30" aria-label="26 (5-6 thn) · Bahu" required></td></tr>
+              <tr><th scope="row">28 (7-8 thn)</th><td><input id="product-measure_2_0" maxlength="30" aria-label="28 (7-8 thn) · Lebar dada" required></td><td><input id="product-measure_2_1" maxlength="30" aria-label="28 (7-8 thn) · Labuh" required></td><td><input id="product-measure_2_2" maxlength="30" aria-label="28 (7-8 thn) · Bahu" required></td></tr>
+              <tr><th scope="row">30 (9-10 thn)</th><td><input id="product-measure_3_0" maxlength="30" aria-label="30 (9-10 thn) · Lebar dada" required></td><td><input id="product-measure_3_1" maxlength="30" aria-label="30 (9-10 thn) · Labuh" required></td><td><input id="product-measure_3_2" maxlength="30" aria-label="30 (9-10 thn) · Bahu" required></td></tr>
+              <tr><th scope="row">32 (11-12 thn)</th><td><input id="product-measure_4_0" maxlength="30" aria-label="32 (11-12 thn) · Lebar dada" required></td><td><input id="product-measure_4_1" maxlength="30" aria-label="32 (11-12 thn) · Labuh" required></td><td><input id="product-measure_4_2" maxlength="30" aria-label="32 (11-12 thn) · Bahu" required></td></tr>
+            </tbody></table></div>
+              <label>URL PDF Carta Lengkap <input type="url" id="product-chartPdf" maxlength="500" placeholder="https://"></label>
+            </div>
+            <div class="mockup-actions"><button type="button" id="saveMockupSettings" disabled><span class="icon" aria-hidden="true">save</span> Simpan Semua Tetapan</button><span id="mockupLocalStatus" role="status"></span></div>
+          </div>
+        </div>
+      </details>
+      <details class="card config-card settings-fold" aria-labelledby="parish-title">
+        <summary class="card-head"><span class="icon" aria-hidden="true">location_on</span><div><h2 id="parish-title">Pengurusan Borang &amp; Senarai Zon Paroki</h2><p>Senarai gereja dan chapel yang tersedia mengikut zon.</p></div></summary>
+        <div class="config-body">
+          <div class="config-grid parish-grid" id="settingsZoneChurches"></div>
+          <p class="settings-note">Edit atau padam zon dan gereja. Memadam zon turut mengeluarkan senarai gereja dalam zon itu daripada borang selepas disimpan.</p>
+          <div class="campaign-fields">
+            <div id="newChurches"></div>
+            <button class="quiet" type="button" id="addChurch" disabled><span class="icon" aria-hidden="true">add_location_alt</span> Tambah Chapel</button>
+            <template id="newChurchTemplate">
+              <div class="campaign-pic">
+                <label>Zon <select data-field="zone" required>
+                  <option value="">Pilih zon tempatan</option>
+                </select></label>
+                <label>Nama Gereja / Chapel <input data-field="name" maxlength="100" required></label>
+                <button type="button" class="quiet" data-remove>Buang</button>
+              </div>
+            </template>
+          </div>
+          <div class="config-grid configuration-row"><div><h3>Luar Paroki Kota Belud</h3><p>Pembeli mengisi nama paroki asal dan nama gereja atau chapel dalam medan berasingan.</p></div></div>
+        </div></details>
+      <details class="card config-card settings-fold" aria-labelledby="payment-title">
+        <summary class="card-head"><span class="icon" aria-hidden="true">payments</span><div><h2 id="payment-title">Kaedah Pembayaran &amp; Butiran Bank Rasmi</h2><p>Butiran ini dipaparkan dalam Borang Tempahan.</p></div></summary>
+        <div class="config-body payment-settings-grid">
+          <form id="paymentSettingsForm" class="payment-settings-form">
+            <label>Nama Bank<input id="settingsBankName" maxlength="100" required disabled></label>
+            <label>Nama Pemegang Akaun<input id="settingsBankHolder" maxlength="150" required disabled></label>
+            <label>Nombor Akaun<input id="settingsBankAccount" inputmode="numeric" maxlength="40" required disabled></label>
+            <div class="controls">
+              <button class="quiet" type="button" id="reloadPaymentSettings">Muat semula</button>
+              <button type="submit" id="savePaymentSettings" disabled>Simpan Butiran Bayaran</button>
+            </div>
+            <p id="paymentSettingsStatus" role="status"></p>
+          </form>
+          <div class="payment-qr-settings">
+            <h3>QR DuitNow</h3>
+            <div id="settingsQrFrame" class="settings-qr-frame" hidden><img id="settingsQrImage" alt="Pratonton QR DuitNow"></div>
+            <p id="settingsQrEmpty">Tiada QR DuitNow disimpan.</p>
+            <label>Muat Naik QR Baharu<input id="settingsQrFile" type="file" accept="image/jpeg,image/png" aria-describedby="settingsQrHelp" disabled></label>
+            <p id="settingsQrHelp">JPG atau PNG sehingga 120 KB. QR baharu dipaparkan kepada pembeli selepas tetapan disimpan.</p>
+          </div>
+          <p class="payment-receipt-rule">Bukti bayaran wajib untuk pindahan. Pembeli boleh bayar tunai kepada PIC.</p>
+        </div>
+      </details>
+      <details class="card config-card settings-fold" aria-labelledby="cash-guide-title">
+        <summary class="card-head"><span class="icon" aria-hidden="true">payments</span><div><h2 id="cash-guide-title">Panduan Bayaran Tunai (PIC)</h2><p>Dipaparkan apabila pembeli memilih Tunai. Tekan Simpan Semua Tetapan untuk mengemas kini panduan.</p></div></summary>
+        <div class="config-body config-grid campaign-fields">
+          <label>Tajuk panduan <input id="settingsCashGuideTitle" maxlength="100"></label>
+          <label class="campaign-message">Arahan bayaran <textarea id="settingsCashGuideInstructions" rows="3" maxlength="500"></textarea></label>
+          <label class="campaign-message">Nota selepas bayaran <textarea id="settingsCashGuideConfirmation" rows="2" maxlength="250"></textarea></label>
+        </div>
+      </details>
+      <details class="card config-card settings-fold" aria-labelledby="footer-title">
+        <summary class="card-head"><span class="icon" aria-hidden="true">copyright</span><div><h2 id="footer-title">Kaki Halaman (Footer) &amp; Maklumat Hak Cipta</h2><p>Teks di bahagian bawah Borang Tempahan.</p></div></summary>
+        <div class="config-body config-grid campaign-fields">
+            <label>Nama Organisasi / Paroki<input id="branding-footerOrganization" maxlength="120"></label>
+            <label>Subteks / Keterangan Lokasi<input id="branding-footerLocation" maxlength="200"></label>
+            <label>Teks Hak Cipta &amp; Tahun<input id="branding-footerCopyright" maxlength="160"></label>
+            <label>Subteks Pengurusan / Sistem<input id="branding-footerService" maxlength="200"></label>
+        </div>
+      </details>
+      <details class="card config-card settings-fold" id="access-section" aria-labelledby="access-title">
+        <summary class="card-head"><span class="icon" aria-hidden="true">admin_panel_settings</span><div><h2 id="access-title">Kawalan Keselamatan &amp; Pengurusan Akses Pentadbir</h2><p>Urus senarai akaun Google yang dibenarkan dan tetapan PIN keselamatan.</p><span class="access-owner-only"><span class="icon" aria-hidden="true">lock</span> Khas Admin Utama</span></div></summary>
+        <div class="config-body access-settings">
+          <p id="adminAccessStatus" role="status"></p>
+          <section class="access-lock" aria-labelledby="masterLockTitle">
+            <div class="access-list-head"><h3 id="masterLockTitle"><span class="icon" aria-hidden="true">enhanced_encryption</span> Pengesahan Kunci Keselamatan Pentadbir Utama</h3><span class="badge done" id="masterLockBadge" hidden>Akses Disahkan</span></div>
+            <div class="access-lock-actions">
+              <p><strong>PIN Induk berasingan.</strong> Gunakan PIN ini untuk membuka pengurusan pentadbir.</p>
+              <form class="master-unlock" id="masterUnlockForm" hidden>
+                <label><span class="icon" aria-hidden="true">key</span><input name="pin" type="password" aria-label="PIN induk empat digit" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" required> 4 DIGIT</label>
+                <button type="submit"><span class="icon" aria-hidden="true">lock_open</span> Buka PIN</button>
+              </form>
+            </div>
+            <button id="setInitialMasterPin" type="button" hidden>Tetapkan PIN Induk</button>
+            <p id="masterUnlockStatus" role="status"></p>
+          </section>
+          <div id="adminAccessContent" hidden>
+            <div class="access-profile">
+              <div class="access-identity"><span class="access-avatar icon" aria-hidden="true">admin_panel_settings</span><div><span class="badge done">Admin Utama</span><h3 id="primaryAdminName"></h3><p id="primaryAdminDetails"></p></div></div>
+              <div class="controls">
+                <button class="quiet" id="editPrimaryAdmin" type="button"><span class="icon" aria-hidden="true">manage_accounts</span> Sunting Profil</button>
+                <button class="quiet" id="changeSharedPin" type="button">Tetapkan PIN Semua Admin</button>
+                <button class="quiet" id="changePrimaryPin" type="button"><span class="icon" aria-hidden="true">vpn_key</span> Tukar PIN Induk</button>
+                <a class="quiet" id="accessAuditLink" href="#settingsAuditFold"><span class="icon" aria-hidden="true">history</span> Jejak Audit</a>
+              </div>
+            </div>
+            <form id="addAdminForm" class="access-add">
+              <div class="access-list-head"><h3><span class="icon" aria-hidden="true">person_add</span> Daftar Pentadbir Baharu (Whitelist)</h3><span class="badge">Memerlukan sesi admin utama</span></div>
+              <div class="config-grid campaign-fields">
+                <label>Nama Penuh Petugas<input name="name" maxlength="90" required></label>
+                <label>Nama Pengguna<input name="username" maxlength="40" required></label>
+                <label>E-mel Akaun Google<input name="email" type="email" maxlength="160" required></label>
+                <label>Peranan / Skop Tugas<select name="role" required>
+                  <option value="">Pilih peranan</option>
+                  <option>Pengesahan &amp; Semakan Resit</option><option>Unit Kewangan &amp; Audit Bayaran</option>
+                  <option>Pengurusan Logistik &amp; Kilang</option><option>Penyelaras Serahan Kring / Zon</option>
+                  <option>Pangkalan Data &amp; IT Paroki</option><option>Pentadbir</option>
+                </select></label>
+                <label id="addTemporaryPinLabel">PIN Sementara<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+              </div>
+              <p class="settings-note" id="addAdminHint"></p>
+              <button type="submit"><span class="icon" aria-hidden="true">person_add</span> Tambah Pentadbir</button>
+            </form>
+            <div class="access-list-head"><h3 id="registeredAdminsTitle"><span class="icon" aria-hidden="true">verified_user</span> Senarai Pentadbir Berdaftar (Whitelist)</h3><div class="controls"><span class="badge" id="adminAccessCount"></span><button class="quiet" id="reloadAdminAccess" type="button">Muat semula</button></div></div>
+            <div class="access-list-wrap" tabindex="0" role="region" aria-labelledby="registeredAdminsTitle">
+              <table aria-labelledby="registeredAdminsTitle">
+                <thead><tr><th scope="col">Petugas / Nama Pengguna</th><th scope="col">E-mel Google</th><th scope="col">Peranan</th><th scope="col">Tarikh Daftar</th><th scope="col">Status Akses</th><th scope="col">Tindakan</th></tr></thead>
+                <tbody id="adminAccessRows"></tbody>
+              </table>
+            </div>
+            <div class="access-policy-grid">
+              <div class="access-policy"><h3><span class="icon" aria-hidden="true">timer</span> Tempoh Sesi PIN</h3><p>Sesi PIN sah sehingga 1 jam.</p><span class="access-session-value">1 Jam</span></div>
+              <div class="access-policy"><h3><span class="icon" aria-hidden="true">security</span> Percubaan PIN Gagal</h3><p>Selepas 5 percubaan gagal, cubaan PIN disekat sehingga tempoh 15 minit tamat.</p><span class="access-session-value">Perlindungan Aktif</span></div>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details id="settingsAuditFold" class="card config-card settings-fold settings-audit-fold" aria-labelledby="settingsAuditTitle">
+        <summary class="card-head"><span class="icon" aria-hidden="true">history</span><div><h2 id="settingsAuditTitle">Jejak Audit &amp; Log Aktiviti</h2><p>Sehingga 100 perubahan status dan catatan PIC terkini.</p></div></summary>
+        <div id="settingsAudit">
+        <section class="card audit-card" id="auditCard" aria-labelledby="auditTitle">
+    <div class="card-head audit-head">
+      <div class="audit-heading"><span class="icon" aria-hidden="true">history</span><div><h2 id="auditTitle">Jejak Audit &amp; Log Aktiviti</h2><p>Sehingga 100 perubahan status dan catatan PIC terkini.</p></div></div>
+      <div class="controls">
+        <button type="button" id="exportAudit" disabled><span class="icon" aria-hidden="true">download</span> Muat Turun Log CSV</button>
+        <button type="button" class="quiet" id="reloadAudit">Kemas Kini Log</button>
+        <form id="closeAuditDialog" method="dialog" hidden><button type="submit" class="quiet">Tutup</button></form>
+      </div>
+    </div>
+    <div class="toolbar audit-filters">
+      <label class="search">Cari ID Tempahan / Audit <input id="auditSearch" type="search" placeholder="ID tempahan atau audit"></label>
+      <label>Tarikh <input id="auditDate" type="date"></label>
+      <label>Petugas <select id="auditActor"><option value="">Semua petugas</option></select></label>
+      <label>Tindakan <select id="auditAction"><option value="">Semua tindakan</option></select></label>
+    </div>
+    <p id="auditMessage" role="status"></p>
+    <ul id="auditRows" class="audit-events" aria-label="Rekod perubahan status"></ul>
+    <div class="pager">
+      <label>Rekod setiap halaman <select id="auditPageSize"><option>10</option><option>20</option><option>50</option></select></label>
+      <span id="auditPageNumber" role="status"></span>
+      <button type="button" class="quiet" id="auditPrevious" disabled>Sebelumnya</button>
+      <button type="button" class="quiet" id="auditNext" disabled>Seterusnya</button>
+    </div>
+        </section>
+        </div>
+      </details>
+      <details class="card config-card settings-fold" aria-labelledby="data-title">
+        <summary class="card-head"><span class="icon" aria-hidden="true">database</span><div><h2 id="data-title">Integrasi Google Sheets &amp; Google Drive</h2><p>Pangkalan data tempahan dan simpanan resit.</p></div></summary>
+        <div class="config-body config-grid">
+          <div><h3>Google Sheets</h3><p>Tempahan · Item Tempahan</p><a id="settingsSheetLink" target="_blank" rel="noopener noreferrer" hidden>Buka Lembaran Paroki</a></div>
+          <div><h3>Google Drive</h3><p id="receiptFolderLabel">Resit Tempahan Baju Divine Mercy</p><div class="mockup-links"><a id="settingsDriveLink" target="_blank" rel="noopener noreferrer" hidden>Buka folder resit</a><a id="projectDriveLink" target="_blank" rel="noopener noreferrer" hidden>Buka folder utama</a></div>
+          <button class="quiet" type="button" id="setupProjectDrive" hidden>Sediakan Folder Projek</button><p id="projectDriveStatus" role="status"></p></div>
+        </div></details>
+    </section>
+  </main>
+  <dialog id="adminAccessDialog" aria-labelledby="adminAccessDialogTitle">
+    <h2 id="adminAccessDialogTitle"></h2>
+    <p id="adminAccessTarget"></p>
+    <form id="confirmAdminAccessForm">
+      <div id="adminAccessFields"></div>
+      <label id="adminCurrentPinLabel">PIN Induk Semasa<input name="currentPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+      <p id="adminAccessDialogStatus" role="status"></p>
+      <div class="controls">
+        <button class="quiet" type="button" id="cancelAdminAccess">Batal</button>
+        <button type="submit" id="confirmAdminAccess">Sahkan</button>
+      </div>
+    </form>
+  </dialog>
+  <template id="adminAccessInputTemplate"><label><span></span><input required></label></template>
+  <dialog id="auditDialog" aria-labelledby="auditTitle"></dialog>
+  <dialog id="receiptDialog" aria-labelledby="receiptTitle">
+    <h2 id="receiptTitle">Resit bayaran</h2>
+    <p id="receiptStatus" role="status"></p>
+    <div id="receiptViewer"></div>
+    <form method="dialog" class="receipt-actions"><button class="quiet">Tutup</button><a class="receipt-download" id="receiptDownload" hidden><span class="icon" aria-hidden="true">download</span> Muat turun resit</a></form>
+  </dialog>
+  <dialog id="picNoteDialog" aria-labelledby="picNoteTitle">
+    <h2 id="picNoteTitle">Nota PIC</h2>
+    <p id="picNoteOrder"></p>
+    <form id="picNoteForm">
+      <label>Catatan untuk urus setia<textarea id="picNoteText" maxlength="450" required></textarea></label>
+      <p id="picNoteStatus" role="status"></p>
+      <div class="controls">
+        <button type="button" class="quiet" id="closePicNote">Batal</button>
+        <button type="submit" id="savePicNote">Simpan Nota</button>
+      </div>
+    </form>
+  </dialog>
+  <footer><div class="wrap" id="admin-footerOrganization"></div></footer>
+  <script>
+    const get = id => document.getElementById(id);
+    const pageSize = 25;
+    let orders = [];
+    let zoneExportRows = [];
+    let statuses = [];
+    let page = 0;
+    let supplierRows = [];
+    let supplierDetails = null;
+    let savedAvailability = null;
+
+    function report(text, error = false) {
+      get('notice').textContent = text;
+      get('notice').className = error ? 'error' : '';
+    }
+
+    function setOptions(select, all, values) {
+      const previous = select.value;
+      select.replaceChildren(new Option(all, ''), ...values.map(value => new Option(value, value)));
+      if (values.includes(previous)) select.value = previous;
+    }
+
+    function distinct(values) {
+      return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ms'));
+    }
+
+    function refreshChurches() {
+      const zone = get('zone').value;
+      const eligible = orders.filter(order => !zone || order.zone === zone);
+      setOptions(get('church'), 'Semua gereja', distinct(eligible.map(order => order.church)));
+    }
+
+    const money = new Intl.NumberFormat('en-MY', { style: 'currency', currency: 'MYR' });
+    const countPieces = order => order.items.reduce((sum, item) => sum + item.quantity, 0);
+    const amount = order => Number(String(order.total).replace(/[^0-9.-]/g, '')) || 0;
+    const awaiting = status => status === 'Baharu' || status === 'Pending';
+
+    function badge(label, kind) {
+      const element = document.createElement('span');
+      element.className = 'badge' + (kind ? ' ' + kind : '');
+      element.textContent = label;
+      return element;
+    }
+
+    function filterZone(zone) {
+      get('zone').value = zone;
+      refreshChurches();
+      page = 0;
+      render();
+    }
+
+    function renderDashboard() {
+      const grouped = new Map();
+      let pieces = 0;
+      let confirmed = 0;
+      let pending = 0;
+      let rejected = 0;
+      let total = 0;
+      for (const order of orders) {
+        const zone = order.zone || 'Zon belum ditetapkan';
+        const group = grouped.get(zone) || {
+          zone, filter: order.zone, churches: new Set(), count: 0, done: 0, pending: 0, rejected: 0, pieces: 0, total: 0
+        };
+        group.count++;
+        if (order.church) group.churches.add(order.church);
+        const quantity = countPieces(order);
+        group.pieces += quantity;
+        pieces += quantity;
+        if (order.status === 'Disahkan') {
+          const paid = amount(order);
+          group.done++;
+          group.total += paid;
+          confirmed++;
+          total += paid;
+        } else if (awaiting(order.status)) {
+          group.pending++;
+          pending++;
+        } else if (order.status === 'Ditolak') {
+          group.rejected++;
+          rejected++;
+        }
+        grouped.set(zone, group);
+      }
+
+      get('metricOrders').textContent = orders.length;
+      get('metricPending').textContent = pending;
+      get('metricConfirmed').textContent = confirmed;
+      get('metricRejected').textContent = rejected;
+      get('metricPieces').textContent = pieces;
+      get('metricTotal').textContent = money.format(total);
+      const rows = [...grouped.values()].sort((a, b) =>
+        Number(a.zone.startsWith('LUAR')) - Number(b.zone.startsWith('LUAR')) || a.zone.localeCompare(b.zone, 'ms'));
+      zoneExportRows = rows.map(group => [
+        group.zone, distinct([...group.churches]).join(', '), group.count, group.pieces,
+        group.total.toFixed(2), group.done, group.pending, group.rejected
+      ]);
+      for (const id of ['exportOrders', 'exportZones', 'printSummary']) get(id).disabled = !orders.length;
+      get('zoneSummary').replaceChildren(...rows.map(group => {
+        const row = document.createElement('tr');
+        const zoneCell = row.insertCell();
+        zoneCell.textContent = group.zone;
+        const churches = document.createElement('small');
+        churches.textContent = distinct([...group.churches]).join(', ') || '—';
+        zoneCell.append(churches);
+        row.insertCell().textContent = group.count + ' pesanan';
+        row.insertCell().textContent = group.pieces + ' helai';
+        const paid = row.insertCell();
+        paid.className = 'amount';
+        paid.textContent = money.format(group.total);
+        const filter = document.createElement('button');
+        filter.type = 'button';
+        filter.className = 'quiet';
+        filter.textContent = 'Tapis';
+        filter.setAttribute('aria-label', 'Tapis ' + group.zone);
+        filter.disabled = !group.filter;
+        filter.addEventListener('click', () => {
+          filterZone(group.filter);
+          get('search').focus();
+        });
+        const actions = document.createElement('div');
+        actions.className = 'zone-actions';
+        const exportZone = document.createElement('button');
+        exportZone.type = 'button';
+        exportZone.className = 'quiet';
+        exportZone.textContent = 'CSV Zon';
+        exportZone.setAttribute('aria-label', 'Eksport CSV ' + group.zone);
+        exportZone.addEventListener('click', () => exportOrderRows(orders.filter(order => order.zone === group.filter), group.zone));
+        actions.append(filter, exportZone);
+        row.insertCell().append(actions);
+        return row;
+      }));
+      if (!rows.length) get('zoneSummary').append(emptyRow('Belum ada tempahan.', 5));
+    }
+
+    function emptyRow(text, columns) {
+      const row = document.createElement('tr');
+      const cell = row.insertCell();
+      cell.colSpan = columns;
+      cell.className = 'empty';
+      cell.textContent = text;
+      return row;
+    }
+
+    function renderChips(container, select, label, choose) {
+      const current = get(select).value;
+      const values = [...get(select).options].map(option => option.value);
+      get(container).replaceChildren(...values.map(value => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('aria-pressed', String(value === current));
+        const count = value ? orders.filter(order => order[select] === value).length : orders.length;
+        button.textContent = (value || label) + ' (' + count + ')';
+        button.addEventListener('click', () => {
+          choose(value);
+          [...get(container).children][values.indexOf(value)]?.focus();
+        });
+        return button;
+      }));
+    }
+    let adminCampaignTitle = 'Tempahan Baju';
+
+    function applyAdminBranding(settings) {
+      if (!settings) return;
+      adminCampaignTitle = settings.title || 'Tempahan Baju';
+      for (const key of ['brandName', 'brandTag', 'brandSubtitle', 'footerOrganization']) {
+        const field = get('admin-' + key);
+        field.textContent = settings[key] || '';
+        field.hidden = !settings[key];
+      }
+    }
+
+    function loadOrders() {
+      const button = get('reload');
+      button.disabled = true;
+      report('Memuatkan tempahan…');
+      google.script.run.withSuccessHandler(data => {
+        applyAdminBranding(data.branding);
+        orders = data.orders;
+        statuses = data.statuses;
+        get('sheetLink').href = data.sheetUrl;
+        get('sheetLink').hidden = !data.sheetUrl;
+        get('settingsSheetLink').href = data.sheetUrl;
+        get('settingsSheetLink').hidden = !data.sheetUrl;
+        get('settingsDriveLink').href = data.receiptFolderUrl;
+        get('settingsDriveLink').hidden = !data.receiptFolderUrl;
+        get('syncDot').dataset.ready = 'true';
+        get('syncLabel').textContent = 'Data Google Sheets dikemas kini';
+        renderDashboard();
+        setOptions(get('zone'), 'Semua zon', distinct(orders.map(order => order.zone)));
+        setOptions(get('status'), 'Semua status', distinct([...statuses, ...orders.map(order => order.status)]));
+        refreshChurches();
+        page = 0;
+        render();
+        report('');
+        button.disabled = false;
+      }).withFailureHandler(error => {
+        report(error.message || 'Tempahan gagal dimuatkan.', true);
+        get('syncDot').dataset.ready = 'false';
+        get('syncLabel').textContent = 'Data Google Sheets gagal dimuatkan';
+        button.disabled = false;
+      }).listAdminOrders();
+    }
+
+    function render() {
+      const filters = ['zone', 'church', 'status'];
+      const query = get('search').value.trim().toLowerCase();
+      const paymentMethod = get('paymentMethod').value;
+      const filtered = orders.filter(order =>
+        filters.every(key => !get(key).value || order[key] === get(key).value) &&
+        (!paymentMethod || paymentMethod === (order.paymentMethod || 'unrecorded')) &&
+        (!query || [order.id, order.orderRef || order.id, order.name, order.phone].some(value => value.toLowerCase().includes(query))));
+      renderChips('zoneChips', 'zone', 'Semua zon', filterZone);
+      renderChips('statusChips', 'status', 'Semua status', status => {
+        get('status').value = status;
+        page = 0;
+        render();
+      });
+      const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      page = Math.min(page, pages - 1);
+      const visible = filtered.slice(page * pageSize, (page + 1) * pageSize).map(makeRow);
+      get('orders').replaceChildren(...(visible.length ? visible : [emptyRow('Tiada tempahan sepadan.', 8)]));
+      get('paging').textContent = filtered.length
+        ? `${filtered.length} tempahan · Halaman ${page + 1}/${pages}`
+        : 'Tiada tempahan sepadan';
+      get('previous').disabled = page === 0;
+      get('next').disabled = page + 1 >= pages;
+    }
+
+    function makeRow(order) {
+      const row = document.createElement('tr');
+      for (const [value, details, className] of [
+        [order.orderRef || order.id, [order.date], 'order-id'], [order.name, [order.phone], 'name'],
+        [order.zone, [order.parish, order.church], ''],
+        [order.items.length ? countPieces(order) + ' helai' : '—',
+          order.items.map(item => `${item.quantity} × ${item.size} · ${item.type}`), ''],
+        [order.total ? money.format(amount(order)) : '—', [], 'amount']
+      ]) {
+        const cell = row.insertCell();
+        const main = document.createElement('span');
+        main.className = className;
+        main.textContent = value || '—';
+        cell.append(main);
+        for (const detail of details.filter(Boolean)) {
+          const small = document.createElement('small');
+          small.textContent = detail;
+          cell.append(small);
+        }
+      }
+      if (order.picNote) {
+        const note = document.createElement('small');
+        note.className = 'order-pic-note';
+        note.textContent = 'Nota PIC: ' + order.picNote;
+        row.cells[3].append(note);
+      }
+      const receipt = row.insertCell();
+      receipt.className = 'order-payment';
+      const paymentTitle = document.createElement('span');
+      paymentTitle.className = 'payment-title';
+      paymentTitle.textContent = 'Bayaran & Resit';
+      receipt.append(paymentTitle);
+      if (order.paymentMethod) {
+        const method = document.createElement('span');
+        method.className = 'payment-method';
+        method.textContent = order.paymentMethod === 'CASH' ? 'Tunai' : 'Pindahan Bank / DuitNow';
+        receipt.append(method);
+        if (order.paymentReference) {
+          const reference = document.createElement('small');
+          reference.textContent = 'Rujukan ' + order.paymentReference;
+          receipt.append(reference);
+        }
+      }
+      if (order.receiptUrl) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Lihat resit';
+        button.className = 'receipt-link';
+        button.addEventListener('click', () => openOrderReceipt(order));
+        receipt.append(button);
+      } else {
+        const missing = document.createElement('small');
+        missing.className = 'payment-missing';
+        missing.textContent = order.paymentMethod === 'CASH' ? 'Bayar kepada PIC'
+          : order.paymentMethod === 'TRANSFER' ? 'Tiada resit dilampirkan' : 'Kaedah belum direkodkan';
+        receipt.append(missing);
+      }
+
+      const kind = order.status === 'Disahkan' ? 'done' : awaiting(order.status) ? 'wait' :
+        order.status === 'Ditolak' ? 'reject' : '';
+      row.insertCell().append(badge(order.status || '—', kind));
+
+      const controls = document.createElement('div');
+      controls.className = 'actions';
+      const select = document.createElement('select');
+      select.setAttribute('aria-label', `Status ${order.orderRef || order.id}`);
+      select.replaceChildren(...[...new Set([order.status, ...statuses])]
+        .map(value => new Option(value || 'Pilih status', value)));
+      select.value = order.status;
+      const save = document.createElement('button');
+      save.type = 'button';
+      save.textContent = 'Simpan';
+      save.disabled = true;
+      select.addEventListener('change', () => {
+        save.disabled = !statuses.includes(select.value) || select.value === order.status;
+      });
+      save.addEventListener('click', () => {
+        save.disabled = select.disabled = true;
+        report('Menyimpan status…');
+        google.script.run.withSuccessHandler(status => {
+          order.status = status;
+          renderDashboard();
+          render();
+          report(`Status ${order.orderRef || order.id} disimpan.`);
+        }).withFailureHandler(error => {
+          save.disabled = select.disabled = false;
+          report(error.message || 'Status gagal disimpan.', true);
+        }).updateAdminOrderStatus(order.id, order.status, select.value);
+      });
+      const note = document.createElement('button');
+      note.type = 'button';
+      note.className = 'quiet';
+      note.textContent = 'Nota PIC';
+      note.setAttribute('aria-label', 'Nota PIC untuk ' + (order.orderRef || order.id));
+      note.addEventListener('click', () => openPicNote(order));
+      controls.append(select, save, note);
+      row.insertCell().append(controls);
+      return row;
+    }
+
+    for (const id of ['zone', 'church', 'status', 'paymentMethod']) {
+      get(id).addEventListener('change', () => {
+        if (id === 'zone') refreshChurches();
+        page = 0;
+        render();
+      });
+    }
+
+    let receiptPreviewUrl;
+    let receiptRequest = 0;
+    function openOrderReceipt(order) {
+      const dialog = get('receiptDialog');
+      const status = get('receiptStatus');
+      const request = ++receiptRequest;
+      get('receiptTitle').textContent = 'Resit bayaran · ' + (order.orderRef || order.id);
+      status.textContent = 'Memuatkan resit…';
+      dialog.showModal();
+      google.script.run.withSuccessHandler(file => {
+        if (!dialog.open || request !== receiptRequest) return;
+        const binary = atob(file.base64);
+        receiptPreviewUrl = URL.createObjectURL(new Blob([Uint8Array.from(binary, char => char.charCodeAt(0))], { type: file.mimeType }));
+        const preview = document.createElement(file.mimeType === 'application/pdf' ? 'iframe' : 'img');
+        if (file.mimeType === 'application/pdf') preview.title = 'Pratonton resit PDF';
+        else preview.alt = 'Resit bayaran';
+        preview.src = receiptPreviewUrl;
+        get('receiptViewer').replaceChildren(preview);
+        const download = get('receiptDownload');
+        download.href = receiptPreviewUrl;
+        download.download = file.name;
+        download.hidden = false;
+        status.textContent = file.mimeType === 'application/pdf' ? 'Jika pratonton kosong, gunakan Muat turun resit.' : '';
+      }).withFailureHandler(error => {
+        if (dialog.open && request === receiptRequest) status.textContent = error.message || 'Resit gagal dimuatkan.';
+      }).getAdminOrderReceipt(order.id);
+    }
+    get('receiptDialog').addEventListener('close', () => {
+      ++receiptRequest;
+      get('receiptViewer').replaceChildren();
+      const download = get('receiptDownload');
+      download.hidden = true;
+      download.removeAttribute('href');
+      if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
+      receiptPreviewUrl = null;
+    });
+
+    let noteOrder;
+    function openPicNote(order) {
+      noteOrder = order;
+      get('picNoteOrder').textContent = order.orderRef || order.id;
+      get('picNoteText').value = order.picNote || '';
+      get('picNoteStatus').textContent = '';
+      get('picNoteDialog').showModal();
+      get('picNoteText').focus();
+    }
+
+    get('closePicNote').addEventListener('click', () => get('picNoteDialog').close());
+    get('picNoteDialog').addEventListener('cancel', event => {
+      if (get('savePicNote').disabled) event.preventDefault();
+    });
+    get('picNoteForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const text = get('picNoteText');
+      const status = get('picNoteStatus');
+      const save = get('savePicNote');
+      if (!noteOrder || save.disabled) return;
+      const order = noteOrder;
+      const pending = busy => {
+        save.disabled = text.disabled = get('closePicNote').disabled = busy;
+      };
+      pending(true);
+      status.textContent = 'Menyimpan nota…';
+      google.script.run.withSuccessHandler(note => {
+        pending(false);
+        order.picNote = note;
+        get('picNoteDialog').close();
+        render();
+        report('Nota PIC disimpan.');
+      }).withFailureHandler(error => {
+        pending(false);
+        status.textContent = error.message || 'Nota PIC gagal disimpan.';
+      }).saveAdminOrderNote(order.id, order.picNote || '', text.value.trim());
+    });
+
+    function showWorkspace(section) {
+      const panels = { 'order-panel': 'showOrders', supplier: 'showSupplier', settings: 'showSettings' };
+      get('reload').hidden = section !== 'order-panel';
+      get('showAudit').hidden = section !== 'order-panel';
+      get('exportOrders').hidden = section !== 'order-panel';
+      get('printSummary').hidden = section !== 'order-panel';
+      for (const [id, button] of Object.entries(panels)) {
+        get(id).hidden = id !== section;
+        get(button).setAttribute('aria-pressed', String(id === section));
+      }
+      if (section === 'supplier' && !get('supplierReload').disabled) loadSupplier();
+      if (section === 'settings') {
+        if (!savedAvailability && !campaignBusy) loadAvailability();
+        if (!paymentSettings && !get('reloadPaymentSettings').disabled) loadPaymentSettings();
+        if (!get('reloadAudit').disabled) loadAudit();
+        if (!adminAccess && !adminAccessLoading) loadAdminAccess();
+      }
+    }
+
+    const accessTitles = {
+      add: 'Tambah Pentadbir', edit: 'Edit Maklumat Pentadbir', profile: 'Sunting Profil Admin Utama', masterPin: 'Tukar PIN Induk', sharedPin: 'Tetapkan PIN Semua Admin',
+      resetPin: 'Tukar PIN Sementara', useSharedPin: 'Guna PIN Lalai', suspend: 'Gantung Pentadbir', activate: 'Aktifkan Pentadbir', remove: 'Buang Pentadbir'
+    };
+    let adminAccess = null;
+    let adminAccessLoading = false;
+    let accessDraft = null;
+
+    function loadAdminAccess() {
+      const status = get('adminAccessStatus');
+      status.textContent = 'Memuatkan akses pentadbir…';
+      adminAccessLoading = true;
+      get('reloadAdminAccess').disabled = true;
+      google.script.run.withSuccessHandler(showAdminAccess).withFailureHandler(error => {
+        adminAccessLoading = false;
+        get('reloadAdminAccess').disabled = false;
+        status.textContent = error.message || 'Tetapan akses gagal dimuatkan.';
+        get('adminAccessContent').hidden = true;
+      }).getAdminCampaign('access');
+    }
+
+    function showAdminAccess(data) {
+      adminAccess = data;
+      adminAccessLoading = false;
+      get('reloadAdminAccess').disabled = false;
+      get('adminAccessContent').hidden = !data.editable || !data.managementUnlocked;
+      get('adminAccessStatus').textContent = data.editable ? '' : 'Kawalan ini dikhaskan untuk admin utama.';
+      get('masterUnlockForm').hidden = !data.editable || !data.managementPinConfigured;
+      get('setInitialMasterPin').hidden = !data.editable || data.managementPinConfigured;
+      get('masterLockBadge').hidden = !data.editable || !data.managementUnlocked;
+      if (!data.editable) return;
+      const pin = get('addAdminForm').elements.pin;
+      pin.disabled = Boolean(data.sharedPinEnabled);
+      get('addTemporaryPinLabel').hidden = pin.disabled;
+      get('addAdminHint').textContent = pin.disabled
+        ? 'Pentadbir baharu menggunakan PIN lalai dan akaun Google yang didaftarkan.'
+        : 'Pentadbir baharu menggunakan akaun Google berdaftar dan perlu menukar PIN sementara.';
+      const profile = data.primary;
+      get('primaryAdminName').textContent = profile.name + ' (@' + profile.username + ')';
+      get('primaryAdminDetails').textContent = [profile.role, profile.email, profile.phone].filter(Boolean).join(' · ');
+      const list = get('adminAccessRows');
+      list.replaceChildren();
+      get('adminAccessCount').textContent = data.staff.length + ' Petugas';
+      if (!data.staff.length) {
+        const empty = list.insertRow().insertCell();
+        empty.colSpan = 6;
+        empty.textContent = 'Belum ada pentadbir tambahan.';
+        return;
+      }
+      for (const staff of data.staff) {
+        const row = list.insertRow();
+        const identity = document.createElement('div');
+        identity.className = 'access-identity';
+        const avatar = document.createElement('span');
+        avatar.className = 'access-avatar';
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.textContent = staff.name.trim().split(/\s+/).slice(0, 2).map(word => word.charAt(0)).join('').toUpperCase();
+        const label = document.createElement('div');
+        const name = document.createElement('strong');
+        const username = document.createElement('small');
+        name.textContent = staff.name;
+        username.textContent = staff.username ? '@' + staff.username : '—';
+        label.append(name, username);
+        identity.append(avatar, label);
+        row.insertCell().append(identity);
+        for (const [label, value] of [['E-mel Google', staff.email], ['Peranan', staff.role], ['Tarikh Daftar', staff.date]]) {
+          const cell = row.insertCell();
+          cell.dataset.label = label;
+          cell.textContent = value || '—';
+        }
+        const pinState = document.createElement('div');
+        pinState.textContent = 'PIN ' + staff.pinState;
+        row.insertCell().append(badge(staff.active ? 'Aktif' : 'Digantung', staff.active ? 'done' : 'wait'), pinState);
+        const controls = document.createElement('div');
+        controls.className = 'controls access-row-actions';
+        const labels = [['edit','Edit'], ['resetPin','Tukar PIN'], [staff.active ? 'suspend' : 'activate', staff.active ? 'Gantung' : 'Aktifkan'], ['remove','Buang']];
+        if (data.sharedPinEnabled && staff.pinState === 'Sementara') labels.splice(2, 0, ['useSharedPin', 'Guna PIN Lalai']);
+        for (const [action, label] of labels) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'quiet';
+          button.textContent = label;
+          button.setAttribute('aria-label', label + ' ' + staff.name);
+          button.addEventListener('click', () => openAdminAccess(action, action === 'edit' ? staff : { email: staff.email, needsUsername: !staff.username }));
+          controls.append(button);
+        }
+        row.insertCell().append(controls);
+      }
+    }
+
+    function openAdminAccess(action, values = {}) {
+      if (!adminAccess?.editable) return;
+      const form = get('confirmAdminAccessForm');
+      form.reset();
+      accessDraft = action === 'edit' ? { action, email: values.email } : { action, ...values };
+      get('adminCurrentPinLabel').hidden = action === 'add';
+      form.elements.currentPin.disabled = action === 'add';
+      const initialMaster = action === 'masterPin' && !adminAccess.managementPinConfigured;
+      get('adminCurrentPinLabel').firstChild.textContent = initialMaster ? 'PIN Panel Admin Semasa' : 'PIN Induk Semasa';
+      get('adminAccessDialogTitle').textContent = initialMaster ? 'Tetapkan PIN Induk Berasingan' : accessTitles[action];
+      get('adminAccessTarget').textContent = values.email || (action === 'profile' ? adminAccess.primary.email : action === 'sharedPin' ? 'PIN ini menggantikan PIN semua pentadbir dan menjadi PIN lalai untuk pentadbir baharu.' : '');
+      get('adminAccessDialogStatus').textContent = '';
+      const container = get('adminAccessFields');
+      container.replaceChildren();
+      const fields = [];
+      if (action === 'edit') fields.push(['name','Nama Penuh',90], ['username','Nama Pengguna',40], ['newEmail','E-mel Google',160], ['role','Peranan / Jawatan',90]);
+      if (action === 'profile') fields.push(['name','Nama Penuh',90], ['username','Nama Pengguna',40], ['role','Jawatan',90], ['phone','Telefon / WhatsApp',25]);
+      if (action === 'resetPin' && values.needsUsername) fields.push(['username','Nama Pengguna',40]);
+      if (['resetPin', 'masterPin', 'sharedPin'].includes(action)) {
+        fields.push(['pin', action === 'resetPin' ? 'PIN Sementara Baharu' : 'PIN Baharu', 4], ['confirmPin','Ulang PIN Baharu',4]);
+      }
+      for (const [name, label, max] of fields) {
+        const field = get('adminAccessInputTemplate').content.firstElementChild.cloneNode(true);
+        field.querySelector('span').textContent = label;
+        const input = field.querySelector('input');
+        input.name = name;
+        input.maxLength = max;
+        input.required = name !== 'phone';
+        if (max === 4) {
+          input.type = 'password';
+          input.inputMode = 'numeric';
+          input.pattern = '[0-9]{4}';
+          input.autocomplete = 'off';
+        }
+        if (name === 'newEmail') input.type = 'email';
+        if (action === 'edit') input.value = values[name === 'newEmail' ? 'email' : name] || '';
+        if (action === 'profile') input.value = adminAccess.primary[name] || '';
+        container.append(field);
+      }
+      get('adminAccessDialog').showModal();
+    }
+
+    get('masterUnlockForm').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!adminAccess?.editable) return;
+      const form = event.currentTarget;
+      const pin = form.elements.pin.value;
+      form.reset();
+      const button = form.querySelector('button');
+      const status = get('masterUnlockStatus');
+      button.disabled = true;
+      status.textContent = 'Mengesahkan PIN…';
+      google.script.run.withSuccessHandler(data => {
+        button.disabled = false;
+        showAdminAccess(data);
+        status.textContent = 'PIN Induk disahkan.';
+      }).withFailureHandler(error => {
+        button.disabled = false;
+        status.textContent = error.message || 'PIN gagal disahkan.';
+      }).unlockAdminManagement(pin);
+    });
+    get('setInitialMasterPin').addEventListener('click', () => openAdminAccess('masterPin'));
+    get('reloadAdminAccess').addEventListener('click', loadAdminAccess);
+    get('editPrimaryAdmin').addEventListener('click', () => openAdminAccess('profile'));
+    get('changeSharedPin').addEventListener('click', () => openAdminAccess('sharedPin'));
+    get('changePrimaryPin').addEventListener('click', () => openAdminAccess('masterPin'));
+    get('cancelAdminAccess').addEventListener('click', () => get('adminAccessDialog').close());
+    get('adminAccessDialog').addEventListener('cancel', event => {
+      if (get('confirmAdminAccess').disabled) event.preventDefault();
+    });
+    get('adminAccessDialog').addEventListener('close', () => {
+      get('confirmAdminAccessForm').reset();
+      accessDraft = null;
+    });
+    get('addAdminForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const values = Object.fromEntries(new FormData(event.currentTarget));
+      event.currentTarget.elements.pin.value = '';
+      openAdminAccess('add', values);
+    });
+    get('confirmAdminAccessForm').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!accessDraft || get('confirmAdminAccess').disabled) return;
+      const form = event.currentTarget;
+      const values = Object.fromEntries(new FormData(form));
+      const status = get('adminAccessDialogStatus');
+      if (values.confirmPin !== undefined && values.pin !== values.confirmPin) {
+        status.textContent = 'PIN baharu tidak sepadan.';
+        return;
+      }
+      const action = accessDraft.action;
+      const pending = busy => {
+        for (const control of form.elements) control.disabled = busy;
+        form.elements.currentPin.disabled = busy || get('adminCurrentPinLabel').hidden;
+      };
+      pending(true);
+      status.textContent = 'Menyimpan tetapan akses…';
+      google.script.run.withSuccessHandler(data => {
+        pending(false);
+        if (data.requireCurrentPin) {
+          get('adminCurrentPinLabel').hidden = false;
+          form.elements.currentPin.disabled = false;
+          status.textContent = 'Sesi PIN tamat. Masukkan PIN Induk Semasa untuk meneruskan.';
+          form.elements.currentPin.focus();
+          return;
+        }
+        get('adminAccessDialog').close();
+        if (data.reauthenticate) {
+          get('adminAccessContent').hidden = true;
+          const notice = get('adminAccessStatus');
+          notice.textContent = 'PIN Panel Admin dikemas kini. ';
+          const link = document.createElement('a');
+          link.target = '_top';
+          link.textContent = 'Log masuk semula';
+          google.script.run.withSuccessHandler(url => { if (url) link.href = url; }).getAdminPanelUrl();
+          notice.append(link);
+          return;
+        }
+        if (action === 'add') get('addAdminForm').reset();
+        showAdminAccess(data);
+        get('adminAccessStatus').textContent = action === 'masterPin'
+          ? 'PIN Induk disimpan. Tekan Buka PIN untuk membuka pengurusan pentadbir.'
+          : 'Tetapan akses disimpan.';
+      }).withFailureHandler(error => {
+        pending(false);
+        form.elements.currentPin.value = '';
+        status.textContent = error.message || 'Tetapan akses gagal disimpan.';
+      }).saveAdminCampaign({ adminAccess: { ...accessDraft, ...values, revision: adminAccess.revision } });
+    });
+
+    let paymentSettings;
+    let pendingQr = null;
+    let bankBusy = false;
+    let campaignBusy = false;
+    const bankFields = { name: 'settingsBankName', holder: 'settingsBankHolder', account: 'settingsBankAccount' };
+
+    function showPaymentQr(source, crop = false) {
+      const frame = get('settingsQrFrame');
+      const image = get('settingsQrImage');
+      frame.hidden = !source;
+      get('settingsQrEmpty').hidden = Boolean(source);
+      frame.classList.toggle('cropped', crop);
+      if (source) image.src = source;
+      else image.removeAttribute('src');
+    }
+
+    function paymentSettingsBusy(busy) {
+      bankBusy = busy;
+      const locked = busy || !paymentSettings?.editable;
+      Object.values(bankFields).forEach(id => { get(id).disabled = locked; });
+      get('settingsQrFile').disabled = locked;
+      get('savePaymentSettings').disabled = locked;
+      get('reloadPaymentSettings').disabled = busy;
+      updateSettingsActions();
+    }
+
+    function showPaymentSettings(data) {
+      paymentSettings = data;
+      pendingQr = null;
+      get('settingsQrFile').value = '';
+      Object.entries(bankFields).forEach(([key, id]) => { get(id).value = data[key]; });
+      showPaymentQr(data.qrImage, data.qrCrop);
+      paymentSettingsBusy(false);
+    }
+
+    function loadPaymentSettings() {
+      const status = get('paymentSettingsStatus');
+      status.textContent = 'Memuatkan butiran bayaran…';
+      paymentSettingsBusy(true);
+      google.script.run.withSuccessHandler(data => {
+        showPaymentSettings(data);
+        status.textContent = data.editable ? '' : 'Hanya admin utama boleh mengubah butiran bayaran.';
+      }).withFailureHandler(error => {
+        status.textContent = error.message || 'Tetapan bayaran gagal dimuatkan.';
+        paymentSettingsBusy(false);
+      }).getAdminCampaign('payment');
+    }
+
+    get('settingsQrFile').addEventListener('change', event => {
+      const file = event.currentTarget.files[0];
+      const status = get('paymentSettingsStatus');
+      pendingQr = null;
+      showPaymentQr(paymentSettings.qrImage, paymentSettings.qrCrop);
+      if (!file) { updateSettingsActions(); return; }
+      if (!['image/jpeg', 'image/png'].includes(file.type) || file.size < 1 || file.size > 120000) {
+        get('settingsQrFile').value = '';
+        status.textContent = 'Pilih imej QR JPG atau PNG sehingga 120 KB.';
+        updateSettingsActions();
+        return;
+      }
+      paymentSettingsBusy(true);
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingQr = { mimeType: file.type, base64: reader.result.split(',', 2)[1] };
+        showPaymentQr(reader.result);
+        status.textContent = 'Pratonton QR baharu. Simpan tetapan untuk menggunakannya.';
+        paymentSettingsBusy(false);
+      };
+      reader.onerror = () => {
+        status.textContent = 'Fail QR tidak dapat dibaca. Pilih semula fail.';
+        get('settingsQrFile').value = '';
+        paymentSettingsBusy(false);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function readPaymentDraft() {
+      return {
+        ...Object.fromEntries(Object.entries(bankFields).map(([key, id]) => [key, get(id).value.trim()])),
+        qr: pendingQr, revision: paymentSettings?.revision
+      };
+    }
+
+    function paymentHasChanges() {
+      if (!paymentSettings?.editable) return false;
+      const draft = readPaymentDraft();
+      return Boolean(draft.qr) || Object.keys(bankFields).some(key => draft[key] !== paymentSettings[key]);
+    }
+
+    get('paymentSettingsForm').addEventListener('input', updateSettingsActions);
+    get('reloadPaymentSettings').addEventListener('click', loadPaymentSettings);
+    get('paymentSettingsForm').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!paymentSettings?.editable || get('savePaymentSettings').disabled) return;
+      const status = get('paymentSettingsStatus');
+      const input = readPaymentDraft();
+      paymentSettingsBusy(true);
+      status.textContent = 'Menyimpan butiran bayaran…';
+      google.script.run.withSuccessHandler(data => {
+        showPaymentSettings(data);
+        status.textContent = 'Butiran bayaran disimpan.';
+      }).withFailureHandler(error => {
+        status.textContent = error.message || 'Butiran bayaran gagal disimpan.';
+        paymentSettingsBusy(false);
+      }).saveAdminCampaign({ paymentSettings: input });
+    });
+
+    function availabilityMessage(text, error = false, saved = false) {
+      const message = get('availabilityMessage');
+      message.textContent = text;
+      message.className = error ? 'error' : '';
+      message.dataset.saved = String(saved);
+    }
+
+    const campaignFields = {
+      title: 'campaignTitle', pickup: 'campaignPickup', start: 'campaignStart',
+      end: 'campaignEnd', closedMessage: 'campaignMessage',
+      cashGuideTitle: 'settingsCashGuideTitle', cashGuideInstructions: 'settingsCashGuideInstructions',
+      cashGuideConfirmation: 'settingsCashGuideConfirmation',
+      brandName: 'branding-brandName', brandTag: 'branding-brandTag', brandSubtitle: 'branding-brandSubtitle', heroTitle: 'branding-heroTitle', heroBadge: 'branding-heroBadge', welcome: 'branding-welcome', buyerNote: 'branding-buyerNote',
+      footerOrganization: 'branding-footerOrganization', footerLocation: 'branding-footerLocation', footerCopyright: 'branding-footerCopyright', footerService: 'branding-footerService'
+    };
+
+    const priceFields = {
+      adult: 'priceAdult', kids: 'priceKids', polo: 'pricePolo',
+      longSleeve: 'priceLong', large: 'priceLarge'
+    };
+    for (const input of document.querySelectorAll('[id^="product-"]')) campaignFields[input.id.slice(8)] = input.id;
+
+    const mockupEdits = new Map();
+    const mockupInputs = [...document.querySelectorAll('[data-mockup-file]')];
+    let mockupPreviewRevision = 0;
+
+    function applyDriveFolders(folders) {
+      for (const [id, url] of [['projectDriveLink', folders.root], ['mockupFolderLink', folders.mockups]]) {
+        get(id).hidden = !url;
+        if (url) get(id).href = url;
+      }
+      if (folders.receipts) {
+        get('settingsDriveLink').href = folders.receipts;
+        get('settingsDriveLink').hidden = false;
+      }
+    }
+
+    function refreshMockupPreviews() {
+      const revision = ++mockupPreviewRevision;
+      for (const image of document.querySelectorAll('[data-preview]')) {
+        const slot = image.dataset.preview;
+        const url = get('product-mockup_' + slot).value.trim();
+        const state = get('mockupState-' + slot);
+        const name = get('mockupName-' + slot);
+        const draft = mockupEdits.get(slot);
+        const savedFile = savedAvailability?.mockupFiles?.[slot];
+        const remove = image.parentElement.querySelector('[data-remove-mockup]');
+        remove.hidden = !(draft || savedFile || url);
+        const label = draft ? 'Batalkan gambar yang belum disimpan' : 'Buang ' + image.alt.toLowerCase();
+        remove.setAttribute('aria-label', label);
+        remove.title = label;
+        state.textContent = mockupEdits.has(slot) ? (draft ? 'Belum disimpan' : 'Akan dibuang')
+          : savedFile ? '' : url ? 'Pautan imej' : 'Tiada gambar';
+        state.hidden = !state.textContent;
+        state.className = 'badge' + (mockupEdits.has(slot) ? ' wait' : savedFile || url ? ' done' : '');
+        name.textContent = draft?.name || '';
+        name.hidden = !draft?.name;
+        image.hidden = true;
+        image.removeAttribute('src');
+        image.nextElementSibling.hidden = false;
+        image.onload = () => { image.hidden = false; image.nextElementSibling.hidden = true; };
+        if (mockupEdits.has(slot)) {
+          if (draft?.preview || draft?.url) image.src = draft.preview || draft.url;
+        } else if (savedFile) {
+          google.script.run.withSuccessHandler(data => {
+            if (data && revision === mockupPreviewRevision) image.src = data;
+          }).withFailureHandler(() => {}).getCampaignMockup(slot);
+        } else if (/^https:\/\/[^\s]+$/i.test(url)) {
+          image.src = url;
+        }
+      }
+    }
+
+    const campaignInputs = [...Object.values(campaignFields), ...Object.values(priceFields)];
+
+    function variantInputs() {
+      return get('variants-title').closest('section').querySelectorAll('input[data-variant]');
+    }
+
+    function readVariants() {
+      const result = { categories: [], collars: [], sleeves: [], adultSizes: [], kidsSizes: [] };
+      for (const control of variantInputs()) {
+        if (control.checked) result[control.dataset.variant].push(control.value);
+      }
+      return result;
+    }
+
+    function addCampaignPic(contact = {}) {
+      const row = get('campaignPicTemplate').content.firstElementChild.cloneNode(true);
+      for (const input of row.querySelectorAll('input')) input.value = contact[input.dataset.field] || '';
+      row.querySelector('[data-remove]').addEventListener('click', () => {
+        row.remove();
+        availabilityBusy(false);
+      });
+      get('campaignPics').append(row);
+      return row;
+    }
+
+    function showZoneChurches(zoneChurches) {
+      const cards = Object.entries(zoneChurches).map(([zone, churches]) => {
+        const card = document.createElement('div');
+        card.className = 'zone-card';
+        card.dataset.zone = zone;
+        const heading = document.createElement('h3');
+        heading.textContent = zone;
+        const zoneInput = document.createElement('input');
+        zoneInput.className = 'zone-name-input';
+        zoneInput.value = zone;
+        zoneInput.required = true;
+        zoneInput.maxLength = 80;
+        zoneInput.hidden = true;
+        zoneInput.readOnly = true;
+        zoneInput.setAttribute('aria-label', 'Nama zon');
+        zoneInput.addEventListener('input', () => {
+          updateChurchZoneChoices();
+          availabilityBusy(false);
+        });
+        const actions = document.createElement('div');
+        actions.className = 'zone-card-actions';
+        const editZone = document.createElement('button');
+        editZone.type = 'button';
+        editZone.className = 'quiet';
+        editZone.textContent = 'Edit Zon';
+        editZone.addEventListener('click', () => {
+          const editing = zoneInput.readOnly;
+          if (!editing && !zoneInput.reportValidity()) return;
+          zoneInput.hidden = !editing;
+          zoneInput.readOnly = !editing;
+          heading.hidden = editing;
+          heading.textContent = zoneInput.value.trim();
+          editZone.textContent = editing ? 'Selesai' : 'Edit Zon';
+          if (editing) zoneInput.select();
+        });
+        const removeZone = document.createElement('button');
+        removeZone.type = 'button';
+        removeZone.className = 'quiet';
+        removeZone.textContent = 'Padam Zon';
+        removeZone.addEventListener('click', () => {
+          card.remove();
+          for (const select of get('newChurches').querySelectorAll('select')) {
+            if (select.value === zone) select.closest('.campaign-pic').remove();
+          }
+          updateChurchZoneChoices();
+          availabilityBusy(false);
+        });
+        actions.append(editZone, removeZone);
+        const list = document.createElement('ul');
+        list.className = 'church-list';
+        for (const name of churches) {
+          const row = document.createElement('li');
+          row.className = 'church-row';
+          const label = document.createElement('span');
+          label.textContent = name;
+          label.style.flex = '1 1 145px';
+          const input = document.createElement('input');
+          input.value = name;
+          input.required = true;
+          input.maxLength = 100;
+          input.hidden = true;
+          input.readOnly = true;
+          input.setAttribute('aria-label', 'Nama gereja atau chapel dalam ' + zone);
+          input.addEventListener('input', () => availabilityBusy(false));
+          const edit = document.createElement('button');
+          edit.type = 'button';
+          edit.className = 'quiet';
+          edit.textContent = 'Edit';
+          edit.setAttribute('aria-label', 'Edit ' + name);
+          edit.addEventListener('click', () => {
+            const editing = input.readOnly;
+            if (!editing && !input.reportValidity()) return;
+            input.readOnly = !editing;
+            input.hidden = !editing;
+            label.hidden = editing;
+            edit.textContent = editing ? 'Selesai' : 'Edit';
+            label.textContent = input.value.trim();
+            if (editing) input.select();
+          });
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'quiet';
+          remove.textContent = 'Padam';
+          remove.setAttribute('aria-label', 'Padam ' + name);
+          remove.addEventListener('click', () => {
+            row.remove();
+            availabilityBusy(false);
+          });
+          row.append(label, input, edit, remove);
+          list.append(row);
+        }
+        card.append(heading, zoneInput, actions, list);
+        return card;
+      });
+      get('settingsZoneChurches').replaceChildren(...cards);
+    }
+
+    function updateChurchZoneChoices() {
+      const cards = [...get('settingsZoneChurches').children];
+      for (const select of get('newChurches').querySelectorAll('select')) {
+        const previous = select.value;
+        select.replaceChildren(new Option('Pilih zon tempatan', ''),
+          ...cards.map(card => new Option(card.querySelector('.zone-name-input').value.trim() || card.dataset.zone, card.dataset.zone)));
+        select.value = cards.some(card => card.dataset.zone === previous) ? previous : '';
+      }
+    }
+
+    get('addChurch').addEventListener('click', () => {
+      const row = get('newChurchTemplate').content.firstElementChild.cloneNode(true);
+      row.querySelector('[data-remove]').addEventListener('click', () => {
+        row.remove();
+        availabilityBusy(false);
+      });
+      row.addEventListener('input', () => availabilityBusy(false));
+      get('newChurches').append(row);
+      updateChurchZoneChoices();
+      row.querySelector('select').focus();
+      availabilityBusy(false);
+    });
+
+    function readCampaign() {
+      const cards = [...get('settingsZoneChurches').children];
+      const zoneNames = new Map(cards.map(card => [card.dataset.zone,
+        card.querySelector('.zone-name-input').value.trim().replace(/\s+/g, ' ')]));
+      return {
+        open: get('ordersOpen').checked,
+        zoneChurches: cards.map(card => [
+          zoneNames.get(card.dataset.zone), [...card.querySelectorAll('.church-list input')].map(input => input.value.trim())
+        ]),
+        newChurches: [...get('newChurches').children].map(row => ({
+          zone: zoneNames.get(row.querySelector('select').value) || '',
+          name: row.querySelector('input').value.trim()
+        })),
+        variants: readVariants(),
+        prices: Object.fromEntries(Object.entries(priceFields).map(([key, id]) =>
+          [key, Math.round(get(id).valueAsNumber * 100)]
+        )),
+        contacts: [...get('campaignPics').children].map(row => Object.fromEntries(
+          [...row.querySelectorAll('input')].map(input => [input.dataset.field, input.value.trim()])
+        )),
+        ...Object.fromEntries(Object.entries(campaignFields).map(([key, id]) => [key, get(id).value.trim()]))
+      };
+    }
+
+    function availabilityBusy(busy) {
+      campaignBusy = busy;
+      const disabled = busy || savedAvailability === null;
+      const mockupDisabled = disabled || savedAvailability?.productEditable === false;
+      for (const input of mockupInputs) input.disabled = mockupDisabled;
+      for (const button of document.querySelectorAll('[data-remove-mockup]')) button.disabled = mockupDisabled;
+      get('setupProjectDrive').hidden = mockupDisabled || Boolean(savedAvailability?.driveFolders?.mockups);
+      get('ordersOpen').disabled = disabled;
+      for (const id of campaignInputs) {
+        get(id).disabled = disabled || (id.startsWith('product-') && savedAvailability?.productEditable === false);
+      }
+      for (const control of variantInputs()) control.disabled = disabled;
+      for (const control of get('campaignPics').querySelectorAll('input,button')) control.disabled = disabled;
+      get('addCampaignPic').disabled = disabled || get('campaignPics').children.length >= 8;
+      for (const id of ['settingsZoneChurches', 'newChurches']) {
+        for (const control of get(id).querySelectorAll('select,input,button')) control.disabled = disabled;
+      }
+      get('addChurch').disabled = disabled || !get('settingsZoneChurches').children.length || get('newChurches').children.length >= 12;
+      updateSettingsActions();
+    }
+
+    function campaignHasChanges(draft) {
+      if (!savedAvailability) return false;
+      if (mockupEdits.size) return true;
+      const normalize = value => {
+        if (Array.isArray(value)) return value.map(normalize);
+        if (!value || typeof value !== 'object') return value;
+        return Object.fromEntries(Object.keys(value).sort().map(key => [key, normalize(value[key])]));
+      };
+      return Object.keys(draft).some(key => JSON.stringify(normalize(draft[key])) !== JSON.stringify(normalize(
+        key === 'newChurches' ? [] : key === 'zoneChurches' ? Object.entries(savedAvailability.zoneChurches) : savedAvailability[key]
+      )));
+    }
+
+    function updateSettingsActions() {
+      const busy = campaignBusy || bankBusy;
+      get('saveAvailability').disabled = busy || !(paymentHasChanges() || (savedAvailability && campaignHasChanges(readCampaign())));
+      get('saveMockupSettings').disabled = get('saveAvailability').disabled;
+    }
+
+    function showAvailability(settings) {
+      savedAvailability = settings;
+      applyAdminBranding(settings);
+      mockupEdits.clear();
+      for (const input of mockupInputs) input.value = '';
+      get('mockupStatus').textContent = settings.mockupCleanupPending ? 'Gambar baharu disimpan. Google Drive belum dapat memindahkan satu atau lebih gambar lama ke Sampah.' : '';
+      applyDriveFolders(settings.driveFolders || {});
+      get('newChurches').replaceChildren();
+      showZoneChurches(settings.zoneChurches);
+      get('ordersOpen').checked = settings.open;
+      for (const control of variantInputs()) control.checked = settings.variants[control.dataset.variant].includes(control.value);
+      get('campaignPics').replaceChildren();
+      for (const contact of settings.contacts) addCampaignPic(contact);
+      for (const [key, id] of Object.entries(campaignFields)) get(id).value = settings[key];
+      for (const [key, id] of Object.entries(priceFields)) get(id).value = (settings.prices[key] / 100).toFixed(2);
+      refreshMockupPreviews();
+      const status = get('availabilityBadge');
+      status.textContent = settings.acceptOrders ? 'Aktif / Buka' : 'Ditutup';
+      status.className = settings.acceptOrders ? 'badge done' : 'badge wait';
+      status.hidden = false;
+      availabilityMessage(settings.acceptOrders ? 'Tempahan dibuka.' : settings.notice);
+      availabilityBusy(false);
+    }
+
+    function campaignSheetLink(label, url) {
+      const link = document.createElement('a');
+      link.textContent = label;
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      return link;
+    }
+
+    function loadCampaignTabs() {
+      google.script.run.withSuccessHandler(({ active, orders, history, canCreate }) => {
+        get('activeCampaignLabel').textContent = 'Kempen semasa · ' + active + ' ';
+        if (orders) get('activeCampaignLabel').append(campaignSheetLink('Buka tab tempahan', orders));
+        get('newShirtCampaign').hidden = !canCreate;
+        get('campaignArchiveLinks').replaceChildren(...history.map(campaign => {
+          const item = document.createElement('li');
+          const title = document.createElement('strong');
+          title.textContent = campaign.title;
+          item.append(title, ' · ', campaignSheetLink('Tempahan', campaign.orders),
+            ' · ', campaignSheetLink('Item baju', campaign.items));
+          if (campaign.audit) item.append(' · ', campaignSheetLink('Jejak audit', campaign.audit));
+          return item;
+        }));
+      }).withFailureHandler(error => {
+        get('campaignTabsStatus').textContent = error.message || 'Arkib kempen gagal dimuatkan.';
+      }).listCampaignTabs();
+    }
+
+    get('newShirtCampaign').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!savedAvailability || campaignBusy || bankBusy) return;
+      const status = get('campaignTabsStatus');
+      if (!get('saveAvailability').disabled) {
+        status.textContent = 'Simpan perubahan tetapan dahulu sebelum membuat kempen baharu.';
+        return;
+      }
+      const title = get('newShirtCampaignTitle').value.trim();
+      if (!title || !window.confirm('Tukar borang pembeli kepada kempen “' + title + '”? Tempahan kempen baharu akan ditutup sementara.')) return;
+      get('createShirtCampaign').disabled = true;
+      availabilityBusy(true);
+      status.textContent = 'Membuat tab Google Sheets…';
+      google.script.run.withSuccessHandler(({ title }) => {
+        get('createShirtCampaign').disabled = false;
+        get('newShirtCampaignTitle').value = '';
+        status.textContent = 'Kempen “' + title + '” sudah dicipta. Tempahan masih ditutup.';
+        loadAvailability();
+        loadOrders();
+        loadSupplier();
+      }).withFailureHandler(error => {
+        get('createShirtCampaign').disabled = false;
+        availabilityBusy(false);
+        status.textContent = error.message || 'Kempen gagal dibuat.';
+      }).createShirtCampaign(title, savedAvailability.revision);
+    });
+
+    function loadAvailability() {
+      loadCampaignTabs();
+      savedAvailability = null;
+      get('availabilityBadge').hidden = true;
+      availabilityBusy(true);
+      availabilityMessage('Memuatkan tetapan…');
+      google.script.run.withSuccessHandler(showAvailability).withFailureHandler(error => {
+        availabilityMessage(error.message || 'Tetapan gagal dimuatkan.', true);
+        availabilityBusy(false);
+      }).getAdminCampaign();
+    }
+
+    function saveAvailability() {
+      if (campaignBusy || bankBusy) return;
+      const draft = readCampaign();
+      const saveCampaign = campaignHasChanges(draft);
+      const saveBank = paymentHasChanges();
+      if (!saveCampaign && !saveBank) return;
+
+      const inputs = [];
+      if (saveCampaign) inputs.push(...campaignInputs.map(get), ...get('campaignPics').querySelectorAll('input'),
+        ...get('newChurches').querySelectorAll('select,input'), ...get('settingsZoneChurches').querySelectorAll('input:not([readonly])'));
+      if (saveBank) inputs.push(...Object.values(bankFields).map(get));
+      for (const input of inputs) {
+        if (input.disabled || input.validity.valid) continue;
+        for (let section = input.closest('details'); section; section = section.parentElement.closest('details')) {
+          section.open = true;
+        }
+        availabilityMessage('Semak medan ' + (input.labels?.[0]?.textContent.trim() ||
+          input.getAttribute('aria-label') || 'yang ditandakan') + ' sebelum menyimpan.', true);
+        input.reportValidity();
+        return;
+      }
+      if (saveCampaign && draft.start && draft.end && draft.start > draft.end) {
+        availabilityMessage('Tarikh tutup mesti pada atau selepas tarikh mula.', true);
+        return;
+      }
+
+      const payload = saveCampaign ? { ...draft, revision: savedAvailability.revision } : {};
+      if (saveBank) payload.paymentSettings = readPaymentDraft();
+      if (mockupEdits.size) payload.mockupChanges = Object.fromEntries([...mockupEdits].map(([slot, edit]) => [slot, edit?.upload ?? null]));
+      if (saveCampaign) availabilityBusy(true);
+      if (saveBank) paymentSettingsBusy(true);
+      get('mockupLocalStatus').textContent = 'Menyimpan tetapan…';
+      availabilityMessage('Menyimpan tetapan…');
+      google.script.run.withSuccessHandler(settings => {
+        if (saveBank) {
+          showPaymentSettings(saveCampaign ? settings.paymentSettings : settings);
+          get('paymentSettingsStatus').textContent = 'Butiran bayaran disimpan.';
+        }
+        if (saveCampaign) showAvailability(settings);
+        get('mockupLocalStatus').textContent = 'Tetapan berjaya disimpan.';
+        availabilityMessage('Semua perubahan tetapan berjaya disimpan.', false, true);
+      }).withFailureHandler(error => {
+        if (saveCampaign) availabilityBusy(false);
+        if (saveBank) paymentSettingsBusy(false);
+        get('mockupLocalStatus').textContent = error.message || 'Tetapan gagal disimpan.';
+        availabilityMessage(error.message || 'Tetapan gagal disimpan. Perubahan draf masih ada.', true);
+      }).saveAdminCampaign(payload);
+    }
+
+    function renderSupplierMatrix(rows) {
+      const blocks = [
+        ['Saiz Dewasa', ['S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL']],
+        ['Saiz Kanak-kanak', ['24','26','28','30','32']]
+      ];
+      get('supplierMatrix').replaceChildren(...blocks.map(([title, sizes]) => {
+        const variants = new Map();
+        for (const item of rows) {
+          if (!sizes.includes(item.size)) continue;
+          if (!variants.has(item.type)) variants.set(item.type, new Map());
+          variants.get(item.type).set(item.size, item.quantity);
+        }
+        const region = document.createElement('div');
+        region.className = 'summary-scroll';
+        region.tabIndex = 0;
+        region.setAttribute('role', 'region');
+        region.setAttribute('aria-label', title);
+        const table = document.createElement('table');
+        const caption = table.createCaption();
+        caption.textContent = title;
+        caption.className = 'card-head';
+        table.className = 'matrix';
+        const header = table.createTHead().insertRow();
+        for (const label of ['Jenis Baju', ...sizes, 'Jumlah']) {
+          const cell = document.createElement('th');
+          cell.scope = 'col';
+          cell.textContent = label;
+          header.append(cell);
+        }
+        const body = table.createTBody();
+        if (!variants.size) body.append(emptyRow('Tiada kuantiti untuk kumpulan saiz ini.', sizes.length + 2));
+        for (const [type, quantities] of variants) {
+          const row = body.insertRow();
+          const sum = [...quantities.values()].reduce((total, value) => total + value, 0);
+          for (const value of [type, ...sizes.map(size => quantities.get(size) || '—'), sum]) {
+            row.insertCell().textContent = value;
+          }
+        }
+        const cards = document.createElement('div');
+        cards.className = 'factory-cards';
+        const heading = document.createElement('h3');
+        heading.textContent = title;
+        cards.append(heading);
+        for (const [type, quantities] of variants) {
+          const card = document.createElement('div');
+          card.className = 'factory-variant';
+          const name = document.createElement('h3');
+          name.textContent = type;
+          const grid = document.createElement('div');
+          grid.className = 'factory-sizes';
+          for (const size of sizes.filter(value => quantities.has(value))) {
+            const tile = document.createElement('span');
+            const count = document.createElement('strong');
+            count.textContent = quantities.get(size);
+            tile.append(size, count);
+            grid.append(tile);
+          }
+          card.append(name, grid);
+          cards.append(card);
+        }
+        if (!variants.size) cards.append('Tiada kuantiti untuk kumpulan saiz ini.');
+        region.append(table, cards);
+        return region;
+      }));
+    }
+
+    function showSupplierTotals(rows, pieces) {
+      const subtotal = match => rows.filter(match).reduce((sum, item) => sum + item.quantity, 0);
+      get('supplierPieces').textContent = pieces;
+      get('supplierAdult').textContent = subtotal(item => item.type.startsWith('Dewasa'));
+      get('supplierKids').textContent = subtotal(item => item.type.startsWith('Kanak-kanak'));
+      get('supplierShort').textContent = subtotal(item => item.type.endsWith('Lengan Pendek'));
+      get('supplierLong').textContent = subtotal(item => item.type.endsWith('Lengan Panjang'));
+    }
+    const supplierFields = {
+      po: 'supplierPo', factory: 'supplierFactory', due: 'supplierDue', contact: 'supplierContact',
+      fabric: 'supplierFabric', printing: 'supplierPrinting', instructions: 'supplierInstructions',
+      unitCost: 'supplierUnitCost', depositRate: 'supplierDepositRate'
+    };
+
+    function supplierCostSummary() {
+      const { unitCost, depositRate } = supplierDetails || {};
+      const pieces = supplierRows.reduce((total, row) => total + row.quantity, 0);
+      if (!unitCost || !pieces) return ['—', '—', '—'];
+      const totalCents = Math.round(Number(unitCost) * 100) * pieces;
+      const depositCents = Math.round(totalCents * Math.round(Number(depositRate) * 100) / 10000);
+      return [
+        money.format(totalCents / 100),
+        depositRate ? money.format(depositCents / 100) + ' (' + depositRate + '%)' : '—',
+        depositRate ? money.format((totalCents - depositCents) / 100) : '—'
+      ];
+    }
+
+    function showSupplierDetails(details) {
+      supplierDetails = details;
+      for (const [key, id] of Object.entries(supplierFields)) {
+        get(id).value = details[key];
+        get(id).disabled = false;
+      }
+      const costs = supplierCostSummary();
+      ['supplierEstimate', 'supplierDeposit', 'supplierBalance'].forEach((id, index) => {
+        get(id).textContent = costs[index];
+      });
+      get('poPreview').textContent = details.po || 'Belum ditetapkan';
+      get('poFactory').textContent = details.factory || '—';
+      get('poContact').textContent = details.contact || '—';
+      get('poDue').textContent = details.due ? details.due.split('-').reverse().join('/') : '—';
+      get('supplierTechPrint').textContent = ['Fabrik & Potongan: ' + (details.fabric || '—'),
+        'Cetakan & Artwork: ' + (details.printing || '—')].join('\n');
+      get('supplierInstructionsPrint').textContent = details.instructions || '—';
+      get('supplierSave').disabled = true;
+    }
+
+    function saveSupplier() {
+      if (!supplierDetails) return;
+      const fields = Object.entries(supplierFields);
+      if (!fields.every(([, id]) => get(id).reportValidity())) return;
+      const draft = Object.fromEntries(fields.map(([key, id]) => [key, get(id).value.trim()]));
+      const status = get('supplierStatus');
+      status.textContent = 'Menyimpan…';
+      get('supplierSave').disabled = true;
+      get('supplierReload').disabled = true;
+      for (const [, id] of fields) get(id).disabled = true;
+      google.script.run.withSuccessHandler(details => {
+        showSupplierDetails(details);
+        status.textContent = 'Butiran pesanan disimpan.';
+        get('supplierReload').disabled = false;
+      }).withFailureHandler(error => {
+        status.textContent = error.message || 'Butiran gagal disimpan.';
+        get('supplierSave').disabled = false;
+        get('supplierReload').disabled = false;
+        for (const [, id] of fields) get(id).disabled = false;
+      }).saveSupplierDetails({ ...draft, revision: supplierDetails.revision });
+    }
+    function loadSupplier() {
+      const summary = get('supplier-total');
+      get('supplierReload').disabled = true;
+      get('supplierCsv').disabled = true;
+      get('supplierCopy').disabled = true;
+      get('supplierPrint').disabled = true;
+      get('supplierSave').disabled = true;
+      for (const id of Object.values(supplierFields)) get(id).disabled = true;
+      get('supplierStatus').textContent = '';
+      get('supplierMatrix').replaceChildren();
+      for (const id of ['supplierPieces','supplierAdult','supplierKids','supplierShort','supplierLong']) get(id).textContent = '—';
+      summary.textContent = 'Memuatkan ringkasan…';
+      summary.className = '';
+      google.script.run.withSuccessHandler(data => {
+        supplierRows = data.rows;
+        showSupplierDetails(data.details);
+        get('supplierPrint').disabled = !data.rows.length;
+        renderSupplierMatrix(data.rows);
+        showSupplierTotals(data.rows, data.pieces);
+        summary.textContent = data.rows.length
+          ? `${data.pieces} helai daripada ${data.orders} tempahan disahkan`
+          : 'Tiada item tempahan disahkan untuk kilang.';
+        get('supplierCsv').disabled = !data.rows.length;
+        get('supplierCopy').disabled = !data.rows.length;
+        get('supplierReload').disabled = false;
+      }).withFailureHandler(error => {
+        summary.textContent = error.message || 'Ringkasan gagal dimuatkan.';
+        summary.className = 'error';
+        get('supplierReload').disabled = false;
+      }).listSupplierSummary();
+    }
+
+    async function copySupplierText() {
+      if (!supplierRows.length) return;
+      const lines = supplierRows.map(({ type, size, quantity }) => type + ' | ' + size + ' | ' + quantity + ' helai');
+      const details = supplierDetails || {};
+      const metadata = [
+        ['No. PO', details.po], ['Kilang', details.factory], ['Sasaran siap', details.due],
+        ['Urusetia', details.contact], ['Fabrik', details.fabric], ['Cetakan', details.printing],
+        ['Arahan', details.instructions]
+      ].filter(([, value]) => value).map(([label, value]) => label + ': ' + value);
+      const costSummary = supplierCostSummary();
+      if (costSummary[0] !== '—') metadata.push('Anggaran kos kilang: ' + costSummary[0]);
+      if (costSummary[1] !== '—') metadata.push('Anggaran deposit: ' + costSummary[1], 'Anggaran baki: ' + costSummary[2]);
+      const text = ['Pesanan Kilang · ' + adminCampaignTitle, ...metadata, '', ...lines].join('\n');
+      const message = get('supplier-total');
+      try {
+        await navigator.clipboard.writeText(text);
+        message.textContent = 'Ringkasan kilang disalin.';
+      } catch (error) {
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.readOnly = true;
+        field.setAttribute('aria-label', 'Ringkasan untuk disalin');
+        field.style.width = '100%';
+        message.replaceChildren(field);
+        field.focus();
+        field.select();
+      }
+    }
+    function downloadCsv(filename, lines) {
+      const csvCell = value => {
+        let text = String(value);
+        if (/^[\s]*[=+@-]/.test(text) || /^[\t\r\n]/.test(text)) text = "'" + text;
+        return '"' + text.replaceAll('"', '""') + '"';
+      };
+      const url = URL.createObjectURL(new Blob(['\uFEFF', lines.map(row => row.map(csvCell).join(',')).join('\r\n')],
+        { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadSupplierCsv() {
+      if (!supplierRows.length) return;
+      const unitCost = supplierDetails?.unitCost || '';
+      const unitCents = Math.round(Number(unitCost) * 100);
+      const rows = supplierRows.map(({ type, size, quantity }) => [
+        type, size, quantity,
+        unitCost ? (unitCents / 100).toFixed(2) : '',
+        unitCost ? (quantity * unitCents / 100).toFixed(2) : ''
+      ]);
+      downloadCsv('pesanan-kilang.csv', [
+        ['Jenis Baju', 'Saiz', 'Kuantiti (helai)', 'Harga Seunit (RM)', 'Jumlah (RM)'],
+        ...rows
+      ]);
+    }
+
+    function exportOrderRows(records, zone) {
+      if (!records.length) return;
+      const suffix = zone ? '-' + zone.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '';
+      downloadCsv('tempahan' + suffix + '.csv', [
+        ['ID Tempahan', 'Tarikh', 'Pembeli', 'Telefon', 'Zon', 'Paroki', 'Gereja', 'Jumlah Helai', 'Jumlah (RM)', 'Status'],
+        ...records.map(order => [
+          order.orderRef || order.id, order.date, order.name, order.phone, order.zone, order.parish, order.church,
+          countPieces(order), amount(order).toFixed(2), order.status
+        ])
+      ]);
+    }
+
+    function exportZoneOverview() {
+      if (!zoneExportRows.length) return;
+      downloadCsv('ringkasan-zon.csv', [
+        ['Zon', 'Gereja / Chapel', 'Tempahan', 'Helai', 'Kutipan Disahkan (RM)', 'Disahkan', 'Menunggu', 'Ditolak'],
+        ...zoneExportRows
+      ]);
+    }
+
+    function auditMessage(text, error = false) {
+      const message = get('auditMessage');
+      message.textContent = text;
+      message.className = error ? 'error' : '';
+    }
+
+    let auditEvents = [];
+    let auditPage = 0;
+
+    function filteredAuditEvents() {
+      const query = get('auditSearch').value.trim().toLowerCase();
+      const date = get('auditDate').value;
+      const actor = get('auditActor').value;
+      const action = get('auditAction').value;
+      return auditEvents.filter(event => (!query || [event.orderId, event.orderRef || event.orderId,
+        event.eventId, event.auditRef || event.eventId].some(id => id.toLowerCase().includes(query))) &&
+        (!date || event.time.slice(0, 10) === date) && (!actor || event.actor === actor) &&
+        (!action || event.action === action));
+    }
+
+    function renderAudit() {
+      const filtered = filteredAuditEvents();
+      const size = Number(get('auditPageSize').value);
+      const pageCount = Math.ceil(filtered.length / size);
+      auditPage = Math.min(auditPage, Math.max(0, pageCount - 1));
+      const rows = filtered.slice(auditPage * size, (auditPage + 1) * size);
+      const list = get('auditRows');
+      list.replaceChildren(...rows.map(makeAuditCard));
+      if (!rows.length) {
+        const message = document.createElement('li');
+        message.className = 'audit-empty';
+        message.textContent = auditEvents.length ? 'Tiada rekod sepadan.' : 'Belum ada perubahan status direkodkan.';
+        list.append(message);
+      }
+      get('auditPageNumber').textContent = rows.length
+        ? (auditPage * size + 1) + '–' + (auditPage * size + rows.length) + ' daripada ' + filtered.length + ' rekod'
+        : '';
+      get('auditPrevious').disabled = auditPage === 0;
+      get('auditNext').disabled = auditPage + 1 >= pageCount;
+      get('exportAudit').disabled = !filtered.length;
+    }
+
+    function loadAudit(notice = '') {
+      get('reloadAudit').disabled = true;
+      get('auditRows').replaceChildren();
+      get('auditPageNumber').textContent = '';
+      for (const id of ['exportAudit', 'auditPageSize', 'auditPrevious', 'auditNext', 'auditSearch', 'auditDate', 'auditActor', 'auditAction']) get(id).disabled = true;
+      auditEvents = [];
+      auditPage = 0;
+      auditMessage('Memuatkan sejarah…');
+      google.script.run.withSuccessHandler(events => {
+        auditEvents = events;
+        const select = get('auditActor');
+        const previousActor = select.value;
+        const actors = new Map(events.filter(event => event.actor).map(event => [event.actor, auditActorLabel(event)]));
+        const options = [...actors].sort((a, b) => a[1].localeCompare(b[1], 'ms'));
+        select.replaceChildren(new Option('Semua petugas', ''), ...options.map(([email, label]) => new Option(label, email)));
+        if (actors.has(previousActor)) select.value = previousActor;
+        setOptions(get('auditAction'), 'Semua tindakan', distinct(events.map(event => event.action)));
+        for (const id of ['auditSearch', 'auditDate', 'auditActor', 'auditAction']) get(id).disabled = false;
+        renderAudit();
+        get('reloadAudit').disabled = false;
+        get('auditPageSize').disabled = false;
+        auditMessage(notice);
+      }).withFailureHandler(error => {
+        get('reloadAudit').disabled = false;
+        auditMessage(error.message || 'Sejarah gagal dimuatkan.', true);
+      }).listAdminAudit();
+    }
+
+    function auditActorLabel(event) {
+      return event.actorName || event.actor || 'Petugas tidak direkodkan';
+    }
+
+    function exportAuditCsv() {
+      const events = filteredAuditEvents();
+      if (!events.length) return;
+      downloadCsv('jejak-audit-tempahan.csv', [
+        ['ID Log', 'Tarikh', 'ID Tempahan', 'Status Asal', 'Status Baharu', 'Tindakan', 'Petugas', 'E-mel Admin', 'Butiran'],
+        ...events.map(event => [event.auditRef || event.eventId, event.time, event.orderRef || event.orderId, event.previous, event.next, event.action, auditActorLabel(event), event.actor, event.detail || ''])
+      ]);
+    }
+
+    function makeAuditCard(event) {
+      const item = document.createElement('li');
+      item.className = 'audit-event';
+      const isUndo = event.action === 'Buat asal';
+      const isNote = event.action === 'Nota PIC';
+      const approved = !isUndo && event.next === 'Disahkan';
+      item.dataset.kind = isNote ? 'note' : isUndo ? 'undo' : approved ? 'approved' : 'update';
+
+      const head = document.createElement('div');
+      head.className = 'audit-event-head';
+      const person = document.createElement('div');
+      person.className = 'audit-event-person';
+      const actor = document.createElement('strong');
+      actor.textContent = auditActorLabel(event);
+      person.append(actor, badge(approved ? 'Pengesahan' : event.action, approved ? 'done' : isUndo ? 'wait' : ''));
+      const time = document.createElement('time');
+      time.textContent = event.time;
+      head.append(person, time);
+
+      const orderRef = event.orderRef || event.orderId;
+      const summary = document.createElement('p');
+      summary.className = 'audit-event-summary';
+      summary.textContent = isNote
+        ? 'Nota untuk tempahan ' + orderRef + ': ' + event.detail
+        : (isUndo ? 'Memulihkan status tempahan ' : 'Menukar status tempahan ') +
+          orderRef + ' daripada ' + event.previous + ' kepada ' + event.next + '.';
+
+      const meta = document.createElement('div');
+      meta.className = 'audit-event-meta';
+      const auditId = document.createElement('span');
+      auditId.textContent = 'Audit ' + (event.auditRef || event.eventId);
+      meta.append(auditId);
+      item.append(head, summary, meta);
+      if (!event.canUndo) return item;
+
+      const undo = document.createElement('button');
+      undo.className = 'quiet';
+      undo.type = 'button';
+      undo.textContent = 'Buat asal';
+      undo.setAttribute('aria-label', 'Buat asal status ' + orderRef);
+      undo.addEventListener('click', () => {
+        if (get('reloadAudit').disabled) return;
+        undo.disabled = true;
+        get('reloadAudit').disabled = true;
+        auditMessage('Memulihkan status…');
+        google.script.run.withSuccessHandler(() => {
+          loadOrders();
+          loadAudit('Status ' + orderRef + ' dipulihkan.');
+        }).withFailureHandler(error => {
+          undo.disabled = false;
+          get('reloadAudit').disabled = false;
+          auditMessage(error.message || 'Status gagal dipulihkan.', true);
+        }).undoAdminOrderStatus(event.orderId, event.eventId);
+      });
+      meta.append(undo);
+      return item;
+    }
+
+    get('printSummary').addEventListener('click', () => window.print());
+    get('exportOrders').addEventListener('click', () => exportOrderRows(orders));
+    get('exportZones').addEventListener('click', exportZoneOverview);
+    get('accessAuditLink').addEventListener('click', () => { get('settingsAuditFold').open = true; });
+    get('showAudit').addEventListener('click', () => {
+      get('auditDialog').append(get('auditCard'));
+      get('closeAuditDialog').hidden = false;
+      get('auditDialog').showModal();
+      if (!get('reloadAudit').disabled) loadAudit();
+    });
+    get('auditDialog').addEventListener('close', () => {
+      get('settingsAudit').append(get('auditCard'));
+      get('closeAuditDialog').hidden = true;
+    });
+    for (const id of ['auditSearch', 'auditDate', 'auditActor', 'auditAction']) {
+      get(id).addEventListener(id === 'auditSearch' ? 'input' : 'change', () => {
+        auditPage = 0;
+        renderAudit();
+      });
+    }
+    get('reloadAudit').addEventListener('click', () => loadAudit());
+    get('exportAudit').addEventListener('click', exportAuditCsv);
+    get('auditPageSize').addEventListener('change', () => {
+      auditPage = 0;
+      renderAudit();
+    });
+    get('auditPrevious').addEventListener('click', () => {
+      auditPage = Math.max(0, auditPage - 1);
+      renderAudit();
+    });
+    get('auditNext').addEventListener('click', () => {
+      auditPage++;
+      renderAudit();
+    });
+    get('showOrders').addEventListener('click', () => showWorkspace('order-panel'));
+    get('showSupplier').addEventListener('click', () => showWorkspace('supplier'));
+    get('showSettings').addEventListener('click', () => showWorkspace('settings'));
+    get('ordersOpen').addEventListener('change', () => availabilityBusy(false));
+    get('campaignPics').addEventListener('input', () => availabilityBusy(false));
+    get('addCampaignPic').addEventListener('click', () => {
+      const row = addCampaignPic();
+      availabilityBusy(false);
+      row.querySelector('input').focus();
+    });
+    for (const id of campaignInputs) get(id).addEventListener('input', () => availabilityBusy(false));
+    for (const control of variantInputs()) control.addEventListener('change', () => availabilityBusy(false));
+    get('setupProjectDrive').addEventListener('click', () => {
+      const button = get('setupProjectDrive');
+      const status = get('projectDriveStatus');
+      button.disabled = true;
+      status.textContent = 'Menyediakan folder…';
+      google.script.run.withSuccessHandler(folders => {
+        if (savedAvailability) savedAvailability.driveFolders = folders;
+        applyDriveFolders(folders);
+        button.hidden = true;
+        button.disabled = false;
+        status.textContent = 'Folder utama, resit dan gambar baju tersedia.';
+      }).withFailureHandler(error => {
+        button.disabled = false;
+        status.textContent = error.message || 'Folder gagal disediakan.';
+      }).setupProjectDrive();
+    });
+    for (const input of mockupInputs) {
+      const slot = input.dataset.mockupFile;
+      const url = get('product-mockup_' + slot);
+      url.addEventListener('change', () => {
+        if (savedAvailability?.mockupFiles?.[slot] && url.value.trim()) mockupEdits.set(slot, { url: url.value.trim() });
+        else mockupEdits.delete(slot);
+        input.value = '';
+        refreshMockupPreviews();
+        updateSettingsActions();
+      });
+      input.addEventListener('change', () => {
+        const file = input.files[0];
+        if (!file) return;
+        const status = get('mockupStatus');
+        if (!['image/jpeg', 'image/png'].includes(file.type) || !file.size || file.size > 2 * 1024 * 1024) {
+          input.value = '';
+          status.textContent = 'Pilih gambar JPG atau PNG sehingga 2 MB.';
+          return;
+        }
+        const reader = new FileReader();
+        availabilityBusy(true);
+        reader.onload = () => {
+          mockupEdits.set(slot, { name: file.name, preview: reader.result, upload: { mimeType: file.type, base64: reader.result.split(',')[1] } });
+          url.value = '';
+          refreshMockupPreviews();
+          availabilityBusy(false);
+          status.textContent = 'Gambar dipilih. Tekan Simpan Semua Tetapan untuk muat naik.';
+        };
+        reader.onerror = () => {
+          input.value = '';
+          availabilityBusy(false);
+          status.textContent = 'Fail tidak dapat dibaca. Cuba pilih semula.';
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    for (const button of document.querySelectorAll('[data-remove-mockup]')) button.addEventListener('click', () => {
+      if (!savedAvailability || campaignBusy || bankBusy) return;
+      const slot = button.dataset.removeMockup;
+      const key = 'mockup_' + slot;
+      const url = get('product-' + key);
+      const file = document.querySelector('[data-mockup-file="' + slot + '"]');
+      const status = get('mockupStatus');
+      if (mockupEdits.has(slot) || url.value.trim() !== savedAvailability[key]) {
+        mockupEdits.delete(slot);
+        url.value = savedAvailability[key];
+        file.value = '';
+        refreshMockupPreviews();
+        updateSettingsActions();
+        status.textContent = 'Pilihan gambar belum disimpan dibatalkan.';
+        return;
+      }
+      availabilityBusy(true);
+      status.textContent = 'Membuang gambar…';
+      google.script.run.withSuccessHandler(result => {
+        savedAvailability.revision = result.revision;
+        savedAvailability.mockupFiles = result.mockupFiles;
+        savedAvailability[key] = '';
+        url.value = '';
+        file.value = '';
+        refreshMockupPreviews();
+        availabilityBusy(false);
+        status.textContent = result.cleanupPending
+          ? 'Gambar dibuang daripada borang. Pemindahan fail ke Sampah Drive masih menunggu.'
+          : 'Gambar berjaya dibuang.';
+      }).withFailureHandler(error => {
+        availabilityBusy(false);
+        status.textContent = error.message || 'Gambar gagal dibuang.';
+      }).removeCampaignMockup(slot, savedAvailability.revision);
+    });
+    get('saveAvailability').addEventListener('click', saveAvailability);
+    get('saveMockupSettings').addEventListener('click', saveAvailability);
+    for (const id of Object.values(supplierFields)) {
+      get(id).addEventListener('input', () => {
+        get('supplierSave').disabled = !Object.entries(supplierFields).some(([field, input]) =>
+          get(input).value.trim() !== supplierDetails?.[field]);
+      });
+    }
+    get('supplierSave').addEventListener('click', saveSupplier);
+    get('supplierPrint').addEventListener('click', () => window.print());
+    get('supplierReload').addEventListener('click', loadSupplier);
+    get('supplierCsv').addEventListener('click', downloadSupplierCsv);
+    get('supplierCopy').addEventListener('click', copySupplierText);
+    get('logoutAdmin').addEventListener('click', () => {
+      const button = get('logoutAdmin');
+      const status = get('logoutStatus');
+      button.disabled = true;
+      status.textContent = 'Menamatkan sesi…';
+      google.script.run.withSuccessHandler(url => {
+        const screen = get('signedOut');
+        const buyer = get('signedOutBuyerLink');
+        if (url) {
+          buyer.href = url;
+          buyer.hidden = false;
+        }
+        for (const element of document.body.children) {
+          if (element.tagName === 'DIALOG' && element.open) element.close();
+          if (element !== screen) element.hidden = true;
+        }
+        screen.hidden = false;
+        get('signedOutTitle').focus();
+      }).withFailureHandler(error => {
+        button.disabled = false;
+        status.textContent = error.message || 'Gagal log keluar. Cuba lagi.';
+      }).getAdminPanelUrl('logout');
+    });
+    get('search').addEventListener('input', () => { page = 0; render(); });
+    get('reload').addEventListener('click', loadOrders);
+    google.script.run.withSuccessHandler(adminUrl => {
+      if (!adminUrl) return;
+      const url = new URL(adminUrl);
+      url.searchParams.delete('page');
+      get('buyerLink').href = url.href;
+      get('buyerLink').hidden = false;
+    }).getAdminPanelUrl();
+    get('previous').addEventListener('click', () => { page--; render(); });
+    get('next').addEventListener('click', () => { page++; render(); });
+    loadOrders();
+  </script>
+</body>
+</html>

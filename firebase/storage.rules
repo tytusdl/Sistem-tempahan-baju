@@ -1,0 +1,69 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null &&
+        request.auth.token.email != null &&
+        request.auth.token.email_verified == true;
+    }
+
+    function userEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isActiveAdmin() {
+      return isSignedIn() &&
+        firestore.exists(/databases/(default)/documents/admins/$(userEmail())) &&
+        firestore.get(/databases/(default)/documents/admins/$(userEmail())).data.active == true;
+    }
+
+    function isPrimaryAdmin() {
+      return isActiveAdmin() &&
+        firestore.get(/databases/(default)/documents/admins/$(userEmail())).data.isPrimary == true;
+    }
+
+    // =========================================================================
+    // 1. Resit Pembayaran Pembeli
+    // - Pembeli boleh muat naik fail baharu sahaja (JPG/PNG/PDF, maks 5 MB)
+    // - Fail resit tidak boleh ditindih atau dipadam oleh pembeli
+    // - Hanya pentadbir aktif boleh membaca / memuat turun resit
+    // =========================================================================
+    match /receipts/{campaignKey}/{year}/{month}/{fileName} {
+      allow read: if isActiveAdmin();
+      allow create: if request.resource != null &&
+        request.resource.size <= 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/jpeg|image/png|application/pdf');
+      allow update, delete: if false;
+    }
+
+    // =========================================================================
+    // 2. Gambar Mockup T-Shirt (Dipaparkan pada Borang Pembeli)
+    // =========================================================================
+    match /mockups/{campaignKey}/{fileName} {
+      allow read: if true;
+      allow write: if isPrimaryAdmin() &&
+        (request.resource == null || (
+          request.resource.size <= 2 * 1024 * 1024 &&
+          request.resource.contentType.matches('image/jpeg|image/png')
+        ));
+    }
+
+    // =========================================================================
+    // 3. Imej Kod QR Pembayaran DuitNow (Dipaparkan pada Borang Pembeli)
+    // =========================================================================
+    match /payment/{fileName} {
+      allow read: if true;
+      allow write: if isPrimaryAdmin() &&
+        (request.resource == null || (
+          request.resource.size <= 512 * 1024 &&
+          request.resource.contentType.matches('image/jpeg|image/png')
+        ));
+    }
+
+    // Sekat semua laluan lain secara lalai
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

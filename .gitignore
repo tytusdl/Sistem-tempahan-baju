@@ -1,0 +1,5 @@
+# Jangan simpan kunci peribadi, data eksport pembeli atau node_modules dalam Git
+firebase/migration/node_modules/
+firebase/migration/*serviceAccount*.json
+firebase/migration/migrasi-*.json
+*.serviceAccountKey.json

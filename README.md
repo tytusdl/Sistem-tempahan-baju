@@ -108,3 +108,13 @@ Dalam **Tetapan Sistem → Kempen Baju & Arkib**, admin utama boleh menamakan da
 Google Sheets mencipta tab Tempahan, Item Tempahan dan Audit bagi setiap kempen. Pada pertukaran pertama, tab asal dinamakan semula dengan nama Divine Mercy Vol. 2, termasuk pautan resit dalam catatan baris. Klik pautan arkib dalam Tetapan untuk melihat tab kempen terdahulu menggunakan akaun yang mempunyai akses kepada Google Sheets. Panel Admin dan pesanan pembekal menggunakan data kempen semasa. Zon, PIC, pilihan produk dan harga lama boleh digunakan sebagai titik mula. Butiran pembayaran dikongsi oleh sistem dan boleh disemak dalam Tetapan.
 
 Tajuk jenama, label, subteks dan nama organisasi pada Panel Admin menggunakan tetapan yang sama dengan borang pembeli.
+
+## Migrasi ke Firebase (Cloud Firestore & Firebase Storage)
+
+Pakej migrasi khusus untuk Sistem Tempahan Baju tersedia tanpa memadamkan integrasi Google Sheets dan Google Drive sedia ada:
+
+- [Panduan pemasangan & migrasi Firebase](firebase/PANDUAN_PEMASANGAN.md)
+- Aturan keselamatan & indeks: [firestore.rules](firebase/firestore.rules), [storage.rules](firebase/storage.rules), [firestore.indexes.json](firebase/firestore.indexes.json)
+- Lapisan sambungan & frontend sedia deploy: [firebase-config.js](frontend/js/firebase-config.js), [firebase-db.js](frontend/js/firebase-db.js), [gas-firebase-bridge.js](frontend/js/gas-firebase-bridge.js), [index.html](frontend/index.html), [admin.html](frontend/admin.html)
+- Skrip eksport & import data lama tanpa kehilangan rekod: [export-sheets.gs](firebase/migration/export-sheets.gs) dan [import-to-firestore.mjs](firebase/migration/import-to-firestore.mjs)
+

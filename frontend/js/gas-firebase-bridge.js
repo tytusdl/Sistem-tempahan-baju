@@ -1,0 +1,279 @@
+/**
+ * Penyambung (Bridge) antara UI asal Borang.html / Admin.html (google.script.run)
+ * dengan lapisan pangkalan data Firebase (firebase-db.js).
+ *
+ * - Membolehkan UI Borang Pembeli dan Panel Admin sedia ada berfungsi terus
+ *   di atas Cloud Firestore + Firebase Storage tanpa ubah suai drastik.
+ * - Menyediakan pintu masuk Google Sign-In + PIN 4-Digit pada Panel Admin.
+ * - Mengaktifkan kemas kini masa nyata (real-time onSnapshot) pada Panel Admin.
+ */
+
+import * as api from './firebase-db.js';
+import { isFirebaseConfigured } from './firebase-config.js';
+
+const IS_ADMIN_PAGE = document.documentElement.dataset.firebasePage === 'admin';
+let adminGateReadyResolve = null;
+const adminGateReady = IS_ADMIN_PAGE
+  ? new Promise(resolve => { adminGateReadyResolve = resolve; })
+  : Promise.resolve();
+
+let ordersUnsubscribe = null;
+let lastOrderSuccessHandler = null;
+
+const METHODS = {
+  getPublicCampaign: api.getPublicCampaign,
+  getCampaignMockup: api.getCampaignMockup,
+  saveOrder: api.saveOrder,
+  getOrderAvailability: api.getOrderAvailability,
+  setOrderAvailability: api.setOrderAvailability,
+  getAdminPanelUrl: api.getAdminPanelUrl,
+  getAdminLoginEntry: api.getAdminLoginEntry,
+  unlockAdminPinFromPopup: api.unlockAdminPinFromPopup,
+  unlockAdminPin: api.unlockAdminPin,
+  changeTemporaryAdminPin: api.changeTemporaryAdminPin,
+  listAdminOrders: api.listAdminOrders,
+  getAdminOrderReceipt: api.getAdminOrderReceipt,
+  updateAdminOrderStatus: api.updateAdminOrderStatus,
+  undoAdminOrderStatus: api.undoAdminOrderStatus,
+  saveAdminOrderNote: api.saveAdminOrderNote,
+  listAdminAudit: api.listAdminAudit,
+  listSupplierSummary: api.listSupplierSummary,
+  saveSupplierDetails: api.saveSupplierDetails,
+  getAdminCampaign: api.getAdminCampaign,
+  saveAdminCampaign: api.saveAdminCampaign,
+  removeCampaignMockup: api.removeCampaignMockup,
+  listCampaignTabs: api.listCampaignTabs,
+  createShirtCampaign: api.createShirtCampaign,
+  setupProjectDrive: api.setupProjectDrive,
+  unlockAdminManagement: api.unlockAdminManagement
+};
+
+function startRealtimeOrdersListener() {
+  if (!IS_ADMIN_PAGE || ordersUnsubscribe || !lastOrderSuccessHandler) return;
+  api.subscribeAdminOrders(
+    data => {
+      if (typeof lastOrderSuccessHandler === 'function') {
+        lastOrderSuccessHandler(data);
+        const label = document.getElementById('syncLabel');
+        if (label) label.textContent = 'Data Firebase masa nyata aktif';
+      }
+    },
+    err => {
+      console.warn('Langganan masa nyata Firebase tergendala:', err);
+    }
+  ).then(unsub => {
+    ordersUnsubscribe = unsub;
+  }).catch(() => {});
+}
+
+async function dispatchCall(methodName, args, onSuccess, onFailure) {
+  try {
+    if (IS_ADMIN_PAGE && methodName !== 'getAdminPanelUrl') {
+      await adminGateReady;
+    }
+    const fn = METHODS[methodName];
+    if (!fn) throw new Error(`Fungsi pelayan tidak ditemui: ${methodName}`);
+
+    if (methodName === 'listAdminOrders' && typeof onSuccess === 'function') {
+      lastOrderSuccessHandler = onSuccess;
+    }
+
+    const result = await fn(...args);
+
+    if (methodName === 'getAdminOrderReceipt' && result?.externalUrl) {
+      // Resit Google Drive lama daripada migrasi: paparkan pautan terus dalam dialog
+      const viewer = document.getElementById('receiptViewer');
+      const status = document.getElementById('receiptStatus');
+      const download = document.getElementById('receiptDownload');
+      if (viewer && status) {
+        viewer.innerHTML = `<div style="padding:20px;text-align:center">
+          <p style="margin-bottom:12px;color:#665353">Resit ini disimpan dalam Google Drive (rekod lama sebelum migrasi).</p>
+          <a href="${result.externalUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#6b1a24;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600">Buka Resit di Google Drive</a>
+        </div>`;
+        status.textContent = '';
+        if (download) {
+          download.href = result.externalUrl;
+          download.target = '_blank';
+          download.removeAttribute('download');
+          download.hidden = false;
+        }
+        return;
+      }
+    }
+
+    if (typeof onSuccess === 'function') onSuccess(result);
+
+    if (methodName === 'listAdminOrders') {
+      const label = document.getElementById('syncLabel');
+      if (label) label.textContent = 'Data Firebase masa nyata aktif';
+      startRealtimeOrdersListener();
+    }
+  } catch (error) {
+    if (typeof onFailure === 'function') {
+      onFailure(error instanceof Error ? error : new Error(String(error)));
+    } else {
+      console.error(`[Firebase Bridge] ${methodName}:`, error);
+    }
+  }
+}
+
+function createRunner(successHandler = null, failureHandler = null) {
+  const runner = {
+    withSuccessHandler(fn) {
+      return createRunner(fn, failureHandler);
+    },
+    withFailureHandler(fn) {
+      return createRunner(successHandler, fn);
+    }
+  };
+  return new Proxy(runner, {
+    get(target, prop) {
+      if (prop in target) return target[prop];
+      if (typeof prop !== 'string') return undefined;
+      return (...args) => {
+        dispatchCall(prop, args, successHandler, failureHandler);
+      };
+    }
+  });
+}
+
+// ============================================================================
+// Pintu Masuk Pentadbir (Google Sign-In + PIN 4-Digit) untuk Panel Admin
+// ============================================================================
+
+function mountAdminAuthGate() {
+  const overlay = document.createElement('div');
+  overlay.id = 'firebaseAdminGate';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#faf7f2;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif';
+  overlay.innerHTML = `
+    <div style="width:100%;max-width:390px;background:#fff;border:1px solid #e6ded4;border-radius:16px;padding:24px;box-shadow:0 12px 32px rgba(77,2,17,.08)">
+      <h2 style="margin:0 0 6px;color:#6b1a24;font-size:22px">Panel Admin Firebase</h2>
+      <p id="fbGateDesc" style="margin:0 0 18px;color:#665353;font-size:14px">Sahkan akaun Google pentadbir berdaftar untuk membuka papan pemuka masa nyata.</p>
+      <div id="fbGateStepGoogle">
+        <button id="fbGoogleSignInBtn" type="button" style="width:100%;background:#6b1a24;color:#fff;border:0;border-radius:8px;padding:11px 16px;font-size:15px;font-weight:600;cursor:pointer">Teruskan dengan Google</button>
+      </div>
+      <form id="fbGateStepPin" hidden>
+        <label id="fbPinLabel" for="fbPinInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#251d1c">PIN Panel Admin (4 digit)</label>
+        <input id="fbPinInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ac9b91;border-radius:8px;font-size:18px;letter-spacing:6px;margin-bottom:12px">
+        <button id="fbPinSubmitBtn" type="submit" style="width:100%;background:#6b1a24;color:#fff;border:0;border-radius:8px;padding:11px 16px;font-size:15px;font-weight:600;cursor:pointer">Sahkan PIN</button>
+        <button id="fbSwitchAccountBtn" type="button" style="width:100%;margin-top:8px;background:transparent;color:#665353;border:1px solid #e6ded4;border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer">Tukar Akaun Google</button>
+      </form>
+      <p id="fbGateStatus" role="status" style="margin:12px 0 0;font-size:13px;color:#a92442;min-height:18px"></p>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const desc = overlay.querySelector('#fbGateDesc');
+  const stepGoogle = overlay.querySelector('#fbGateStepGoogle');
+  const stepPin = overlay.querySelector('#fbGateStepPin');
+  const pinLabel = overlay.querySelector('#fbPinLabel');
+  const pinInput = overlay.querySelector('#fbPinInput');
+  const status = overlay.querySelector('#fbGateStatus');
+  const googleBtn = overlay.querySelector('#fbGoogleSignInBtn');
+  const pinBtn = overlay.querySelector('#fbPinSubmitBtn');
+  const switchBtn = overlay.querySelector('#fbSwitchAccountBtn');
+
+  let tempPinMode = false;
+
+  async function refreshGate() {
+    if (!isFirebaseConfigured()) {
+      status.textContent = 'Sila isi konfigurasi Firebase dalam frontend/js/firebase-config.js dahulu.';
+      googleBtn.disabled = true;
+      return;
+    }
+    try {
+      const state = await api.getAdminAuthStatus();
+      if (!state.signedIn) {
+        stepGoogle.hidden = false;
+        stepPin.hidden = true;
+        status.textContent = '';
+        return;
+      }
+      if (!state.isAdmin) {
+        stepGoogle.hidden = false;
+        stepPin.hidden = true;
+        status.textContent = `Akaun ${state.email} tidak berdaftar sebagai pentadbir aktif.`;
+        return;
+      }
+      if (state.pinVerified) {
+        overlay.remove();
+        adminGateReadyResolve();
+        return;
+      }
+      tempPinMode = Boolean(state.needsTempPinChange);
+      desc.textContent = tempPinMode
+        ? `Akaun: ${state.email}. Sila tetapkan PIN baharu 4 digit.`
+        : `Akaun disahkan: ${state.email}. Masukkan PIN 4 digit.`;
+      pinLabel.textContent = tempPinMode ? 'PIN Baharu (4 digit)' : 'PIN Panel Admin (4 digit)';
+      pinBtn.textContent = tempPinMode ? 'Simpan PIN Baharu' : 'Sahkan PIN';
+      stepGoogle.hidden = true;
+      stepPin.hidden = false;
+      status.textContent = '';
+      pinInput.focus();
+    } catch (err) {
+      status.textContent = err.message || 'Gagal menyemak status log masuk.';
+    }
+  }
+
+  googleBtn.addEventListener('click', async () => {
+    googleBtn.disabled = true;
+    status.textContent = 'Membuka log masuk Google…';
+    try {
+      await api.signInAdminWithGoogle();
+      await refreshGate();
+    } catch (err) {
+      status.textContent = err.message || 'Log masuk Google gagal.';
+    } finally {
+      googleBtn.disabled = false;
+    }
+  });
+
+  switchBtn.addEventListener('click', async () => {
+    await api.logoutAdmin();
+    await refreshGate();
+  });
+
+  stepPin.addEventListener('submit', async e => {
+    e.preventDefault();
+    pinBtn.disabled = true;
+    status.textContent = 'Mengesahkan PIN…';
+    try {
+      if (tempPinMode) await api.changeTemporaryAdminPin(pinInput.value);
+      else await api.unlockAdminPin(pinInput.value);
+      pinInput.value = '';
+      await refreshGate();
+    } catch (err) {
+      pinInput.value = '';
+      status.textContent = err.message || 'PIN tidak sah.';
+      pinInput.focus();
+    } finally {
+      pinBtn.disabled = false;
+    }
+  });
+
+  api.onAdminAuthChanged(() => {
+    refreshGate();
+  });
+}
+
+// ============================================================================
+// Aktifkan Penyambung & Proses Sebarang Panggilan Beratur
+// ============================================================================
+
+const queuedCalls = window.__FIREBASE_GAS_QUEUE__ || [];
+window.google = window.google || {};
+window.google.script = window.google.script || {};
+window.google.script.run = createRunner();
+
+if (IS_ADMIN_PAGE) {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountAdminAuthGate, { once: true });
+  } else {
+    mountAdminAuthGate();
+  }
+}
+
+for (const call of queuedCalls) {
+  dispatchCall(call.method, call.args, call.onSuccess, call.onFailure);
+}
+window.__FIREBASE_GAS_QUEUE__ = [];

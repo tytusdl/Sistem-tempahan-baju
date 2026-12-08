@@ -1,0 +1,10 @@
+{
+  "name": "sistem-tempahan-baju-firebase-migration",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Skrip import data Google Sheets ke Cloud Firestore untuk Sistem Tempahan Baju Divine Mercy",
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

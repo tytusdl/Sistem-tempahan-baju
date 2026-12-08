@@ -1,0 +1,1540 @@
+/**
+ * Lapisan Sambungan Firebase (Cloud Firestore + Firebase Storage + Firebase Auth)
+ * untuk Sistem Tempahan Baju Divine Mercy.
+ *
+ * Ciri utama:
+ * - Mengekalkan nama medan & kontrak data asal Apps Script (Borang.html & Admin.html).
+ * - Penjanaan nombor tempahan secara atomik melalui Firestore runTransaction.
+ * - Mampatan gambar resit di pelayar (Canvas, maks 800px, JPEG 0.6) sebelum muat naik.
+ * - Kemas kini masa nyata (real-time) menggunakan onSnapshot untuk Panel Admin.
+ * - Sokongan penuh untuk pautan resit Google Drive lama selepas migrasi.
+ */
+
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  limit,
+  onSnapshot,
+  runTransaction,
+  serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import {
+  getStorage,
+  ref,
+  uploadBytes,
+  getDownloadURL,
+  getBytes,
+  deleteObject
+} from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+import { firebaseConfig, appOptions, isFirebaseConfigured } from './firebase-config.js';
+
+// ============================================================================
+// Pemalar Domain (Sama dengan apps-script/Code.gs)
+// ============================================================================
+
+export const OUTSIDE_ZONE = 'LUAR PAROKI KOTA BELUD';
+export const ADMIN_STATUSES = ['Baharu', 'Pending', 'Disahkan', 'Ditolak'];
+export const MOCKUP_SLOTS = Object.freeze({
+  front: 'Hadapan',
+  back: 'Belakang',
+  left: 'Lengan Kiri',
+  right: 'Lengan Kanan'
+});
+export const RECEIPT_LIMIT = 5 * 1024 * 1024;
+export const MOCKUP_LIMIT = 2 * 1024 * 1024;
+export const SUPPLIER_FIELDS = [
+  'po', 'factory', 'due', 'contact', 'fabric',
+  'printing', 'instructions', 'unitCost', 'depositRate'
+];
+
+export const PARISH_ZONES_DATA = {
+  'ZON PEKAN': ['St Edmund Kota Belud', 'St Cecelia Piasau', 'St Anastasia Ratau', 'St Flora Lasau Tintapon'],
+  'ZON TAMBULION': ['St Dominic Tambulion', 'St William Tempasuk 1', 'St Augustine Tempasuk 2'],
+  'ZON TIMBANG': ['St Joseph Mantanau', 'St Alphonsus Ulu Kukut', 'St Hilary Timbang', 'Salib Suci Dudar'],
+  'ZON KELAWAT': ['St Thomas Kelawat', 'St Raphael Pompod', 'St John Vianney', 'St Anthony Pituru', 'St Francis Assisi'],
+  'ZON PURAK OGIS': ['St William Purak Ogis', 'St Nancy Melangkap', 'St Cathrine Kebayau', 'St Martin Sogoh'],
+  'ZON BANGKAHAK': ['Santa Maria Ratu Bangkahak', 'St John of the Cross Gonok', 'St Theresa Kalibungan', 'St Francis Xavier Sumsum']
+};
+
+export const VARIANT_DEFAULTS = {
+  categories: ['ADULT', 'KIDS'],
+  collars: ['ROUND', 'POLO'],
+  sleeves: ['SHORT', 'LONG'],
+  adultSizes: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'],
+  kidsSizes: ['24', '26', '28', '30', '32']
+};
+
+export const PRICE_DEFAULTS = { adult: 3000, kids: 3000, polo: 500, longSleeve: 500, large: 500 };
+
+export const CAMPAIGN_DEFAULTS = {
+  campaignId: '',
+  prices: PRICE_DEFAULTS,
+  variants: VARIANT_DEFAULTS,
+  title: 'TEMPAHAN BAJU DIVINE MERCY VOL. 2',
+  pickup: 'Foyer Gereja St. Edmund Kota Belud',
+  start: '',
+  end: '',
+  open: true,
+  closedMessage: 'Tempahan sedang ditutup.',
+  contacts: [
+    { name: 'Pn. Agnes Gomez', role: 'Urusetia Tempahan', phone: '+60128892110' },
+    { name: 'En. Dominic Tan', role: 'Penyelaras Edaran & Belia', phone: '+60193425519' }
+  ],
+  zoneChurches: PARISH_ZONES_DATA,
+  mockupFiles: {},
+  revision: ''
+};
+
+export const CAMPAIGN_BRANDING = Object.freeze({
+  mockup_front: { value: '', max: 500, kind: 'url' },
+  view_front: { value: 'on', max: 2, kind: 'toggle' },
+  mockup_back: { value: '', max: 500, kind: 'url' },
+  view_back: { value: 'on', max: 2, kind: 'toggle' },
+  mockup_left: { value: '', max: 500, kind: 'url' },
+  view_left: { value: 'on', max: 2, kind: 'toggle' },
+  mockup_right: { value: '', max: 500, kind: 'url' },
+  view_right: { value: 'on', max: 2, kind: 'toggle' },
+  shirtFabric: { value: '', max: 80, kind: 'text' },
+  chartVisible: { value: 'on', max: 2, kind: 'toggle' },
+  measure_5_0: { value: '48 cm', max: 30, kind: 'measurement' },
+  measure_5_1: { value: '68 cm', max: 30, kind: 'measurement' },
+  measure_5_2: { value: '41 cm', max: 30, kind: 'measurement' },
+  measure_6_0: { value: '50 cm', max: 30, kind: 'measurement' },
+  measure_6_1: { value: '70 cm', max: 30, kind: 'measurement' },
+  measure_6_2: { value: '43 cm', max: 30, kind: 'measurement' },
+  measure_7_0: { value: '53 cm', max: 30, kind: 'measurement' },
+  measure_7_1: { value: '73 cm', max: 30, kind: 'measurement' },
+  measure_7_2: { value: '45 cm', max: 30, kind: 'measurement' },
+  measure_8_0: { value: '56 cm', max: 30, kind: 'measurement' },
+  measure_8_1: { value: '75 cm', max: 30, kind: 'measurement' },
+  measure_8_2: { value: '48 cm', max: 30, kind: 'measurement' },
+  measure_9_0: { value: '58 - 63 cm', max: 30, kind: 'measurement' },
+  measure_9_1: { value: '77 - 81 cm', max: 30, kind: 'measurement' },
+  measure_9_2: { value: '50 - 54 cm', max: 30, kind: 'measurement' },
+  measure_10_0: { value: '66 - 74 cm', max: 30, kind: 'measurement' },
+  measure_10_1: { value: '83 - 87 cm', max: 30, kind: 'measurement' },
+  measure_10_2: { value: '56 - 60 cm', max: 30, kind: 'measurement' },
+  measure_0_0: { value: '33 cm', max: 30, kind: 'measurement' },
+  measure_0_1: { value: '45 cm', max: 30, kind: 'measurement' },
+  measure_0_2: { value: '29 cm', max: 30, kind: 'measurement' },
+  measure_1_0: { value: '36 cm', max: 30, kind: 'measurement' },
+  measure_1_1: { value: '49 cm', max: 30, kind: 'measurement' },
+  measure_1_2: { value: '31 cm', max: 30, kind: 'measurement' },
+  measure_2_0: { value: '39 cm', max: 30, kind: 'measurement' },
+  measure_2_1: { value: '53 cm', max: 30, kind: 'measurement' },
+  measure_2_2: { value: '33 cm', max: 30, kind: 'measurement' },
+  measure_3_0: { value: '42 cm', max: 30, kind: 'measurement' },
+  measure_3_1: { value: '57 cm', max: 30, kind: 'measurement' },
+  measure_3_2: { value: '35 cm', max: 30, kind: 'measurement' },
+  measure_4_0: { value: '44 cm', max: 30, kind: 'measurement' },
+  measure_4_1: { value: '61 cm', max: 30, kind: 'measurement' },
+  measure_4_2: { value: '37 cm', max: 30, kind: 'measurement' },
+  chartPdf: { value: '', max: 500, kind: 'url' },
+  footerOrganization: { max: 120, value: 'Paroki Divine Mercy Kota Belud' },
+  footerLocation: { max: 200, value: 'Pusat Pengurusan Pastoral & Liturgi Keuskupan Agung Kota Kinabalu, Sabah.' },
+  footerCopyright: { max: 160, value: '© 2025 Paroki Divine Mercy Kota Belud. Hak Cipta Terpelihara.' },
+  footerService: { max: 200, value: 'Sistem Pengurusan Tempahan Vol. 2 · Dikelola oleh Jawatankuasa IT Paroki' },
+  brandName: { max: 80, value: 'DIVINE MERCY' },
+  brandTag: { max: 30, value: 'Vol. 2' },
+  brandSubtitle: { max: 150, value: 'Sistem Tempahan Rasmi Paroki Kota Belud' },
+  heroTitle: { max: 120, value: '' },
+  heroBadge: { max: 100, value: 'Edisi Rasmi Paroki Kota Belud · Siri Vol. 2' },
+  welcome: {
+    max: 450,
+    value: 'Shalom! Sila pilih saiz & kuantiti baju Divine Mercy Vol. 2 di bawah. Pastikan nombor telefon dan zon serahan adalah tepat bagi melancarkan edaran rasmi.'
+  },
+  cashGuideTitle: { max: 100, value: 'Panduan Pembayaran Tunai (Cash to PIC):' },
+  cashGuideInstructions: {
+    max: 500,
+    value: 'Sila sediakan wang tunai yang secukupnya dan serahkan terus kepada PIC Urusetia Tempahan di Foyer Gereja St. Edmund Kota Belud atau mengikut penyelaras zon masing-masing.'
+  },
+  cashGuideConfirmation: { max: 250, value: 'Tempahan akan disemak oleh urus setia selepas bayaran diterima.' },
+  buyerNote: {
+    max: 250,
+    value: 'Sahkan saiz & zon dengan teliti sebelum hantar. Resit bayaran diperlukan bagi pengesahan.'
+  }
+});
+
+// ============================================================================
+// Inisialisasi Firebase
+// ============================================================================
+
+let appInstance = null;
+let dbInstance = null;
+let storageInstance = null;
+let authInstance = null;
+
+function ensureFirebase() {
+  if (!isFirebaseConfigured()) {
+    throw new Error('Firebase belum dikonfigurasi. Sila isi frontend/js/firebase-config.js dahulu.');
+  }
+  if (!appInstance) {
+    appInstance = initializeApp(firebaseConfig);
+    dbInstance = getFirestore(appInstance);
+    storageInstance = getStorage(appInstance);
+    authInstance = getAuth(appInstance);
+  }
+  return { app: appInstance, db: dbInstance, storage: storageInstance, auth: authInstance };
+}
+
+// ============================================================================
+// Utiliti Umum (Tarikh Malaysia, UUID, Hash SHA-256, Validasi)
+// ============================================================================
+
+function uuid() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+
+function malaysiaTimestamp(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Kuala_Lumpur',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hour12: false
+  }).formatToParts(date);
+  const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+  return `${map.year}-${map.month}-${map.day} ${map.hour}:${map.minute}:${map.second}`;
+}
+
+function malaysiaDate(date = new Date()) {
+  return malaysiaTimestamp(date).slice(0, 10);
+}
+
+export function orderReference(id) {
+  const hexMatch = /^DM2-([0-9a-f]{8})[0-9a-f]+$/i.exec(id);
+  if (hexMatch) return 'DM2-' + hexMatch[1].toUpperCase();
+  return id;
+}
+
+export function auditReference(id) {
+  const match = /^([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.exec(id);
+  return match ? 'A-' + match[1].toUpperCase() : id;
+}
+
+async function sha256Base64(text) {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const arr = new Uint8Array(digest);
+  let bin = '';
+  for (const b of arr) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+function requiredText(value, label, maxLength) {
+  const text = typeof value === 'string' ? value.trim() : '';
+  if (!text || text.length > maxLength) throw new Error('Sila semak ' + label + '.');
+  return text;
+}
+
+function validCampaignDate(value) {
+  if (value === '') return true;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + 'T00:00:00Z');
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function campaignKeyFor(campaignId) {
+  return campaignId || 'divine_mercy';
+}
+
+function priceForItem(category, collarType, sleeveType, size, prices) {
+  return (category === 'ADULT' ? prices.adult : prices.kids) +
+    (collarType === 'POLO' ? prices.polo : 0) +
+    (sleeveType === 'LONG' ? prices.longSleeve : 0) +
+    (category === 'ADULT' && ['5XL', '6XL', '7XL', '8XL'].includes(size) ? prices.large : 0);
+}
+
+function campaignVariantAllowed(item, variants) {
+  const adult = item.type.startsWith('Dewasa');
+  return variants.categories.includes(adult ? 'ADULT' : 'KIDS') &&
+    variants.collars.includes(item.collarType) &&
+    variants.sleeves.includes(item.sleeveType) &&
+    (adult ? variants.adultSizes : variants.kidsSizes).includes(item.size);
+}
+
+function campaignAvailability(settings) {
+  if (!settings.open) return { acceptOrders: false, notice: settings.closedMessage };
+  const today = malaysiaDate();
+  if (settings.start && today < settings.start) {
+    const [year, month, day] = settings.start.split('-');
+    return { acceptOrders: false, notice: `Tempahan bermula pada ${day}/${month}/${year}.` };
+  }
+  if (settings.end && today > settings.end) {
+    return { acceptOrders: false, notice: settings.closedMessage };
+  }
+  return { acceptOrders: true, notice: '' };
+}
+
+function defaultCampaignObject() {
+  return {
+    ...CAMPAIGN_DEFAULTS,
+    ...Object.fromEntries(Object.entries(CAMPAIGN_BRANDING).map(([k, f]) => [k, f.value]))
+  };
+}
+
+// ============================================================================
+// Mampatan Gambar Resit di Pelayar (HTML5 Canvas: maks 800px, JPEG 0.6)
+// ============================================================================
+
+function base64ToUint8Array(base64) {
+  const bin = atob(base64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function uint8ArrayToBase64(bytes) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+/**
+ * Mampatkan resit imej (JPG/PNG) menggunakan HTML5 Canvas sebelum dimuat naik
+ * ke Firebase Storage. Fail PDF dikekalkan tanpa ubah suai (maks 5 MB).
+ */
+export async function prepareReceiptForUpload(receipt) {
+  if (!receipt) return null;
+  const { mimeType, base64 } = receipt;
+  const allowed = ['image/jpeg', 'image/png', 'application/pdf'];
+  if (!allowed.includes(mimeType) || typeof base64 !== 'string' || !base64.length) {
+    throw new Error('Sila pilih resit PDF, JPG atau PNG sehingga 5 MB.');
+  }
+
+  const rawBytes = base64ToUint8Array(base64);
+  if (rawBytes.length > RECEIPT_LIMIT) {
+    throw new Error('Saiz fail resit melebihi 5 MB.');
+  }
+
+  if (mimeType === 'application/pdf') {
+    return { blob: new Blob([rawBytes], { type: 'application/pdf' }), mimeType: 'application/pdf', extension: 'pdf' };
+  }
+
+  // Mampatkan imej JPG/PNG menggunakan Canvas (lebar maks 800px, kualiti 0.6)
+  const dataUrl = `data:${mimeType};base64,${base64}`;
+  const compressedBlob = await new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxWidth = appOptions.receiptMaxWidth || 800;
+      const quality = appOptions.receiptJpegQuality || 0.6;
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+      const width = Math.max(1, Math.round(img.width * scale));
+      const height = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        blob => (blob ? resolve(blob) : reject(new Error('Gagal memampatkan gambar resit.'))),
+        'image/jpeg',
+        quality
+      );
+    };
+    img.onerror = () => reject(new Error('Sila pilih semula fail imej resit yang sah.'));
+    img.src = dataUrl;
+  });
+
+  return { blob: compressedBlob, mimeType: 'image/jpeg', extension: 'jpg' };
+}
+
+// ============================================================================
+// Pengesahan Pentadbir (Firebase Auth Google Sign-In + Sesi PIN 4-Digit)
+// ============================================================================
+
+const PIN_SESSION_KEY = 'dm_fb_admin_pin_session';
+const MASTER_SESSION_KEY = 'dm_fb_admin_master_session';
+const SESSION_TTL_MS = 60 * 60 * 1000; // 1 jam
+
+function readLocalSession(key) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || Date.now() > data.expiresAt) {
+      sessionStorage.removeItem(key);
+      return null;
+    }
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalSession(key, value) {
+  sessionStorage.setItem(key, JSON.stringify({ ...value, expiresAt: Date.now() + SESSION_TTL_MS }));
+}
+
+export function clearLocalAdminSessions() {
+  sessionStorage.removeItem(PIN_SESSION_KEY);
+  sessionStorage.removeItem(MASTER_SESSION_KEY);
+}
+
+export function onAdminAuthChanged(callback) {
+  const { auth } = ensureFirebase();
+  return onAuthStateChanged(auth, callback);
+}
+
+export async function signInAdminWithGoogle() {
+  const { auth, db } = ensureFirebase();
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  const result = await signInWithPopup(auth, provider);
+  const email = (result.user?.email || '').trim().toLowerCase();
+  if (!email) throw new Error('E-mel akaun Google tidak dapat dibaca.');
+  const adminSnap = await getDoc(doc(db, 'admins', email));
+  if (!adminSnap.exists() || adminSnap.data().active !== true) {
+    await signOut(auth);
+    throw new Error('Akaun Google ini belum didaftarkan sebagai pentadbir aktif.');
+  }
+  return { email, profile: adminSnap.data() };
+}
+
+async function getCurrentAdminContext({ requirePin = true } = {}) {
+  const { auth, db } = ensureFirebase();
+  const user = auth.currentUser;
+  const email = (user?.email || '').trim().toLowerCase();
+  if (!email) throw new Error('Sila log masuk dengan akaun Google pentadbir dahulu.');
+  const adminSnap = await getDoc(doc(db, 'admins', email));
+  if (!adminSnap.exists() || adminSnap.data().active !== true) {
+    throw new Error('Akses panel admin ditolak.');
+  }
+  const profile = adminSnap.data();
+  const secSnap = await getDoc(doc(db, 'admin_security', 'config'));
+  const security = secSnap.exists() ? secSnap.data() : {};
+
+  if (requirePin) {
+    const effectiveHash = profile.pinHash || security.sharedPinHash || '';
+    if (effectiveHash) {
+      const sess = readLocalSession(PIN_SESSION_KEY);
+      const expectedToken = `${email}:${effectiveHash}:${profile.sessionEpoch || ''}`;
+      if (!sess || sess.token !== expectedToken || profile.temporary) {
+        throw new Error('Sila sahkan PIN Panel Admin terlebih dahulu.');
+      }
+    }
+  }
+  return { email, profile, security };
+}
+
+export async function getAdminAuthStatus() {
+  const { auth, db } = ensureFirebase();
+  const user = auth.currentUser;
+  const email = (user?.email || '').trim().toLowerCase();
+  if (!email) return { signedIn: false, isAdmin: false, pinVerified: false, needsTempPinChange: false };
+
+  const adminSnap = await getDoc(doc(db, 'admins', email));
+  if (!adminSnap.exists() || adminSnap.data().active !== true) {
+    return { signedIn: true, email, isAdmin: false, pinVerified: false, needsTempPinChange: false };
+  }
+  const profile = adminSnap.data();
+  const secSnap = await getDoc(doc(db, 'admin_security', 'config'));
+  const security = secSnap.exists() ? secSnap.data() : {};
+  const effectiveHash = profile.pinHash || security.sharedPinHash || '';
+  const sess = readLocalSession(PIN_SESSION_KEY);
+  const expectedToken = `${email}:${effectiveHash}:${profile.sessionEpoch || ''}`;
+  const pinVerified = !effectiveHash || (sess?.token === expectedToken);
+
+  return {
+    signedIn: true,
+    email,
+    username: profile.username || email,
+    name: profile.name || email,
+    isAdmin: true,
+    isPrimary: Boolean(profile.isPrimary),
+    pinRequired: Boolean(effectiveHash),
+    pinVerified: pinVerified && !profile.temporary,
+    needsTempPinChange: Boolean(profile.temporary && pinVerified)
+  };
+}
+
+async function verifyPinWithLockout(db, adminRef, attemptsObj, salt, hash, pin) {
+  if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) {
+    throw new Error('Masukkan PIN empat digit.');
+  }
+  if (!salt || !hash) throw new Error('PIN admin belum dikonfigurasi.');
+  const now = Date.now();
+  const count = attemptsObj?.until > now ? attemptsObj.count : 0;
+  if (count >= 5) {
+    throw new Error('Terlalu banyak percubaan. Cuba lagi selepas 15 minit.');
+  }
+  const digest = await sha256Base64(salt + pin);
+  if (digest !== hash) {
+    const nextAttempts = {
+      count: count + 1,
+      until: attemptsObj?.until > now ? attemptsObj.until : now + 15 * 60 * 1000
+    };
+    if (adminRef) {
+      await updateDoc(adminRef, { attempts: nextAttempts, updatedAt: serverTimestamp() }).catch(() => {});
+    }
+    throw new Error('PIN tidak sepadan.');
+  }
+  if (adminRef && count > 0) {
+    await updateDoc(adminRef, { attempts: null, updatedAt: serverTimestamp() }).catch(() => {});
+  }
+}
+
+export async function unlockAdminPin(pin, identifier) {
+  const { db } = ensureFirebase();
+  const { email, profile, security } = await getCurrentAdminContext({ requirePin: false });
+  if (identifier !== undefined && identifier !== '') {
+    const clean = String(identifier).trim().toLowerCase().replace(/^@/, '');
+    const uname = String(profile.username || '').trim().toLowerCase();
+    if (clean !== email && clean !== uname) {
+      throw new Error('E-mel atau nama pengguna tidak sepadan dengan akaun Google ini.');
+    }
+  }
+  const salt = profile.pinSalt || security.sharedPinSalt;
+  const hash = profile.pinHash || security.sharedPinHash;
+  await verifyPinWithLockout(db, doc(db, 'admins', email), profile.attempts, salt, hash, pin);
+  writeLocalSession(PIN_SESSION_KEY, {
+    email,
+    token: `${email}:${hash}:${profile.sessionEpoch || ''}`
+  });
+  return appOptions.adminUrl;
+}
+
+export async function changeTemporaryAdminPin(pin) {
+  const { db } = ensureFirebase();
+  const { email, profile } = await getCurrentAdminContext({ requirePin: false });
+  if (!profile.temporary) throw new Error('Tiada PIN sementara yang perlu ditukar.');
+  if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) throw new Error('Masukkan PIN empat digit.');
+  if (profile.pinSalt && (await sha256Base64(profile.pinSalt + pin)) === profile.pinHash) {
+    throw new Error('Pilih PIN yang berbeza daripada PIN sementara.');
+  }
+  const pinSalt = uuid();
+  const pinHash = await sha256Base64(pinSalt + pin);
+  await updateDoc(doc(db, 'admins', email), {
+    pinSalt, pinHash, temporary: false, attempts: null, updatedAt: serverTimestamp()
+  });
+  writeLocalSession(PIN_SESSION_KEY, {
+    email,
+    token: `${email}:${pinHash}:${profile.sessionEpoch || ''}`
+  });
+  return appOptions.adminUrl;
+}
+
+export async function logoutAdmin() {
+  const { auth } = ensureFirebase();
+  clearLocalAdminSessions();
+  await signOut(auth).catch(() => {});
+  return appOptions.buyerUrl;
+}
+
+// ============================================================================
+// Tetapan Kempen & Borang Pembeli Awam
+// ============================================================================
+
+async function readCampaignSettings() {
+  const { db } = ensureFirebase();
+  const snap = await getDoc(doc(db, 'settings', 'public_campaign'));
+  const saved = snap.exists() ? snap.data() : {};
+  return {
+    ...defaultCampaignObject(),
+    ...saved,
+    prices: { ...PRICE_DEFAULTS, ...(saved.prices || {}) },
+    variants: { ...VARIANT_DEFAULTS, ...(saved.variants || {}) },
+    zoneChurches: saved.zoneChurches || PARISH_ZONES_DATA,
+    mockupFiles: saved.mockupFiles || {}
+  };
+}
+
+async function readPaymentSettings() {
+  const { db } = ensureFirebase();
+  const snap = await getDoc(doc(db, 'settings', 'payment'));
+  const saved = snap.exists() ? snap.data() : {};
+  return {
+    name: saved.name || '',
+    holder: saved.holder || '',
+    account: saved.account || '',
+    qrImage: saved.qrImage || '',
+    qrCrop: Boolean(saved.qrCrop),
+    revision: saved.revision || ''
+  };
+}
+
+export async function getPublicCampaign() {
+  const [settings, payment] = await Promise.all([readCampaignSettings(), readPaymentSettings()]);
+  const bank = payment.name && payment.holder && payment.account
+    ? { name: payment.name, holder: payment.holder, account: payment.account, qrImage: payment.qrImage, qrCrop: payment.qrCrop }
+    : null;
+  const branding = Object.fromEntries(Object.keys(CAMPAIGN_BRANDING).map(key => [key, settings[key]]));
+  return {
+    campaignId: settings.campaignId || '',
+    bank,
+    branding,
+    mockupViews: Object.keys(settings.mockupFiles || {}),
+    zoneChurches: settings.zoneChurches,
+    title: settings.title,
+    pickup: settings.pickup,
+    end: settings.end,
+    contacts: settings.contacts,
+    prices: settings.prices,
+    variants: settings.variants,
+    ...campaignAvailability(settings)
+  };
+}
+
+export async function getCampaignMockup(slot) {
+  if (!Object.prototype.hasOwnProperty.call(MOCKUP_SLOTS, slot)) return '';
+  const settings = await readCampaignSettings();
+  const url = settings.mockupFiles?.[slot] || settings['mockup_' + slot] || '';
+  return url;
+}
+
+export async function getOrderAvailability() {
+  const settings = await readCampaignSettings();
+  return campaignAvailability(settings).acceptOrders;
+}
+
+// ============================================================================
+// Penghantaran Tempahan Pembeli (runTransaction Atomik + Mampatan Resit)
+// ============================================================================
+
+function validateOrderInput(input) {
+  if (!input || typeof input.requestToken !== 'string' || !/^[a-f0-9-]{36}$/i.test(input.requestToken)) {
+    throw new Error('Sesi borang tidak sah. Muat semula halaman.');
+  }
+  const fullName = requiredText(input.fullName, 'nama pembeli', 150);
+  const phone = requiredText(input.phone, 'nombor telefon', 25);
+  if (!/^\+?[\d ()-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ''))) {
+    throw new Error('Sila semak nombor telefon.');
+  }
+  const zone = requiredText(input.zone, 'zon tempahan', 80);
+  const parish = zone === OUTSIDE_ZONE ? requiredText(input.parish, 'nama paroki asal', 150) : '';
+  const church = requiredText(input.church, 'nama gereja atau chapel', 150);
+  if (!Array.isArray(input.items) || input.items.length < 1 || input.items.length > 64) {
+    throw new Error('Sila semak item dalam troli.');
+  }
+
+  const sizes = { ADULT: VARIANT_DEFAULTS.adultSizes, KIDS: VARIANT_DEFAULTS.kidsSizes };
+  const items = input.items.map(item => {
+    const { category, collarType, sleeveType, size, quantity } = item || {};
+    if (!['ADULT', 'KIDS'].includes(category) || !sizes[category].includes(size) ||
+        !['ROUND', 'POLO'].includes(collarType) || !['SHORT', 'LONG'].includes(sleeveType) ||
+        !Number.isInteger(quantity) || quantity < 1 || quantity > 10000) {
+      throw new Error('Varian atau kuantiti baju tidak sah.');
+    }
+    const unitPrice = item.quotedUnitPrice ?? priceForItem(category, collarType, sleeveType, size, PRICE_DEFAULTS);
+    if (!Number.isSafeInteger(unitPrice) || unitPrice < 0 || unitPrice > 400000) {
+      throw new Error('Harga item tempahan tidak sah.');
+    }
+    const type = [
+      category === 'ADULT' ? 'Dewasa' : 'Kanak-kanak',
+      collarType === 'POLO' ? 'Polo' : 'Round Neck',
+      sleeveType === 'LONG' ? 'Lengan Panjang' : 'Lengan Pendek'
+    ].join(' · ');
+    return { type, category, collarType, sleeveType, size, quantity, unitPrice, subtotal: unitPrice * quantity };
+  });
+
+  const order = { requestToken: input.requestToken, fullName, phone, zone, parish, church, items };
+  if (input.paymentMethod !== undefined) {
+    if (!['CASH', 'TRANSFER'].includes(input.paymentMethod)) {
+      throw new Error('Sila pilih kaedah pembayaran.');
+    }
+    const reference = input.paymentMethod === 'TRANSFER' && typeof input.paymentReference === 'string'
+      ? input.paymentReference.trim() : '';
+    if (reference.length > 100) throw new Error('Sila hadkan nombor rujukan kepada 100 aksara.');
+    order.payment = { method: input.paymentMethod, reference };
+  }
+  return order;
+}
+
+export async function saveOrder(input, receipt) {
+  const { db, storage } = ensureFirebase();
+  const order = validateOrderInput(input);
+  if (order.payment?.method === 'CASH' && receipt) {
+    throw new Error('Sila pilih pindahan untuk melampirkan resit.');
+  }
+  if (order.payment?.method === 'TRANSFER' && !receipt) {
+    throw new Error('Sila muat naik bukti pembayaran untuk pindahan bank.');
+  }
+
+  const settings = await readCampaignSettings();
+  const campaignId = settings.campaignId || '';
+  if ((input?.campaignId || '') !== campaignId) {
+    throw new Error('Kempen sudah bertukar. Muat semula borang sebelum menghantar tempahan.');
+  }
+  if (!campaignAvailability(settings).acceptOrders) {
+    throw new Error('Tempahan sedang ditutup.');
+  }
+  if (order.zone !== OUTSIDE_ZONE && (
+    !Object.prototype.hasOwnProperty.call(settings.zoneChurches, order.zone) ||
+    !settings.zoneChurches[order.zone].includes(order.church)
+  )) {
+    throw new Error('Sila pilih gereja atau chapel yang sepadan dengan zon anda.');
+  }
+  if (order.items.some(item => !campaignVariantAllowed(item, settings.variants))) {
+    throw new Error('Pilihan baju sudah berubah.');
+  }
+  if (order.items.some(item => item.unitPrice !== priceForItem(
+    item.category, item.collarType, item.sleeveType, item.size, settings.prices
+  ))) {
+    throw new Error('Harga tempahan sudah berubah.');
+  }
+
+  // 1. Mampatkan gambar resit di sisi pelayar sebelum transaksi
+  const preparedReceipt = receipt ? await prepareReceiptForUpload(receipt) : null;
+
+  // 2. Jana nombor siri tempahan secara atomik (elak ID bertindih)
+  const campKey = campaignKeyFor(campaignId);
+  const counterRef = doc(db, 'counters', `orders_${campKey}`);
+  const nextNumber = await runTransaction(db, async tx => {
+    const snap = await tx.get(counterRef);
+    const current = snap.exists() && Number.isInteger(snap.data().lastNumber) ? snap.data().lastNumber : 0;
+    const next = current + 1;
+    tx.set(counterRef, { lastNumber: next, updatedAt: serverTimestamp() });
+    return next;
+  });
+
+  const prefix = appOptions.orderPrefix || 'DM2';
+  const digits = appOptions.orderSerialDigits || 6;
+  const orderId = `${prefix}-${String(nextNumber).padStart(digits, '0')}`;
+  const timestamp = malaysiaTimestamp();
+  const [year, month] = timestamp.slice(0, 7).split('-');
+
+  // 3. Muat naik resit ke Firebase Storage (jika pindahan bank)
+  let receiptUrl = '';
+  let receiptStoragePath = '';
+  let receiptMimeType = '';
+  if (preparedReceipt) {
+    receiptStoragePath = `receipts/${campKey}/${year}/${month}/${orderId}.${preparedReceipt.extension}`;
+    const storageRef = ref(storage, receiptStoragePath);
+    await uploadBytes(storageRef, preparedReceipt.blob, { contentType: preparedReceipt.mimeType });
+    receiptUrl = await getDownloadURL(storageRef);
+    receiptMimeType = preparedReceipt.mimeType;
+  }
+
+  // 4. Simpan dokumen tempahan ke Cloud Firestore
+  const totalPieces = order.items.reduce((sum, item) => sum + item.quantity, 0);
+  const totalAmountCents = order.items.reduce((sum, item) => sum + item.subtotal, 0);
+  const totalDisplay = (totalAmountCents / 100).toFixed(2);
+
+  await setDoc(doc(db, 'orders', orderId), {
+    id: orderId,
+    orderRef: orderId,
+    serialNumber: nextNumber,
+    campaignId,
+    requestToken: order.requestToken,
+    date: timestamp,
+    timestamp,
+    name: order.fullName,
+    fullName: order.fullName,
+    phone: order.phone,
+    zone: order.zone,
+    parish: order.parish,
+    church: order.church,
+    total: totalDisplay,
+    totalAmountCents,
+    totalPieces,
+    status: 'Baharu',
+    paymentMethod: order.payment?.method || '',
+    paymentReference: order.payment?.reference || '',
+    receiptUrl,
+    receiptStoragePath,
+    receiptMimeType,
+    picNote: '',
+    items: order.items.map(({ type, collarType, sleeveType, size, quantity, unitPrice, subtotal }) => ({
+      type, collarType, sleeveType, size, quantity, unitPrice, subtotal
+    })),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+
+  return {
+    orderId,
+    orderRef: orderId,
+    timestamp,
+    fullName: order.fullName,
+    phone: order.phone,
+    parishZone: [order.zone, order.parish, order.church].filter(Boolean).join(' · '),
+    totalPieces,
+    totalAmountCents,
+    items: order.items
+  };
+}
+
+// ============================================================================
+// Panel Admin: Senarai Tempahan & Kemas Kini Masa Nyata (onSnapshot)
+// ============================================================================
+
+function formatOrderDoc(data) {
+  return {
+    id: data.id,
+    orderRef: data.orderRef || orderReference(data.id),
+    date: data.date || data.timestamp || '',
+    name: data.name || data.fullName || '',
+    phone: data.phone || '',
+    zone: data.zone || '',
+    parish: data.parish || '',
+    church: data.church || '',
+    total: typeof data.total === 'string' ? data.total : ((data.totalAmountCents || 0) / 100).toFixed(2),
+    status: data.status || 'Baharu',
+    receiptUrl: data.receiptUrl || '',
+    receiptStoragePath: data.receiptStoragePath || '',
+    receiptMimeType: data.receiptMimeType || '',
+    paymentMethod: data.paymentMethod || '',
+    paymentReference: data.paymentReference || '',
+    picNote: data.picNote || '',
+    items: Array.isArray(data.items) ? data.items.map(item => ({
+      type: item.type,
+      size: String(item.size),
+      quantity: Number(item.quantity)
+    })) : []
+  };
+}
+
+function brandingFromSettings(settings) {
+  return Object.fromEntries(
+    ['title', 'brandName', 'brandTag', 'brandSubtitle', 'footerOrganization'].map(k => [k, settings[k]])
+  );
+}
+
+export async function listAdminOrders() {
+  await getCurrentAdminContext();
+  const { db } = ensureFirebase();
+  const settings = await readCampaignSettings();
+  const q = query(
+    collection(db, 'orders'),
+    where('campaignId', '==', settings.campaignId || ''),
+    orderBy('createdAt', 'desc')
+  );
+  const snap = await getDocs(q);
+  const orders = snap.docs.map(d => formatOrderDoc(d.data()));
+  return {
+    orders,
+    statuses: ADMIN_STATUSES,
+    sheetUrl: appOptions.legacySheetUrl || '',
+    receiptFolderUrl: appOptions.legacyDriveUrl || '',
+    branding: brandingFromSettings(settings)
+  };
+}
+
+/**
+ * Langgan perubahan tempahan secara masa nyata (Real-Time onSnapshot).
+ * Mengembalikan fungsi unsubscribe().
+ */
+export async function subscribeAdminOrders(onUpdate, onError) {
+  await getCurrentAdminContext();
+  const { db } = ensureFirebase();
+  const settings = await readCampaignSettings();
+  const branding = brandingFromSettings(settings);
+  const q = query(
+    collection(db, 'orders'),
+    where('campaignId', '==', settings.campaignId || ''),
+    orderBy('createdAt', 'desc')
+  );
+  return onSnapshot(q, snap => {
+    const orders = snap.docs.map(d => formatOrderDoc(d.data()));
+    onUpdate({
+      orders,
+      statuses: ADMIN_STATUSES,
+      sheetUrl: appOptions.legacySheetUrl || '',
+      receiptFolderUrl: appOptions.legacyDriveUrl || '',
+      branding
+    });
+  }, onError);
+}
+
+export async function getAdminOrderReceipt(id) {
+  await getCurrentAdminContext();
+  const { db, storage } = ensureFirebase();
+  const snap = await getDoc(doc(db, 'orders', id));
+  if (!snap.exists()) throw new Error('Tempahan tidak ditemui.');
+  const order = snap.data();
+
+  // Jika resit disimpan di Firebase Storage, muat turun bait fail untuk pratonton
+  if (order.receiptStoragePath) {
+    const buf = await getBytes(ref(storage, order.receiptStoragePath), RECEIPT_LIMIT);
+    const bytes = new Uint8Array(buf);
+    const mimeType = order.receiptMimeType || (order.receiptStoragePath.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
+    const ext = mimeType === 'application/pdf' ? 'pdf' : mimeType === 'image/png' ? 'png' : 'jpg';
+    return {
+      mimeType,
+      base64: uint8ArrayToBase64(bytes),
+      name: `${orderReference(id)}.${ext}`
+    };
+  }
+
+  // Jika resit ialah pautan Google Drive lama daripada migrasi
+  if (order.receiptUrl) {
+    return {
+      externalUrl: order.receiptUrl,
+      name: orderReference(id)
+    };
+  }
+
+  throw new Error('Resit tidak ditemui.');
+}
+
+// ============================================================================
+// Panel Admin: Kemas Kini Status, Buat Asal & Nota PIC (Transaksi + Audit)
+// ============================================================================
+
+export async function updateAdminOrderStatus(id, expectedStatus, nextStatus) {
+  const { email } = await getCurrentAdminContext();
+  if (!ADMIN_STATUSES.includes(nextStatus)) throw new Error('Status tidak sah.');
+  const { db } = ensureFirebase();
+  const orderRef = doc(db, 'orders', id);
+  const settings = await readCampaignSettings();
+
+  return runTransaction(db, async tx => {
+    const snap = await tx.get(orderRef);
+    if (!snap.exists()) throw new Error('Tempahan tidak ditemui.');
+    const current = snap.data().status || 'Baharu';
+    if (current === nextStatus) return current;
+    if (current !== expectedStatus) {
+      throw new Error('Status sudah berubah. Muat semula senarai dan cuba lagi.');
+    }
+    const eventId = uuid();
+    const time = malaysiaTimestamp();
+    tx.update(orderRef, { status: nextStatus, updatedAt: serverTimestamp() });
+    tx.set(doc(db, 'audit_logs', eventId), {
+      eventId,
+      campaignId: settings.campaignId || '',
+      time,
+      orderId: id,
+      previous: current,
+      next: nextStatus,
+      action: 'Kemas kini status',
+      actor: email,
+      undoId: '',
+      detail: '',
+      createdAt: serverTimestamp()
+    });
+    return nextStatus;
+  });
+}
+
+export async function undoAdminOrderStatus(id, eventId) {
+  const { email } = await getCurrentAdminContext();
+  const { db } = ensureFirebase();
+  const orderRef = doc(db, 'orders', id);
+  const auditRef = doc(db, 'audit_logs', eventId);
+  const settings = await readCampaignSettings();
+
+  return runTransaction(db, async tx => {
+    const [orderSnap, auditSnap] = await Promise.all([tx.get(orderRef), tx.get(auditRef)]);
+    if (!orderSnap.exists()) throw new Error('Tempahan tidak ditemui.');
+    if (!auditSnap.exists()) throw new Error('Rekod audit tidak ditemui.');
+    const event = auditSnap.data();
+    const current = orderSnap.data().status;
+    if (event.orderId !== id || event.action !== 'Kemas kini status' || event.next !== current) {
+      throw new Error('Status sudah berubah. Muat semula sejarah sebelum cuba lagi.');
+    }
+    const newEventId = uuid();
+    const time = malaysiaTimestamp();
+    tx.update(orderRef, { status: event.previous, updatedAt: serverTimestamp() });
+    tx.set(doc(db, 'audit_logs', newEventId), {
+      eventId: newEventId,
+      campaignId: settings.campaignId || '',
+      time,
+      orderId: id,
+      previous: current,
+      next: event.previous,
+      action: 'Buat asal',
+      actor: email,
+      undoId: eventId,
+      detail: '',
+      createdAt: serverTimestamp()
+    });
+    return event.previous;
+  });
+}
+
+export async function saveAdminOrderNote(id, expectedNote, text) {
+  const { email } = await getCurrentAdminContext();
+  const note = requiredText(text, 'nota PIC', 450);
+  const { db } = ensureFirebase();
+  const orderRef = doc(db, 'orders', id);
+  const settings = await readCampaignSettings();
+
+  return runTransaction(db, async tx => {
+    const snap = await tx.get(orderRef);
+    if (!snap.exists()) throw new Error('Tempahan tidak ditemui.');
+    const currentNote = snap.data().picNote || '';
+    if (currentNote === note) return note;
+    if (currentNote !== expectedNote) {
+      throw new Error('Nota PIC sudah berubah. Segerak semula tempahan.');
+    }
+    const eventId = uuid();
+    const time = malaysiaTimestamp();
+    tx.update(orderRef, { picNote: note, updatedAt: serverTimestamp() });
+    tx.set(doc(db, 'audit_logs', eventId), {
+      eventId,
+      campaignId: settings.campaignId || '',
+      time,
+      orderId: id,
+      previous: '',
+      next: '',
+      action: 'Nota PIC',
+      actor: email,
+      undoId: '',
+      detail: note,
+      createdAt: serverTimestamp()
+    });
+    return note;
+  });
+}
+
+export async function listAdminAudit() {
+  await getCurrentAdminContext();
+  const { db } = ensureFirebase();
+  const settings = await readCampaignSettings();
+  const [auditSnap, adminsSnap] = await Promise.all([
+    getDocs(query(
+      collection(db, 'audit_logs'),
+      where('campaignId', '==', settings.campaignId || ''),
+      orderBy('createdAt', 'desc'),
+      limit(100)
+    )),
+    getDocs(collection(db, 'admins'))
+  ]);
+
+  const users = new Map();
+  adminsSnap.forEach(d => {
+    const a = d.data();
+    users.set(d.id.toLowerCase(), a.username || a.name || '');
+  });
+
+  const seen = new Set();
+  return auditSnap.docs.map(d => {
+    const ev = d.data();
+    const canUndo = !seen.has(ev.orderId) && ev.action === 'Kemas kini status';
+    if (ev.action === 'Kemas kini status' || ev.action === 'Buat asal') seen.add(ev.orderId);
+    return {
+      eventId: ev.eventId || d.id,
+      time: ev.time || '',
+      orderId: ev.orderId || '',
+      previous: ev.previous || '',
+      next: ev.next || '',
+      action: ev.action || '',
+      actor: ev.actor || '',
+      detail: ev.detail || '',
+      orderRef: orderReference(ev.orderId || ''),
+      auditRef: auditReference(ev.eventId || d.id),
+      actorName: users.get((ev.actor || '').trim().toLowerCase()) || '',
+      canUndo
+    };
+  });
+}
+
+// ============================================================================
+// Panel Admin: Pesanan Pembekal / Kilang
+// ============================================================================
+
+async function readSupplierDetails(campaignId) {
+  const { db } = ensureFirebase();
+  const defaults = Object.fromEntries(SUPPLIER_FIELDS.map(k => [k, '']));
+  const snap = await getDoc(doc(db, 'supplier_details', campaignKeyFor(campaignId)));
+  return { ...defaults, revision: campaignId || '', ...(snap.exists() ? snap.data() : {}) };
+}
+
+export async function saveSupplierDetails(input) {
+  await getCurrentAdminContext();
+  if (!input || typeof input.revision !== 'string' || !validCampaignDate(input.due)) {
+    throw new Error('Semak tarikh siap pesanan pembekal.');
+  }
+  const details = {};
+  for (const field of SUPPLIER_FIELDS) {
+    if (['unitCost', 'depositRate'].includes(field) && input[field] === undefined) continue;
+    if (typeof input[field] !== 'string' || input[field].length > 450) {
+      throw new Error('Setiap butiran pesanan mestilah 450 aksara atau kurang.');
+    }
+    details[field] = input[field].trim();
+  }
+  for (const [field, max] of [['unitCost', 999999], ['depositRate', 100]]) {
+    const val = details[field];
+    if (val && (!/^\d{1,6}(?:\.\d{1,2})?$/.test(val) || Number(val) > max)) {
+      throw new Error('Semak kos sehelai dan peratus deposit pembekal.');
+    }
+  }
+
+  const { db } = ensureFirebase();
+  const settings = await readCampaignSettings();
+  const refDoc = doc(db, 'supplier_details', campaignKeyFor(settings.campaignId));
+  return runTransaction(db, async tx => {
+    const snap = await tx.get(refDoc);
+    const current = {
+      ...Object.fromEntries(SUPPLIER_FIELDS.map(k => [k, ''])),
+      revision: settings.campaignId || '',
+      ...(snap.exists() ? snap.data() : {})
+    };
+    if (current.revision !== input.revision) {
+      throw new Error('Butiran sudah berubah. Muat semula ringkasan dan cuba lagi.');
+    }
+    if (details.unitCost === undefined) details.unitCost = current.unitCost;
+    if (details.depositRate === undefined) details.depositRate = current.depositRate;
+    details.revision = uuid();
+    tx.set(refDoc, { ...details, updatedAt: serverTimestamp() });
+    return details;
+  });
+}
+
+export async function listSupplierSummary() {
+  await getCurrentAdminContext();
+  const { db } = ensureFirebase();
+  const settings = await readCampaignSettings();
+  const [ordersSnap, details] = await Promise.all([
+    getDocs(query(collection(db, 'orders'), where('campaignId', '==', settings.campaignId || ''))),
+    readSupplierDetails(settings.campaignId)
+  ]);
+
+  const sizes = ['24', '26', '28', '30', '32', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'];
+  const variants = new Map();
+  let pieces = 0;
+  let orderCount = 0;
+
+  ordersSnap.forEach(d => {
+    const order = d.data();
+    if (order.status !== 'Disahkan') return;
+    if (/^UJIAN\b/i.test((order.name || order.fullName || '').trim())) return;
+    orderCount++;
+    for (const item of order.items || []) {
+      const size = String(item.size).trim();
+      const qty = Number(item.quantity);
+      if (!item.type || !sizes.includes(size) || !Number.isSafeInteger(qty) || qty < 1) continue;
+      const key = JSON.stringify([item.type, size]);
+      const entry = variants.get(key) || { type: item.type, size, quantity: 0 };
+      entry.quantity += qty;
+      variants.set(key, entry);
+      pieces += qty;
+    }
+  });
+
+  const rows = [...variants.values()].sort(
+    (a, b) => a.type.localeCompare(b.type) || sizes.indexOf(a.size) - sizes.indexOf(b.size)
+  );
+  return { rows, pieces, orders: orderCount, details };
+}
+
+// ============================================================================
+// Panel Admin: Tetapan Kempen, Bayaran, Mockup & Akses Pentadbir
+// ============================================================================
+
+export async function setOrderAvailability(expectedOpen, open) {
+  await getCurrentAdminContext();
+  const { db } = ensureFirebase();
+  const refDoc = doc(db, 'settings', 'public_campaign');
+  return runTransaction(db, async tx => {
+    const snap = await tx.get(refDoc);
+    const current = snap.exists() && typeof snap.data().open === 'boolean' ? snap.data().open : true;
+    if (current === open) return current;
+    if (current !== expectedOpen) throw new Error('Tetapan sudah berubah. Muat semula dan cuba lagi.');
+    tx.set(refDoc, { open, revision: uuid(), updatedAt: serverTimestamp() }, { merge: true });
+    return open;
+  });
+}
+
+async function buildAdminAccessView(email, profile, security) {
+  if (!profile.isPrimary) return { editable: false };
+  const { db } = ensureFirebase();
+  const snap = await getDocs(collection(db, 'admins'));
+  const staff = [];
+  snap.forEach(d => {
+    const r = d.data();
+    if (d.id === email || r.isPrimary) return;
+    staff.push({
+      email: d.id,
+      name: r.name || d.id,
+      username: r.username || '',
+      role: r.role || 'Pentadbir',
+      active: Boolean(r.active),
+      date: r.date || '',
+      pinState: r.temporary ? 'Sementara' : (r.pinHash || security.sharedPinHash) ? 'Aktif' : 'Belum ditetapkan'
+    });
+  });
+  const masterSess = readLocalSession(MASTER_SESSION_KEY);
+  return {
+    editable: true,
+    sharedPinEnabled: Boolean(security.sharedPinHash),
+    managementPinConfigured: Boolean(security.masterPinHash),
+    managementUnlocked: Boolean(security.masterPinHash && masterSess?.token === `${email}:${security.masterPinHash}`),
+    revision: security.directoryRevision || '',
+    primary: {
+      email,
+      username: profile.username || 'Titus',
+      name: profile.name || 'Titus',
+      role: profile.role || 'Admin Utama',
+      phone: profile.phone || ''
+    },
+    staff
+  };
+}
+
+export async function unlockAdminManagement(pin) {
+  const { db } = ensureFirebase();
+  const { email, profile, security } = await getCurrentAdminContext();
+  if (!profile.isPrimary) throw new Error('Log masuk semula sebagai admin utama.');
+  if (!security.masterPinHash) throw new Error('Tetapkan PIN Induk dahulu.');
+  await verifyPinWithLockout(db, null, null, security.masterPinSalt, security.masterPinHash, pin);
+  writeLocalSession(MASTER_SESSION_KEY, { email, token: `${email}:${security.masterPinHash}` });
+  return buildAdminAccessView(email, profile, security);
+}
+
+export async function getAdminCampaign(section) {
+  const { email, profile, security } = await getCurrentAdminContext();
+  if (section === 'access') return buildAdminAccessView(email, profile, security);
+  if (section === 'payment') {
+    const payment = await readPaymentSettings();
+    return { ...payment, editable: Boolean(profile.isPrimary) };
+  }
+  const settings = await readCampaignSettings();
+  return {
+    ...settings,
+    ...campaignAvailability(settings),
+    productEditable: Boolean(profile.isPrimary),
+    driveFolders: {
+      root: appOptions.legacyDriveUrl || '',
+      receipts: appOptions.legacyDriveUrl || '',
+      mockups: ''
+    }
+  };
+}
+
+async function savePaymentSettingsInternal(input, profile) {
+  if (!profile.isPrimary) throw new Error('Hanya admin utama boleh mengubah butiran bayaran.');
+  const { db, storage } = ensureFirebase();
+  const name = requiredText(input.name, 'nama bank', 100);
+  const holder = requiredText(input.holder, 'nama pemegang akaun', 150);
+  const account = requiredText(input.account, 'nombor akaun', 40);
+  if (!/^[0-9 -]+$/.test(account) || !/^\d{6,25}$/.test(account.replace(/[ -]/g, ''))) {
+    throw new Error('Sila semak nombor akaun. Gunakan digit, ruang atau sengkang.');
+  }
+  const current = await readPaymentSettings();
+  if (current.revision !== (input.revision || '')) {
+    throw new Error('Tetapan bayaran sudah berubah. Muat semula sebelum menyimpan.');
+  }
+  let qrImage = current.qrImage || '';
+  if (input.qr?.base64) {
+    const bytes = base64ToUint8Array(input.qr.base64);
+    const ext = input.qr.mimeType === 'image/png' ? 'png' : 'jpg';
+    const qrRef = ref(storage, `payment/qr.${ext}`);
+    await uploadBytes(qrRef, new Blob([bytes], { type: input.qr.mimeType }), { contentType: input.qr.mimeType });
+    qrImage = await getDownloadURL(qrRef);
+  }
+  const next = { name, holder, account, qrImage, qrCrop: false, revision: uuid(), updatedAt: serverTimestamp() };
+  await setDoc(doc(db, 'settings', 'payment'), next, { merge: true });
+  return { ...next, editable: true };
+}
+
+async function saveAdminAccessInternal(input, email, profile, security) {
+  if (!profile.isPrimary) throw new Error('Hanya admin utama boleh mengurus pentadbir.');
+  const { db } = ensureFirebase();
+  const action = input.action;
+  const secRef = doc(db, 'admin_security', 'config');
+
+  if (!security.masterPinHash && action !== 'masterPin') {
+    throw new Error('Tetapkan PIN Induk dahulu.');
+  }
+
+  const masterSess = readLocalSession(MASTER_SESSION_KEY);
+  const masterUnlocked = Boolean(security.masterPinHash && masterSess?.token === `${email}:${security.masterPinHash}`);
+  if (action === 'add' && input.currentPin === undefined) {
+    if (!masterUnlocked) return { requireCurrentPin: true };
+  } else {
+    const verifySalt = security.masterPinSalt || profile.pinSalt || security.sharedPinSalt;
+    const verifyHash = security.masterPinHash || profile.pinHash || security.sharedPinHash;
+    await verifyPinWithLockout(db, null, null, verifySalt, verifyHash, input.currentPin);
+    if (security.masterPinHash) {
+      writeLocalSession(MASTER_SESSION_KEY, { email, token: `${email}:${security.masterPinHash}` });
+    }
+  }
+
+  const nextSecurity = { ...security, directoryRevision: uuid(), updatedAt: serverTimestamp() };
+
+  if (action === 'profile') {
+    await updateDoc(doc(db, 'admins', email), {
+      username: requiredText(input.username, 'nama pengguna', 40).replace(/^@/, ''),
+      name: requiredText(input.name, 'nama penuh', 90),
+      role: requiredText(input.role, 'jawatan', 90),
+      phone: String(input.phone || '').trim(),
+      updatedAt: serverTimestamp()
+    });
+  } else if (action === 'sharedPin') {
+    if (!/^\d{4}$/.test(input.pin || '')) throw new Error('Masukkan PIN empat digit.');
+    const salt = uuid();
+    const hash = await sha256Base64(salt + input.pin);
+    nextSecurity.sharedPinSalt = salt;
+    nextSecurity.sharedPinHash = hash;
+    await updateDoc(doc(db, 'admins', email), { pinSalt: salt, pinHash: hash, updatedAt: serverTimestamp() });
+    await setDoc(secRef, nextSecurity, { merge: true });
+    clearLocalAdminSessions();
+    return { reauthenticate: true };
+  } else if (action === 'masterPin') {
+    if (!/^\d{4}$/.test(input.pin || '')) throw new Error('Masukkan PIN empat digit.');
+    const salt = uuid();
+    const hash = await sha256Base64(salt + input.pin);
+    nextSecurity.masterPinSalt = salt;
+    nextSecurity.masterPinHash = hash;
+  } else {
+    const targetEmail = requiredText(input.email, 'e-mel Google', 160).toLowerCase();
+    if (targetEmail === email) throw new Error('Sila masukkan e-mel staf yang sah.');
+    const targetRef = doc(db, 'admins', targetEmail);
+
+    if (action === 'add') {
+      const staffData = {
+        email: targetEmail,
+        username: requiredText(input.username, 'nama pengguna', 40).replace(/^@/, ''),
+        name: requiredText(input.name, 'nama petugas', 90),
+        role: requiredText(input.role, 'peranan petugas', 90),
+        active: true,
+        isPrimary: false,
+        date: malaysiaDate(),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+      if (!security.sharedPinHash) {
+        if (!/^\d{4}$/.test(input.pin || '')) throw new Error('Masukkan PIN empat digit.');
+        staffData.pinSalt = uuid();
+        staffData.pinHash = await sha256Base64(staffData.pinSalt + input.pin);
+        staffData.temporary = true;
+      }
+      await setDoc(targetRef, staffData);
+    } else if (action === 'remove') {
+      await deleteDoc(targetRef);
+    } else if (action === 'suspend' || action === 'activate') {
+      await updateDoc(targetRef, {
+        active: action === 'activate',
+        sessionEpoch: uuid(),
+        updatedAt: serverTimestamp()
+      });
+    } else if (action === 'useSharedPin') {
+      if (!security.sharedPinHash) throw new Error('PIN lalai belum ditetapkan.');
+      await updateDoc(targetRef, {
+        pinSalt: '', pinHash: '', temporary: false, attempts: null,
+        sessionEpoch: uuid(), updatedAt: serverTimestamp()
+      });
+    } else if (action === 'resetPin') {
+      if (!/^\d{4}$/.test(input.pin || '')) throw new Error('Masukkan PIN empat digit.');
+      const pinSalt = uuid();
+      const pinHash = await sha256Base64(pinSalt + input.pin);
+      await updateDoc(targetRef, { pinSalt, pinHash, temporary: true, attempts: null, updatedAt: serverTimestamp() });
+    } else if (action === 'edit') {
+      const nextEmail = requiredText(input.newEmail, 'e-mel Google', 160).toLowerCase();
+      const snap = await getDoc(targetRef);
+      const existing = snap.exists() ? snap.data() : {};
+      const updated = {
+        ...existing,
+        email: nextEmail,
+        username: requiredText(input.username, 'nama pengguna', 40).replace(/^@/, ''),
+        name: requiredText(input.name, 'nama petugas', 90),
+        role: requiredText(input.role, 'peranan petugas', 90),
+        sessionEpoch: uuid(),
+        updatedAt: serverTimestamp()
+      };
+      await setDoc(doc(db, 'admins', nextEmail), updated);
+      if (nextEmail !== targetEmail) await deleteDoc(targetRef);
+    }
+  }
+
+  await setDoc(secRef, nextSecurity, { merge: true });
+  const freshProfile = (await getDoc(doc(db, 'admins', email))).data();
+  return buildAdminAccessView(email, freshProfile, nextSecurity);
+}
+
+export async function saveAdminCampaign(input) {
+  const { email, profile, security } = await getCurrentAdminContext();
+  if (input?.adminAccess) return saveAdminAccessInternal(input.adminAccess, email, profile, security);
+  if (input?.paymentSettings && input.open === undefined) {
+    return savePaymentSettingsInternal(input.paymentSettings, profile);
+  }
+
+  if (!input || typeof input.open !== 'boolean' || typeof input.revision !== 'string' ||
+      !validCampaignDate(input.start) || !validCampaignDate(input.end) ||
+      (input.start && input.end && input.start > input.end)) {
+    throw new Error('Semak tarikh mula dan tutup tempahan.');
+  }
+
+  const { db, storage } = ensureFirebase();
+  const current = await readCampaignSettings();
+  if ((current.revision || '') !== input.revision) {
+    throw new Error('Tetapan sudah berubah. Muat semula halaman dan cuba lagi.');
+  }
+
+  const next = {
+    ...current,
+    title: requiredText(input.title, 'tajuk kempen', 120),
+    pickup: requiredText(input.pickup, 'lokasi pengambilan', 180),
+    start: input.start,
+    end: input.end,
+    closedMessage: requiredText(input.closedMessage, 'mesej penutupan', 450),
+    open: input.open,
+    revision: uuid()
+  };
+
+  for (const [key, field] of Object.entries(CAMPAIGN_BRANDING)) {
+    if (input[key] !== undefined) next[key] = String(input[key]).trim();
+  }
+  if (input.zoneChurches !== undefined) next.zoneChurches = input.zoneChurches;
+  if (Array.isArray(input.newChurches) && input.newChurches.length) {
+    const merged = Object.fromEntries(Object.entries(next.zoneChurches).map(([z, c]) => [z, [...c]]));
+    for (const add of input.newChurches) {
+      if (merged[add.zone]) merged[add.zone].push(add.name.trim());
+    }
+    next.zoneChurches = merged;
+  }
+  if (input.contacts !== undefined) next.contacts = input.contacts;
+  if (input.prices !== undefined) next.prices = input.prices;
+  if (input.variants !== undefined) next.variants = input.variants;
+
+  // Muat naik gambar mockup ke Firebase Storage
+  next.mockupFiles = { ...(current.mockupFiles || {}) };
+  if (input.mockupChanges && typeof input.mockupChanges === 'object') {
+    if (!profile.isPrimary) throw new Error('Hanya admin utama boleh mengurus gambar mockup.');
+    const campKey = campaignKeyFor(current.campaignId);
+    for (const [slot, image] of Object.entries(input.mockupChanges)) {
+      if (!Object.prototype.hasOwnProperty.call(MOCKUP_SLOTS, slot)) continue;
+      if (image === null) {
+        delete next.mockupFiles[slot];
+        next['mockup_' + slot] = '';
+      } else if (image?.base64) {
+        const bytes = base64ToUint8Array(image.base64);
+        if (bytes.length > MOCKUP_LIMIT) throw new Error('Gambar mockup melebihi 2 MB.');
+        const ext = image.mimeType === 'image/png' ? 'png' : 'jpg';
+        const mRef = ref(storage, `mockups/${campKey}/${slot}.${ext}`);
+        await uploadBytes(mRef, new Blob([bytes], { type: image.mimeType }), { contentType: image.mimeType });
+        const url = await getDownloadURL(mRef);
+        next.mockupFiles[slot] = url;
+        next['mockup_' + slot] = url;
+      }
+    }
+  }
+
+  await setDoc(doc(db, 'settings', 'public_campaign'), { ...next, updatedAt: serverTimestamp() });
+  const output = {
+    ...next,
+    ...campaignAvailability(next),
+    productEditable: Boolean(profile.isPrimary),
+    driveFolders: { root: appOptions.legacyDriveUrl || '', receipts: appOptions.legacyDriveUrl || '', mockups: '' }
+  };
+  if (input.paymentSettings) {
+    output.paymentSettings = await savePaymentSettingsInternal(input.paymentSettings, profile);
+  }
+  return output;
+}
+
+export async function removeCampaignMockup(slot, revision) {
+  const { profile } = await getCurrentAdminContext();
+  if (!profile.isPrimary) throw new Error('Hanya admin utama boleh membuang gambar mockup.');
+  const current = await readCampaignSettings();
+  const result = await saveAdminCampaign({
+    title: current.title,
+    pickup: current.pickup,
+    start: current.start,
+    end: current.end,
+    closedMessage: current.closedMessage,
+    open: current.open,
+    revision,
+    ['mockup_' + slot]: '',
+    mockupChanges: { [slot]: null }
+  });
+  return { revision: result.revision, mockupFiles: result.mockupFiles, cleanupPending: false };
+}
+
+export async function listCampaignTabs() {
+  const { profile } = await getCurrentAdminContext();
+  const { db } = ensureFirebase();
+  const [settings, campsSnap] = await Promise.all([
+    readCampaignSettings(),
+    getDocs(collection(db, 'campaigns'))
+  ]);
+  const history = [];
+  campsSnap.forEach(d => {
+    const c = d.data();
+    if (d.id !== campaignKeyFor(settings.campaignId)) {
+      history.push({ title: c.title || d.id, orders: '', items: '', audit: '' });
+    }
+  });
+  return {
+    active: settings.title,
+    orders: appOptions.legacySheetUrl || '',
+    history,
+    canCreate: Boolean(profile.isPrimary)
+  };
+}
+
+export async function createShirtCampaign(title, revision) {
+  const { profile } = await getCurrentAdminContext();
+  if (!profile.isPrimary) throw new Error('Hanya admin utama boleh membuat kempen baju baharu.');
+  const cleanTitle = requiredText(title, 'nama kempen baju', 80);
+  const { db } = ensureFirebase();
+  const current = await readCampaignSettings();
+  if ((current.revision || '') !== revision) {
+    throw new Error('Kempen sudah berubah. Muat semula halaman dan cuba lagi.');
+  }
+  const newCampaignId = uuid().replace(/-/g, '').slice(0, 12);
+  const prevKey = campaignKeyFor(current.campaignId);
+  await setDoc(doc(db, 'campaigns', prevKey), {
+    ...current,
+    archivedAt: serverTimestamp()
+  }, { merge: true });
+
+  const next = {
+    ...current,
+    title: cleanTitle,
+    campaignId: newCampaignId,
+    revision: uuid(),
+    start: '',
+    end: '',
+    open: false,
+    closedMessage: 'Tempahan belum dibuka.',
+    heroTitle: '',
+    mockupFiles: {},
+    chartPdf: '',
+    chartVisible: '',
+    shirtFabric: ''
+  };
+  await setDoc(doc(db, 'settings', 'public_campaign'), { ...next, updatedAt: serverTimestamp() });
+  await setDoc(doc(db, 'counters', `orders_${newCampaignId}`), { lastNumber: 0, updatedAt: serverTimestamp() });
+  return { title: cleanTitle };
+}
+
+export async function setupProjectDrive() {
+  await getCurrentAdminContext();
+  return {
+    root: appOptions.legacyDriveUrl || '',
+    receipts: appOptions.legacyDriveUrl || '',
+    mockups: ''
+  };
+}
+
+export async function getAdminPanelUrl(action) {
+  if (action === 'logout') return logoutAdmin();
+  return appOptions.adminUrl;
+}
+
+export async function getAdminLoginEntry(identifier) {
+  if (identifier !== undefined) return { valid: true };
+  return { url: appOptions.adminUrl, pinRequired: false };
+}
+
+export async function unlockAdminPinFromPopup(identifier, pin) {
+  return unlockAdminPin(pin, identifier);
+}

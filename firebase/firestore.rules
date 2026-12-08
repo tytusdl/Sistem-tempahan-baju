@@ -1,0 +1,148 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Fungsi Bantuan Pengesahan Pentadbir (Firebase Auth Google Sign-In)
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null &&
+        request.auth.token.email != null &&
+        request.auth.token.email_verified == true;
+    }
+
+    function userEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function adminDoc() {
+      return get(/databases/$(database)/documents/admins/$(userEmail()));
+    }
+
+    function isActiveAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(userEmail())) &&
+        adminDoc().data.active == true;
+    }
+
+    function isPrimaryAdmin() {
+      return isActiveAdmin() && adminDoc().data.isPrimary == true;
+    }
+
+    // =========================================================================
+    // 1. Tetapan Kempen Awam (dibaca oleh Borang Pembeli, diubah oleh Admin)
+    // =========================================================================
+    match /settings/public_campaign {
+      allow read: if true;
+      allow write: if isActiveAdmin();
+    }
+
+    // Tetapan bayaran / konfigurasi tambahan (baca awam jika public, tulis admin utama)
+    match /settings/payment {
+      allow read: if true;
+      allow write: if isPrimaryAdmin();
+    }
+
+    // =========================================================================
+    // 2. Pembilang Nombor Siri Tempahan (Atomik melalui runTransaction)
+    // Pembeli hanya dibenarkan menambah lastNumber sebanyak +1.
+    // Admin utama boleh menetapkan nilai awal semasa migrasi data lama.
+    // =========================================================================
+    match /counters/{counterId} {
+      allow read: if true;
+      allow create: if isPrimaryAdmin() || (
+        request.resource.data.keys().hasOnly(['lastNumber', 'updatedAt']) &&
+        request.resource.data.lastNumber == 1
+      );
+      allow update: if isPrimaryAdmin() || (
+        request.resource.data.keys().hasOnly(['lastNumber', 'updatedAt']) &&
+        request.resource.data.lastNumber is int &&
+        resource.data.lastNumber is int &&
+        request.resource.data.lastNumber == resource.data.lastNumber + 1
+      );
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 3. Rekod Tempahan (Pembeli boleh hantar baharu; hanya Admin boleh baca/urus)
+    // =========================================================================
+    match /orders/{orderId} {
+      allow create: if isActiveAdmin() || (
+        request.resource.data.status == 'Baharu' &&
+        request.resource.data.id == orderId &&
+        request.resource.data.fullName is string &&
+        request.resource.data.fullName.size() > 0 &&
+        request.resource.data.fullName.size() <= 150 &&
+        request.resource.data.phone is string &&
+        request.resource.data.phone.size() >= 7 &&
+        request.resource.data.phone.size() <= 25 &&
+        request.resource.data.zone is string &&
+        request.resource.data.zone.size() > 0 &&
+        request.resource.data.zone.size() <= 80 &&
+        request.resource.data.church is string &&
+        request.resource.data.church.size() > 0 &&
+        request.resource.data.church.size() <= 150 &&
+        request.resource.data.items is list &&
+        request.resource.data.items.size() >= 1 &&
+        request.resource.data.items.size() <= 64 &&
+        request.resource.data.totalAmountCents is int &&
+        request.resource.data.totalAmountCents >= 0 &&
+        request.resource.data.totalPieces is int &&
+        request.resource.data.totalPieces >= 1 &&
+        request.resource.data.requestToken is string &&
+        request.resource.data.requestToken.size() == 36
+      );
+      allow read, update: if isActiveAdmin();
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 4. Jejak Audit (Tidak boleh diubah atau dipadam selepas direkod)
+    // =========================================================================
+    match /audit_logs/{eventId} {
+      allow read, create: if isActiveAdmin();
+      allow update, delete: if false;
+    }
+
+    // =========================================================================
+    // 5. Butiran Pesanan Pembekal / Kilang
+    // =========================================================================
+    match /supplier_details/{campaignKey} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    // =========================================================================
+    // 6. Arkib Kempen Baju
+    // =========================================================================
+    match /campaigns/{campaignKey} {
+      allow read: if isActiveAdmin();
+      allow write: if isPrimaryAdmin();
+    }
+
+    // =========================================================================
+    // 7. Direktori Pentadbir & Keselamatan PIN
+    // Staf hanya boleh membaca profil sendiri dan menukar PIN sementara sendiri.
+    // Admin utama mempunyai kawalan penuh.
+    // =========================================================================
+    match /admins/{email} {
+      allow read: if isPrimaryAdmin() || (isSignedIn() && userEmail() == email);
+      allow create, delete: if isPrimaryAdmin();
+      allow update: if isPrimaryAdmin() || (
+        isActiveAdmin() &&
+        userEmail() == email &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['pinSalt', 'pinHash', 'temporary', 'attempts', 'updatedAt'])
+      );
+    }
+
+    match /admin_security/{docId} {
+      allow read: if isActiveAdmin();
+      allow write: if isPrimaryAdmin();
+    }
+
+    // Sekat semua koleksi lain secara lalai
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
