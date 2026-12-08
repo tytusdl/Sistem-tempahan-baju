@@ -8,12 +8,13 @@
  * 4. Gantikan nilai "ISI_..." di bawah dengan nilai sebenar projek anda.
  */
 export const firebaseConfig = {
-  apiKey: 'ISI_API_KEY_ANDA',
-  authDomain: 'ISI_PROJECT_ID.firebaseapp.com',
-  projectId: 'ISI_PROJECT_ID',
-  storageBucket: 'ISI_PROJECT_ID.firebasestorage.app',
-  messagingSenderId: 'ISI_MESSAGING_SENDER_ID',
-  appId: 'ISI_APP_ID'
+  apiKey: 'AIzaSyA4aWR9omR4pdvPnHlvD1vNloiZdhKC1R4',
+  authDomain: 'sistem-tempahan-baju-5a05a.firebaseapp.com',
+  projectId: 'sistem-tempahan-baju-5a05a',
+  storageBucket: 'sistem-tempahan-baju-5a05a.firebasestorage.app',
+  messagingSenderId: '707009610020',
+  appId: '1:707009610020:web:6a497b034d0a08565973b1',
+  measurementId: 'G-YDMS2LECKV'
 };
 
 /**
