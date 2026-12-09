@@ -69,8 +69,9 @@ function mirrorHandleGet_(e) {
     var props = PropertiesService.getScriptProperties();
     return mirrorJsonOut_({
       ok: true,
-      service: 'SheetsMirror',
+      service: 'SheetsMirror + NotifikasiWA',
       configured: Boolean(props.getProperty('SPREADSHEET_ID') && props.getProperty('SYNC_SECRET_TOKEN')),
+      fonnteConfigured: Boolean(props.getProperty('FONNTE_TOKEN')),
       time: Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm:ss')
     });
   }

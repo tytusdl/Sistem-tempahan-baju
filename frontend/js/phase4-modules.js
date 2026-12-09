@@ -680,23 +680,22 @@ async function openThermalAndWaModal(order, defaultTab = 'thermal') {
         wStatus.textContent = 'Lengkapkan nombor telefon dan teks mesej.';
         return;
       }
-      if (!moduleCfg.waWebhookUrl) {
-        wStatus.className = 'dm-p4-status err';
-        wStatus.textContent = 'Tetapkan URL Webhook Notifikasi WA GAS dalam butang "Tetapan Resit & WA" dahulu.';
-        return;
-      }
       queueBtn.disabled = true;
       wStatus.className = 'dm-p4-status';
       wStatus.textContent = 'Memasukkan mesej ke antrean Fonnte GAS…';
       try {
         const syncCfg = await api.getSheetsSyncConfig().catch(() => ({}));
+        const targetWebhook = moduleCfg.waWebhookUrl || syncCfg.webhookUrl || '';
+        if (!targetWebhook) {
+          throw new Error('Tetapkan URL Web App GAS (/exec) dalam "Segerak Sheets" atau "Resit & WA" dahulu.');
+        }
         const res = await api.triggerWaWebhookQueue({
           phone,
           name: order.name || order.fullName || '',
           message,
           orderId: order.orderRef || order.id || '',
           eventType: 'STATUS_' + String(order.status || 'BAHARU').toUpperCase(),
-          webhookUrl: moduleCfg.waWebhookUrl,
+          webhookUrl: targetWebhook,
           token: syncCfg.syncToken || ''
         });
         wStatus.className = 'dm-p4-status ok';
