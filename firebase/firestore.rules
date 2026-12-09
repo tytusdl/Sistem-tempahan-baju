@@ -267,7 +267,11 @@ service cloud.firestore {
         data.eventId is string && data.eventId == eventId && data.eventId.size() >= 1 && data.eventId.size() <= 128 &&
         data.orderId is string && data.orderId.size() >= 1 && data.orderId.size() <= 64 &&
         data.action is string && data.action.size() >= 1 && data.action.size() <= 80 &&
-        data.actor is string && data.actor == userEmail() &&
+        data.actor is string &&
+        (
+          data.actor == userEmail() ||
+          (isPrimaryAdmin() && data.actor.size() >= 3 && data.actor.size() <= 160)
+        ) &&
         isValidOptionalString(data, 'actorName', 120) &&
         isValidOptionalString(data, 'campaignId', 64) &&
         isValidOptionalString(data, 'time', 40) &&

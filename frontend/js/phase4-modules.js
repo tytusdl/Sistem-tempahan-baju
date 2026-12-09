@@ -744,6 +744,17 @@ async function openSheetsSyncModal() {
         <button type="button" class="dm-p4-btn secondary" id="dmSyncDownloadJson">Eksport Sandaran JSON</button>
         <a id="dmSyncOpenSheet" class="dm-p4-btn secondary" target="_blank" rel="noopener noreferrer" hidden>Buka Google Sheets</a>
       </div>
+      <div style="background:#FDF2F4;border:1px solid #E5BFC6;border-radius:10px;padding:12px;display:grid;gap:8px">
+        <strong style="font-size:13px;color:#4D0211">Import Migrasi Data Sebenar dari Google Sheets (Admin Utama)</strong>
+        <p style="font-size:12px;color:#665353;margin:0">
+          Muat naik fail <code>migrasi-tempahan-baju-*.json</code> hasil eksport <code>ExportFirebase.gs</code> untuk memindahkan 100% tetapan kempen, harga, PIC, bank/QR, 4 gambar mockup PNG, pentadbir, tempahan & audit terus ke Firebase tanpa kunci Service Account.
+        </p>
+        <div class="dm-p4-row">
+          <input id="dmImportJsonFile" type="file" accept="application/json,.json" style="font-size:12px;max-width:260px">
+          <button type="button" class="dm-p4-btn" id="dmImportJsonBtn">Import Migrasi JSON Sekarang</button>
+        </div>
+        <p id="dmImportStatus" class="dm-p4-status" style="margin:0"></p>
+      </div>
       <hr style="border:0;border-top:1px solid #e6ded4;margin:2px 0">
       <form id="dmSyncForm" style="display:grid;gap:10px">
         <label class="dm-p4-field">
@@ -847,6 +858,40 @@ async function openSheetsSyncModal() {
     status.className = 'dm-p4-status ok';
     status.textContent = 'Fail sandaran JSON berjaya dimuat turun.';
   };
+
+  const importBtn = dlg.querySelector('#dmImportJsonBtn');
+  const importFile = dlg.querySelector('#dmImportJsonFile');
+  const importStatus = dlg.querySelector('#dmImportStatus');
+  if (importBtn && importFile) {
+    importBtn.onclick = async () => {
+      const file = importFile.files?.[0];
+      if (!file) {
+        importStatus.className = 'dm-p4-status err';
+        importStatus.textContent = 'Sila pilih fail migrasi-tempahan-baju-*.json dahulu.';
+        return;
+      }
+      importBtn.disabled = true;
+      importStatus.className = 'dm-p4-status';
+      importStatus.textContent = 'Membaca fail JSON migrasi…';
+      try {
+        const text = await file.text();
+        const json = JSON.parse(text);
+        const res = await api.importMigrationJson(json, msg => {
+          importStatus.textContent = msg;
+        });
+        importStatus.className = 'dm-p4-status ok';
+        importStatus.textContent =
+          `Import selesai! ${res.mockupsUploaded} gambar mockup, ${res.qrUploaded ? 'QR DuitNow, ' : ''}` +
+          `${res.adminsImported} pentadbir, ${res.ordersImported} tempahan & ${res.auditImported} rekod audit berjaya disimpan. Muat semula halaman untuk melihat perubahan.`;
+        setTimeout(() => window.location.reload(), 2000);
+      } catch (err) {
+        importStatus.className = 'dm-p4-status err';
+        importStatus.textContent = err.message || 'Gagal mengimport fail migrasi JSON.';
+      } finally {
+        importBtn.disabled = false;
+      }
+    };
+  }
 }
 
 async function openModulesConfigModal() {

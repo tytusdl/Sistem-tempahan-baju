@@ -27,7 +27,8 @@ import {
   limit,
   onSnapshot,
   runTransaction,
-  serverTimestamp
+  serverTimestamp,
+  Timestamp
 } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import {
   getStorage,
@@ -1947,4 +1948,228 @@ export async function triggerWaWebhookQueue({ phone, name, message, orderId, eve
     throw new Error(parsed?.error || `Gagal menghantar ke antrean WhatsApp GAS (HTTP ${response.status}).`);
   }
   return parsed || { ok: true };
+}
+
+function parseMalaysiaDateToTimestamp(str) {
+  if (!str || typeof str !== 'string') return Timestamp.now();
+  const match = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(str.trim());
+  if (!match) return Timestamp.now();
+  const iso = `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}:${match[6] || '00'}+08:00`;
+  const ms = Date.parse(iso);
+  return Number.isNaN(ms) ? Timestamp.now() : Timestamp.fromMillis(ms);
+}
+
+/**
+ * Import 1-klik fail eksport migrasi Google Sheets (`migrasi-tempahan-baju-*.json`)
+ * terus daripada Panel Admin oleh Admin Utama (tanpa memerlukan fail kunci Service Account).
+ */
+export async function importMigrationJson(data, onProgress = () => {}) {
+  const { email: currentEmail, profile } = await getCurrentAdminContext();
+  if (!profile.isPrimary) {
+    throw new Error('Hanya Admin Utama dibenarkan menjalankan import migrasi.');
+  }
+  if (!data || typeof data !== 'object' || !data.campaignSettings) {
+    throw new Error('Fail JSON tidak sah. Pastikan anda memilih fail migrasi-tempahan-baju-*.json.');
+  }
+
+  const { db, storage } = ensureFirebase();
+  const campaignId = data.campaignId || data.campaignSettings.campaignId || '';
+  const campKey = campaignKeyFor(campaignId);
+  const report = msg => { try { onProgress(msg); } catch { /* abaikan */ } };
+
+  // 1. Muat naik gambar mockup sebenar ke Firebase Storage
+  let mockupsUploaded = 0;
+  const cleanCampaign = { ...data.campaignSettings };
+  const validMockups = {};
+  const mockupStoragePaths = {};
+  if (cleanCampaign.mockupFiles && typeof cleanCampaign.mockupFiles === 'object') {
+    for (const [slot, val] of Object.entries(cleanCampaign.mockupFiles)) {
+      if (typeof val === 'string' && /^https:\/\//i.test(val.trim())) {
+        validMockups[slot] = val.trim();
+      }
+    }
+  }
+  if (data.mockupImages && typeof data.mockupImages === 'object') {
+    for (const [slot, img] of Object.entries(data.mockupImages)) {
+      if (!Object.prototype.hasOwnProperty.call(MOCKUP_SLOTS, slot) || !img?.base64) continue;
+      const mime = img.mimeType === 'image/jpeg' ? 'image/jpeg' : 'image/png';
+      const ext = mime === 'image/jpeg' ? 'jpg' : 'png';
+      const destPath = `mockups/${campKey}/${slot}.${ext}`;
+      report(`Memuat naik gambar mockup ${MOCKUP_SLOTS[slot]}…`);
+      const bytes = base64ToUint8Array(img.base64);
+      const mRef = ref(storage, destPath);
+      await uploadBytes(mRef, new Blob([bytes], { type: mime }), { contentType: mime });
+      const url = await getDownloadURL(mRef);
+      validMockups[slot] = url;
+      mockupStoragePaths[slot] = destPath;
+      cleanCampaign[`mockup_${slot}`] = url;
+      mockupsUploaded++;
+    }
+  }
+  cleanCampaign.mockupFiles = validMockups;
+  cleanCampaign.mockupStoragePaths = mockupStoragePaths;
+  report('Menyimpan tetapan kempen sebenar ke Firestore…');
+  await setDoc(doc(db, 'settings', 'public_campaign'), {
+    ...cleanCampaign,
+    updatedAt: serverTimestamp()
+  });
+
+  // 2. Muat naik QR DuitNow ke Firebase Storage & simpan tetapan bayaran
+  let qrUploaded = false;
+  if (data.paymentSettings) {
+    let qrImage = String(data.paymentSettings.qrImage || '');
+    const qrMatch = /^data:(image\/(?:jpeg|png));base64,(.+)$/i.exec(qrImage);
+    if (qrMatch) {
+      report('Memuat naik imej QR DuitNow ke Firebase Storage…');
+      const mime = qrMatch[1].toLowerCase();
+      const ext = mime === 'image/png' ? 'png' : 'jpg';
+      const bytes = base64ToUint8Array(qrMatch[2]);
+      const qrRef = ref(storage, `payment/qr.${ext}`);
+      await uploadBytes(qrRef, new Blob([bytes], { type: mime }), { contentType: mime });
+      qrImage = await getDownloadURL(qrRef);
+      qrUploaded = true;
+    }
+    report('Menyimpan butiran akaun bank rasmi…');
+    await setDoc(doc(db, 'settings', 'payment'), {
+      name: String(data.paymentSettings.name || ''),
+      holder: String(data.paymentSettings.holder || ''),
+      account: String(data.paymentSettings.account || ''),
+      qrImage,
+      qrCrop: Boolean(data.paymentSettings.qrCrop),
+      revision: String(data.paymentSettings.revision || uuid()),
+      updatedAt: serverTimestamp()
+    });
+  }
+
+  // 3. Butiran Pembekal
+  if (data.supplierDetails && typeof data.supplierDetails === 'object') {
+    report('Menyimpan butiran pesanan pembekal…');
+    const sup = {};
+    for (const f of [...SUPPLIER_FIELDS, 'revision']) {
+      sup[f] = String(data.supplierDetails[f] || '');
+    }
+    await setDoc(doc(db, 'supplier_details', campKey), { ...sup, updatedAt: serverTimestamp() });
+  }
+
+  // 4. Tempahan lama (idempoten mengikut ID dokumen)
+  const orders = Array.isArray(data.orders) ? data.orders : [];
+  let ordersImported = 0;
+  for (const order of orders) {
+    if (!order?.id) continue;
+    report(`Mengimport tempahan ${ordersImported + 1}/${orders.length}…`);
+    await setDoc(doc(db, 'orders', String(order.id)), {
+      ...order,
+      id: String(order.id),
+      campaignId,
+      status: ADMIN_STATUSES.includes(order.status) ? order.status : 'Baharu',
+      createdAt: parseMalaysiaDateToTimestamp(order.timestamp || order.date),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    ordersImported++;
+  }
+
+  // 5. Log Audit lama (idempoten mengikut eventId)
+  const auditLogs = Array.isArray(data.auditLogs) ? data.auditLogs : [];
+  let auditImported = 0;
+  for (const ev of auditLogs) {
+    if (!ev?.eventId) continue;
+    report(`Mengimport jejak audit ${auditImported + 1}/${auditLogs.length}…`);
+    await setDoc(doc(db, 'audit_logs', String(ev.eventId)), {
+      eventId: String(ev.eventId),
+      campaignId,
+      time: String(ev.time || ''),
+      orderId: String(ev.orderId || ''),
+      previous: String(ev.previous || ''),
+      next: String(ev.next || ''),
+      action: String(ev.action || 'Kemas kini status'),
+      actor: String(ev.actor || currentEmail).toLowerCase(),
+      actorName: String(ev.actorName || ''),
+      undoId: String(ev.undoId || ''),
+      detail: String(ev.detail || ''),
+      createdAt: parseMalaysiaDateToTimestamp(ev.time)
+    });
+    auditImported++;
+  }
+
+  // 6. Kemas kini pembilang atomik tanpa menurunkan nombor sedia ada
+  const targetLastNumber = Math.max(Number(data.suggestedLastNumber || 0), orders.length);
+  const counterRef = doc(db, 'counters', `orders_${campKey}`);
+  const finalCounter = await runTransaction(db, async tx => {
+    const snap = await tx.get(counterRef);
+    const existing = snap.exists() && Number.isInteger(snap.data().lastNumber) ? snap.data().lastNumber : 0;
+    const nextVal = Math.max(existing, targetLastNumber);
+    tx.set(counterRef, { lastNumber: nextVal, updatedAt: serverTimestamp() });
+    return nextVal;
+  });
+
+  // 7. Direktori Pentadbir & Keselamatan PIN (tulis akaun sendiri di hujung supaya sesi kekal sah)
+  const admins = Array.isArray(data.admins) ? data.admins : [];
+  let adminsImported = 0;
+  const pickAdminDoc = (a, mail) => {
+    const out = {
+      email: mail,
+      username: String(a.username || ''),
+      name: String(a.name || mail),
+      role: String(a.role || (a.isPrimary ? 'Admin Utama' : 'Pentadbir')),
+      phone: String(a.phone || ''),
+      active: Boolean(a.active),
+      isPrimary: Boolean(a.isPrimary),
+      date: String(a.date || ''),
+      pinSalt: String(a.pinSalt || ''),
+      pinHash: String(a.pinHash || ''),
+      temporary: Boolean(a.temporary),
+      sessionEpoch: String(a.sessionEpoch || ''),
+      updatedAt: serverTimestamp()
+    };
+    return out;
+  };
+  let selfAdmin = null;
+  for (const a of admins) {
+    const mail = String(a?.email || '').trim().toLowerCase();
+    if (!mail) continue;
+    if (mail === currentEmail) {
+      selfAdmin = pickAdminDoc({ ...a, active: true, isPrimary: true }, mail);
+      continue;
+    }
+    report(`Mengimport pentadbir ${mail}…`);
+    await setDoc(doc(db, 'admins', mail), pickAdminDoc(a, mail), { merge: true });
+    adminsImported++;
+  }
+  if (data.adminSecurity) {
+    report('Menyimpan konfigurasi PIN keselamatan…');
+    await setDoc(doc(db, 'admin_security', 'config'), {
+      sharedPinSalt: String(data.adminSecurity.sharedPinSalt || ''),
+      sharedPinHash: String(data.adminSecurity.sharedPinHash || ''),
+      directoryRevision: String(data.adminSecurity.directoryRevision || uuid()),
+      updatedAt: serverTimestamp()
+    });
+    if (data.adminSecurity.masterPinSalt || data.adminSecurity.masterPinHash) {
+      await setDoc(doc(db, 'admin_security', 'master'), {
+        masterPinSalt: String(data.adminSecurity.masterPinSalt || ''),
+        masterPinHash: String(data.adminSecurity.masterPinHash || ''),
+        attempts: null,
+        updatedAt: serverTimestamp()
+      });
+    }
+  }
+  if (selfAdmin) {
+    await setDoc(doc(db, 'admins', currentEmail), selfAdmin, { merge: true });
+    adminsImported++;
+    const effectiveHash = selfAdmin.pinHash || data.adminSecurity?.sharedPinHash || '';
+    if (effectiveHash) {
+      writeLocalSession(PIN_SESSION_KEY, {
+        email: currentEmail,
+        token: `${currentEmail}:${effectiveHash}:${selfAdmin.sessionEpoch || ''}`
+      });
+    }
+  }
+
+  return {
+    mockupsUploaded,
+    qrUploaded,
+    ordersImported,
+    auditImported,
+    adminsImported,
+    lastNumber: finalCounter
+  };
 }
