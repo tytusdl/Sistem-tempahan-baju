@@ -173,6 +173,28 @@ function exportAllToFirebaseJson() {
     directoryRevision: directory.revision || ''
   };
 
+  // 4. Baca fail gambar mockup sebenar dari Google Drive (Hadapan, Belakang, Lengan Kiri, Lengan Kanan)
+  var mockupImages = {};
+  if (settings && settings.mockupFiles && typeof settings.mockupFiles === 'object') {
+    Object.keys(settings.mockupFiles).forEach(function (slot) {
+      var fileId = settings.mockupFiles[slot];
+      if (!fileId || /^https?:\/\//i.test(String(fileId))) return;
+      try {
+        var f = DriveApp.getFileById(String(fileId));
+        var blob = f.getBlob();
+        var mime = blob.getContentType() || 'image/png';
+        mockupImages[slot] = {
+          fileId: String(fileId),
+          name: f.getName(),
+          mimeType: mime,
+          base64: Utilities.base64Encode(blob.getBytes())
+        };
+      } catch (err) {
+        Logger.log('Amaran: gagal membaca mockup ' + slot + ' (' + fileId + '): ' + err.message);
+      }
+    });
+  }
+
   var payload = {
     exportedAt: Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', "yyyy-MM-dd'T'HH:mm:ss+08:00"),
     sourceSpreadsheetUrl: spreadsheet.getUrl(),
@@ -180,6 +202,7 @@ function exportAllToFirebaseJson() {
     campaignId: campaignId,
     suggestedLastNumber: Math.max(highestSerial, orders.length),
     campaignSettings: settings,
+    mockupImages: mockupImages,
     paymentSettings: payment,
     supplierDetails: supplier,
     admins: admins,

@@ -18,19 +18,37 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore, Timestamp, FieldValue } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 
 function parseArgs(argv) {
-  const args = { dryRun: false, file: '', serviceAccount: '', lastNumber: null };
+  const args = { dryRun: false, file: '', serviceAccount: '', lastNumber: null, bucket: '' };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--dry-run') args.dryRun = true;
     else if (a === '--file') args.file = argv[++i] || '';
     else if (a === '--service-account') args.serviceAccount = argv[++i] || '';
     else if (a === '--last-number') args.lastNumber = Number(argv[++i]);
+    else if (a === '--bucket') args.bucket = argv[++i] || '';
   }
   return args;
+}
+
+async function uploadBase64ToStorage(bucket, destPath, base64, contentType) {
+  const token = crypto.randomUUID();
+  const buffer = Buffer.from(base64, 'base64');
+  const file = bucket.file(destPath);
+  await file.save(buffer, {
+    contentType,
+    resumable: false,
+    metadata: {
+      contentType,
+      metadata: { firebaseStorageDownloadTokens: token }
+    }
+  });
+  return `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(destPath)}?alt=media&token=${token}`;
 }
 
 function parseMalaysiaTimestamp(str) {
@@ -87,17 +105,21 @@ async function main() {
   }
 
   const serviceAccount = JSON.parse(fs.readFileSync(path.resolve(args.serviceAccount), 'utf8'));
-  initializeApp({ credential: cert(serviceAccount) });
+  const bucketName = args.bucket || `${serviceAccount.project_id}.firebasestorage.app`;
+  initializeApp({ credential: cert(serviceAccount), storageBucket: bucketName });
   const db = getFirestore();
+  const bucket = getStorage().bucket(bucketName);
 
   const ops = [];
 
-  // 1. Tetapan Kempen Awam (asingkan ID fail Drive lama daripada mockupFiles supaya tiada imej 404)
+  // 1. Tetapan Kempen Awam + Muat Naik Gambar Mockup Sebenar ke Firebase Storage
   if (data.campaignSettings) {
     const cleanCampaign = { ...data.campaignSettings };
+    const legacyDriveMockups = {};
+    const validMockups = {};
+    const mockupStoragePaths = {};
+
     if (cleanCampaign.mockupFiles && typeof cleanCampaign.mockupFiles === 'object') {
-      const legacyDriveMockups = {};
-      const validMockups = {};
       for (const [slot, val] of Object.entries(cleanCampaign.mockupFiles)) {
         if (typeof val === 'string' && /^https:\/\//i.test(val.trim())) {
           validMockups[slot] = val.trim();
@@ -105,22 +127,46 @@ async function main() {
           legacyDriveMockups[slot] = val;
         }
       }
-      cleanCampaign.mockupFiles = validMockups;
-      if (Object.keys(legacyDriveMockups).length) {
-        cleanCampaign.legacyDriveMockupFiles = legacyDriveMockups;
+    }
+
+    if (data.mockupImages && typeof data.mockupImages === 'object') {
+      for (const [slot, img] of Object.entries(data.mockupImages)) {
+        if (!img?.base64) continue;
+        const mime = img.mimeType === 'image/jpeg' ? 'image/jpeg' : 'image/png';
+        const ext = mime === 'image/jpeg' ? 'jpg' : 'png';
+        const destPath = `mockups/${campKey}/${slot}.${ext}`;
+        console.log(`  Memuat naik mockup ${slot} ke ${destPath}…`);
+        const url = await uploadBase64ToStorage(bucket, destPath, img.base64, mime);
+        validMockups[slot] = url;
+        mockupStoragePaths[slot] = destPath;
+        cleanCampaign[`mockup_${slot}`] = url;
       }
     }
+
+    cleanCampaign.mockupFiles = validMockups;
+    if (Object.keys(mockupStoragePaths).length) cleanCampaign.mockupStoragePaths = mockupStoragePaths;
+    if (Object.keys(legacyDriveMockups).length) cleanCampaign.legacyDriveMockupFiles = legacyDriveMockups;
+
     ops.push({
       ref: db.doc('settings/public_campaign'),
       data: { ...cleanCampaign, updatedAt: FieldValue.serverTimestamp() }
     });
   }
 
-  // 2. Tetapan Bayaran (Bank & QR)
+  // 2. Tetapan Bayaran (Bank & QR — naik taraf base64 QR ke Firebase Storage)
   if (data.paymentSettings) {
+    const cleanPayment = { ...data.paymentSettings };
+    const qrMatch = /^data:(image\/(?:jpeg|png));base64,(.+)$/i.exec(cleanPayment.qrImage || '');
+    if (qrMatch) {
+      const mime = qrMatch[1].toLowerCase();
+      const ext = mime === 'image/png' ? 'png' : 'jpg';
+      const destPath = `payment/qr.${ext}`;
+      console.log(`  Memuat naik QR DuitNow ke ${destPath}…`);
+      cleanPayment.qrImage = await uploadBase64ToStorage(bucket, destPath, qrMatch[2], mime);
+    }
     ops.push({
       ref: db.doc('settings/payment'),
-      data: { ...data.paymentSettings, updatedAt: FieldValue.serverTimestamp() }
+      data: { ...cleanPayment, updatedAt: FieldValue.serverTimestamp() }
     });
   }
 
