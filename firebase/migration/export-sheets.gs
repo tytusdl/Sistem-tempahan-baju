@@ -173,19 +173,25 @@ function exportAllToFirebaseJson() {
     directoryRevision: directory.revision || ''
   };
 
-  // 4. Baca fail gambar mockup sebenar dari Google Drive (Hadapan, Belakang, Lengan Kiri, Lengan Kanan)
+  // 4. Baca fail gambar mockup sebenar menggunakan Drive REST API v3 (serasi skop drive.file)
   var mockupImages = {};
   if (settings && settings.mockupFiles && typeof settings.mockupFiles === 'object') {
+    var oauthToken = ScriptApp.getOAuthToken();
     Object.keys(settings.mockupFiles).forEach(function (slot) {
       var fileId = settings.mockupFiles[slot];
-      if (!fileId || /^https?:\/\//i.test(String(fileId))) return;
+      if (!fileId || !/^[\w-]+$/.test(String(fileId))) return;
       try {
-        var f = DriveApp.getFileById(String(fileId));
-        var blob = f.getBlob();
+        var res = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + fileId + '?alt=media', {
+          headers: { Authorization: 'Bearer ' + oauthToken },
+          muteHttpExceptions: true
+        });
+        if (res.getResponseCode() !== 200) {
+          throw new Error('HTTP ' + res.getResponseCode());
+        }
+        var blob = res.getBlob();
         var mime = blob.getContentType() || 'image/png';
         mockupImages[slot] = {
           fileId: String(fileId),
-          name: f.getName(),
           mimeType: mime,
           base64: Utilities.base64Encode(blob.getBytes())
         };
@@ -213,12 +219,18 @@ function exportAllToFirebaseJson() {
 
   var stamp = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyyMMdd-HHmmss');
   var fileName = 'migrasi-tempahan-baju-' + stamp + '.json';
-  var file = DriveApp.createFile(fileName, JSON.stringify(payload, null, 2), MimeType.PLAIN_TEXT);
+  var jsonBlob = Utilities.newBlob(JSON.stringify(payload, null, 2), 'application/json', fileName);
+  var parentId = props.getProperty('PROJECT_DRIVE_FOLDER_ID') || '';
+  var fileMeta = { name: fileName, mimeType: 'application/json' };
+  if (parentId) fileMeta.parents = [parentId];
+  var created = Drive.Files.create(fileMeta, jsonBlob, { fields: 'id,webViewLink' });
+  var fileUrl = created.webViewLink || ('https://drive.google.com/file/d/' + created.id + '/view');
 
   Logger.log('Eksport berjaya!');
   Logger.log('Jumlah tempahan: ' + orders.length);
   Logger.log('Jumlah log audit: ' + auditLogs.length);
+  Logger.log('Jumlah mockup dieksport: ' + Object.keys(mockupImages).length);
   Logger.log('Nombor pembilang dicadangkan (lastNumber): ' + payload.suggestedLastNumber);
-  Logger.log('Fail Google Drive: ' + file.getUrl());
-  return file.getUrl();
+  Logger.log('Fail Google Drive: ' + fileUrl);
+  return fileUrl;
 }
