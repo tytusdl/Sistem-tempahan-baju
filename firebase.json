@@ -6,27 +6,54 @@
   "storage": {
     "rules": "firebase/storage.rules"
   },
-  "hosting": {
-    "public": "frontend",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**",
-      "build-frontend.mjs"
-    ],
-    "headers": [
-      {
-        "source": "**/*.@(html)",
-        "headers": [
-          { "key": "Cache-Control", "value": "no-cache" }
-        ]
-      },
-      {
-        "source": "/@(sw.js|manifest.json)",
-        "headers": [
-          { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
-        ]
-      }
-    ]
-  }
+  "hosting": [
+    {
+      "site": "tempahan-baju-stdt",
+      "public": "frontend",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**",
+        "build-frontend.mjs"
+      ],
+      "headers": [
+        {
+          "source": "**/*.@(html)",
+          "headers": [
+            { "key": "Cache-Control", "value": "no-cache" }
+          ]
+        },
+        {
+          "source": "/@(sw.js|manifest.json)",
+          "headers": [
+            { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+          ]
+        }
+      ]
+    },
+    {
+      "site": "sistem-tempahan-baju-5a05a",
+      "public": "frontend",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**",
+        "build-frontend.mjs"
+      ],
+      "headers": [
+        {
+          "source": "**/*.@(html)",
+          "headers": [
+            { "key": "Cache-Control", "value": "no-cache" }
+          ]
+        },
+        {
+          "source": "/@(sw.js|manifest.json)",
+          "headers": [
+            { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+          ]
+        }
+      ]
+    }
+  ]
 }

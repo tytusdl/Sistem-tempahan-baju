@@ -329,7 +329,7 @@ const html = `<!doctype html>
           <label class="field">Messaging Sender ID<input id="cfgSenderId" value="707009610020"></label>
           <label class="field">Web App ID<input id="cfgAppId" value="1:707009610020:web:6a497b034d0a08565973b1"></label>
           <label class="field">Measurement ID (Pilihan)<input id="cfgMeasId" value="G-YDMS2LECKV"></label>
-          <label class="field">Domain Hosting (Web App / Vercel / GitHub Pages)<input id="cfgHostUrl" value="https://sistem-tempahan-baju-5a05a.web.app"></label>
+          <label class="field">Domain Hosting (Web App / Vercel / GitHub Pages)<input id="cfgHostUrl" value="https://tempahan-baju-stdt.web.app"></label>
           <label class="field">SPREADSHEET_ID Google Sheets<input id="cfgSheetId" value="1S1VVxtvP77GmTyRv9yKhrYOzP5vBLxYcygI-5yKduNk"></label>
           <label class="field">URL Webhook GAS (/exec)<input id="cfgGasUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
           <label class="field">Token Rahsia Sync (SYNC_SECRET_TOKEN)<input id="cfgSyncToken" placeholder="Tekan Jana Token Rawak"></label>
