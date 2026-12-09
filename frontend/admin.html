@@ -1,7 +1,13 @@
 <!doctype html>
 <html lang="ms">
 <head>
-<!-- Lapisan Sambungan Firebase (Cloud Firestore + Storage) -->
+<!-- PWA & Lapisan Sambungan Firebase (Cloud Firestore + Storage + Modul Fasa 4) -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#6B1A24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<link rel="apple-touch-icon" href="./icons/icon.svg">
 <script>
   document.documentElement.dataset.firebasePage = "admin";
   (function () {
@@ -28,7 +34,10 @@
     window.google.script.run = stub(null, null);
   })();
 </script>
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script type="module" src="./js/gas-firebase-bridge.js"></script>
+<script defer src="./js/pwa-register.js"></script>
+<script type="module" src="./js/phase4-modules.js"></script>
 
   <meta charset="utf-8">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1142,7 +1151,7 @@
         setOptions(get('zone'), 'Semua zon', distinct(orders.map(order => order.zone)));
         setOptions(get('status'), 'Semua status', distinct([...statuses, ...orders.map(order => order.status)]));
         refreshChurches();
-        page = 0;
+        if (!data.isRealtimeUpdate) page = 0;
         render();
         report('');
         button.disabled = false;
@@ -2689,8 +2698,12 @@
     get('reload').addEventListener('click', loadOrders);
     google.script.run.withSuccessHandler(adminUrl => {
       if (!adminUrl) return;
-      const url = new URL(adminUrl);
-      url.searchParams.delete('page');
+      const url = new URL(adminUrl, window.location.href);
+      if (/\/admin\.html$/i.test(url.pathname)) {
+        url.pathname = url.pathname.replace(/\/admin\.html$/i, '/index.html');
+      } else {
+        url.searchParams.delete('page');
+      }
       get('buyerLink').href = url.href;
       get('buyerLink').hidden = false;
     }).getAdminPanelUrl();

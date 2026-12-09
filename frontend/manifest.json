@@ -1,0 +1,38 @@
+{
+  "name": "Sistem Tempahan Baju Divine Mercy",
+  "short_name": "Tempahan DM",
+  "description": "Aplikasi rasmi tempahan T-shirt Paroki Divine Mercy Kota Belud (Firebase masa nyata + sokongan PWA).",
+  "lang": "ms",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FDF9F3",
+  "theme_color": "#6B1A24",
+  "categories": ["shopping", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Borang Tempahan Pembeli",
+      "short_name": "Tempah Baju",
+      "description": "Buka borang tempahan T-shirt rasmi.",
+      "url": "./index.html",
+      "icons": [{ "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Panel Admin Urusetia",
+      "short_name": "Panel Admin",
+      "description": "Semak tempahan masa nyata, cetak resit & segerak Google Sheets.",
+      "url": "./admin.html",
+      "icons": [{ "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}

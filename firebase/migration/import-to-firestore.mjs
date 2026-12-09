@@ -92,11 +92,27 @@ async function main() {
 
   const ops = [];
 
-  // 1. Tetapan Kempen Awam
+  // 1. Tetapan Kempen Awam (asingkan ID fail Drive lama daripada mockupFiles supaya tiada imej 404)
   if (data.campaignSettings) {
+    const cleanCampaign = { ...data.campaignSettings };
+    if (cleanCampaign.mockupFiles && typeof cleanCampaign.mockupFiles === 'object') {
+      const legacyDriveMockups = {};
+      const validMockups = {};
+      for (const [slot, val] of Object.entries(cleanCampaign.mockupFiles)) {
+        if (typeof val === 'string' && /^https:\/\//i.test(val.trim())) {
+          validMockups[slot] = val.trim();
+        } else if (val) {
+          legacyDriveMockups[slot] = val;
+        }
+      }
+      cleanCampaign.mockupFiles = validMockups;
+      if (Object.keys(legacyDriveMockups).length) {
+        cleanCampaign.legacyDriveMockupFiles = legacyDriveMockups;
+      }
+    }
     ops.push({
       ref: db.doc('settings/public_campaign'),
-      data: { ...data.campaignSettings, updatedAt: FieldValue.serverTimestamp() }
+      data: { ...cleanCampaign, updatedAt: FieldValue.serverTimestamp() }
     });
   }
 
@@ -126,10 +142,22 @@ async function main() {
     });
   }
   if (data.adminSecurity) {
+    const { masterPinSalt, masterPinHash, ...sharedSec } = data.adminSecurity;
     ops.push({
       ref: db.doc('admin_security/config'),
-      data: { ...data.adminSecurity, updatedAt: FieldValue.serverTimestamp() }
+      data: { ...sharedSec, updatedAt: FieldValue.serverTimestamp() }
     });
+    if (masterPinSalt || masterPinHash) {
+      ops.push({
+        ref: db.doc('admin_security/master'),
+        data: {
+          masterPinSalt: masterPinSalt || '',
+          masterPinHash: masterPinHash || '',
+          attempts: null,
+          updatedAt: FieldValue.serverTimestamp()
+        }
+      });
+    }
   }
 
   // 5. Rekod Tempahan (idempoten mengikut ID dokumen)

@@ -18,7 +18,17 @@ const adminGateReady = IS_ADMIN_PAGE
   : Promise.resolve();
 
 let ordersUnsubscribe = null;
+let subscribedCampaignId = null;
 let lastOrderSuccessHandler = null;
+let latestAdminPayload = null;
+
+function stopRealtimeOrdersListener() {
+  if (typeof ordersUnsubscribe === 'function') {
+    try { ordersUnsubscribe(); } catch { /* abaikan */ }
+  }
+  ordersUnsubscribe = null;
+  subscribedCampaignId = null;
+}
 
 const METHODS = {
   getPublicCampaign: api.getPublicCampaign,
@@ -45,13 +55,28 @@ const METHODS = {
   listCampaignTabs: api.listCampaignTabs,
   createShirtCampaign: api.createShirtCampaign,
   setupProjectDrive: api.setupProjectDrive,
-  unlockAdminManagement: api.unlockAdminManagement
+  unlockAdminManagement: api.unlockAdminManagement,
+  getSheetsSyncConfig: api.getSheetsSyncConfig,
+  saveSheetsSyncConfig: api.saveSheetsSyncConfig,
+  syncCampaignToSheets: api.syncCampaignToSheets,
+  getModulesConfig: api.getModulesConfig,
+  saveModulesConfig: api.saveModulesConfig,
+  triggerWaWebhookQueue: api.triggerWaWebhookQueue
 };
 
-function startRealtimeOrdersListener() {
-  if (!IS_ADMIN_PAGE || ordersUnsubscribe || !lastOrderSuccessHandler) return;
+// Dedahkan jambatan modul untuk Fasa 4 & Fasa 6 (Resit Thermal, PDF QR, WhatsApp & Cerminan Sheets)
+window.__DM_FIREBASE_API__ = api;
+window.__DM_GET_ADMIN_STATE__ = () => latestAdminPayload;
+
+function startRealtimeOrdersListener(campaignId) {
+  if (!IS_ADMIN_PAGE || !lastOrderSuccessHandler) return;
+  if (ordersUnsubscribe && subscribedCampaignId === campaignId) return;
+  stopRealtimeOrdersListener();
+  subscribedCampaignId = campaignId;
   api.subscribeAdminOrders(
     data => {
+      latestAdminPayload = data;
+      window.dispatchEvent(new CustomEvent('dm:orders-updated', { detail: data }));
       if (typeof lastOrderSuccessHandler === 'function') {
         lastOrderSuccessHandler(data);
         const label = document.getElementById('syncLabel');
@@ -62,8 +87,21 @@ function startRealtimeOrdersListener() {
       console.warn('Langganan masa nyata Firebase tergendala:', err);
     }
   ).then(unsub => {
-    ordersUnsubscribe = unsub;
+    if (subscribedCampaignId === campaignId) {
+      ordersUnsubscribe = unsub;
+    } else if (typeof unsub === 'function') {
+      unsub();
+    }
   }).catch(() => {});
+}
+
+function safeHttpsUrl(raw) {
+  try {
+    const parsed = new URL(String(raw || '').trim());
+    return parsed.protocol === 'https:' ? parsed.href : '';
+  } catch {
+    return '';
+  }
 }
 
 async function dispatchCall(methodName, args, onSuccess, onFailure) {
@@ -74,6 +112,10 @@ async function dispatchCall(methodName, args, onSuccess, onFailure) {
     const fn = METHODS[methodName];
     if (!fn) throw new Error(`Fungsi pelayan tidak ditemui: ${methodName}`);
 
+    if (methodName === 'getAdminPanelUrl' && args[0] === 'logout') {
+      stopRealtimeOrdersListener();
+    }
+
     if (methodName === 'listAdminOrders' && typeof onSuccess === 'function') {
       lastOrderSuccessHandler = onSuccess;
     }
@@ -81,19 +123,31 @@ async function dispatchCall(methodName, args, onSuccess, onFailure) {
     const result = await fn(...args);
 
     if (methodName === 'getAdminOrderReceipt' && result?.externalUrl) {
-      // Resit Google Drive lama daripada migrasi: paparkan pautan terus dalam dialog
+      // Resit Google Drive lama daripada migrasi: sahkan URL HTTPS & bina elemen DOM secara selamat (anti-XSS)
+      const safeUrl = safeHttpsUrl(result.externalUrl);
+      if (!safeUrl) throw new Error('Pautan resit tidak sah atau tidak selamat.');
       const viewer = document.getElementById('receiptViewer');
       const status = document.getElementById('receiptStatus');
       const download = document.getElementById('receiptDownload');
       if (viewer && status) {
-        viewer.innerHTML = `<div style="padding:20px;text-align:center">
-          <p style="margin-bottom:12px;color:#665353">Resit ini disimpan dalam Google Drive (rekod lama sebelum migrasi).</p>
-          <a href="${result.externalUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#6b1a24;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600">Buka Resit di Google Drive</a>
-        </div>`;
+        const box = document.createElement('div');
+        box.style.cssText = 'padding:20px;text-align:center';
+        const note = document.createElement('p');
+        note.style.cssText = 'margin-bottom:12px;color:#665353';
+        note.textContent = 'Resit ini disimpan dalam Google Drive (rekod lama sebelum migrasi).';
+        const link = document.createElement('a');
+        link.href = safeUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.style.cssText = 'display:inline-block;background:#6b1a24;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600';
+        link.textContent = 'Buka Resit di Google Drive';
+        box.append(note, link);
+        viewer.replaceChildren(box);
         status.textContent = '';
         if (download) {
-          download.href = result.externalUrl;
+          download.href = safeUrl;
           download.target = '_blank';
+          download.rel = 'noopener noreferrer';
           download.removeAttribute('download');
           download.hidden = false;
         }
@@ -101,12 +155,20 @@ async function dispatchCall(methodName, args, onSuccess, onFailure) {
       }
     }
 
+    if (methodName === 'listAdminOrders') {
+      latestAdminPayload = result;
+      window.dispatchEvent(new CustomEvent('dm:orders-updated', { detail: result }));
+    }
+
     if (typeof onSuccess === 'function') onSuccess(result);
 
     if (methodName === 'listAdminOrders') {
       const label = document.getElementById('syncLabel');
       if (label) label.textContent = 'Data Firebase masa nyata aktif';
-      startRealtimeOrdersListener();
+      startRealtimeOrdersListener(result?.campaignId || '');
+    }
+    if (methodName === 'createShirtCampaign') {
+      stopRealtimeOrdersListener();
     }
   } catch (error) {
     if (typeof onFailure === 'function') {

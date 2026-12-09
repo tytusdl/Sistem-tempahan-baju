@@ -540,11 +540,19 @@ export async function changeTemporaryAdminPin(pin) {
   return appOptions.adminUrl;
 }
 
+function resolveAppUrl(relativeOrAbsolute) {
+  try {
+    return new URL(relativeOrAbsolute, window.location.href).href;
+  } catch {
+    return relativeOrAbsolute;
+  }
+}
+
 export async function logoutAdmin() {
   const { auth } = ensureFirebase();
   clearLocalAdminSessions();
   await signOut(auth).catch(() => {});
-  return appOptions.buyerUrl;
+  return resolveAppUrl(appOptions.buyerUrl);
 }
 
 // ============================================================================
@@ -605,7 +613,8 @@ export async function getCampaignMockup(slot) {
   if (!Object.prototype.hasOwnProperty.call(MOCKUP_SLOTS, slot)) return '';
   const settings = await readCampaignSettings();
   const url = settings.mockupFiles?.[slot] || settings['mockup_' + slot] || '';
-  return url;
+  if (typeof url !== 'string' || !/^(https:\/\/|data:image\/)/i.test(url.trim())) return '';
+  return url.trim();
 }
 
 export async function getOrderAvailability() {
@@ -730,14 +739,16 @@ export async function saveOrder(input, receipt) {
   const [year, month] = timestamp.slice(0, 7).split('-');
 
   // 3. Muat naik resit ke Firebase Storage (jika pindahan bank)
-  let receiptUrl = '';
+  // Nota: Jangan panggil getDownloadURL() di sini kerana storage.rules hanya membenarkan
+  // pentadbir aktif membaca resit (allow read: if isActiveAdmin()). Panel Admin memuat turun
+  // resit terus melalui receiptStoragePath menggunakan getBytes().
+  const receiptUrl = '';
   let receiptStoragePath = '';
   let receiptMimeType = '';
   if (preparedReceipt) {
     receiptStoragePath = `receipts/${campKey}/${year}/${month}/${orderId}.${preparedReceipt.extension}`;
     const storageRef = ref(storage, receiptStoragePath);
     await uploadBytes(storageRef, preparedReceipt.blob, { contentType: preparedReceipt.mimeType });
-    receiptUrl = await getDownloadURL(storageRef);
     receiptMimeType = preparedReceipt.mimeType;
   }
 
@@ -764,7 +775,7 @@ export async function saveOrder(input, receipt) {
     totalAmountCents,
     totalPieces,
     status: 'Baharu',
-    paymentMethod: order.payment?.method || '',
+    paymentMethod: order.payment?.method || 'CASH',
     paymentReference: order.payment?.reference || '',
     receiptUrl,
     receiptStoragePath,
@@ -805,8 +816,11 @@ function formatOrderDoc(data) {
     parish: data.parish || '',
     church: data.church || '',
     total: typeof data.total === 'string' ? data.total : ((data.totalAmountCents || 0) / 100).toFixed(2),
+    totalAmountCents: Number.isInteger(data.totalAmountCents) ? data.totalAmountCents : Math.round(Number(data.total || 0) * 100),
+    totalPieces: Number.isInteger(data.totalPieces) ? data.totalPieces : (Array.isArray(data.items) ? data.items.reduce((s, it) => s + Number(it.quantity || 0), 0) : 0),
     status: data.status || 'Baharu',
-    receiptUrl: data.receiptUrl || '',
+    // Pastikan butang "Lihat resit" dipaparkan untuk resit Firebase Storage dan juga pautan Drive lama
+    receiptUrl: data.receiptUrl || data.receiptStoragePath || '',
     receiptStoragePath: data.receiptStoragePath || '',
     receiptMimeType: data.receiptMimeType || '',
     paymentMethod: data.paymentMethod || '',
@@ -814,8 +828,12 @@ function formatOrderDoc(data) {
     picNote: data.picNote || '',
     items: Array.isArray(data.items) ? data.items.map(item => ({
       type: item.type,
+      collarType: item.collarType || (String(item.type || '').includes('Polo') ? 'POLO' : 'ROUND'),
+      sleeveType: item.sleeveType || (String(item.type || '').includes('Lengan Panjang') ? 'LONG' : 'SHORT'),
       size: String(item.size),
-      quantity: Number(item.quantity)
+      quantity: Number(item.quantity),
+      unitPrice: Number(item.unitPrice || 0),
+      subtotal: Number(item.subtotal || 0)
     })) : []
   };
 }
@@ -838,6 +856,8 @@ export async function listAdminOrders() {
   const snap = await getDocs(q);
   const orders = snap.docs.map(d => formatOrderDoc(d.data()));
   return {
+    campaignId: settings.campaignId || '',
+    pickup: settings.pickup || '',
     orders,
     statuses: ADMIN_STATUSES,
     sheetUrl: appOptions.legacySheetUrl || '',
@@ -855,19 +875,24 @@ export async function subscribeAdminOrders(onUpdate, onError) {
   const { db } = ensureFirebase();
   const settings = await readCampaignSettings();
   const branding = brandingFromSettings(settings);
+  const campaignId = settings.campaignId || '';
+  const pickup = settings.pickup || '';
   const q = query(
     collection(db, 'orders'),
-    where('campaignId', '==', settings.campaignId || ''),
+    where('campaignId', '==', campaignId),
     orderBy('createdAt', 'desc')
   );
   return onSnapshot(q, snap => {
     const orders = snap.docs.map(d => formatOrderDoc(d.data()));
     onUpdate({
+      campaignId,
+      pickup,
       orders,
       statuses: ADMIN_STATUSES,
       sheetUrl: appOptions.legacySheetUrl || '',
       receiptFolderUrl: appOptions.legacyDriveUrl || '',
-      branding
+      branding,
+      isRealtimeUpdate: true
     });
   }, onError);
 }
@@ -908,11 +933,12 @@ export async function getAdminOrderReceipt(id) {
 // ============================================================================
 
 export async function updateAdminOrderStatus(id, expectedStatus, nextStatus) {
-  const { email } = await getCurrentAdminContext();
+  const { email, profile } = await getCurrentAdminContext();
   if (!ADMIN_STATUSES.includes(nextStatus)) throw new Error('Status tidak sah.');
   const { db } = ensureFirebase();
   const orderRef = doc(db, 'orders', id);
   const settings = await readCampaignSettings();
+  const actorName = profile.username || profile.name || email;
 
   return runTransaction(db, async tx => {
     const snap = await tx.get(orderRef);
@@ -934,6 +960,7 @@ export async function updateAdminOrderStatus(id, expectedStatus, nextStatus) {
       next: nextStatus,
       action: 'Kemas kini status',
       actor: email,
+      actorName,
       undoId: '',
       detail: '',
       createdAt: serverTimestamp()
@@ -943,11 +970,12 @@ export async function updateAdminOrderStatus(id, expectedStatus, nextStatus) {
 }
 
 export async function undoAdminOrderStatus(id, eventId) {
-  const { email } = await getCurrentAdminContext();
+  const { email, profile } = await getCurrentAdminContext();
   const { db } = ensureFirebase();
   const orderRef = doc(db, 'orders', id);
   const auditRef = doc(db, 'audit_logs', eventId);
   const settings = await readCampaignSettings();
+  const actorName = profile.username || profile.name || email;
 
   return runTransaction(db, async tx => {
     const [orderSnap, auditSnap] = await Promise.all([tx.get(orderRef), tx.get(auditRef)]);
@@ -970,6 +998,7 @@ export async function undoAdminOrderStatus(id, eventId) {
       next: event.previous,
       action: 'Buat asal',
       actor: email,
+      actorName,
       undoId: eventId,
       detail: '',
       createdAt: serverTimestamp()
@@ -979,11 +1008,12 @@ export async function undoAdminOrderStatus(id, eventId) {
 }
 
 export async function saveAdminOrderNote(id, expectedNote, text) {
-  const { email } = await getCurrentAdminContext();
+  const { email, profile } = await getCurrentAdminContext();
   const note = requiredText(text, 'nota PIC', 450);
   const { db } = ensureFirebase();
   const orderRef = doc(db, 'orders', id);
   const settings = await readCampaignSettings();
+  const actorName = profile.username || profile.name || email;
 
   return runTransaction(db, async tx => {
     const snap = await tx.get(orderRef);
@@ -1005,6 +1035,7 @@ export async function saveAdminOrderNote(id, expectedNote, text) {
       next: '',
       action: 'Nota PIC',
       actor: email,
+      actorName,
       undoId: '',
       detail: note,
       createdAt: serverTimestamp()
@@ -1014,24 +1045,29 @@ export async function saveAdminOrderNote(id, expectedNote, text) {
 }
 
 export async function listAdminAudit() {
-  await getCurrentAdminContext();
+  const { profile } = await getCurrentAdminContext();
   const { db } = ensureFirebase();
   const settings = await readCampaignSettings();
-  const [auditSnap, adminsSnap] = await Promise.all([
-    getDocs(query(
-      collection(db, 'audit_logs'),
-      where('campaignId', '==', settings.campaignId || ''),
-      orderBy('createdAt', 'desc'),
-      limit(100)
-    )),
-    getDocs(collection(db, 'admins'))
-  ]);
+  const auditPromise = getDocs(query(
+    collection(db, 'audit_logs'),
+    where('campaignId', '==', settings.campaignId || ''),
+    orderBy('createdAt', 'desc'),
+    limit(100)
+  ));
+  // Hanya Admin Utama mempunyai kebenaran menyenaraikan koleksi admins dalam firestore.rules;
+  // Staf biasa menggunakan medan actorName yang disimpan pada setiap rekod audit.
+  const adminsPromise = profile.isPrimary
+    ? getDocs(collection(db, 'admins')).catch(() => null)
+    : Promise.resolve(null);
+  const [auditSnap, adminsSnap] = await Promise.all([auditPromise, adminsPromise]);
 
   const users = new Map();
-  adminsSnap.forEach(d => {
-    const a = d.data();
-    users.set(d.id.toLowerCase(), a.username || a.name || '');
-  });
+  if (adminsSnap) {
+    adminsSnap.forEach(d => {
+      const a = d.data();
+      users.set(d.id.toLowerCase(), a.username || a.name || '');
+    });
+  }
 
   const seen = new Set();
   return auditSnap.docs.map(d => {
@@ -1049,7 +1085,7 @@ export async function listAdminAudit() {
       detail: ev.detail || '',
       orderRef: orderReference(ev.orderId || ''),
       auditRef: auditReference(ev.eventId || d.id),
-      actorName: users.get((ev.actor || '').trim().toLowerCase()) || '',
+      actorName: ev.actorName || users.get((ev.actor || '').trim().toLowerCase()) || '',
       canUndo
     };
   });
@@ -1162,10 +1198,27 @@ export async function setOrderAvailability(expectedOpen, open) {
   });
 }
 
+async function readMasterSecurity(db, securityFallback = {}) {
+  const snap = await getDoc(doc(db, 'admin_security', 'master'));
+  if (snap.exists()) return snap.data();
+  // Sokongan sandaran sementara jika migrasi lama masih menyimpan masterPin dalam config
+  if (securityFallback.masterPinHash) {
+    return {
+      masterPinSalt: securityFallback.masterPinSalt || '',
+      masterPinHash: securityFallback.masterPinHash || '',
+      attempts: null
+    };
+  }
+  return {};
+}
+
 async function buildAdminAccessView(email, profile, security) {
   if (!profile.isPrimary) return { editable: false };
   const { db } = ensureFirebase();
-  const snap = await getDocs(collection(db, 'admins'));
+  const [snap, master] = await Promise.all([
+    getDocs(collection(db, 'admins')),
+    readMasterSecurity(db, security)
+  ]);
   const staff = [];
   snap.forEach(d => {
     const r = d.data();
@@ -1184,8 +1237,8 @@ async function buildAdminAccessView(email, profile, security) {
   return {
     editable: true,
     sharedPinEnabled: Boolean(security.sharedPinHash),
-    managementPinConfigured: Boolean(security.masterPinHash),
-    managementUnlocked: Boolean(security.masterPinHash && masterSess?.token === `${email}:${security.masterPinHash}`),
+    managementPinConfigured: Boolean(master.masterPinHash),
+    managementUnlocked: Boolean(master.masterPinHash && masterSess?.token === `${email}:${master.masterPinHash}`),
     revision: security.directoryRevision || '',
     primary: {
       email,
@@ -1202,9 +1255,11 @@ export async function unlockAdminManagement(pin) {
   const { db } = ensureFirebase();
   const { email, profile, security } = await getCurrentAdminContext();
   if (!profile.isPrimary) throw new Error('Log masuk semula sebagai admin utama.');
-  if (!security.masterPinHash) throw new Error('Tetapkan PIN Induk dahulu.');
-  await verifyPinWithLockout(db, null, null, security.masterPinSalt, security.masterPinHash, pin);
-  writeLocalSession(MASTER_SESSION_KEY, { email, token: `${email}:${security.masterPinHash}` });
+  const master = await readMasterSecurity(db, security);
+  if (!master.masterPinHash) throw new Error('Tetapkan PIN Induk dahulu.');
+  const masterRef = doc(db, 'admin_security', 'master');
+  await verifyPinWithLockout(db, masterRef, master.attempts, master.masterPinSalt, master.masterPinHash, pin);
+  writeLocalSession(MASTER_SESSION_KEY, { email, token: `${email}:${master.masterPinHash}` });
   return buildAdminAccessView(email, profile, security);
 }
 
@@ -1248,40 +1303,73 @@ async function savePaymentSettingsInternal(input, profile) {
     const qrRef = ref(storage, `payment/qr.${ext}`);
     await uploadBytes(qrRef, new Blob([bytes], { type: input.qr.mimeType }), { contentType: input.qr.mimeType });
     qrImage = await getDownloadURL(qrRef);
+  } else if (/^data:(image\/(?:jpeg|png));base64,(.+)$/i.test(qrImage)) {
+    // Naik taraf automatik QR base64 lama (migrasi Sheets) ke Firebase Storage supaya saiz dokumen Firestore kecil
+    const match = /^data:(image\/(?:jpeg|png));base64,(.+)$/i.exec(qrImage);
+    const mime = match[1].toLowerCase();
+    const bytes = base64ToUint8Array(match[2]);
+    const ext = mime === 'image/png' ? 'png' : 'jpg';
+    const qrRef = ref(storage, `payment/qr.${ext}`);
+    await uploadBytes(qrRef, new Blob([bytes], { type: mime }), { contentType: mime });
+    qrImage = await getDownloadURL(qrRef);
   }
   const next = { name, holder, account, qrImage, qrCrop: false, revision: uuid(), updatedAt: serverTimestamp() };
   await setDoc(doc(db, 'settings', 'payment'), next, { merge: true });
   return { ...next, editable: true };
 }
 
+async function pinMatchesHash(pin, salt, hash) {
+  if (!pin || !salt || !hash) return false;
+  return (await sha256Base64(salt + pin)) === hash;
+}
+
 async function saveAdminAccessInternal(input, email, profile, security) {
   if (!profile.isPrimary) throw new Error('Hanya admin utama boleh mengurus pentadbir.');
+  if (!input || typeof input.revision !== 'string' || (security.directoryRevision || '') !== input.revision) {
+    throw new Error('Tetapan akses sudah berubah. Muat semula dahulu.');
+  }
   const { db } = ensureFirebase();
   const action = input.action;
   const secRef = doc(db, 'admin_security', 'config');
+  const masterRef = doc(db, 'admin_security', 'master');
+  const master = await readMasterSecurity(db, security);
 
-  if (!security.masterPinHash && action !== 'masterPin') {
+  if (!master.masterPinHash && action !== 'masterPin') {
     throw new Error('Tetapkan PIN Induk dahulu.');
   }
 
   const masterSess = readLocalSession(MASTER_SESSION_KEY);
-  const masterUnlocked = Boolean(security.masterPinHash && masterSess?.token === `${email}:${security.masterPinHash}`);
+  const masterUnlocked = Boolean(master.masterPinHash && masterSess?.token === `${email}:${master.masterPinHash}`);
   if (action === 'add' && input.currentPin === undefined) {
     if (!masterUnlocked) return { requireCurrentPin: true };
   } else {
-    const verifySalt = security.masterPinSalt || profile.pinSalt || security.sharedPinSalt;
-    const verifyHash = security.masterPinHash || profile.pinHash || security.sharedPinHash;
-    await verifyPinWithLockout(db, null, null, verifySalt, verifyHash, input.currentPin);
-    if (security.masterPinHash) {
-      writeLocalSession(MASTER_SESSION_KEY, { email, token: `${email}:${security.masterPinHash}` });
+    const usingMaster = Boolean(master.masterPinHash);
+    const verifyRef = usingMaster ? masterRef : doc(db, 'admins', email);
+    const verifyAttempts = usingMaster ? master.attempts : profile.attempts;
+    const verifySalt = usingMaster ? master.masterPinSalt : (profile.pinSalt || security.sharedPinSalt);
+    const verifyHash = usingMaster ? master.masterPinHash : (profile.pinHash || security.sharedPinHash);
+    await verifyPinWithLockout(db, verifyRef, verifyAttempts, verifySalt, verifyHash, input.currentPin);
+    if (usingMaster) {
+      writeLocalSession(MASTER_SESSION_KEY, { email, token: `${email}:${master.masterPinHash}` });
     }
   }
 
-  const nextSecurity = { ...security, directoryRevision: uuid(), updatedAt: serverTimestamp() };
+  const allAdminsSnap = await getDocs(collection(db, 'admins'));
+  const allAdmins = allAdminsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const nextSecurity = {
+    sharedPinSalt: security.sharedPinSalt || '',
+    sharedPinHash: security.sharedPinHash || '',
+    directoryRevision: uuid(),
+    updatedAt: serverTimestamp()
+  };
 
   if (action === 'profile') {
+    const username = requiredText(input.username, 'nama pengguna', 40).replace(/^@/, '');
+    if (allAdmins.some(a => a.id !== email && String(a.username || '').toLowerCase() === username.toLowerCase())) {
+      throw new Error('Nama pengguna sudah digunakan.');
+    }
     await updateDoc(doc(db, 'admins', email), {
-      username: requiredText(input.username, 'nama pengguna', 40).replace(/^@/, ''),
+      username,
       name: requiredText(input.name, 'nama penuh', 90),
       role: requiredText(input.role, 'jawatan', 90),
       phone: String(input.phone || '').trim(),
@@ -1289,29 +1377,66 @@ async function saveAdminAccessInternal(input, email, profile, security) {
     });
   } else if (action === 'sharedPin') {
     if (!/^\d{4}$/.test(input.pin || '')) throw new Error('Masukkan PIN empat digit.');
+    if (await pinMatchesHash(input.pin, master.masterPinSalt, master.masterPinHash)) {
+      throw new Error('PIN Panel Admin mesti berbeza daripada PIN Induk.');
+    }
     const salt = uuid();
     const hash = await sha256Base64(salt + input.pin);
     nextSecurity.sharedPinSalt = salt;
     nextSecurity.sharedPinHash = hash;
-    await updateDoc(doc(db, 'admins', email), { pinSalt: salt, pinHash: hash, updatedAt: serverTimestamp() });
-    await setDoc(secRef, nextSecurity, { merge: true });
+    await updateDoc(doc(db, 'admins', email), {
+      pinSalt: salt, pinHash: hash, temporary: false, attempts: null, sessionEpoch: uuid(), updatedAt: serverTimestamp()
+    });
+    // Kosongkan PIN individu semua staf supaya semua menggunakan PIN lalai baharu (pariti Code.gs)
+    await Promise.all(
+      allAdmins
+        .filter(a => a.id !== email && !a.isPrimary)
+        .map(a => updateDoc(doc(db, 'admins', a.id), {
+          pinSalt: '', pinHash: '', temporary: false, attempts: null, sessionEpoch: uuid(), updatedAt: serverTimestamp()
+        }))
+    );
+    await setDoc(secRef, nextSecurity);
     clearLocalAdminSessions();
     return { reauthenticate: true };
   } else if (action === 'masterPin') {
     if (!/^\d{4}$/.test(input.pin || '')) throw new Error('Masukkan PIN empat digit.');
+    if (await pinMatchesHash(input.pin, master.masterPinSalt, master.masterPinHash)) {
+      throw new Error('Pilih PIN yang berbeza daripada PIN Induk semasa.');
+    }
+    const pinChecks = [
+      [profile.pinSalt, profile.pinHash],
+      [security.sharedPinSalt, security.sharedPinHash],
+      ...allAdmins.map(a => [a.pinSalt, a.pinHash])
+    ];
+    for (const [s, h] of pinChecks) {
+      if (await pinMatchesHash(input.pin, s, h)) {
+        throw new Error('PIN Induk mesti berbeza daripada PIN Panel Admin.');
+      }
+    }
     const salt = uuid();
     const hash = await sha256Base64(salt + input.pin);
-    nextSecurity.masterPinSalt = salt;
-    nextSecurity.masterPinHash = hash;
+    await setDoc(masterRef, {
+      masterPinSalt: salt,
+      masterPinHash: hash,
+      attempts: null,
+      updatedAt: serverTimestamp()
+    });
   } else {
     const targetEmail = requiredText(input.email, 'e-mel Google', 160).toLowerCase();
-    if (targetEmail === email) throw new Error('Sila masukkan e-mel staf yang sah.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail) || targetEmail === email) {
+      throw new Error('Sila masukkan e-mel staf yang sah.');
+    }
     const targetRef = doc(db, 'admins', targetEmail);
 
     if (action === 'add') {
+      if (allAdmins.some(a => a.id === targetEmail)) throw new Error('E-mel sudah didaftarkan.');
+      const username = requiredText(input.username, 'nama pengguna', 40).replace(/^@/, '');
+      if (allAdmins.some(a => String(a.username || '').toLowerCase() === username.toLowerCase())) {
+        throw new Error('Nama pengguna sudah digunakan.');
+      }
       const staffData = {
         email: targetEmail,
-        username: requiredText(input.username, 'nama pengguna', 40).replace(/^@/, ''),
+        username,
         name: requiredText(input.name, 'nama petugas', 90),
         role: requiredText(input.role, 'peranan petugas', 90),
         active: true,
@@ -1322,6 +1447,9 @@ async function saveAdminAccessInternal(input, email, profile, security) {
       };
       if (!security.sharedPinHash) {
         if (!/^\d{4}$/.test(input.pin || '')) throw new Error('Masukkan PIN empat digit.');
+        if (await pinMatchesHash(input.pin, master.masterPinSalt, master.masterPinHash)) {
+          throw new Error('PIN petugas mesti berbeza daripada PIN Induk.');
+        }
         staffData.pinSalt = uuid();
         staffData.pinHash = await sha256Base64(staffData.pinSalt + input.pin);
         staffData.temporary = true;
@@ -1343,17 +1471,29 @@ async function saveAdminAccessInternal(input, email, profile, security) {
       });
     } else if (action === 'resetPin') {
       if (!/^\d{4}$/.test(input.pin || '')) throw new Error('Masukkan PIN empat digit.');
+      if (await pinMatchesHash(input.pin, master.masterPinSalt, master.masterPinHash)) {
+        throw new Error('PIN petugas mesti berbeza daripada PIN Induk.');
+      }
       const pinSalt = uuid();
       const pinHash = await sha256Base64(pinSalt + input.pin);
       await updateDoc(targetRef, { pinSalt, pinHash, temporary: true, attempts: null, updatedAt: serverTimestamp() });
     } else if (action === 'edit') {
       const nextEmail = requiredText(input.newEmail, 'e-mel Google', 160).toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail) || nextEmail === email) {
+        throw new Error('Sila semak e-mel Google.');
+      }
+      const otherAdmins = allAdmins.filter(a => a.id !== targetEmail);
+      if (otherAdmins.some(a => a.id === nextEmail)) throw new Error('E-mel sudah didaftarkan.');
+      const username = requiredText(input.username, 'nama pengguna', 40).replace(/^@/, '');
+      if (otherAdmins.some(a => String(a.username || '').toLowerCase() === username.toLowerCase())) {
+        throw new Error('Nama pengguna sudah digunakan.');
+      }
       const snap = await getDoc(targetRef);
       const existing = snap.exists() ? snap.data() : {};
       const updated = {
         ...existing,
         email: nextEmail,
-        username: requiredText(input.username, 'nama pengguna', 40).replace(/^@/, ''),
+        username,
         name: requiredText(input.name, 'nama petugas', 90),
         role: requiredText(input.role, 'peranan petugas', 90),
         sessionEpoch: uuid(),
@@ -1361,12 +1501,70 @@ async function saveAdminAccessInternal(input, email, profile, security) {
       };
       await setDoc(doc(db, 'admins', nextEmail), updated);
       if (nextEmail !== targetEmail) await deleteDoc(targetRef);
+    } else {
+      throw new Error('Tindakan akses tidak sah.');
     }
   }
 
-  await setDoc(secRef, nextSecurity, { merge: true });
+  await setDoc(secRef, nextSecurity);
   const freshProfile = (await getDoc(doc(db, 'admins', email))).data();
   return buildAdminAccessView(email, freshProfile, nextSecurity);
+}
+
+function validateCampaignContacts(contacts) {
+  if (!Array.isArray(contacts) || contacts.length > 8) {
+    throw new Error('Simpan maksimum 8 orang PIC.');
+  }
+  return contacts.map(contact => {
+    const name = requiredText(contact?.name, 'nama PIC', 90);
+    const role = requiredText(contact?.role, 'peranan PIC', 90);
+    const value = requiredText(contact?.phone, 'nombor WhatsApp PIC', 25);
+    let digits = value.replace(/[\s()-]/g, '');
+    if (digits.startsWith('0')) digits = '+60' + digits.slice(1);
+    else if (!digits.startsWith('+')) digits = '+' + digits;
+    if (!/^\+\d{8,15}$/.test(digits)) throw new Error('Sila semak nombor WhatsApp PIC.');
+    return { name, role, phone: digits };
+  });
+}
+
+function validateCampaignPrices(prices) {
+  if (!prices || typeof prices !== 'object') throw new Error('Semak tetapan harga baju.');
+  const result = {};
+  for (const key of Object.keys(PRICE_DEFAULTS)) {
+    const val = Number(prices[key]);
+    if (!Number.isSafeInteger(val) || val < 0 || val > 100000) {
+      throw new Error('Harga baju mesti dalam julat RM0 hingga RM1,000.');
+    }
+    result[key] = val;
+  }
+  return result;
+}
+
+function validateCampaignVariants(variants) {
+  if (!variants || typeof variants !== 'object') throw new Error('Semak pilihan varian baju.');
+  const filter = (list, allowed) => Array.isArray(list) ? allowed.filter(v => list.includes(v)) : [];
+  const next = {
+    categories: filter(variants.categories, VARIANT_DEFAULTS.categories),
+    collars: filter(variants.collars, VARIANT_DEFAULTS.collars),
+    sleeves: filter(variants.sleeves, VARIANT_DEFAULTS.sleeves),
+    adultSizes: filter(variants.adultSizes, VARIANT_DEFAULTS.adultSizes),
+    kidsSizes: filter(variants.kidsSizes, VARIANT_DEFAULTS.kidsSizes)
+  };
+  if (!next.categories.length || !next.collars.length || !next.sleeves.length ||
+      (next.categories.includes('ADULT') && !next.adultSizes.length) ||
+      (next.categories.includes('KIDS') && !next.kidsSizes.length)) {
+    throw new Error('Aktifkan sekurang-kurangnya satu kategori, kolar, lengan dan saiz.');
+  }
+  return next;
+}
+
+async function deleteStoragePathIfAny(storage, storagePath) {
+  if (!storagePath) return;
+  try {
+    await deleteObject(ref(storage, storagePath));
+  } catch {
+    // Abaikan jika fail sudah tiada di Firebase Storage
+  }
 }
 
 export async function saveAdminCampaign(input) {
@@ -1388,6 +1586,7 @@ export async function saveAdminCampaign(input) {
     throw new Error('Tetapan sudah berubah. Muat semula halaman dan cuba lagi.');
   }
 
+  const productEditable = Boolean(profile.isPrimary);
   const next = {
     ...current,
     title: requiredText(input.title, 'tajuk kempen', 120),
@@ -1400,48 +1599,80 @@ export async function saveAdminCampaign(input) {
   };
 
   for (const [key, field] of Object.entries(CAMPAIGN_BRANDING)) {
-    if (input[key] !== undefined) next[key] = String(input[key]).trim();
+    if (input[key] === undefined) continue;
+    const text = String(input[key]).trim();
+    if (text.length > field.max) throw new Error('Semak panjang teks penjenamaan borang.');
+    if (field.kind && text !== (current[key] || '') && !productEditable) {
+      throw new Error('Hanya admin utama boleh mengubah mockup dan carta saiz.');
+    }
+    if (field.kind === 'url' && text && !/^https:\/\/[^\s]+$/i.test(text)) {
+      throw new Error('Gunakan pautan HTTPS yang sah untuk imej dan PDF.');
+    }
+    if (field.kind === 'toggle' && text !== '' && text !== 'on') {
+      throw new Error('Pilihan paparan tidak sah.');
+    }
+    if (field.kind === 'measurement' && !text) {
+      throw new Error('Lengkapkan semua ukuran dalam carta saiz.');
+    }
+    next[key] = text;
   }
+
   if (input.zoneChurches !== undefined) next.zoneChurches = input.zoneChurches;
   if (Array.isArray(input.newChurches) && input.newChurches.length) {
     const merged = Object.fromEntries(Object.entries(next.zoneChurches).map(([z, c]) => [z, [...c]]));
     for (const add of input.newChurches) {
-      if (merged[add.zone]) merged[add.zone].push(add.name.trim());
+      if (merged[add.zone] && add.name?.trim()) merged[add.zone].push(add.name.trim());
     }
     next.zoneChurches = merged;
   }
-  if (input.contacts !== undefined) next.contacts = input.contacts;
-  if (input.prices !== undefined) next.prices = input.prices;
-  if (input.variants !== undefined) next.variants = input.variants;
+  if (input.contacts !== undefined) next.contacts = validateCampaignContacts(input.contacts);
+  if (input.prices !== undefined) next.prices = validateCampaignPrices(input.prices);
+  if (input.variants !== undefined) next.variants = validateCampaignVariants(input.variants);
 
-  // Muat naik gambar mockup ke Firebase Storage
+  // Muat naik & bersihkan gambar mockup di Firebase Storage
   next.mockupFiles = { ...(current.mockupFiles || {}) };
+  next.mockupStoragePaths = { ...(current.mockupStoragePaths || {}) };
+  const pathsToDelete = [];
+
   if (input.mockupChanges && typeof input.mockupChanges === 'object') {
-    if (!profile.isPrimary) throw new Error('Hanya admin utama boleh mengurus gambar mockup.');
+    if (!productEditable) throw new Error('Hanya admin utama boleh mengurus gambar mockup.');
     const campKey = campaignKeyFor(current.campaignId);
     for (const [slot, image] of Object.entries(input.mockupChanges)) {
       if (!Object.prototype.hasOwnProperty.call(MOCKUP_SLOTS, slot)) continue;
+      const prevPath = next.mockupStoragePaths[slot] || '';
       if (image === null) {
+        if (prevPath) pathsToDelete.push(prevPath);
+        else {
+          pathsToDelete.push(`mockups/${campKey}/${slot}.jpg`, `mockups/${campKey}/${slot}.png`);
+        }
         delete next.mockupFiles[slot];
+        delete next.mockupStoragePaths[slot];
         next['mockup_' + slot] = '';
       } else if (image?.base64) {
         const bytes = base64ToUint8Array(image.base64);
         if (bytes.length > MOCKUP_LIMIT) throw new Error('Gambar mockup melebihi 2 MB.');
         const ext = image.mimeType === 'image/png' ? 'png' : 'jpg';
-        const mRef = ref(storage, `mockups/${campKey}/${slot}.${ext}`);
+        const newPath = `mockups/${campKey}/${slot}.${ext}`;
+        const mRef = ref(storage, newPath);
         await uploadBytes(mRef, new Blob([bytes], { type: image.mimeType }), { contentType: image.mimeType });
         const url = await getDownloadURL(mRef);
+        if (prevPath && prevPath !== newPath) pathsToDelete.push(prevPath);
         next.mockupFiles[slot] = url;
+        next.mockupStoragePaths[slot] = newPath;
         next['mockup_' + slot] = url;
       }
     }
   }
 
   await setDoc(doc(db, 'settings', 'public_campaign'), { ...next, updatedAt: serverTimestamp() });
+  if (pathsToDelete.length) {
+    await Promise.all(pathsToDelete.map(p => deleteStoragePathIfAny(storage, p)));
+  }
+
   const output = {
     ...next,
     ...campaignAvailability(next),
-    productEditable: Boolean(profile.isPrimary),
+    productEditable,
     driveFolders: { root: appOptions.legacyDriveUrl || '', receipts: appOptions.legacyDriveUrl || '', mockups: '' }
   };
   if (input.paymentSettings) {
@@ -1517,6 +1748,7 @@ export async function createShirtCampaign(title, revision) {
     closedMessage: 'Tempahan belum dibuka.',
     heroTitle: '',
     mockupFiles: {},
+    mockupStoragePaths: {},
     chartPdf: '',
     chartVisible: '',
     shirtFabric: ''
@@ -1537,14 +1769,182 @@ export async function setupProjectDrive() {
 
 export async function getAdminPanelUrl(action) {
   if (action === 'logout') return logoutAdmin();
-  return appOptions.adminUrl;
+  return resolveAppUrl(appOptions.adminUrl);
+}
+
+export function getBuyerPageUrl() {
+  return resolveAppUrl(appOptions.buyerUrl);
 }
 
 export async function getAdminLoginEntry(identifier) {
   if (identifier !== undefined) return { valid: true };
-  return { url: appOptions.adminUrl, pinRequired: false };
+  return { url: resolveAppUrl(appOptions.adminUrl), pinRequired: false };
 }
 
 export async function unlockAdminPinFromPopup(identifier, pin) {
   return unlockAdminPin(pin, identifier);
+}
+
+// ============================================================================
+// Fasa 4 & 6: Konfigurasi Cerminan Google Sheets & Modul (Thermal, PDF QR, WA)
+// ============================================================================
+
+export const MODULES_DEFAULTS = Object.freeze({
+  thermalWidth: 58,
+  thermalAutoCut: true,
+  thermalHeaderNote: 'Paroki Divine Mercy Kota Belud',
+  thermalFooterNote: 'Terima kasih atas sokongan anda. Simpan slip ini untuk tuntutan baju.',
+  waTemplateBaharu: 'Shalom {nama}, tempahan baju {kempen} ({id}) sebanyak {helai} helai (RM {jumlah}) telah diterima dan sedang disemak oleh urusetia. Terima kasih!',
+  waTemplatePending: 'Shalom {nama}, tempahan baju {kempen} ({id}) berstatus Pending. Sila lengkapkan bayaran/resit atau hubungi urusetia untuk pengesahan.',
+  waTemplateDisahkan: 'Shalom {nama}, tempahan baju {kempen} ({id}) sebanyak {helai} helai (RM {jumlah}) telah DISAHKAN! Lokasi pengambilan: {lokasi}. Terima kasih!',
+  waTemplateDitolak: 'Shalom {nama}, maaf tempahan {kempen} ({id}) tidak dapat disahkan buat masa ini. Sila hubungi urusetia untuk semakan lanjut.',
+  waWebhookUrl: '',
+  waWebhookToken: ''
+});
+
+export async function getModulesConfig() {
+  const { db } = ensureFirebase();
+  try {
+    const snap = await getDoc(doc(db, 'settings', 'modules'));
+    return { ...MODULES_DEFAULTS, ...(snap.exists() ? snap.data() : {}) };
+  } catch {
+    return { ...MODULES_DEFAULTS };
+  }
+}
+
+export async function saveModulesConfig(input) {
+  await getCurrentAdminContext();
+  const { db } = ensureFirebase();
+  const clean = {
+    thermalWidth: Number(input.thermalWidth) === 80 ? 80 : 58,
+    thermalAutoCut: Boolean(input.thermalAutoCut),
+    thermalHeaderNote: String(input.thermalHeaderNote || '').trim().slice(0, 140),
+    thermalFooterNote: String(input.thermalFooterNote || '').trim().slice(0, 220),
+    waTemplateBaharu: String(input.waTemplateBaharu || MODULES_DEFAULTS.waTemplateBaharu).trim().slice(0, 500),
+    waTemplatePending: String(input.waTemplatePending || MODULES_DEFAULTS.waTemplatePending).trim().slice(0, 500),
+    waTemplateDisahkan: String(input.waTemplateDisahkan || MODULES_DEFAULTS.waTemplateDisahkan).trim().slice(0, 500),
+    waTemplateDitolak: String(input.waTemplateDitolak || MODULES_DEFAULTS.waTemplateDitolak).trim().slice(0, 500),
+    waWebhookUrl: String(input.waWebhookUrl || '').trim().slice(0, 300),
+    updatedAt: serverTimestamp()
+  };
+  if (clean.waWebhookUrl && !/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+$/i.test(clean.waWebhookUrl)) {
+    throw new Error('URL Webhook WhatsApp GAS mesti bermula dengan https://script.google.com/macros/s/');
+  }
+  await setDoc(doc(db, 'settings', 'modules'), clean, { merge: true });
+  return clean;
+}
+
+export async function getSheetsSyncConfig() {
+  await getCurrentAdminContext();
+  const { db } = ensureFirebase();
+  const snap = await getDoc(doc(db, 'settings', 'sheets_sync'));
+  const data = snap.exists() ? snap.data() : {};
+  return {
+    webhookUrl: data.webhookUrl || '',
+    syncToken: data.syncToken || '',
+    sheetUrl: data.sheetUrl || appOptions.legacySheetUrl || '',
+    lastSyncAt: data.lastSyncAt || '',
+    lastSyncCount: Number(data.lastSyncCount || 0),
+    lastSyncBy: data.lastSyncBy || ''
+  };
+}
+
+export async function saveSheetsSyncConfig(input) {
+  await getCurrentAdminContext();
+  const { db } = ensureFirebase();
+  const webhookUrl = String(input.webhookUrl || '').trim();
+  const syncToken = String(input.syncToken || '').trim();
+  const sheetUrl = String(input.sheetUrl || '').trim();
+  if (webhookUrl && !/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+$/i.test(webhookUrl)) {
+    throw new Error('URL Web App GAS mesti bermula dengan https://script.google.com/macros/s/');
+  }
+  if (sheetUrl && !/^https:\/\/docs\.google\.com\/spreadsheets\/[^\s]+$/i.test(sheetUrl)) {
+    throw new Error('Pautan Google Sheets mesti pautan HTTPS yang sah.');
+  }
+  const payload = {
+    webhookUrl,
+    syncToken,
+    sheetUrl,
+    updatedAt: serverTimestamp()
+  };
+  await setDoc(doc(db, 'settings', 'sheets_sync'), payload, { merge: true });
+  return getSheetsSyncConfig();
+}
+
+export async function syncCampaignToSheets() {
+  const { email } = await getCurrentAdminContext();
+  const { db } = ensureFirebase();
+  const [syncCfg, settings] = await Promise.all([getSheetsSyncConfig(), readCampaignSettings()]);
+  if (!syncCfg.webhookUrl) {
+    throw new Error('URL Web App GAS (SheetsMirror.gs) belum ditetapkan.');
+  }
+  const ordersSnap = await getDocs(query(
+    collection(db, 'orders'),
+    where('campaignId', '==', settings.campaignId || ''),
+    orderBy('createdAt', 'desc')
+  ));
+  const orders = ordersSnap.docs.map(d => formatOrderDoc(d.data()));
+  const body = JSON.stringify({
+    action: 'syncOrders',
+    token: syncCfg.syncToken || '',
+    campaignId: settings.campaignId || '',
+    campaignTitle: settings.title || 'Sistem Tempahan Baju',
+    syncedAt: malaysiaTimestamp(),
+    syncedBy: email,
+    orders
+  });
+
+  // Gunakan text/plain supaya panggilan POST ke GAS /exec tidak mencetuskan CORS preflight
+  const response = await fetch(syncCfg.webhookUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body
+  });
+  const text = await response.text();
+  let parsed = null;
+  try { parsed = JSON.parse(text); } catch { /* bukan JSON */ }
+  if (!response.ok || (parsed && parsed.ok === false)) {
+    throw new Error(parsed?.error || `Gagal menyegerak ke Google Sheets (HTTP ${response.status}).`);
+  }
+
+  const syncedAt = malaysiaTimestamp();
+  await setDoc(doc(db, 'settings', 'sheets_sync'), {
+    lastSyncAt: syncedAt,
+    lastSyncCount: orders.length,
+    lastSyncBy: email,
+    sheetUrl: parsed?.sheetUrl || syncCfg.sheetUrl || '',
+    updatedAt: serverTimestamp()
+  }, { merge: true });
+
+  return {
+    ok: true,
+    count: orders.length,
+    syncedAt,
+    sheetUrl: parsed?.sheetUrl || syncCfg.sheetUrl || ''
+  };
+}
+
+export async function triggerWaWebhookQueue({ phone, name, message, orderId, eventType, webhookUrl, token }) {
+  await getCurrentAdminContext();
+  if (!webhookUrl) throw new Error('URL Webhook Notifikasi WA GAS belum dikonfigurasi.');
+  const response = await fetch(webhookUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'queueWa',
+      token: token || '',
+      phone,
+      name,
+      message,
+      orderId,
+      eventType: eventType || 'STATUS_TEMPAHAN'
+    })
+  });
+  const text = await response.text();
+  let parsed = null;
+  try { parsed = JSON.parse(text); } catch { /* abaikan */ }
+  if (!response.ok || (parsed && parsed.ok === false)) {
+    throw new Error(parsed?.error || `Gagal menghantar ke antrean WhatsApp GAS (HTTP ${response.status}).`);
+  }
+  return parsed || { ok: true };
 }

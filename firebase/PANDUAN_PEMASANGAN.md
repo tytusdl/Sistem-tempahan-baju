@@ -10,24 +10,35 @@ Panduan ini menerangkan langkah demi langkah memindahkan pangkalan data **Sistem
 
 ```text
 Sistem-tempahan-baju/
+├── firebase.json                     # Konfigurasi rasmi Firebase CLI di akar projek (rules, indexes, hosting)
+├── .firebaserc                       # Projek lalai Firebase (sistem-tempahan-baju-5a05a)
+├── Panduan_Pasang.html               # Panduan pemasangan interaktif satu fail HTML (buka terus dalam pelayar)
+├── apps-script/
+│   ├── SheetsMirror.gs               # Webhook cerminan pukal Firebase -> Google Sheets
+│   └── NotifikasiWA.gs               # Modul antrean notifikasi WhatsApp Fonnte (pemicu 1 minit)
 ├── firebase/
-│   ├── firebase.json                 # Konfigurasi Firebase CLI (rules & hosting)
-│   ├── firestore.rules               # Aturan keselamatan Cloud Firestore
+│   ├── firestore.rules               # Aturan keselamatan Cloud Firestore (diperketat + pengasingan PIN Induk)
 │   ├── firestore.indexes.json        # Indeks komposit Firestore
 │   ├── storage.rules                 # Aturan keselamatan Firebase Storage
+│   ├── build-panduan.mjs             # Penjana semula Panduan_Pasang.html
 │   ├── PANDUAN_PEMASANGAN.md         # Panduan ini
 │   └── migration/
 │       ├── export-sheets.gs          # Skrip Apps Script untuk eksport Google Sheets ke JSON
 │       ├── import-to-firestore.mjs   # Skrip Node.js untuk import JSON ke Firestore
 │       └── package.json
 └── frontend/
-    ├── index.html                    # Borang Pembeli versi Firebase
-    ├── admin.html                    # Panel Admin versi Firebase (masa nyata onSnapshot)
+    ├── index.html                    # Borang Pembeli versi Firebase + PWA + Modul Fasa 4
+    ├── admin.html                    # Panel Admin versi Firebase (masa nyata onSnapshot + Resit/WA + Sync Sheets)
+    ├── manifest.json                 # Manifes aplikasi PWA (Install as App)
+    ├── sw.js                         # Service Worker PWA (network-first HTML)
+    ├── icons/icon.svg                # Ikon aplikasi PWA
     ├── build-frontend.mjs            # Skrip bina semula index.html & admin.html dari apps-script/
     └── js/
         ├── firebase-config.js        # Konfigurasi firebaseConfig projek anda
         ├── firebase-db.js            # Lapisan Firestore, Storage, Auth, runTransaction & mampatan resit
-        └── gas-firebase-bridge.js    # Penyambung antara UI asal dengan Firebase
+        ├── gas-firebase-bridge.js    # Penyambung antara UI asal dengan Firebase
+        ├── pwa-register.js           # Pendaftaran Service Worker & butang Pasang Aplikasi
+        └── phase4-modules.js         # Resit Thermal 58/80mm, Kwitansi PDF Ber-QR, WhatsApp & Sync Sheets
 ```
 
 ---
@@ -109,7 +120,10 @@ Sistem-tempahan-baju/
 1. Buka `frontend/js/firebase-config.js` dan gantikan semua nilai `ISI_...` dengan nilai `firebaseConfig` daripada Langkah 1.
 2. (Pilihan) Isi `legacySheetUrl` dan `legacyDriveUrl` dalam `appOptions` jika mahu pautan arkib Google Sheets/Drive dipaparkan dalam Panel Admin.
 3. Muat naik folder `frontend/` ke hos pilihan anda:
-   - **Firebase Hosting:** jalankan `firebase deploy --only hosting` daripada folder `firebase/`.
+   - **Firebase Hosting (disyorkan):** jalankan dari direktori akar projek:
+     ```bash
+     npx -y firebase-tools@latest deploy --only firestore:rules,firestore:indexes,storage,hosting --project sistem-tempahan-baju-5a05a
+     ```
    - **GitHub Pages:** terbitkan folder `frontend/` (atau salin isinya ke branch `gh-pages`).
    - **Vercel / Netlify:** tetapkan *Output Directory* kepada `frontend`.
 4. Pautan aplikasi selepas deploy:

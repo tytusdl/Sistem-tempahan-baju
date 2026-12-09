@@ -31,9 +31,9 @@ export const appOptions = {
   // Tetapan mampatan imej resit di pelayar (sebelum muat naik ke Firebase Storage)
   receiptMaxWidth: 800,
   receiptJpegQuality: 0.6,
-  // Pautan rujukan Google Sheets & Drive lama (pilihan, untuk arkib sahaja)
-  legacySheetUrl: '',
-  legacyDriveUrl: ''
+  // Pautan rujukan Google Sheets & Drive lama (untuk arkib pentadbir sahaja)
+  legacySheetUrl: 'https://docs.google.com/spreadsheets/d/1S1VVxtvP77GmTyRv9yKhrYOzP5vBLxYcygI-5yKduNk/edit',
+  legacyDriveUrl: 'https://drive.google.com/drive/folders/1MPqeZkdszJDcNqCjTCjOcz2S7zUlB1F_'
 };
 
 export function isFirebaseConfigured() {

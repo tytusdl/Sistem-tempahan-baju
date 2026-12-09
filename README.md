@@ -109,12 +109,13 @@ Google Sheets mencipta tab Tempahan, Item Tempahan dan Audit bagi setiap kempen.
 
 Tajuk jenama, label, subteks dan nama organisasi pada Panel Admin menggunakan tetapan yang sama dengan borang pembeli.
 
-## Migrasi ke Firebase (Cloud Firestore & Firebase Storage)
+## Migrasi ke Firebase (Cloud Firestore, Storage, PWA & Modul Fasa 4)
 
-Pakej migrasi khusus untuk Sistem Tempahan Baju tersedia tanpa memadamkan integrasi Google Sheets dan Google Drive sedia ada:
+Pakej lengkap migrasi dan naik taraf TytusPROsheet untuk Sistem Tempahan Baju tersedia tanpa memadamkan integrasi Google Sheets dan Google Drive sedia ada:
 
-- [Panduan pemasangan & migrasi Firebase](firebase/PANDUAN_PEMASANGAN.md)
-- Aturan keselamatan & indeks: [firestore.rules](firebase/firestore.rules), [storage.rules](firebase/storage.rules), [firestore.indexes.json](firebase/firestore.indexes.json)
-- Lapisan sambungan & frontend sedia deploy: [firebase-config.js](frontend/js/firebase-config.js), [firebase-db.js](frontend/js/firebase-db.js), [gas-firebase-bridge.js](frontend/js/gas-firebase-bridge.js), [index.html](frontend/index.html), [admin.html](frontend/admin.html)
-- Skrip eksport & import data lama tanpa kehilangan rekod: [export-sheets.gs](firebase/migration/export-sheets.gs) dan [import-to-firestore.mjs](firebase/migration/import-to-firestore.mjs)
+- **Panduan Pemasangan Interaktif (HTML satu fail):** [Panduan_Pasang.html](Panduan_Pasang.html) (dijana semula melalui `node firebase/build-panduan.mjs`) serta panduan teks [PANDUAN_PEMASANGAN.md](firebase/PANDUAN_PEMASANGAN.md)
+- **Aturan keselamatan & indeks:** [firestore.rules](firebase/firestore.rules) (pengasingan `admin_security/master`, validasi ketat 26 medan tempahan & anti-XSS), [storage.rules](firebase/storage.rules), [firestore.indexes.json](firebase/firestore.indexes.json)
+- **Frontend PWA & lapisan Firebase:** [firebase-config.js](frontend/js/firebase-config.js), [firebase-db.js](frontend/js/firebase-db.js), [gas-firebase-bridge.js](frontend/js/gas-firebase-bridge.js), [pwa-register.js](frontend/js/pwa-register.js), [manifest.json](frontend/manifest.json), [sw.js](frontend/sw.js), [index.html](frontend/index.html), [admin.html](frontend/admin.html)
+- **Modul Fasa 4 (Resit Thermal 58/80mm, Kwitansi PDF Ber-QR & Notifikasi WhatsApp):** [phase4-modules.js](frontend/js/phase4-modules.js) dan antrean WhatsApp Fonnte GAS [NotifikasiWA.gs](apps-script/NotifikasiWA.gs)
+- **Cerminan Firebase → Google Sheets & Migrasi:** webhook penyegerakan pukal [SheetsMirror.gs](apps-script/SheetsMirror.gs), eksport data lama [export-sheets.gs](firebase/migration/export-sheets.gs), dan import idempoten [import-to-firestore.mjs](firebase/migration/import-to-firestore.mjs)
 

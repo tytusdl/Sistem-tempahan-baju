@@ -32,8 +32,13 @@ service firebase.storage {
     match /receipts/{campaignKey}/{year}/{month}/{fileName} {
       allow read: if isActiveAdmin();
       allow create: if request.resource != null &&
+        request.resource.size > 0 &&
         request.resource.size <= 5 * 1024 * 1024 &&
-        request.resource.contentType.matches('image/jpeg|image/png|application/pdf');
+        request.resource.contentType.matches('image/jpeg|image/png|application/pdf') &&
+        (
+          !firestore.exists(/databases/(default)/documents/settings/public_campaign) ||
+          firestore.get(/databases/(default)/documents/settings/public_campaign).data.open == true
+        );
       allow update, delete: if false;
     }
 

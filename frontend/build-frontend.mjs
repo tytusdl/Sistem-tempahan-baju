@@ -14,7 +14,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 
 function makeQueueStub(pageType) {
-  return `<!-- Lapisan Sambungan Firebase (Cloud Firestore + Storage) -->
+  return `<!-- PWA & Lapisan Sambungan Firebase (Cloud Firestore + Storage + Modul Fasa 4) -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#6B1A24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<link rel="apple-touch-icon" href="./icons/icon.svg">
 <script>
   document.documentElement.dataset.firebasePage = ${JSON.stringify(pageType)};
   (function () {
@@ -41,7 +47,10 @@ function makeQueueStub(pageType) {
     window.google.script.run = stub(null, null);
   })();
 </script>
-<script type="module" src="./js/gas-firebase-bridge.js"></script>`;
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script type="module" src="./js/gas-firebase-bridge.js"></script>
+<script defer src="./js/pwa-register.js"></script>
+<script type="module" src="./js/phase4-modules.js"></script>`;
 }
 
 function buildPage(srcRelative, destRelative, pageType) {

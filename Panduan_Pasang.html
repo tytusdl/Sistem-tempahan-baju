@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan Pemasangan Interaktif · Sistem Tempahan Baju Divine Mercy</title>
+  <style>
+    :root {
+      --wine: #6B1A24;
+      --deep: #4D0211;
+      --gold: #C59B27;
+      --gold-soft: #F4ECD8;
+      --ivory: #FDF9F3;
+      --sand: #F2ECE3;
+      --panel: #FFFFFF;
+      --ink: #251D1C;
+      --muted: #665353;
+      --line: #E4DFD5;
+      --green: #087850;
+      --green-bg: #EEFBF4;
+      --red: #A92442;
+      --red-bg: #FFF2F4;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 15px/1.6 "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, sans-serif;
+      color: var(--ink);
+      background: var(--ivory);
+    }
+    h1, h2, h3 { font-family: Newsreader, Georgia, serif; color: var(--deep); margin: 0; line-height: 1.2; }
+    a { color: var(--wine); }
+    code { background: var(--sand); padding: 2px 6px; border-radius: 5px; font-size: 0.9em; color: var(--deep); }
+    .hero {
+      background: linear-gradient(135deg, var(--wine), var(--deep));
+      color: var(--ivory);
+      padding: 28px 20px 24px;
+      border-bottom: 4px solid var(--gold);
+    }
+    .hero-inner, .layout { max-width: 1180px; margin: 0 auto; }
+    .hero h1 { color: var(--ivory); font-size: clamp(24px, 3.6vw, 36px); }
+    .hero p { margin: 8px 0 0; color: var(--gold-soft); max-width: 780px; font-size: 14px; }
+    .progress-wrap {
+      margin-top: 18px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(244,236,216,.28);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .progress-bar-track { flex: 1 1 220px; height: 10px; background: rgba(255,255,255,.22); border-radius: 999px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; width: 0%; background: var(--gold); transition: width .25s ease; }
+    .progress-meta { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; }
+    .btn-ghost {
+      background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.32);
+      border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,.24); }
+
+    .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 22px; padding: 22px 20px 56px; align-items: start; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .rail { position: static !important; } }
+
+    .rail {
+      position: sticky; top: 16px; background: var(--panel); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 14px; box-shadow: 0 6px 20px rgba(77,2,17,.05);
+    }
+    .rail h2 { font-size: 16px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .rail-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .rail-btn {
+      width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
+      border-radius: 10px; padding: 9px 11px; cursor: pointer; display: flex; align-items: center; gap: 9px;
+      color: var(--ink); font: 600 13px/1.35 inherit;
+    }
+    .rail-btn:hover { background: var(--sand); }
+    .rail-btn[aria-current="step"] { background: #FDF2F4; border-color: #E7B8C0; color: var(--wine); }
+    .rail-dot {
+      width: 22px; height: 22px; border-radius: 999px; flex: none; display: grid; place-items: center;
+      font-size: 11px; font-weight: 800; background: var(--sand); color: var(--muted);
+    }
+    .rail-btn.is-done .rail-dot { background: var(--green); color: #fff; }
+
+    .stage-stack { display: grid; gap: 20px; min-width: 0; }
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px 22px; box-shadow: 0 6px 20px rgba(77,2,17,.04); min-width: 0; overflow: hidden;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+      padding: 3px 9px; border-radius: 999px; background: var(--gold-soft); color: var(--deep);
+    }
+    .check-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+    .check-item {
+      display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px;
+      border: 1px solid var(--line); border-radius: 10px; background: #FFFDFA;
+    }
+    .check-item input[type="checkbox"] { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; }
+    .check-item.checked { background: var(--green-bg); border-color: #B7EAD1; }
+    .check-item label { cursor: pointer; flex: 1; font-size: 14px; }
+
+    .next-highlight {
+      background: linear-gradient(135deg, #FDF2F4, #FAF6EE);
+      border: 1px solid #E5BFC6; border-left: 4px solid var(--wine);
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .station-grid { display: grid; gap: 12px; }
+    .file-card { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #fff; }
+    .file-card.done { border-color: #B7EAD1; background: #FAFFFC; }
+    .file-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .file-name { font: 700 15px/1.2 ui-monospace, Consolas, monospace; color: var(--deep); }
+    .file-dest { font-size: 12px; color: var(--wine); font-weight: 600; margin-top: 3px; }
+    .file-desc { font-size: 13px; color: var(--muted); margin: 6px 0 10px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      background: var(--wine); color: #fff; border: 1px solid var(--wine); border-radius: 8px;
+      padding: 7px 13px; font: 600 13px/1.2 inherit; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { background: var(--deep); }
+    .btn.secondary { background: #fff; color: var(--deep); border-color: #D9CBBA; }
+    .btn.secondary:hover { background: var(--sand); }
+    .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+
+    pre.code-box {
+      margin: 10px 0 0; background: #1E1617; color: #F7EFE6; padding: 12px 14px;
+      border-radius: 10px; overflow: auto; max-height: 300px; font: 12px/1.45 ui-monospace, Consolas, monospace;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+    .field { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--deep); }
+    .field input {
+      padding: 8px 10px; border: 1px solid #D9CBBA; border-radius: 8px;
+      font: 400 13px/1.3 inherit; background: var(--ivory); color: var(--ink);
+    }
+
+    details.faq { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: #FFFDFA; }
+    details.faq + details.faq { margin-top: 8px; }
+    details.faq summary { cursor: pointer; font-weight: 700; color: var(--deep); font-size: 14px; }
+    details.faq p { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); }
+
+    dialog.copy-fallback {
+      border: 1px solid var(--line); border-radius: 14px; max-width: 640px; width: calc(100% - 24px);
+      padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.28);
+    }
+    dialog.copy-fallback textarea { width: 100%; height: 240px; font: 12px ui-monospace, monospace; padding: 8px; border-radius: 8px; border: 1px solid var(--line); }
+    .toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+      background: var(--deep); color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 26px rgba(0,0,0,.25);
+      opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 9999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <h1>Panduan Pemasangan Interaktif · Sistem Tempahan Baju Divine Mercy</h1>
+      <p>Aliran kerja lengkap TytusPROsheet: Firebase (Cloud Firestore + Storage + Auth + PWA), Cerminan Google Sheets, Resit Thermal 58/80mm, Kwitansi PDF Ber-QR & Notifikasi WhatsApp.</p>
+      <div class="progress-wrap">
+        <div class="progress-bar-track"><div class="progress-bar-fill" id="progressFill"></div></div>
+        <div class="progress-meta" id="progressText">0 / 0 langkah selesai (0%)</div>
+        <button type="button" class="btn-ghost" id="btnResetProgress">Set Semula Kemajuan</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="rail" aria-label="Rel Navigasi Tahap">
+      <h2>6 Tahap Pemasangan</h2>
+      <ul class="rail-list" id="railList">
+        <li><button type="button" class="rail-btn" data-jump="tahap1" aria-current="step"><span class="rail-dot">1</span>Asas Projek Firebase</button></li>
+        <li><button type="button" class="rail-btn" data-jump="tahap2"><span class="rail-dot">2</span>Stasiun Salin Kod Backend</button></li>
+        <li><button type="button" class="rail-btn" data-jump="tahap3"><span class="rail-dot">3</span>Migrasi Data Sheets Lama</button></li>
+        <li><button type="button" class="rail-btn" data-jump="tahap4"><span class="rail-dot">4</span>Cerminan Sheets & WA Fonnte</button></li>
+        <li><button type="button" class="rail-btn" data-jump="tahap5"><span class="rail-dot">5</span>Penjana Konfigurasi & Deploy</button></li>
+        <li><button type="button" class="rail-btn" data-jump="tahap6"><span class="rail-dot">6</span>Ujian & Penyelesaian Masalah</button></li>
+      </ul>
+    </nav>
+
+    <main class="stage-stack">
+      <!-- TAHAP 1 -->
+      <section class="card" id="tahap1">
+        <div class="card-head">
+          <div>
+            <span class="pill">Tahap 1</span>
+            <h2>Persediaan Projek Firebase & Pengesahan Google</h2>
+          </div>
+        </div>
+        <p style="margin:0;color:var(--muted);font-size:14px">Sediakan perkhidmatan asas di <a href="https://console.firebase.google.com" target="_blank" rel="noopener">Firebase Console</a> bagi projek anda sebelum menerbitkan aturan keselamatan.</p>
+        <ul class="check-list">
+          <li class="check-item"><input type="checkbox" id="chk_fb_firestore"><label for="chk_fb_firestore">Aktifkan <strong>Cloud Firestore</strong> (mod <em>Production</em>, lokasi <code>asia-southeast1</code> / Singapore).</label></li>
+          <li class="check-item"><input type="checkbox" id="chk_fb_storage"><label for="chk_fb_storage">Aktifkan <strong>Firebase Storage</strong> di lokasi yang sama (<code>asia-southeast1</code>) untuk menyimpan resit & mockup.</label></li>
+          <li class="check-item"><input type="checkbox" id="chk_fb_auth"><label for="chk_fb_auth">Aktifkan <strong>Authentication → Sign-in method → Google</strong> dan daftarkan domain hos anda dalam <em>Authorized domains</em> (contoh: <code>sistem-tempahan-baju-5a05a.web.app</code> atau domain Vercel/GitHub Pages).</label></li>
+          <li class="check-item"><input type="checkbox" id="chk_fb_admin"><label for="chk_fb_admin">Pastikan akaun Admin Utama wujud dalam koleksi Firestore <code>admins/&lt;emel-huruf-kecil&gt;</code> dengan <code>active: true</code> dan <code>isPrimary: true</code> (atau diimport melalui Tahap 3).</label></li>
+          <li class="check-item"><input type="checkbox" id="chk_fb_apikey"><label for="chk_fb_apikey">(Disyorkan) Hadkan <em>API Key</em> Web pada Google Cloud Console menggunakan <strong>HTTP Referrer Restrictions</strong> kepada domain aplikasi anda sahaja.</label></li>
+        </ul>
+      </section>
+
+      <!-- TAHAP 2: COPY-PASTE STATION -->
+      <section class="card" id="tahap2">
+        <div class="card-head">
+          <div>
+            <span class="pill">Tahap 2</span>
+            <h2>Stasiun Berkas Backend (Copy-Paste Station)</h2>
+          </div>
+        </div>
+        <div class="next-highlight" id="nextFileBox"></div>
+        <div class="station-grid" id="stationGrid"></div>
+      </section>
+
+      <!-- TAHAP 3 -->
+      <section class="card" id="tahap3">
+        <div class="card-head">
+          <div>
+            <span class="pill">Tahap 3</span>
+            <h2>Migrasi Data Google Sheets Lama (Tanpa Kehilangan Rekod)</h2>
+          </div>
+        </div>
+        <p style="margin:0;color:var(--muted);font-size:14px">Rekod asal di Google Sheets dan resit Google Drive <strong>tidak dipadam</strong>. Skrip import memisahkan PIN Induk ke <code>admin_security/master</code>, mengekalkan pautan resit Drive lama, dan menetapkan nombor siri akhir secara atomik.</p>
+        <ul class="check-list">
+          <li class="check-item"><input type="checkbox" id="chk_mig_export"><label for="chk_mig_export">Jalankan fungsi <code>exportAllToFirebaseJson()</code> daripada <code>ExportFirebase.gs</code> dan muat turun fail <code>migrasi-tempahan-baju-*.json</code> dari Google Drive (jangan commit ke Git).</label></li>
+          <li class="check-item"><input type="checkbox" id="chk_mig_key"><label for="chk_mig_key">Muat turun kunci Service Account daripada <strong>Firebase Console → Project settings → Service accounts → Generate new private key</strong> dan simpan sebagai <code>firebase/migration/serviceAccountKey.json</code>.</label></li>
+          <li class="check-item"><input type="checkbox" id="chk_mig_dryrun"><label for="chk_mig_dryrun">Jalankan ujian <code>--dry-run</code> (perintah dijana di Tahap 5) untuk menyemak jumlah tempahan, audit, pentadbir, dan <code>lastNumber</code>.</label></li>
+          <li class="check-item"><input type="checkbox" id="chk_mig_live"><label for="chk_mig_live">Jalankan import sebenar ke Cloud Firestore dan semak semula tab <code>orders</code> serta <code>counters</code> di Firebase Console.</label></li>
+        </ul>
+      </section>
+
+      <!-- TAHAP 4 -->
+      <section class="card" id="tahap4">
+        <div class="card-head">
+          <div>
+            <span class="pill">Tahap 4</span>
+            <h2>Cerminan Google Sheets & Antrean WhatsApp Fonnte</h2>
+          </div>
+        </div>
+        <p style="margin:0;color:var(--muted);font-size:14px">Firebase kekal sebagai pangkalan data utama yang pantas. Projek Apps Script webhook berasingan ini menyalin rekod secara pukal ke Google Sheets dan memproses antrean mesej WhatsApp secara tak segerak (non-blocking).</p>
+        <ul class="check-list">
+          <li class="check-item"><input type="checkbox" id="chk_gas_props"><label for="chk_gas_props">Dalam <strong>Apps Script → Project Settings → Script Properties</strong>, masukkan: <code>SPREADSHEET_ID</code>, <code>SYNC_SECRET_TOKEN</code> (jana di Tahap 5), dan (pilihan) <code>FONNTE_TOKEN</code> serta <code>WA_WEBHOOK_TOKEN</code>.</label></li>
+          <li class="check-item"><input type="checkbox" id="chk_gas_deploy"><label for="chk_gas_deploy">Klik <strong>Deploy → New deployment → Web app</strong> (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>), salin URL <code>/exec</code>, dan uji pautan <code>?ping=1</code> di Tahap 5.</label></li>
+          <li class="check-item"><input type="checkbox" id="chk_gas_trigger"><label for="chk_gas_trigger">(Pilihan Fonnte) Jalankan fungsi <code>pasangTriggerNotifikasiWA()</code> sekali dalam editor Apps Script untuk mengaktifkan pemicu 1 minit.</label></li>
+          <li class="check-item"><input type="checkbox" id="chk_gas_admincfg"><label for="chk_gas_admincfg">Buka <strong>Panel Admin → butang Segerak Sheets</strong> dan <strong>butang Resit & WA</strong> untuk menyimpan URL <code>/exec</code> serta token rahsia.</label></li>
+        </ul>
+      </section>
+
+      <!-- TAHAP 5: DYNAMIC CONFIG GENERATOR -->
+      <section class="card" id="tahap5">
+        <div class="card-head">
+          <div>
+            <span class="pill">Tahap 5</span>
+            <h2>Penjana Konfigurasi, Perintah Deploy & Pautan Ujian</h2>
+          </div>
+        </div>
+        <p style="margin:0;color:var(--muted);font-size:14px">Isi maklumat projek anda di bawah untuk menjana fail <code>frontend/js/firebase-config.js</code>, perintah terminal CLI, dan pautan ujian secara automatik.</p>
+
+        <div class="form-grid">
+          <label class="field">Project ID Firebase<input id="cfgProjectId" value="sistem-tempahan-baju-5a05a"></label>
+          <label class="field">Web API Key<input id="cfgApiKey" value="AIzaSyA4aWR9omR4pdvPnHlvD1vNloiZdhKC1R4"></label>
+          <label class="field">Messaging Sender ID<input id="cfgSenderId" value="707009610020"></label>
+          <label class="field">Web App ID<input id="cfgAppId" value="1:707009610020:web:6a497b034d0a08565973b1"></label>
+          <label class="field">Measurement ID (Pilihan)<input id="cfgMeasId" value="G-YDMS2LECKV"></label>
+          <label class="field">Domain Hosting (Web App / Vercel / GitHub Pages)<input id="cfgHostUrl" value="https://sistem-tempahan-baju-5a05a.web.app"></label>
+          <label class="field">SPREADSHEET_ID Google Sheets<input id="cfgSheetId" value="1S1VVxtvP77GmTyRv9yKhrYOzP5vBLxYcygI-5yKduNk"></label>
+          <label class="field">URL Webhook GAS (/exec)<input id="cfgGasUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
+          <label class="field">Token Rahsia Sync (SYNC_SECRET_TOKEN)<input id="cfgSyncToken" placeholder="Tekan Jana Token Rawak"></label>
+        </div>
+
+        <div class="btn-row" style="margin-top:12px">
+          <button type="button" class="btn secondary" id="btnGenToken">Jana Token Rawak 32 Aksara</button>
+          <button type="button" class="btn" id="btnCopyConfigJs">Salin Kod firebase-config.js</button>
+          <button type="button" class="btn secondary" id="btnCopyCli">Salin Perintah Deploy & Migrasi</button>
+          <a id="lnkPingGas" class="btn green" target="_blank" rel="noopener" style="display:none">Uji Sambungan GAS (?ping=1)</a>
+          <a id="lnkOpenBuyer" class="btn secondary" target="_blank" rel="noopener">Buka Borang Pembeli</a>
+          <a id="lnkOpenAdmin" class="btn secondary" target="_blank" rel="noopener">Buka Panel Admin</a>
+        </div>
+
+        <h3 style="margin-top:16px;font-size:15px">Pratinjau <code>frontend/js/firebase-config.js</code></h3>
+        <pre class="code-box" id="outConfigJs"></pre>
+
+        <h3 style="margin-top:14px;font-size:15px">Perintah Terminal (Bina Semula PWA, Migrasi & Deploy)</h3>
+        <pre class="code-box" id="outCliCmds"></pre>
+      </section>
+
+      <!-- TAHAP 6: VERIFICATION & FAQ -->
+      <section class="card" id="tahap6">
+        <div class="card-head">
+          <div>
+            <span class="pill">Tahap 6</span>
+            <h2>Senarai Semak Ujian & Penyelesaian Masalah (FAQ)</h2>
+          </div>
+        </div>
+        <ul class="check-list" style="margin-bottom:16px">
+          <li class="check-item"><input type="checkbox" id="chk_test_transfer"><label for="chk_test_transfer"><strong>Uji Pindahan Bank (pembeli awam tanpa log masuk):</strong> Hantar tempahan <code>UJIAN</code> dengan resit gambar (&gt;1 MB). Sahkan resit dimampatkan (800px JPEG), tersimpan tanpa ralat <code>storage/unauthorized</code>, dan butang <strong>Lihat resit</strong> berfungsi dalam Panel Admin.</label></li>
+          <li class="check-item"><input type="checkbox" id="chk_test_staff"><label for="chk_test_staff"><strong>Uji Staf Admin Bukan Utama:</strong> Log masuk sebagai staf biasa dan buka tab <strong>Sejarah & Undo</strong>. Pastikan tiada ralat <code>permission-denied</code>.</label></li>
+          <li class="check-item"><input type="checkbox" id="chk_test_p4"><label for="chk_test_p4"><strong>Uji Modul Fasa 4:</strong> Cuba cetak <strong>Resit Thermal (58/80mm)</strong>, buka <strong>Kwitansi PDF Ber-QR</strong>, imbas kod QR verifikasi, dan uji butang <strong>WhatsApp (wa.me)</strong>.</label></li>
+          <li class="check-item"><input type="checkbox" id="chk_test_pwa"><label for="chk_test_pwa"><strong>Uji PWA & Cerminan Sheets:</strong> Pasang aplikasi melalui butang <em>Pasang Aplikasi</em> di telefon/Chrome, dan tekan <strong>Segerak Sheets</strong> dalam Panel Admin untuk memastikan tab <code>Mirror · Tempahan</code> dikemas kini.</label></li>
+        </ul>
+
+        <h3 style="margin-bottom:10px;font-size:17px">Penyelesaian Masalah Lazim (FAQ)</h3>
+        <details class="faq">
+          <summary>Ralat <code>storage/unauthorized</code> semasa pembeli muat naik resit pindahan bank</summary>
+          <p>Pastikan anda sudah menerbitkan <code>storage.rules</code> terkini daripada Tahap 2, <code>settings/public_campaign.open</code> bernilai <code>true</code>, dan menggunakan versi terkini <code>frontend/js/firebase-db.js</code> yang tidak lagi memanggil <code>getDownloadURL()</code> daripada sisi pembeli awam.</p>
+        </details>
+        <details class="faq">
+          <summary>Ralat <code>permission-denied</code> semasa staf membuka Panel Admin atau Jejak Audit</summary>
+          <p>Sahkan dokumen <code>admins/&lt;emel-huruf-kecil&gt;</code> wujud dengan <code>active: true</code> dan aturan <code>firestore.rules</code> baharu telah diterbitkan. Versi baharu <code>listAdminAudit()</code> tidak lagi membaca koleksi <code>admins</code> bagi staf bukan utama.</p>
+        </details>
+        <details class="faq">
+          <summary>Ralat <code>The query requires an index</code> pada senarai tempahan atau audit</summary>
+          <p>Jalankan <code>firebase deploy --only firestore:indexes</code> daripada folder <code>firebase/</code> atau klik pautan terus penciptaan indeks yang muncul pada konsol pelayar (F12).</p>
+        </details>
+        <details class="faq">
+          <summary>Google Sign-In gagal dengan ralat domain tidak dibenarkan (<code>auth/unauthorized-domain</code>)</summary>
+          <p>Buka Firebase Console → <strong>Authentication → Settings → Authorized domains</strong> dan tambah domain hos anda (contoh: <code>*.web.app</code>, <code>*.vercel.app</code>, atau <code>*.github.io</code>).</p>
+        </details>
+        <details class="faq">
+          <summary>Pencetak Thermal Bluetooth tidak dikesan oleh pelayar</summary>
+          <p><strong>Web Bluetooth</strong> memerlukan Chrome/Edge pada Android atau Desktop melalui HTTPS. Untuk pencetak Bluetooth klasik (SPP) pada Android, gunakan butang <strong>RawBT Android</strong> selepas memasang aplikasi percuma <em>RawBT Print Service</em> dari Play Store, atau gunakan <strong>Cetak Pelayar (USB/PDF)</strong>.</p>
+        </details>
+        <details class="faq">
+          <summary>Perubahan kod tidak kelihatan selepas deploy (Cache PWA)</summary>
+          <p>Tekan <code>Ctrl + Shift + R</code> (Windows) atau <code>Cmd + Shift + R</code> (Mac), atau tutup dan buka semula aplikasi PWA. Service Worker menggunakan strategi <em>network-first</em> untuk HTML supaya kemas kini dimuat turun sebaik sahaja dalam talian.</p>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="copy-fallback" id="copyFallbackDlg">
+    <h3 id="copyFallbackTitle" style="margin-bottom:8px">Salin Secara Manual (Ctrl+C / Cmd+C)</h3>
+    <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">Papan klip pelayar disekat. Teks sudah dipilih — tekan <strong>Ctrl+C</strong> (atau <strong>Cmd+C</strong>) untuk menyalin.</p>
+    <textarea id="copyFallbackText" readonly></textarea>
+    <div class="btn-row" style="margin-top:12px;justify-content:flex-end">
+      <button type="button" class="btn" id="copyFallbackClose">Tutup</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STATION_FILES = [{"id":"firestore_rules","name":"firestore.rules","dest":"Firebase Console → Build → Firestore Database → Rules → Publish","desc":"Aturan keselamatan Cloud Firestore yang telah diperketat (pengasingan PIN Induk, anti-XSS resit, validasi 26 medan tempahan & audit kekal).","content":"rules_version = '2';\n\n// =============================================================================\n// Model Data Andaian (Assumed Data Model) - Sistem Tempahan Baju Divine Mercy\n// =============================================================================\n//\n// Koleksi: settings\n//   - settings/public_campaign : Konfigurasi kempen awam (tajuk, harga, varian,\n//       zon/gereja, penjenamaan, status buka/tutup `open`, `campaignId`, `revision`, `updatedAt`).\n//       Baca: Awam | Tulis: Admin Aktif.\n//   - settings/payment         : Butiran akaun bank & URL QR DuitNow (`name`, `holder`,\n//       `account`, `qrImage`, `qrCrop`, `revision`, `updatedAt`).\n//       Baca: Awam | Tulis: Admin Utama.\n//   - settings/modules         : Konfigurasi awam bukan rahsia untuk templat resit thermal,\n//       verifikasi QR & paparan slip WhatsApp pembeli (`updatedAt`, dsb.).\n//       Baca: Awam | Tulis: Admin Aktif.\n//   - settings/sheets_sync     : Konfigurasi pentadbir untuk webhook cermin Google Sheets\n//       & status penyegerakan terakhir (tiada rahsia didedahkan kepada awam).\n//       Baca & Tulis: Admin Aktif.\n//\n// Koleksi: counters/{counterId}\n//   - Dokumen: orders_<campaignKey> (contoh: orders_divine_mercy)\n//   - Medan: lastNumber (int >= 0), updatedAt (timestamp)\n//   - Pembeli awam hanya dibenarkan get + create (lastNumber == 1) / update (+1)\n//     pada counterId berformat `^orders_[a-zA-Z0-9_-]+$` semasa kempen dibuka.\n//   - Admin Utama mempunyai kawalan penuh untuk cipta kempen baharu & migrasi.\n//\n// Koleksi: orders/{orderId}\n//   - Dokumen tempahan pembeli dengan 26 medan tetap semasa penghantaran awam:\n//     id, orderRef, serialNumber, campaignId, requestToken, date, timestamp,\n//     name, fullName, phone, zone, parish, church, total, totalAmountCents,\n//     totalPieces, status ('Baharu'), paymentMethod ('CASH'|'TRANSFER'),\n//     paymentReference, receiptUrl (''), receiptStoragePath, receiptMimeType,\n//     picNote (''), items (list 1..64), createdAt, updatedAt.\n//   - Cipta: Admin Aktif atau Pembeli Awam (dengan pengesahan skema ketat).\n//   - Baca & Kemas Kini: Admin Aktif sahaja (PII pembeli dilindungi).\n//   - Padam: Disekat sepenuhnya (audit kekal).\n//\n// Koleksi: audit_logs/{eventId}\n//   - Medan: eventId, campaignId, time, orderId, previous, next, action,\n//     actor (mesti sepadan e-mel admin log masuk), actorName, undoId, detail, createdAt.\n//   - Baca & Cipta: Admin Aktif | Kemas Kini & Padam: Disekat (tidak boleh diubah).\n//\n// Koleksi: supplier_details/{campaignKey}\n//   - Medan: po, factory, due, contact, fabric, printing, instructions,\n//     unitCost, depositRate, revision, updatedAt.\n//   - Baca & Tulis: Admin Aktif.\n//\n// Koleksi: campaigns/{campaignKey}\n//   - Arkib kempen terdahulu (salinan tetapan kempen + archivedAt).\n//   - Baca: Admin Aktif | Tulis: Admin Utama.\n//\n// Koleksi: admins/{email}\n//   - Dokumen profil pentadbir (kunci dokumen = e-mel huruf kecil):\n//     email, username, name, role, phone, active, isPrimary, date,\n//     pinSalt, pinHash, temporary, attempts, sessionEpoch, createdAt, updatedAt.\n//   - Baca: Admin Utama atau pemilik e-mel sendiri.\n//   - Cipta & Padam: Admin Utama sahaja.\n//   - Kemas Kini: Admin Utama atau staf aktif (hanya medan PIN/percubaan sendiri).\n//\n// Koleksi: admin_security/{docId}\n//   - admin_security/master : masterPinSalt, masterPinHash, attempts, updatedAt.\n//       Baca & Tulis: Admin Utama SAHAJA (elak serangan brute-force luar talian oleh staf).\n//   - admin_security/config : sharedPinSalt, sharedPinHash, directoryRevision, updatedAt.\n//       Baca: Admin Aktif | Tulis: Admin Utama SAHAJA.\n//   - Semua docId lain disekat secara lalai.\n// =============================================================================\n\nservice cloud.firestore {\n  match /databases/{database}/documents {\n\n    // =========================================================================\n    // Fungsi Bantuan Pengesahan Pentadbir (Firebase Auth Google Sign-In)\n    // =========================================================================\n    function isSignedIn() {\n      return request.auth != null &&\n        request.auth.token.email != null &&\n        request.auth.token.email_verified == true;\n    }\n\n    function userEmail() {\n      return request.auth.token.email.lower();\n    }\n\n    function adminDoc() {\n      return get(/databases/$(database)/documents/admins/$(userEmail()));\n    }\n\n    function isActiveAdmin() {\n      return isSignedIn() &&\n        exists(/databases/$(database)/documents/admins/$(userEmail())) &&\n        adminDoc().data.active == true;\n    }\n\n    function isPrimaryAdmin() {\n      return isActiveAdmin() && adminDoc().data.isPrimary == true;\n    }\n\n    // =========================================================================\n    // Fungsi Bantuan Kempen & Pengesahan Data Umum\n    // =========================================================================\n    function isCampaignOpen() {\n      return !exists(/databases/$(database)/documents/settings/public_campaign) ||\n        get(/databases/$(database)/documents/settings/public_campaign).data.get('open', true) == true;\n    }\n\n    function activeCampaignId() {\n      return exists(/databases/$(database)/documents/settings/public_campaign)\n        ? get(/databases/$(database)/documents/settings/public_campaign).data.get('campaignId', '')\n        : '';\n    }\n\n    function areImmutableFieldsUnchanged(fields) {\n      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);\n    }\n\n    function isValidOptionalString(data, field, maxLen) {\n      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);\n    }\n\n    function isValidAttemptsField(data) {\n      return !('attempts' in data) || data.attempts == null || (\n        data.attempts is map &&\n        data.attempts.keys().hasOnly(['count', 'until']) &&\n        data.attempts.count is int && data.attempts.count >= 0 && data.attempts.count <= 100 &&\n        data.attempts.until is int && data.attempts.until >= 0\n      );\n    }\n\n    // =========================================================================\n    // Pengesah Domain (Domain Validators - Digunakan pada Create & Update)\n    // =========================================================================\n    function isValidPublicCampaignSettings(data) {\n      return data.size() <= 120 &&\n        (!('open' in data) || data.open is bool) &&\n        isValidOptionalString(data, 'campaignId', 64) &&\n        isValidOptionalString(data, 'title', 200) &&\n        isValidOptionalString(data, 'pickup', 250) &&\n        isValidOptionalString(data, 'start', 20) &&\n        isValidOptionalString(data, 'end', 20) &&\n        isValidOptionalString(data, 'closedMessage', 500) &&\n        isValidOptionalString(data, 'revision', 128) &&\n        (!('updatedAt' in data) || data.updatedAt is timestamp);\n    }\n\n    function isValidPaymentSettings(data) {\n      return data.keys().hasOnly(['name', 'holder', 'account', 'qrImage', 'qrCrop', 'revision', 'updatedAt']) &&\n        isValidOptionalString(data, 'name', 120) &&\n        isValidOptionalString(data, 'holder', 160) &&\n        isValidOptionalString(data, 'account', 50) &&\n        isValidOptionalString(data, 'qrImage', 1000) &&\n        (!('qrCrop' in data) || data.qrCrop is bool) &&\n        isValidOptionalString(data, 'revision', 128) &&\n        (!('updatedAt' in data) || data.updatedAt is timestamp);\n    }\n\n    function isValidModuleSettings(data) {\n      return data.size() <= 60 &&\n        (!('updatedAt' in data) || data.updatedAt is timestamp);\n    }\n\n    function isValidSheetsSyncSettings(data) {\n      return data.size() <= 40 &&\n        (\n          !('webhookUrl' in data) ||\n          (\n            data.webhookUrl is string &&\n            data.webhookUrl.size() <= 1000 &&\n            (data.webhookUrl == '' || data.webhookUrl.matches('^https://.*'))\n          )\n        ) &&\n        (!('updatedAt' in data) || data.updatedAt is timestamp);\n    }\n\n    function isValidAdminCounter(data) {\n      return data.keys().hasOnly(['lastNumber', 'updatedAt']) &&\n        data.lastNumber is int &&\n        data.lastNumber >= 0 &&\n        data.lastNumber <= 100000000 &&\n        (!('updatedAt' in data) || data.updatedAt is timestamp);\n    }\n\n    function isValidOrderItem(item) {\n      return item is map &&\n        item.keys().hasOnly(['type', 'collarType', 'sleeveType', 'size', 'quantity', 'unitPrice', 'subtotal']) &&\n        item.type is string && item.type.size() >= 1 && item.type.size() <= 80 &&\n        item.collarType in ['ROUND', 'POLO'] &&\n        item.sleeveType in ['SHORT', 'LONG'] &&\n        item.size is string && item.size.size() >= 1 && item.size.size() <= 10 &&\n        item.quantity is int && item.quantity >= 1 && item.quantity <= 10000 &&\n        item.unitPrice is int && item.unitPrice >= 0 && item.unitPrice <= 400000 &&\n        item.subtotal is int && item.subtotal >= 0 && item.subtotal <= 100000000;\n    }\n\n    function isValidPublicOrderCreate(orderId, data) {\n      let allowedOrderFields = [\n        'id', 'orderRef', 'serialNumber', 'campaignId', 'requestToken',\n        'date', 'timestamp', 'name', 'fullName', 'phone',\n        'zone', 'parish', 'church', 'total', 'totalAmountCents',\n        'totalPieces', 'status', 'paymentMethod', 'paymentReference',\n        'receiptUrl', 'receiptStoragePath', 'receiptMimeType',\n        'picNote', 'items', 'createdAt', 'updatedAt'\n      ];\n      return isCampaignOpen() &&\n        data.keys().hasOnly(allowedOrderFields) &&\n        data.keys().hasAll(allowedOrderFields) &&\n        data.id is string && data.id == orderId && data.id.size() >= 3 && data.id.size() <= 64 &&\n        data.orderRef is string && data.orderRef == orderId && data.orderRef.size() >= 3 && data.orderRef.size() <= 64 &&\n        data.serialNumber is int && data.serialNumber >= 1 && data.serialNumber <= 100000000 &&\n        data.campaignId is string && data.campaignId.size() <= 64 && data.campaignId == activeCampaignId() &&\n        data.requestToken is string && data.requestToken.size() == 36 && data.requestToken.matches('^[a-fA-F0-9-]{36}$') &&\n        data.date is string && data.date.size() >= 10 && data.date.size() <= 30 &&\n        data.timestamp is string && data.timestamp.size() >= 10 && data.timestamp.size() <= 30 &&\n        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 150 &&\n        data.name is string && data.name.size() >= 1 && data.name.size() <= 150 && data.name == data.fullName &&\n        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 25 &&\n        data.zone is string && data.zone.size() >= 1 && data.zone.size() <= 80 &&\n        data.parish is string && data.parish.size() <= 150 &&\n        data.church is string && data.church.size() >= 1 && data.church.size() <= 150 &&\n        data.total is string && data.total.size() >= 1 && data.total.size() <= 20 && data.total.matches('^[0-9]+\\\\.[0-9]{2}$') &&\n        data.totalAmountCents is int && data.totalAmountCents > 0 && data.totalAmountCents <= 100000000 &&\n        data.totalPieces is int && data.totalPieces >= 1 && data.totalPieces <= 10000 &&\n        data.status == 'Baharu' &&\n        data.receiptUrl == '' &&\n        data.picNote == '' &&\n        data.paymentMethod in ['CASH', 'TRANSFER'] &&\n        data.paymentReference is string && data.paymentReference.size() <= 100 &&\n        (\n          (\n            data.paymentMethod == 'CASH' &&\n            data.receiptStoragePath == '' &&\n            data.receiptMimeType == ''\n          ) ||\n          (\n            data.paymentMethod == 'TRANSFER' &&\n            data.receiptStoragePath is string &&\n            data.receiptStoragePath.size() <= 200 &&\n            data.receiptStoragePath.matches('^receipts/[a-zA-Z0-9_-]+/[0-9]{4}/[0-9]{2}/[A-Za-z0-9_-]+\\\\.(jpg|pdf)$') &&\n            data.receiptMimeType in ['image/jpeg', 'application/pdf']\n          )\n        ) &&\n        data.items is list && data.items.size() >= 1 && data.items.size() <= 64 &&\n        isValidOrderItem(data.items[0]) &&\n        data.createdAt == request.time &&\n        data.updatedAt == request.time;\n    }\n\n    function isValidAdminOrderCreate(orderId, data) {\n      return data.id is string && data.id == orderId &&\n        data.status in ['Baharu', 'Pending', 'Disahkan', 'Ditolak'] &&\n        isValidOptionalString(data, 'picNote', 1000) &&\n        (!('updatedAt' in data) || data.updatedAt is timestamp);\n    }\n\n    function isValidAdminOrderUpdate(data) {\n      return areImmutableFieldsUnchanged(['id', 'campaignId', 'createdAt', 'serialNumber']) &&\n        (!('status' in data) || data.status in ['Baharu', 'Pending', 'Disahkan', 'Ditolak']) &&\n        isValidOptionalString(data, 'picNote', 1000) &&\n        (!('updatedAt' in data) || data.updatedAt is timestamp);\n    }\n\n    function isValidAuditLogCreate(eventId, data) {\n      return data.keys().hasOnly([\n          'eventId', 'campaignId', 'time', 'orderId', 'previous', 'next',\n          'action', 'actor', 'actorName', 'undoId', 'detail', 'createdAt'\n        ]) &&\n        data.eventId is string && data.eventId == eventId && data.eventId.size() >= 1 && data.eventId.size() <= 128 &&\n        data.orderId is string && data.orderId.size() >= 1 && data.orderId.size() <= 64 &&\n        data.action is string && data.action.size() >= 1 && data.action.size() <= 80 &&\n        data.actor is string && data.actor == userEmail() &&\n        isValidOptionalString(data, 'actorName', 120) &&\n        isValidOptionalString(data, 'campaignId', 64) &&\n        isValidOptionalString(data, 'time', 40) &&\n        isValidOptionalString(data, 'previous', 80) &&\n        isValidOptionalString(data, 'next', 80) &&\n        isValidOptionalString(data, 'undoId', 128) &&\n        isValidOptionalString(data, 'detail', 1000) &&\n        (!('createdAt' in data) || data.createdAt is timestamp);\n    }\n\n    function isValidSupplierDetails(data) {\n      return data.keys().hasOnly([\n          'po', 'factory', 'due', 'contact', 'fabric',\n          'printing', 'instructions', 'unitCost', 'depositRate',\n          'revision', 'updatedAt'\n        ]) &&\n        isValidOptionalString(data, 'po', 450) &&\n        isValidOptionalString(data, 'factory', 450) &&\n        isValidOptionalString(data, 'due', 40) &&\n        isValidOptionalString(data, 'contact', 450) &&\n        isValidOptionalString(data, 'fabric', 450) &&\n        isValidOptionalString(data, 'printing', 450) &&\n        isValidOptionalString(data, 'instructions', 450) &&\n        isValidOptionalString(data, 'unitCost', 30) &&\n        isValidOptionalString(data, 'depositRate', 30) &&\n        isValidOptionalString(data, 'revision', 128) &&\n        (!('updatedAt' in data) || data.updatedAt is timestamp);\n    }\n\n    function isValidCampaignArchive(data) {\n      return data.size() <= 125 &&\n        isValidOptionalString(data, 'title', 200) &&\n        isValidOptionalString(data, 'campaignId', 64) &&\n        (!('archivedAt' in data) || data.archivedAt is timestamp);\n    }\n\n    function isValidAdminProfile(email, data) {\n      return data.keys().hasOnly([\n          'email', 'username', 'name', 'role', 'phone',\n          'active', 'isPrimary', 'date', 'pinSalt', 'pinHash',\n          'temporary', 'attempts', 'sessionEpoch', 'createdAt', 'updatedAt'\n        ]) &&\n        data.active is bool &&\n        (!('isPrimary' in data) || data.isPrimary is bool) &&\n        (!('email' in data) || (data.email is string && data.email.lower() == email && data.email.size() <= 160)) &&\n        isValidOptionalString(data, 'username', 80) &&\n        isValidOptionalString(data, 'name', 120) &&\n        isValidOptionalString(data, 'role', 120) &&\n        isValidOptionalString(data, 'phone', 30) &&\n        isValidOptionalString(data, 'date', 30) &&\n        isValidOptionalString(data, 'pinSalt', 128) &&\n        isValidOptionalString(data, 'pinHash', 128) &&\n        (!('temporary' in data) || data.temporary is bool) &&\n        isValidAttemptsField(data) &&\n        isValidOptionalString(data, 'sessionEpoch', 128) &&\n        (!('createdAt' in data) || data.createdAt is timestamp) &&\n        (!('updatedAt' in data) || data.updatedAt is timestamp);\n    }\n\n    function isValidStaffSelfUpdate(data) {\n      let changed = request.resource.data.diff(resource.data).affectedKeys();\n      return changed.hasOnly(['pinSalt', 'pinHash', 'temporary', 'attempts', 'updatedAt']) &&\n        (!('pinSalt' in changed) || (data.pinSalt is string && data.pinSalt.size() >= 8 && data.pinSalt.size() <= 128)) &&\n        (!('pinHash' in changed) || (data.pinHash is string && data.pinHash.size() >= 16 && data.pinHash.size() <= 128)) &&\n        (!('temporary' in changed) || (data.temporary is bool && data.temporary == false)) &&\n        isValidAttemptsField(data) &&\n        (!('updatedAt' in data) || data.updatedAt is timestamp);\n    }\n\n    function isValidAdminSecurityMaster(data) {\n      return data.keys().hasOnly(['masterPinSalt', 'masterPinHash', 'attempts', 'updatedAt']) &&\n        isValidOptionalString(data, 'masterPinSalt', 128) &&\n        isValidOptionalString(data, 'masterPinHash', 128) &&\n        isValidAttemptsField(data) &&\n        (!('updatedAt' in data) || data.updatedAt is timestamp);\n    }\n\n    function isValidAdminSecurityConfig(data) {\n      return data.keys().hasOnly(['sharedPinSalt', 'sharedPinHash', 'directoryRevision', 'updatedAt']) &&\n        isValidOptionalString(data, 'sharedPinSalt', 128) &&\n        isValidOptionalString(data, 'sharedPinHash', 128) &&\n        isValidOptionalString(data, 'directoryRevision', 128) &&\n        (!('updatedAt' in data) || data.updatedAt is timestamp);\n    }\n\n    // =========================================================================\n    // 1. Tetapan Sistem (settings/{docId})\n    // =========================================================================\n\n    // Tetapan kempen awam (dibaca oleh Borang Pembeli, diubah oleh Admin Aktif)\n    match /settings/public_campaign {\n      allow read: if true;\n      allow create, update: if isActiveAdmin() && isValidPublicCampaignSettings(request.resource.data);\n      allow delete: if false;\n    }\n\n    // Tetapan bayaran bank & QR DuitNow (baca awam, tulis Admin Utama sahaja)\n    match /settings/payment {\n      allow read: if true;\n      allow create, update: if isPrimaryAdmin() && isValidPaymentSettings(request.resource.data);\n      allow delete: if false;\n    }\n\n    // Konfigurasi modul awam bukan rahsia (templat resit thermal, QR, slip WhatsApp)\n    match /settings/modules {\n      allow read: if true;\n      allow create, update: if isActiveAdmin() && isValidModuleSettings(request.resource.data);\n      allow delete: if isActiveAdmin();\n    }\n\n    // Konfigurasi penyegerakan Google Sheets (Admin Aktif sahaja; tiada rahsia awam)\n    match /settings/sheets_sync {\n      allow read, delete: if isActiveAdmin();\n      allow create, update: if isActiveAdmin() && isValidSheetsSyncSettings(request.resource.data);\n    }\n\n    // =========================================================================\n    // 2. Pembilang Nombor Siri Tempahan (Atomik melalui runTransaction)\n    // - Pembeli awam hanya dibenarkan get & tambah +1 pada `orders_<id>` semasa kempen dibuka.\n    // - Admin Utama boleh baca/cipta/kemas kini mana-mana pembilang untuk kempen baharu & migrasi.\n    // =========================================================================\n    match /counters/{counterId} {\n      allow get: if isActiveAdmin() || counterId.matches('^orders_[a-zA-Z0-9_-]+$');\n      allow list: if isActiveAdmin();\n      allow create: if (isPrimaryAdmin() && isValidAdminCounter(request.resource.data)) || (\n        counterId.matches('^orders_[a-zA-Z0-9_-]+$') &&\n        isCampaignOpen() &&\n        request.resource.data.keys().hasOnly(['lastNumber', 'updatedAt']) &&\n        request.resource.data.lastNumber is int &&\n        request.resource.data.lastNumber == 1 &&\n        request.resource.data.updatedAt == request.time\n      );\n      allow update: if (isPrimaryAdmin() && isValidAdminCounter(request.resource.data)) || (\n        counterId.matches('^orders_[a-zA-Z0-9_-]+$') &&\n        isCampaignOpen() &&\n        request.resource.data.keys().hasOnly(['lastNumber', 'updatedAt']) &&\n        request.resource.data.lastNumber is int &&\n        resource.data.lastNumber is int &&\n        request.resource.data.lastNumber == resource.data.lastNumber + 1 &&\n        request.resource.data.updatedAt == request.time\n      );\n      allow delete: if false;\n    }\n\n    // =========================================================================\n    // 3. Rekod Tempahan (Pembeli boleh cipta baharu; hanya Admin Aktif boleh baca/kemas kini)\n    // =========================================================================\n    match /orders/{orderId} {\n      allow create: if (isActiveAdmin() && isValidAdminOrderCreate(orderId, request.resource.data)) ||\n        isValidPublicOrderCreate(orderId, request.resource.data);\n      allow read: if isActiveAdmin();\n      allow update: if isActiveAdmin() && isValidAdminOrderUpdate(request.resource.data);\n      allow delete: if false;\n    }\n\n    // =========================================================================\n    // 4. Jejak Audit (Tidak boleh diubah atau dipadam selepas direkod)\n    // =========================================================================\n    match /audit_logs/{eventId} {\n      allow read: if isActiveAdmin();\n      allow create: if isActiveAdmin() && isValidAuditLogCreate(eventId, request.resource.data);\n      allow update, delete: if false;\n    }\n\n    // =========================================================================\n    // 5. Butiran Pesanan Pembekal / Kilang\n    // =========================================================================\n    match /supplier_details/{campaignKey} {\n      allow read, delete: if isActiveAdmin();\n      allow create, update: if isActiveAdmin() && isValidSupplierDetails(request.resource.data);\n    }\n\n    // =========================================================================\n    // 6. Arkib Kempen Baju\n    // =========================================================================\n    match /campaigns/{campaignKey} {\n      allow read: if isActiveAdmin();\n      allow create, update: if isPrimaryAdmin() && isValidCampaignArchive(request.resource.data);\n      allow delete: if isPrimaryAdmin();\n    }\n\n    // =========================================================================\n    // 7. Direktori Pentadbir & Pengasingan Keselamatan PIN\n    // - Staf hanya boleh membaca profil sendiri & mengemas kini PIN/percubaan sendiri.\n    // - `admin_security/master` diasingkan khusus untuk Admin Utama sahaja.\n    // - `admin_security/config` menyimpan PIN kongsi & semakan direktori sahaja.\n    // =========================================================================\n    match /admins/{email} {\n      allow read: if isPrimaryAdmin() || (isSignedIn() && userEmail() == email);\n      allow create: if isPrimaryAdmin() && isValidAdminProfile(email, request.resource.data);\n      allow update: if (isPrimaryAdmin() && isValidAdminProfile(email, request.resource.data)) || (\n        isActiveAdmin() &&\n        userEmail() == email &&\n        isValidStaffSelfUpdate(request.resource.data)\n      );\n      allow delete: if isPrimaryAdmin();\n    }\n\n    match /admin_security/master {\n      allow read: if isPrimaryAdmin();\n      allow create, update: if isPrimaryAdmin() && isValidAdminSecurityMaster(request.resource.data);\n      allow delete: if false;\n    }\n\n    match /admin_security/config {\n      allow read: if isActiveAdmin();\n      allow create, update: if isPrimaryAdmin() && isValidAdminSecurityConfig(request.resource.data);\n      allow delete: if false;\n    }\n\n    // Sekat semua koleksi dan dokumen lain secara lalai (Default Deny)\n    match /{document=**} {\n      allow read, write: if false;\n    }\n  }\n}\n"},{"id":"storage_rules","name":"storage.rules","dest":"Firebase Console → Build → Storage → Rules → Publish","desc":"Aturan Firebase Storage: pembeli awam hanya boleh muat naik resit (maks 5 MB) semasa kempen dibuka; hanya admin aktif boleh membaca resit.","content":"rules_version = '2';\nservice firebase.storage {\n  match /b/{bucket}/o {\n\n    function isSignedIn() {\n      return request.auth != null &&\n        request.auth.token.email != null &&\n        request.auth.token.email_verified == true;\n    }\n\n    function userEmail() {\n      return request.auth.token.email.lower();\n    }\n\n    function isActiveAdmin() {\n      return isSignedIn() &&\n        firestore.exists(/databases/(default)/documents/admins/$(userEmail())) &&\n        firestore.get(/databases/(default)/documents/admins/$(userEmail())).data.active == true;\n    }\n\n    function isPrimaryAdmin() {\n      return isActiveAdmin() &&\n        firestore.get(/databases/(default)/documents/admins/$(userEmail())).data.isPrimary == true;\n    }\n\n    // =========================================================================\n    // 1. Resit Pembayaran Pembeli\n    // - Pembeli boleh muat naik fail baharu sahaja (JPG/PNG/PDF, maks 5 MB)\n    // - Fail resit tidak boleh ditindih atau dipadam oleh pembeli\n    // - Hanya pentadbir aktif boleh membaca / memuat turun resit\n    // =========================================================================\n    match /receipts/{campaignKey}/{year}/{month}/{fileName} {\n      allow read: if isActiveAdmin();\n      allow create: if request.resource != null &&\n        request.resource.size > 0 &&\n        request.resource.size <= 5 * 1024 * 1024 &&\n        request.resource.contentType.matches('image/jpeg|image/png|application/pdf') &&\n        (\n          !firestore.exists(/databases/(default)/documents/settings/public_campaign) ||\n          firestore.get(/databases/(default)/documents/settings/public_campaign).data.open == true\n        );\n      allow update, delete: if false;\n    }\n\n    // =========================================================================\n    // 2. Gambar Mockup T-Shirt (Dipaparkan pada Borang Pembeli)\n    // =========================================================================\n    match /mockups/{campaignKey}/{fileName} {\n      allow read: if true;\n      allow write: if isPrimaryAdmin() &&\n        (request.resource == null || (\n          request.resource.size <= 2 * 1024 * 1024 &&\n          request.resource.contentType.matches('image/jpeg|image/png')\n        ));\n    }\n\n    // =========================================================================\n    // 3. Imej Kod QR Pembayaran DuitNow (Dipaparkan pada Borang Pembeli)\n    // =========================================================================\n    match /payment/{fileName} {\n      allow read: if true;\n      allow write: if isPrimaryAdmin() &&\n        (request.resource == null || (\n          request.resource.size <= 512 * 1024 &&\n          request.resource.contentType.matches('image/jpeg|image/png')\n        ));\n    }\n\n    // Sekat semua laluan lain secara lalai\n    match /{allPaths=**} {\n      allow read, write: if false;\n    }\n  }\n}\n"},{"id":"firestore_indexes","name":"firestore.indexes.json","dest":"Firebase CLI (firebase deploy --only firestore:indexes) atau Console → Indexes","desc":"Indeks komposit untuk carian tempahan & jejak audit mengikut campaignId dan createdAt.","content":"{\n  \"indexes\": [\n    {\n      \"collectionGroup\": \"orders\",\n      \"queryScope\": \"COLLECTION\",\n      \"fields\": [\n        { \"fieldPath\": \"campaignId\", \"order\": \"ASCENDING\" },\n        { \"fieldPath\": \"createdAt\", \"order\": \"DESCENDING\" }\n      ]\n    },\n    {\n      \"collectionGroup\": \"orders\",\n      \"queryScope\": \"COLLECTION\",\n      \"fields\": [\n        { \"fieldPath\": \"campaignId\", \"order\": \"ASCENDING\" },\n        { \"fieldPath\": \"requestToken\", \"order\": \"ASCENDING\" }\n      ]\n    },\n    {\n      \"collectionGroup\": \"audit_logs\",\n      \"queryScope\": \"COLLECTION\",\n      \"fields\": [\n        { \"fieldPath\": \"campaignId\", \"order\": \"ASCENDING\" },\n        { \"fieldPath\": \"createdAt\", \"order\": \"DESCENDING\" }\n      ]\n    }\n  ],\n  \"fieldOverrides\": []\n}\n"},{"id":"export_sheets","name":"ExportFirebase.gs","dest":"Google Sheets lama → Extensions → Apps Script → + Script → ExportFirebase","desc":"Skrip baca-sahaja untuk mengeksport data tempahan, item, audit, tetapan & pentadbir ke fail JSON (tanpa memadam data lama).","content":"/**\n * Skrip Eksport Data Google Sheets & Properties ke JSON untuk Migrasi ke Firebase.\n *\n * PENTING:\n * - Skrip ini HANYA MEMBACA data. Tiada baris Google Sheets atau fail resit\n *   Google Drive akan diubah atau dipadam.\n *\n * Cara guna:\n * 1. Buka projek Apps Script sedia ada (Extensions > Apps Script daripada Google Sheet).\n * 2. Klik \"+\" di sebelah Files > pilih Script > namakan \"ExportFirebase\".\n * 3. Tampal keseluruhan kod ini dan klik Save (Ctrl + S).\n * 4. Pilih fungsi \"exportAllToFirebaseJson\" di bar atas dan klik Run.\n * 5. Semak Execution log untuk pautan fail JSON di Google Drive, muat turun fail itu,\n *    dan jalankan skrip import-to-firestore.mjs.\n */\n\nfunction exportAllToFirebaseJson() {\n  var props = PropertiesService.getScriptProperties();\n  var spreadsheetId = props.getProperty('SPREADSHEET_ID');\n  if (!spreadsheetId) throw new Error('SPREADSHEET_ID belum ditetapkan dalam Script Properties.');\n\n  var spreadsheet = SpreadsheetApp.openById(spreadsheetId);\n  var settings = campaignSettings_();\n  var tabs = campaignTabs_(spreadsheet, settings);\n  var campaignId = settings.campaignId || '';\n\n  // 1. Baca tab Tempahan + nota sel (resit Drive, kaedah bayaran, rujukan, nota PIC)\n  var ordersSheet = spreadsheet.getSheetByName(tabs.orders);\n  var itemsSheet = spreadsheet.getSheetByName(tabs.items);\n  var auditSheet = spreadsheet.getSheetByName(tabs.audit);\n\n  var itemsById = {};\n  if (itemsSheet && itemsSheet.getLastRow() > 1) {\n    var itemRows = itemsSheet.getRange(2, 1, itemsSheet.getLastRow() - 1, 5).getValues();\n    itemRows.forEach(function (row) {\n      var id = String(row[0] || '').trim();\n      var type = String(row[1] || '').trim();\n      var size = String(row[2] || '').trim();\n      var qty = Number(row[3] || 0);\n      var unitRm = Number(row[4] || 0);\n      if (!id || !qty) return;\n      if (!itemsById[id]) itemsById[id] = [];\n      var unitCents = Math.round(unitRm * 100);\n      itemsById[id].push({\n        type: type,\n        collarType: type.indexOf('Polo') >= 0 ? 'POLO' : 'ROUND',\n        sleeveType: type.indexOf('Lengan Panjang') >= 0 ? 'LONG' : 'SHORT',\n        size: size,\n        quantity: qty,\n        unitPrice: unitCents,\n        subtotal: unitCents * qty\n      });\n    });\n  }\n\n  var orders = [];\n  var highestSerial = 0;\n  if (ordersSheet && ordersSheet.getLastRow() > 1) {\n    var orderCount = ordersSheet.getLastRow() - 1;\n    var values = ordersSheet.getRange(2, 1, orderCount, ORDER_COLUMNS.length).getDisplayValues();\n    var notes = ordersSheet.getRange(2, 1, orderCount, 1).getNotes();\n\n    values.forEach(function (row, idx) {\n      var id = String(row[0] || '').trim();\n      if (!id) return;\n      var meta = orderNoteMetadata_(notes[idx][0] || '');\n      var items = itemsById[id] || [];\n      var totalPieces = items.reduce(function (s, it) { return s + it.quantity; }, 0);\n      var totalRm = Number(String(row[7] || '0').replace(/[^0-9.]/g, '')) || 0;\n      var totalAmountCents = Math.round(totalRm * 100);\n\n      // Hanya padankan nombor siri berjujukan (maks 7 digit) supaya ID heksadesimal lama tidak tersilap dibaca\n      var serialMatch = /^DM2-(\\d{1,7})$/.exec(id);\n      if (serialMatch) {\n        highestSerial = Math.max(highestSerial, Number(serialMatch[1]));\n      }\n\n      orders.push({\n        id: id,\n        orderRef: orderReference_(id),\n        campaignId: campaignId,\n        date: row[1] || '',\n        timestamp: row[1] || '',\n        name: row[2] || '',\n        fullName: row[2] || '',\n        phone: row[3] || '',\n        zone: row[4] || '',\n        parish: row[5] || '',\n        church: row[6] || '',\n        total: (totalAmountCents / 100).toFixed(2),\n        totalAmountCents: totalAmountCents,\n        totalPieces: totalPieces || 1,\n        status: row[8] || 'Baharu',\n        paymentMethod: meta.method || '',\n        paymentReference: meta.reference || '',\n        receiptUrl: meta.receiptUrl || '',\n        receiptStoragePath: '',\n        receiptMimeType: '',\n        picNote: meta.picNote || '',\n        items: items,\n        migratedFromSheets: true\n      });\n    });\n  }\n\n  // 2. Baca tab Audit Trail (jika ada)\n  var auditLogs = [];\n  if (auditSheet && auditSheet.getLastRow() > 1) {\n    var auditCount = auditSheet.getLastRow() - 1;\n    var auditRows = auditSheet.getRange(2, 1, auditCount, AUDIT_COLUMNS.length).getDisplayValues();\n    var auditNotes = auditSheet.getRange(2, AUDIT_COLUMNS.length, auditCount, 1).getNotes();\n    auditRows.forEach(function (row, idx) {\n      var eventId = String(row[0] || '').trim();\n      if (!eventId) return;\n      auditLogs.push({\n        eventId: eventId,\n        campaignId: campaignId,\n        time: row[1] || '',\n        orderId: row[2] || '',\n        previous: row[3] || '',\n        next: row[4] || '',\n        action: row[5] || '',\n        actor: row[6] || '',\n        undoId: row[7] || '',\n        detail: auditNotes[idx][0] || ''\n      });\n    });\n  }\n\n  // 3. Tetapan bayaran, pembekal & pentadbir (PIN hash dikekalkan, tiada teks biasa)\n  var payment = readPaymentSettings_(props);\n  var supplier = supplierDetails_(campaignId);\n  var directory = adminDirectory_(props);\n  var primaryEmail = (props.getProperty('PRIMARY_ADMIN_EMAIL') || '').trim().toLowerCase();\n\n  var admins = [];\n  if (primaryEmail) {\n    admins.push({\n      email: primaryEmail,\n      username: primaryAdminUsername_(props),\n      name: directory.profile.name || 'Titus',\n      role: directory.profile.role || 'Admin Utama',\n      phone: directory.profile.phone || '',\n      active: true,\n      isPrimary: true,\n      pinSalt: props.getProperty('PRIMARY_ADMIN_PIN_SALT') || '',\n      pinHash: props.getProperty('PRIMARY_ADMIN_PIN_HASH') || '',\n      temporary: false\n    });\n  }\n  adminRoster_(props, directory).forEach(function (staff) {\n    if (!staff.email || staff.email === primaryEmail) return;\n    admins.push({\n      email: staff.email.toLowerCase(),\n      username: staff.username || '',\n      name: staff.name || staff.email,\n      role: staff.role || 'Pentadbir',\n      active: Boolean(staff.active),\n      isPrimary: false,\n      date: staff.date || '',\n      pinSalt: staff.salt || '',\n      pinHash: staff.hash || '',\n      temporary: Boolean(staff.temporary),\n      sessionEpoch: staff.sessionEpoch || ''\n    });\n  });\n\n  var adminSecurity = {\n    sharedPinSalt: props.getProperty('SHARED_ADMIN_PIN_SALT') || '',\n    sharedPinHash: props.getProperty('SHARED_ADMIN_PIN_HASH') || '',\n    masterPinSalt: props.getProperty('ADMIN_MANAGEMENT_PIN_SALT') || '',\n    masterPinHash: props.getProperty('ADMIN_MANAGEMENT_PIN_HASH') || '',\n    directoryRevision: directory.revision || ''\n  };\n\n  var payload = {\n    exportedAt: Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', \"yyyy-MM-dd'T'HH:mm:ss+08:00\"),\n    sourceSpreadsheetUrl: spreadsheet.getUrl(),\n    sourceReceiptsFolderId: props.getProperty('RECEIPTS_FOLDER_ID') || '',\n    campaignId: campaignId,\n    suggestedLastNumber: Math.max(highestSerial, orders.length),\n    campaignSettings: settings,\n    paymentSettings: payment,\n    supplierDetails: supplier,\n    admins: admins,\n    adminSecurity: adminSecurity,\n    orders: orders,\n    auditLogs: auditLogs\n  };\n\n  var stamp = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyyMMdd-HHmmss');\n  var fileName = 'migrasi-tempahan-baju-' + stamp + '.json';\n  var file = DriveApp.createFile(fileName, JSON.stringify(payload, null, 2), MimeType.PLAIN_TEXT);\n\n  Logger.log('Eksport berjaya!');\n  Logger.log('Jumlah tempahan: ' + orders.length);\n  Logger.log('Jumlah log audit: ' + auditLogs.length);\n  Logger.log('Nombor pembilang dicadangkan (lastNumber): ' + payload.suggestedLastNumber);\n  Logger.log('Fail Google Drive: ' + file.getUrl());\n  return file.getUrl();\n}\n"},{"id":"sheets_mirror","name":"SheetsMirror.gs","dest":"Projek Apps Script baharu (Webhook Cerminan) → Tampal ke Code.gs / SheetsMirror.gs → Deploy Web App","desc":"Webhook REST Google Apps Script untuk menerima penyegerakan pukal (batch sync) dari Firebase ke tab Mirror · Tempahan, Item & Ringkasan Zon.","content":"/**\n * Modul Cerminan & Penyegerakan Firebase -> Google Sheets (TytusPROsheet Fasa 6).\n *\n * Cara pemasangan:\n * 1. Buka Google Sheet projek -> Extensions -> Apps Script.\n * 2. Klik \"+\" -> Script -> namakan \"SheetsMirror\".\n * 3. Tampal kod ini dan klik Save.\n * 4. Di Project Settings -> Script Properties, tetapkan:\n *    - SPREADSHEET_ID    : ID Google Sheet sasaran\n *    - SYNC_SECRET_TOKEN : Kata laluan rawak (contoh: jana 24 aksara rawak; JANGAN letak dalam kod!)\n * 5. Klik Deploy -> New deployment -> Web app:\n *    - Execute as: Me\n *    - Who has access: Anyone\n * 6. Salin URL `/exec` dan masukkan ke Panel Admin Firebase -> Tetapan Cerminan Google Sheets.\n *\n * Prinsip Prestasi & Keselamatan:\n * - Tidak menyentuh tab asal (menulis ke tab \"Mirror · Tempahan\", \"Mirror · Item Tempahan\",\n *   dan \"Mirror · Ringkasan Zon\").\n * - Semua penulisan menggunakan operasi pukal (batch setValues), sifar gelung setValue.\n */\n\nvar MIRROR_ORDER_HEADERS = [\n  'ID Tempahan', 'Tarikh', 'Nama Pembeli', 'Nombor Telefon', 'Zon',\n  'Paroki Asal', 'Gereja / Chapel', 'Jumlah Helai', 'Jumlah Bayaran (RM)',\n  'Status', 'Kaedah Bayaran', 'Rujukan Bayaran', 'Nota PIC', 'Pautan / Laluan Resit'\n];\n\nvar MIRROR_ITEM_HEADERS = [\n  'ID Tempahan', 'Nama Pembeli', 'Zon', 'Status', 'Jenis Baju', 'Saiz', 'Kuantiti', 'Harga Seunit (RM)', 'Subtotal (RM)'\n];\n\nvar MIRROR_ZONE_HEADERS = [\n  'Zon', 'Bil. Pesanan', 'Jumlah Helai', 'Disahkan', 'Menunggu', 'Ditolak', 'Jumlah Disahkan (RM)'\n];\n\nfunction mirrorJsonOut_(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction mirrorVerifyToken_(props, token) {\n  var expected = (props.getProperty('SYNC_SECRET_TOKEN') || '').trim();\n  if (!expected) {\n    throw new Error('SYNC_SECRET_TOKEN belum ditetapkan dalam Script Properties.');\n  }\n  if (String(token || '').trim() !== expected) {\n    throw new Error('Token penyegerakan tidak sah.');\n  }\n}\n\nfunction mirrorEnsureSheet_(ss, name, headers) {\n  var sheet = ss.getSheetByName(name);\n  if (!sheet) {\n    sheet = ss.insertSheet(name);\n  }\n  sheet.clearContents();\n  sheet.getRange(1, 1, 1, headers.length).setValues([headers]);\n  sheet.setFrozenRows(1);\n  return sheet;\n}\n\n/**\n * Ujian sambungan pantas (?ping=1) untuk mengesahkan Web App aktif.\n */\nfunction mirrorHandleGet_(e) {\n  var params = (e && e.parameter) || {};\n  if (params.ping) {\n    var props = PropertiesService.getScriptProperties();\n    return mirrorJsonOut_({\n      ok: true,\n      service: 'SheetsMirror',\n      configured: Boolean(props.getProperty('SPREADSHEET_ID') && props.getProperty('SYNC_SECRET_TOKEN')),\n      time: Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm:ss')\n    });\n  }\n  return mirrorJsonOut_({ ok: true, message: 'Endpoint Cerminan Google Sheets aktif. Gunakan ?ping=1 atau POST JSON.' });\n}\n\n/**\n * Menerima kumpulan rekod tempahan dari Firebase dan menulis secara pukal (batch) ke Google Sheets.\n */\nfunction mirrorHandlePost_(e) {\n  var lock = LockService.getScriptLock();\n  if (!lock.tryLock(15000)) {\n    return mirrorJsonOut_({ ok: false, error: 'Pelayan sedang sibuk menyegerak. Cuba sebentar lagi.' });\n  }\n  try {\n    var raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';\n    var body = JSON.parse(raw);\n    var props = PropertiesService.getScriptProperties();\n    mirrorVerifyToken_(props, body.token);\n\n    if (body.action === 'ping') {\n      return mirrorJsonOut_({ ok: true, message: 'Token sah dan sambungan Google Sheets sedia.' });\n    }\n    if (body.action !== 'syncOrders') {\n      throw new Error('Tindakan tidak dikenali: ' + body.action);\n    }\n\n    var spreadsheetId = (props.getProperty('SPREADSHEET_ID') || '').trim();\n    if (!spreadsheetId) throw new Error('SPREADSHEET_ID belum ditetapkan dalam Script Properties.');\n\n    var ss = SpreadsheetApp.openById(spreadsheetId);\n    var orders = Array.isArray(body.orders) ? body.orders : [];\n\n    var orderRows = [];\n    var itemRows = [];\n    var zoneMap = {};\n\n    orders.forEach(function (o) {\n      var items = Array.isArray(o.items) ? o.items : [];\n      var pieces = items.reduce(function (sum, it) { return sum + (Number(it.quantity) || 0); }, 0);\n      var totalNum = Number(o.total || 0) || (Number(o.totalAmountCents || 0) / 100);\n      var status = String(o.status || 'Baharu');\n      var zone = String(o.zone || 'TIADA ZON');\n\n      orderRows.push([\n        o.orderRef || o.id || '',\n        o.date || '',\n        o.name || '',\n        \"'\" + String(o.phone || ''),\n        zone,\n        o.parish || '',\n        o.church || '',\n        pieces,\n        Number(totalNum.toFixed(2)),\n        status,\n        o.paymentMethod === 'CASH' ? 'Tunai' : (o.paymentMethod === 'TRANSFER' ? 'Pindahan Bank' : ''),\n        o.paymentReference || '',\n        o.picNote || '',\n        o.receiptUrl || o.receiptStoragePath || ''\n      ]);\n\n      items.forEach(function (it) {\n        var qty = Number(it.quantity || 0);\n        var unitRm = Number(it.unitPrice || 0) / 100;\n        var subRm = Number(it.subtotal || 0) / 100;\n        itemRows.push([\n          o.orderRef || o.id || '',\n          o.name || '',\n          zone,\n          status,\n          it.type || '',\n          String(it.size || ''),\n          qty,\n          Number(unitRm.toFixed(2)),\n          Number(subRm.toFixed(2))\n        ]);\n      });\n\n      if (!zoneMap[zone]) {\n        zoneMap[zone] = { count: 0, pieces: 0, confirmed: 0, pending: 0, rejected: 0, total: 0 };\n      }\n      zoneMap[zone].count++;\n      zoneMap[zone].pieces += pieces;\n      if (status === 'Disahkan') {\n        zoneMap[zone].confirmed++;\n        zoneMap[zone].total += totalNum;\n      } else if (status === 'Ditolak') {\n        zoneMap[zone].rejected++;\n      } else {\n        zoneMap[zone].pending++;\n      }\n    });\n\n    var zoneRows = Object.keys(zoneMap).sort().map(function (z) {\n      var g = zoneMap[z];\n      return [z, g.count, g.pieces, g.confirmed, g.pending, g.rejected, Number(g.total.toFixed(2))];\n    });\n\n    var shOrders = mirrorEnsureSheet_(ss, 'Mirror · Tempahan', MIRROR_ORDER_HEADERS);\n    if (orderRows.length) {\n      shOrders.getRange(2, 1, orderRows.length, MIRROR_ORDER_HEADERS.length).setValues(orderRows);\n    }\n\n    var shItems = mirrorEnsureSheet_(ss, 'Mirror · Item Tempahan', MIRROR_ITEM_HEADERS);\n    if (itemRows.length) {\n      shItems.getRange(2, 1, itemRows.length, MIRROR_ITEM_HEADERS.length).setValues(itemRows);\n    }\n\n    var shZones = mirrorEnsureSheet_(ss, 'Mirror · Ringkasan Zon', MIRROR_ZONE_HEADERS);\n    if (zoneRows.length) {\n      shZones.getRange(2, 1, zoneRows.length, MIRROR_ZONE_HEADERS.length).setValues(zoneRows);\n    }\n\n    // Rekod cap masa penyegerakan terakhir dalam sel nota tajuk\n    shOrders.getRange('A1').setNote(\n      'Disegerak dari Firebase pada ' + (body.syncedAt || '') +\n      ' oleh ' + (body.syncedBy || '') +\n      ' (' + orders.length + ' tempahan)'\n    );\n\n    return mirrorJsonOut_({\n      ok: true,\n      syncedOrders: orderRows.length,\n      syncedItems: itemRows.length,\n      syncedZones: zoneRows.length,\n      sheetUrl: ss.getUrl()\n    });\n  } catch (err) {\n    return mirrorJsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n/**\n * Titik masuk Web App jika dipasang sebagai projek GAS berasingan (disyorkan).\n * Jika digabung bersama Code.gs dalam projek yang sama, padamkan fungsi doGet(e) ini\n * supaya tidak bertindih dengan doGet(event) milik Code.gs.\n */\nfunction doGet(e) {\n  return mirrorHandleGet_(e);\n}\n\nfunction doPost(e) {\n  try {\n    var raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';\n    var parsed = JSON.parse(raw);\n    if (parsed && parsed.action === 'queueWa' && typeof waHandlePost_ === 'function') {\n      return waHandlePost_(parsed);\n    }\n  } catch (ignore) {\n    // Biarkan mirrorHandlePost_ menguruskan ralat JSON\n  }\n  return mirrorHandlePost_(e);\n}\n"},{"id":"notifikasi_wa","name":"NotifikasiWA.gs","dest":"Projek Apps Script yang sama dengan SheetsMirror.gs → + Script → NotifikasiWA → Jalankan pasangTriggerNotifikasiWA()","desc":"Modul antrean notifikasi WhatsApp automatik melalui Fonnte API (pemicu 1 minit, normalisasi nombor Malaysia 60..., token rahsia dalam Script Properties).","content":"/**\n * Modul Antrean Notifikasi WhatsApp (Fonnte API) untuk Sistem Tempahan Baju Divine Mercy.\n * (TytusPROsheet Fasa 4 — Non-Blocking Queue + Batch Trigger 1 Minit)\n *\n * Prinsip Keselamatan & Prestasi:\n * - Token Fonnte TIDAK PERNAH ditulis dalam kod atau dihantar ke frontend.\n * - Simpan rahsia dalam Project Settings -> Script Properties:\n *   1. SPREADSHEET_ID   : ID Google Sheet projek\n *   2. FONNTE_TOKEN     : Token API daripada akaun Fonnte (https://fonnte.com)\n *   3. WA_WEBHOOK_TOKEN : Kata laluan rawak (boleh sama dengan SYNC_SECRET_TOKEN)\n * - Operasi tulis/kemas kini menggunakan setValues() secara pukal.\n * - Jalankan fungsi pasangTriggerNotifikasiWA() SEKALI untuk mengaktifkan pemicu 1 minit.\n */\n\nvar WA_QUEUE_SHEET = 'AntrianNotif';\nvar WA_QUEUE_HEADERS = [\n  'AntrianID', 'Tarikh', 'NoWA', 'Nama', 'Mesej',\n  'Peristiwa', 'IDTempahan', 'Status', 'Percobaan', 'Respon', 'DihantarPada'\n];\n\nfunction waJsonOut_(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\n/**\n * Menormalkan nombor telefon Malaysia kepada format antarabangsa tanpa '+' (601xxxxxxxx).\n */\nfunction waNormalizeMalaysiaPhone_(raw) {\n  var digits = String(raw || '').replace(/\\D/g, '');\n  if (!digits) return '';\n  if (digits.indexOf('00') === 0) digits = digits.slice(2);\n  if (digits.indexOf('0') === 0) digits = '60' + digits.slice(1);\n  if (digits.length < 9 || digits.length > 15) return '';\n  return digits;\n}\n\nfunction waEnsureQueueSheet_(ss) {\n  var sheet = ss.getSheetByName(WA_QUEUE_SHEET);\n  if (!sheet) {\n    sheet = ss.insertSheet(WA_QUEUE_SHEET);\n    sheet.getRange(1, 1, 1, WA_QUEUE_HEADERS.length).setValues([WA_QUEUE_HEADERS]);\n    sheet.setFrozenRows(1);\n  }\n  return sheet;\n}\n\n/**\n * Menerima permintaan POST `action: 'queueWa'` dari Panel Admin Firebase\n * dan memasukkan mesej ke dalam tab AntrianNotif tanpa menyekat UI.\n */\nfunction waHandlePost_(body) {\n  var lock = LockService.getScriptLock();\n  if (!lock.tryLock(10000)) {\n    return waJsonOut_({ ok: false, error: 'Pelayan notifikasi sibuk. Cuba sebentar lagi.' });\n  }\n  try {\n    var props = PropertiesService.getScriptProperties();\n    var expectedToken = (props.getProperty('WA_WEBHOOK_TOKEN') || props.getProperty('SYNC_SECRET_TOKEN') || '').trim();\n    if (!expectedToken || String(body.token || '').trim() !== expectedToken) {\n      throw new Error('Token webhook WhatsApp tidak sah.');\n    }\n    var spreadsheetId = (props.getProperty('SPREADSHEET_ID') || '').trim();\n    if (!spreadsheetId) throw new Error('SPREADSHEET_ID belum ditetapkan.');\n\n    var phone = waNormalizeMalaysiaPhone_(body.phone);\n    if (!phone) throw new Error('Nombor telefon WhatsApp tidak sah.');\n    var message = String(body.message || '').trim();\n    if (!message || message.length > 1500) throw new Error('Teks mesej WhatsApp tidak sah.');\n\n    var ss = SpreadsheetApp.openById(spreadsheetId);\n    var sheet = waEnsureQueueSheet_(ss);\n    var nowStr = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm:ss');\n    var antrianId = 'WA-' + Utilities.getUuid().slice(0, 8).toUpperCase();\n\n    var row = [\n      antrianId,\n      nowStr,\n      \"'\" + phone,\n      String(body.name || '').trim().slice(0, 120),\n      message,\n      String(body.eventType || 'STATUS_TEMPAHAN').slice(0, 50),\n      String(body.orderId || '').slice(0, 40),\n      'Antri',\n      0,\n      '',\n      ''\n    ];\n    sheet.getRange(sheet.getLastRow() + 1, 1, 1, WA_QUEUE_HEADERS.length).setValues([row]);\n    props.setProperty('WA_ANTRIAN_ADA', '1');\n\n    return waJsonOut_({\n      ok: true,\n      antrianId: antrianId,\n      phone: phone,\n      message: 'Mesej dimasukkan ke antrean WhatsApp dan akan dihantar automatik dalam 1 minit.'\n    });\n  } catch (err) {\n    return waJsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n/**\n * Pemicu (Time-driven trigger) setiap 1 minit untuk memproses antrean mesej Fonnte secara pukal.\n */\nfunction prosesAntrianNotif() {\n  var props = PropertiesService.getScriptProperties();\n  if (props.getProperty('WA_ANTRIAN_ADA') !== '1') return;\n\n  var token = (props.getProperty('FONNTE_TOKEN') || '').trim();\n  var spreadsheetId = (props.getProperty('SPREADSHEET_ID') || '').trim();\n  if (!token || !spreadsheetId) return;\n\n  var lock = LockService.getScriptLock();\n  if (!lock.tryLock(8000)) return;\n  try {\n    var ss = SpreadsheetApp.openById(spreadsheetId);\n    var sheet = ss.getSheetByName(WA_QUEUE_SHEET);\n    if (!sheet || sheet.getLastRow() < 2) {\n      props.setProperty('WA_ANTRIAN_ADA', '0');\n      return;\n    }\n\n    var lastRow = sheet.getLastRow();\n    var data = sheet.getRange(2, 1, lastRow - 1, WA_QUEUE_HEADERS.length).getValues();\n    var MAX_PER_RUN = 15;\n    var processed = 0;\n    var hasRemaining = false;\n    var changed = false;\n\n    for (var i = 0; i < data.length; i++) {\n      var status = String(data[i][7] || '');\n      var tries = Number(data[i][8] || 0);\n      if (status !== 'Antri' && !(status === 'Gagal' && tries < 3)) continue;\n\n      if (processed >= MAX_PER_RUN) {\n        hasRemaining = true;\n        break;\n      }\n\n      var target = waNormalizeMalaysiaPhone_(data[i][2]);\n      var msg = String(data[i][4] || '');\n      processed++;\n      changed = true;\n      data[i][8] = tries + 1;\n\n      if (!target || !msg) {\n        data[i][7] = 'Batal';\n        data[i][9] = 'Nombor atau mesej kosong';\n        continue;\n      }\n\n      try {\n        var res = UrlFetchApp.fetch('https://api.fonnte.com/send', {\n          method: 'post',\n          headers: { Authorization: token },\n          payload: { target: target, message: msg, countryCode: '60' },\n          muteHttpExceptions: true\n        });\n        var code = res.getResponseCode();\n        var text = res.getContentText().slice(0, 200);\n        var ok = false;\n        try { ok = Boolean(JSON.parse(text).status); } catch (e) { ok = code >= 200 && code < 300; }\n\n        if (ok) {\n          data[i][7] = 'Terkirim';\n          data[i][9] = text;\n          data[i][10] = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm:ss');\n        } else {\n          data[i][7] = 'Gagal';\n          data[i][9] = 'HTTP ' + code + ': ' + text;\n          if (data[i][8] < 3) hasRemaining = true;\n        }\n      } catch (err) {\n        data[i][7] = 'Gagal';\n        data[i][9] = String(err && err.message ? err.message : err).slice(0, 200);\n        if (data[i][8] < 3) hasRemaining = true;\n      }\n\n      // Jeda 2 saat antara mesej untuk mengurangkan risiko sekatan WhatsApp\n      Utilities.sleep(2000);\n    }\n\n    if (changed) {\n      sheet.getRange(2, 1, data.length, WA_QUEUE_HEADERS.length).setValues(data);\n    }\n    props.setProperty('WA_ANTRIAN_ADA', hasRemaining ? '1' : '0');\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n/**\n * Jalankan fungsi ini SEKALI di editor Apps Script untuk memasang pemicu 1 minit.\n */\nfunction pasangTriggerNotifikasiWA() {\n  var triggers = ScriptApp.getProjectTriggers();\n  triggers.forEach(function (t) {\n    if (t.getHandlerFunction() === 'prosesAntrianNotif') ScriptApp.deleteTrigger(t);\n  });\n  ScriptApp.newTrigger('prosesAntrianNotif').timeBased().everyMinutes(1).create();\n  Logger.log('Pemicu prosesAntrianNotif (setiap 1 minit) berjaya dipasang.');\n}\n"}];
+    const STORAGE_KEY = 'dm_panduan_pasang_state_v2';
+
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+      catch { return {}; }
+    }
+    function saveState(state) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch { /* abaikan */ }
+    }
+
+    let state = loadState();
+    state.checks = state.checks || {};
+    state.filesDone = state.filesDone || {};
+    state.cfg = state.cfg || {};
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    async function copyText(text, label) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          showToast(label + ' disalin ke papan klip!');
+          return;
+        }
+      } catch { /* jatuh ke dialog sandaran */ }
+      const dlg = document.getElementById('copyFallbackDlg');
+      const ta = document.getElementById('copyFallbackText');
+      document.getElementById('copyFallbackTitle').textContent = 'Salin ' + label + ' (Ctrl+C)';
+      ta.value = text;
+      dlg.showModal();
+      ta.focus();
+      ta.select();
+    }
+    document.getElementById('copyFallbackClose').onclick = () => document.getElementById('copyFallbackDlg').close();
+
+    function renderStation() {
+      const grid = document.getElementById('stationGrid');
+      const nextBox = document.getElementById('nextFileBox');
+      const nextFile = STATION_FILES.find(f => !state.filesDone[f.id]);
+
+      if (nextFile) {
+        nextBox.innerHTML = '<div><strong style="color:var(--deep)">Berkas Seterusnya Untuk Disalin:</strong> <code>' + nextFile.name + '</code><div style="font-size:12px;color:var(--muted);margin-top:2px">' + nextFile.dest + '</div></div>' +
+          '<button type="button" class="btn" id="btnQuickCopyNext">Salin Isi ' + nextFile.name + '</button>';
+        document.getElementById('btnQuickCopyNext').onclick = () => copyText(nextFile.content, nextFile.name);
+      } else {
+        nextBox.innerHTML = '<div style="color:var(--green);font-weight:700">Semua ' + STATION_FILES.length + ' berkas backend dalam Stasiun Salin Kod telah ditandakan siap!</div>';
+      }
+
+      grid.innerHTML = '';
+      for (const file of STATION_FILES) {
+        const done = Boolean(state.filesDone[file.id]);
+        const card = document.createElement('div');
+        card.className = 'file-card' + (done ? ' done' : '');
+        const lines = file.content.split(/\r?\n/).length;
+
+        const top = document.createElement('div');
+        top.className = 'file-top';
+        const info = document.createElement('div');
+        info.innerHTML = '<div class="file-name">' + file.name + ' <span style="font-weight:400;font-size:12px;color:var(--muted)">(' + lines + ' baris)</span></div>' +
+          '<div class="file-dest">' + file.dest + '</div>';
+
+        const chkWrap = document.createElement('label');
+        chkWrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;color:' + (done ? 'var(--green)' : 'var(--muted)');
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = done;
+        chk.style.accentColor = 'var(--green)';
+        chk.onchange = () => {
+          state.filesDone[file.id] = chk.checked;
+          saveState(state);
+          renderStation();
+          updateProgress();
+        };
+        chkWrap.append(chk, done ? 'Siap Disalin' : 'Tanda Siap');
+        top.append(info, chkWrap);
+
+        const desc = document.createElement('div');
+        desc.className = 'file-desc';
+        desc.textContent = file.desc;
+
+        const row = document.createElement('div');
+        row.className = 'btn-row';
+        const bName = document.createElement('button');
+        bName.type = 'button'; bName.className = 'btn secondary'; bName.textContent = 'Salin Nama';
+        bName.onclick = () => copyText(file.name, 'Nama ' + file.name);
+
+        const bBody = document.createElement('button');
+        bBody.type = 'button'; bBody.className = 'btn'; bBody.textContent = 'Salin Isi Kod';
+        bBody.onclick = () => copyText(file.content, file.name);
+
+        const bPrev = document.createElement('button');
+        bPrev.type = 'button'; bPrev.className = 'btn secondary'; bPrev.textContent = 'Pratinjau Kod';
+
+        const pre = document.createElement('pre');
+        pre.className = 'code-box';
+        pre.hidden = true;
+        pre.textContent = file.content;
+        bPrev.onclick = () => {
+          pre.hidden = !pre.hidden;
+          bPrev.textContent = pre.hidden ? 'Pratinjau Kod' : 'Sembunyi Kod';
+        };
+
+        row.append(bName, bBody, bPrev);
+        card.append(top, desc, row, pre);
+        grid.append(card);
+      }
+    }
+
+    function updateProgress() {
+      const checkEls = [...document.querySelectorAll('.check-item input[type="checkbox"]')];
+      let doneCount = 0;
+      const totalCount = checkEls.length + STATION_FILES.length;
+
+      checkEls.forEach(el => {
+        el.checked = Boolean(state.checks[el.id]);
+        el.closest('.check-item').classList.toggle('checked', el.checked);
+        if (el.checked) doneCount++;
+      });
+      STATION_FILES.forEach(f => { if (state.filesDone[f.id]) doneCount++; });
+
+      const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressText').textContent = doneCount + ' / ' + totalCount + ' langkah selesai (' + pct + '%)';
+
+      const stageStatus = {
+        tahap1: ['chk_fb_firestore','chk_fb_storage','chk_fb_auth','chk_fb_admin','chk_fb_apikey'].every(id => state.checks[id]),
+        tahap2: STATION_FILES.every(f => state.filesDone[f.id]),
+        tahap3: ['chk_mig_export','chk_mig_key','chk_mig_dryrun','chk_mig_live'].every(id => state.checks[id]),
+        tahap4: ['chk_gas_props','chk_gas_deploy','chk_gas_admincfg'].every(id => state.checks[id]),
+        tahap5: Boolean(state.cfg.cfgProjectId && state.cfg.cfgHostUrl),
+        tahap6: ['chk_test_transfer','chk_test_staff','chk_test_p4','chk_test_pwa'].every(id => state.checks[id])
+      };
+      document.querySelectorAll('.rail-btn').forEach(btn => {
+        btn.classList.toggle('is-done', Boolean(stageStatus[btn.dataset.jump]));
+      });
+    }
+
+    document.querySelectorAll('.check-item input[type="checkbox"]').forEach(el => {
+      el.addEventListener('change', () => {
+        state.checks[el.id] = el.checked;
+        saveState(state);
+        updateProgress();
+      });
+    });
+
+    document.querySelectorAll('.rail-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.rail-btn').forEach(b => b.removeAttribute('aria-current'));
+        btn.setAttribute('aria-current', 'step');
+        document.getElementById(btn.dataset.jump)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    document.getElementById('btnResetProgress').onclick = () => {
+      if (!confirm('Set semula semua tanda kemajuan pemasangan?')) return;
+      state.checks = {};
+      state.filesDone = {};
+      saveState(state);
+      renderStation();
+      updateProgress();
+      showToast('Kemajuan pemasangan telah diset semula.');
+    };
+
+    const cfgInputs = ['cfgProjectId','cfgApiKey','cfgSenderId','cfgAppId','cfgMeasId','cfgHostUrl','cfgSheetId','cfgGasUrl','cfgSyncToken'];
+    cfgInputs.forEach(id => {
+      const el = document.getElementById(id);
+      if (state.cfg[id] !== undefined) el.value = state.cfg[id];
+      el.addEventListener('input', () => {
+        state.cfg[id] = el.value.trim();
+        saveState(state);
+        renderGeneratedOutputs();
+        updateProgress();
+      });
+    });
+
+    document.getElementById('btnGenToken').onclick = () => {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      const token = [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+      const el = document.getElementById('cfgSyncToken');
+      el.value = token;
+      state.cfg.cfgSyncToken = token;
+      saveState(state);
+      renderGeneratedOutputs();
+      copyText(token, 'Token Rahsia Sync');
+    };
+
+    function renderGeneratedOutputs() {
+      const pid = document.getElementById('cfgProjectId').value.trim() || 'ISI_PROJECT_ID';
+      const apiKey = document.getElementById('cfgApiKey').value.trim() || 'ISI_API_KEY';
+      const senderId = document.getElementById('cfgSenderId').value.trim() || 'ISI_SENDER_ID';
+      const appId = document.getElementById('cfgAppId').value.trim() || 'ISI_APP_ID';
+      const measId = document.getElementById('cfgMeasId').value.trim();
+      const hostUrl = (document.getElementById('cfgHostUrl').value.trim() || ('https://' + pid + '.web.app')).replace(/\/+$/, '');
+      const sheetId = document.getElementById('cfgSheetId').value.trim();
+      const gasUrl = document.getElementById('cfgGasUrl').value.trim();
+      const token = document.getElementById('cfgSyncToken').value.trim() || '<SYNC_SECRET_TOKEN_ANDA>';
+      const legacySheet = sheetId ? 'https://docs.google.com/spreadsheets/d/' + sheetId + '/edit' : '';
+
+      const configCode = [
+        'export const firebaseConfig = {',
+        "  apiKey: '" + apiKey + "',",
+        "  authDomain: '" + pid + ".firebaseapp.com',",
+        "  projectId: '" + pid + "',",
+        "  storageBucket: '" + pid + ".firebasestorage.app',",
+        "  messagingSenderId: '" + senderId + "',",
+        "  appId: '" + appId + "'" + (measId ? ',' : ''),
+        ...(measId ? ["  measurementId: '" + measId + "'"] : []),
+        '};',
+        '',
+        'export const appOptions = {',
+        "  orderPrefix: 'DM2',",
+        '  orderSerialDigits: 6,',
+        "  buyerUrl: './index.html',",
+        "  adminUrl: './admin.html',",
+        '  receiptMaxWidth: 800,',
+        '  receiptJpegQuality: 0.6,',
+        "  legacySheetUrl: '" + legacySheet + "',",
+        "  legacyDriveUrl: 'https://drive.google.com/drive/folders/1MPqeZkdszJDcNqCjTCjOcz2S7zUlB1F_'",
+        '};',
+        '',
+        'export function isFirebaseConfigured() {',
+        '  return Boolean(',
+        '    firebaseConfig.apiKey &&',
+        '    firebaseConfig.projectId &&',
+        "    !String(firebaseConfig.apiKey).startsWith('ISI_') &&",
+        "    !String(firebaseConfig.projectId).startsWith('ISI_')",
+        '  );',
+        '}'
+      ].join('\n');
+
+      const cliCode = [
+        '# 1. Bina semula frontend PWA (index.html & admin.html) daripada apps-script/',
+        'node frontend/build-frontend.mjs',
+        '',
+        '# 2. (Pilihan) Import data lama dari Google Sheets (uji --dry-run dahulu)',
+        'cd firebase/migration',
+        'npm install',
+        'node import-to-firestore.mjs --service-account ./serviceAccountKey.json --file ./migrasi-tempahan-baju.json --dry-run',
+        'node import-to-firestore.mjs --service-account ./serviceAccountKey.json --file ./migrasi-tempahan-baju.json',
+        '',
+        '# 3. Terbitkan Rules, Indeks & PWA ke Firebase Hosting (dari direktori akar projek)',
+        'cd ../../',
+        'npx -y firebase-tools@latest use ' + pid,
+        'npx -y firebase-tools@latest deploy --only firestore:rules,firestore:indexes,storage,hosting --project ' + pid,
+        '',
+        '# Nota Script Properties untuk SheetsMirror.gs & NotifikasiWA.gs:',
+        '# SPREADSHEET_ID    = ' + (sheetId || '<ID_GOOGLE_SHEET>'),
+        '# SYNC_SECRET_TOKEN = ' + token
+      ].join('\n');
+
+      document.getElementById('outConfigJs').textContent = configCode;
+      document.getElementById('outCliCmds').textContent = cliCode;
+
+      document.getElementById('lnkOpenBuyer').href = hostUrl + '/index.html';
+      document.getElementById('lnkOpenAdmin').href = hostUrl + '/admin.html';
+      const pingLink = document.getElementById('lnkPingGas');
+      if (/^https:\/\/script\.google\.com\/macros\/s\//.test(gasUrl)) {
+        pingLink.href = gasUrl + (gasUrl.includes('?') ? '&' : '?') + 'ping=1';
+        pingLink.style.display = 'inline-flex';
+      } else {
+        pingLink.style.display = 'none';
+      }
+    }
+
+    document.getElementById('btnCopyConfigJs').onclick = () => copyText(document.getElementById('outConfigJs').textContent, 'firebase-config.js');
+    document.getElementById('btnCopyCli').onclick = () => copyText(document.getElementById('outCliCmds').textContent, 'Perintah CLI');
+
+    renderStation();
+    renderGeneratedOutputs();
+    updateProgress();
+  </script>
+</body>
+</html>

@@ -69,7 +69,8 @@ function exportAllToFirebaseJson() {
       var totalRm = Number(String(row[7] || '0').replace(/[^0-9.]/g, '')) || 0;
       var totalAmountCents = Math.round(totalRm * 100);
 
-      var serialMatch = /-(\d+)$/.exec(id);
+      // Hanya padankan nombor siri berjujukan (maks 7 digit) supaya ID heksadesimal lama tidak tersilap dibaca
+      var serialMatch = /^DM2-(\d{1,7})$/.exec(id);
       if (serialMatch) {
         highestSerial = Math.max(highestSerial, Number(serialMatch[1]));
       }

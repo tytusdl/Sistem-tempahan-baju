@@ -1,4 +1,71 @@
 rules_version = '2';
+
+// =============================================================================
+// Model Data Andaian (Assumed Data Model) - Sistem Tempahan Baju Divine Mercy
+// =============================================================================
+//
+// Koleksi: settings
+//   - settings/public_campaign : Konfigurasi kempen awam (tajuk, harga, varian,
+//       zon/gereja, penjenamaan, status buka/tutup `open`, `campaignId`, `revision`, `updatedAt`).
+//       Baca: Awam | Tulis: Admin Aktif.
+//   - settings/payment         : Butiran akaun bank & URL QR DuitNow (`name`, `holder`,
+//       `account`, `qrImage`, `qrCrop`, `revision`, `updatedAt`).
+//       Baca: Awam | Tulis: Admin Utama.
+//   - settings/modules         : Konfigurasi awam bukan rahsia untuk templat resit thermal,
+//       verifikasi QR & paparan slip WhatsApp pembeli (`updatedAt`, dsb.).
+//       Baca: Awam | Tulis: Admin Aktif.
+//   - settings/sheets_sync     : Konfigurasi pentadbir untuk webhook cermin Google Sheets
+//       & status penyegerakan terakhir (tiada rahsia didedahkan kepada awam).
+//       Baca & Tulis: Admin Aktif.
+//
+// Koleksi: counters/{counterId}
+//   - Dokumen: orders_<campaignKey> (contoh: orders_divine_mercy)
+//   - Medan: lastNumber (int >= 0), updatedAt (timestamp)
+//   - Pembeli awam hanya dibenarkan get + create (lastNumber == 1) / update (+1)
+//     pada counterId berformat `^orders_[a-zA-Z0-9_-]+$` semasa kempen dibuka.
+//   - Admin Utama mempunyai kawalan penuh untuk cipta kempen baharu & migrasi.
+//
+// Koleksi: orders/{orderId}
+//   - Dokumen tempahan pembeli dengan 26 medan tetap semasa penghantaran awam:
+//     id, orderRef, serialNumber, campaignId, requestToken, date, timestamp,
+//     name, fullName, phone, zone, parish, church, total, totalAmountCents,
+//     totalPieces, status ('Baharu'), paymentMethod ('CASH'|'TRANSFER'),
+//     paymentReference, receiptUrl (''), receiptStoragePath, receiptMimeType,
+//     picNote (''), items (list 1..64), createdAt, updatedAt.
+//   - Cipta: Admin Aktif atau Pembeli Awam (dengan pengesahan skema ketat).
+//   - Baca & Kemas Kini: Admin Aktif sahaja (PII pembeli dilindungi).
+//   - Padam: Disekat sepenuhnya (audit kekal).
+//
+// Koleksi: audit_logs/{eventId}
+//   - Medan: eventId, campaignId, time, orderId, previous, next, action,
+//     actor (mesti sepadan e-mel admin log masuk), actorName, undoId, detail, createdAt.
+//   - Baca & Cipta: Admin Aktif | Kemas Kini & Padam: Disekat (tidak boleh diubah).
+//
+// Koleksi: supplier_details/{campaignKey}
+//   - Medan: po, factory, due, contact, fabric, printing, instructions,
+//     unitCost, depositRate, revision, updatedAt.
+//   - Baca & Tulis: Admin Aktif.
+//
+// Koleksi: campaigns/{campaignKey}
+//   - Arkib kempen terdahulu (salinan tetapan kempen + archivedAt).
+//   - Baca: Admin Aktif | Tulis: Admin Utama.
+//
+// Koleksi: admins/{email}
+//   - Dokumen profil pentadbir (kunci dokumen = e-mel huruf kecil):
+//     email, username, name, role, phone, active, isPrimary, date,
+//     pinSalt, pinHash, temporary, attempts, sessionEpoch, createdAt, updatedAt.
+//   - Baca: Admin Utama atau pemilik e-mel sendiri.
+//   - Cipta & Padam: Admin Utama sahaja.
+//   - Kemas Kini: Admin Utama atau staf aktif (hanya medan PIN/percubaan sendiri).
+//
+// Koleksi: admin_security/{docId}
+//   - admin_security/master : masterPinSalt, masterPinHash, attempts, updatedAt.
+//       Baca & Tulis: Admin Utama SAHAJA (elak serangan brute-force luar talian oleh staf).
+//   - admin_security/config : sharedPinSalt, sharedPinHash, directoryRevision, updatedAt.
+//       Baca: Admin Aktif | Tulis: Admin Utama SAHAJA.
+//   - Semua docId lain disekat secara lalai.
+// =============================================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -30,73 +97,329 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // 1. Tetapan Kempen Awam (dibaca oleh Borang Pembeli, diubah oleh Admin)
+    // Fungsi Bantuan Kempen & Pengesahan Data Umum
     // =========================================================================
-    match /settings/public_campaign {
-      allow read: if true;
-      allow write: if isActiveAdmin();
+    function isCampaignOpen() {
+      return !exists(/databases/$(database)/documents/settings/public_campaign) ||
+        get(/databases/$(database)/documents/settings/public_campaign).data.get('open', true) == true;
     }
 
-    // Tetapan bayaran / konfigurasi tambahan (baca awam jika public, tulis admin utama)
+    function activeCampaignId() {
+      return exists(/databases/$(database)/documents/settings/public_campaign)
+        ? get(/databases/$(database)/documents/settings/public_campaign).data.get('campaignId', '')
+        : '';
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidAttemptsField(data) {
+      return !('attempts' in data) || data.attempts == null || (
+        data.attempts is map &&
+        data.attempts.keys().hasOnly(['count', 'until']) &&
+        data.attempts.count is int && data.attempts.count >= 0 && data.attempts.count <= 100 &&
+        data.attempts.until is int && data.attempts.until >= 0
+      );
+    }
+
+    // =========================================================================
+    // Pengesah Domain (Domain Validators - Digunakan pada Create & Update)
+    // =========================================================================
+    function isValidPublicCampaignSettings(data) {
+      return data.size() <= 120 &&
+        (!('open' in data) || data.open is bool) &&
+        isValidOptionalString(data, 'campaignId', 64) &&
+        isValidOptionalString(data, 'title', 200) &&
+        isValidOptionalString(data, 'pickup', 250) &&
+        isValidOptionalString(data, 'start', 20) &&
+        isValidOptionalString(data, 'end', 20) &&
+        isValidOptionalString(data, 'closedMessage', 500) &&
+        isValidOptionalString(data, 'revision', 128) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidPaymentSettings(data) {
+      return data.keys().hasOnly(['name', 'holder', 'account', 'qrImage', 'qrCrop', 'revision', 'updatedAt']) &&
+        isValidOptionalString(data, 'name', 120) &&
+        isValidOptionalString(data, 'holder', 160) &&
+        isValidOptionalString(data, 'account', 50) &&
+        isValidOptionalString(data, 'qrImage', 1000) &&
+        (!('qrCrop' in data) || data.qrCrop is bool) &&
+        isValidOptionalString(data, 'revision', 128) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidModuleSettings(data) {
+      return data.size() <= 60 &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidSheetsSyncSettings(data) {
+      return data.size() <= 40 &&
+        (
+          !('webhookUrl' in data) ||
+          (
+            data.webhookUrl is string &&
+            data.webhookUrl.size() <= 1000 &&
+            (data.webhookUrl == '' || data.webhookUrl.matches('^https://.*'))
+          )
+        ) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAdminCounter(data) {
+      return data.keys().hasOnly(['lastNumber', 'updatedAt']) &&
+        data.lastNumber is int &&
+        data.lastNumber >= 0 &&
+        data.lastNumber <= 100000000 &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidOrderItem(item) {
+      return item is map &&
+        item.keys().hasOnly(['type', 'collarType', 'sleeveType', 'size', 'quantity', 'unitPrice', 'subtotal']) &&
+        item.type is string && item.type.size() >= 1 && item.type.size() <= 80 &&
+        item.collarType in ['ROUND', 'POLO'] &&
+        item.sleeveType in ['SHORT', 'LONG'] &&
+        item.size is string && item.size.size() >= 1 && item.size.size() <= 10 &&
+        item.quantity is int && item.quantity >= 1 && item.quantity <= 10000 &&
+        item.unitPrice is int && item.unitPrice >= 0 && item.unitPrice <= 400000 &&
+        item.subtotal is int && item.subtotal >= 0 && item.subtotal <= 100000000;
+    }
+
+    function isValidPublicOrderCreate(orderId, data) {
+      let allowedOrderFields = [
+        'id', 'orderRef', 'serialNumber', 'campaignId', 'requestToken',
+        'date', 'timestamp', 'name', 'fullName', 'phone',
+        'zone', 'parish', 'church', 'total', 'totalAmountCents',
+        'totalPieces', 'status', 'paymentMethod', 'paymentReference',
+        'receiptUrl', 'receiptStoragePath', 'receiptMimeType',
+        'picNote', 'items', 'createdAt', 'updatedAt'
+      ];
+      return isCampaignOpen() &&
+        data.keys().hasOnly(allowedOrderFields) &&
+        data.keys().hasAll(allowedOrderFields) &&
+        data.id is string && data.id == orderId && data.id.size() >= 3 && data.id.size() <= 64 &&
+        data.orderRef is string && data.orderRef == orderId && data.orderRef.size() >= 3 && data.orderRef.size() <= 64 &&
+        data.serialNumber is int && data.serialNumber >= 1 && data.serialNumber <= 100000000 &&
+        data.campaignId is string && data.campaignId.size() <= 64 && data.campaignId == activeCampaignId() &&
+        data.requestToken is string && data.requestToken.size() == 36 && data.requestToken.matches('^[a-fA-F0-9-]{36}$') &&
+        data.date is string && data.date.size() >= 10 && data.date.size() <= 30 &&
+        data.timestamp is string && data.timestamp.size() >= 10 && data.timestamp.size() <= 30 &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 150 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 150 && data.name == data.fullName &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 25 &&
+        data.zone is string && data.zone.size() >= 1 && data.zone.size() <= 80 &&
+        data.parish is string && data.parish.size() <= 150 &&
+        data.church is string && data.church.size() >= 1 && data.church.size() <= 150 &&
+        data.total is string && data.total.size() >= 1 && data.total.size() <= 20 && data.total.matches('^[0-9]+\\.[0-9]{2}$') &&
+        data.totalAmountCents is int && data.totalAmountCents > 0 && data.totalAmountCents <= 100000000 &&
+        data.totalPieces is int && data.totalPieces >= 1 && data.totalPieces <= 10000 &&
+        data.status == 'Baharu' &&
+        data.receiptUrl == '' &&
+        data.picNote == '' &&
+        data.paymentMethod in ['CASH', 'TRANSFER'] &&
+        data.paymentReference is string && data.paymentReference.size() <= 100 &&
+        (
+          (
+            data.paymentMethod == 'CASH' &&
+            data.receiptStoragePath == '' &&
+            data.receiptMimeType == ''
+          ) ||
+          (
+            data.paymentMethod == 'TRANSFER' &&
+            data.receiptStoragePath is string &&
+            data.receiptStoragePath.size() <= 200 &&
+            data.receiptStoragePath.matches('^receipts/[a-zA-Z0-9_-]+/[0-9]{4}/[0-9]{2}/[A-Za-z0-9_-]+\\.(jpg|pdf)$') &&
+            data.receiptMimeType in ['image/jpeg', 'application/pdf']
+          )
+        ) &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 64 &&
+        isValidOrderItem(data.items[0]) &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAdminOrderCreate(orderId, data) {
+      return data.id is string && data.id == orderId &&
+        data.status in ['Baharu', 'Pending', 'Disahkan', 'Ditolak'] &&
+        isValidOptionalString(data, 'picNote', 1000) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAdminOrderUpdate(data) {
+      return areImmutableFieldsUnchanged(['id', 'campaignId', 'createdAt', 'serialNumber']) &&
+        (!('status' in data) || data.status in ['Baharu', 'Pending', 'Disahkan', 'Ditolak']) &&
+        isValidOptionalString(data, 'picNote', 1000) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAuditLogCreate(eventId, data) {
+      return data.keys().hasOnly([
+          'eventId', 'campaignId', 'time', 'orderId', 'previous', 'next',
+          'action', 'actor', 'actorName', 'undoId', 'detail', 'createdAt'
+        ]) &&
+        data.eventId is string && data.eventId == eventId && data.eventId.size() >= 1 && data.eventId.size() <= 128 &&
+        data.orderId is string && data.orderId.size() >= 1 && data.orderId.size() <= 64 &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 80 &&
+        data.actor is string && data.actor == userEmail() &&
+        isValidOptionalString(data, 'actorName', 120) &&
+        isValidOptionalString(data, 'campaignId', 64) &&
+        isValidOptionalString(data, 'time', 40) &&
+        isValidOptionalString(data, 'previous', 80) &&
+        isValidOptionalString(data, 'next', 80) &&
+        isValidOptionalString(data, 'undoId', 128) &&
+        isValidOptionalString(data, 'detail', 1000) &&
+        (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidSupplierDetails(data) {
+      return data.keys().hasOnly([
+          'po', 'factory', 'due', 'contact', 'fabric',
+          'printing', 'instructions', 'unitCost', 'depositRate',
+          'revision', 'updatedAt'
+        ]) &&
+        isValidOptionalString(data, 'po', 450) &&
+        isValidOptionalString(data, 'factory', 450) &&
+        isValidOptionalString(data, 'due', 40) &&
+        isValidOptionalString(data, 'contact', 450) &&
+        isValidOptionalString(data, 'fabric', 450) &&
+        isValidOptionalString(data, 'printing', 450) &&
+        isValidOptionalString(data, 'instructions', 450) &&
+        isValidOptionalString(data, 'unitCost', 30) &&
+        isValidOptionalString(data, 'depositRate', 30) &&
+        isValidOptionalString(data, 'revision', 128) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidCampaignArchive(data) {
+      return data.size() <= 125 &&
+        isValidOptionalString(data, 'title', 200) &&
+        isValidOptionalString(data, 'campaignId', 64) &&
+        (!('archivedAt' in data) || data.archivedAt is timestamp);
+    }
+
+    function isValidAdminProfile(email, data) {
+      return data.keys().hasOnly([
+          'email', 'username', 'name', 'role', 'phone',
+          'active', 'isPrimary', 'date', 'pinSalt', 'pinHash',
+          'temporary', 'attempts', 'sessionEpoch', 'createdAt', 'updatedAt'
+        ]) &&
+        data.active is bool &&
+        (!('isPrimary' in data) || data.isPrimary is bool) &&
+        (!('email' in data) || (data.email is string && data.email.lower() == email && data.email.size() <= 160)) &&
+        isValidOptionalString(data, 'username', 80) &&
+        isValidOptionalString(data, 'name', 120) &&
+        isValidOptionalString(data, 'role', 120) &&
+        isValidOptionalString(data, 'phone', 30) &&
+        isValidOptionalString(data, 'date', 30) &&
+        isValidOptionalString(data, 'pinSalt', 128) &&
+        isValidOptionalString(data, 'pinHash', 128) &&
+        (!('temporary' in data) || data.temporary is bool) &&
+        isValidAttemptsField(data) &&
+        isValidOptionalString(data, 'sessionEpoch', 128) &&
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidStaffSelfUpdate(data) {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return changed.hasOnly(['pinSalt', 'pinHash', 'temporary', 'attempts', 'updatedAt']) &&
+        (!('pinSalt' in changed) || (data.pinSalt is string && data.pinSalt.size() >= 8 && data.pinSalt.size() <= 128)) &&
+        (!('pinHash' in changed) || (data.pinHash is string && data.pinHash.size() >= 16 && data.pinHash.size() <= 128)) &&
+        (!('temporary' in changed) || (data.temporary is bool && data.temporary == false)) &&
+        isValidAttemptsField(data) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAdminSecurityMaster(data) {
+      return data.keys().hasOnly(['masterPinSalt', 'masterPinHash', 'attempts', 'updatedAt']) &&
+        isValidOptionalString(data, 'masterPinSalt', 128) &&
+        isValidOptionalString(data, 'masterPinHash', 128) &&
+        isValidAttemptsField(data) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAdminSecurityConfig(data) {
+      return data.keys().hasOnly(['sharedPinSalt', 'sharedPinHash', 'directoryRevision', 'updatedAt']) &&
+        isValidOptionalString(data, 'sharedPinSalt', 128) &&
+        isValidOptionalString(data, 'sharedPinHash', 128) &&
+        isValidOptionalString(data, 'directoryRevision', 128) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // =========================================================================
+    // 1. Tetapan Sistem (settings/{docId})
+    // =========================================================================
+
+    // Tetapan kempen awam (dibaca oleh Borang Pembeli, diubah oleh Admin Aktif)
+    match /settings/public_campaign {
+      allow read: if true;
+      allow create, update: if isActiveAdmin() && isValidPublicCampaignSettings(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Tetapan bayaran bank & QR DuitNow (baca awam, tulis Admin Utama sahaja)
     match /settings/payment {
       allow read: if true;
-      allow write: if isPrimaryAdmin();
+      allow create, update: if isPrimaryAdmin() && isValidPaymentSettings(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Konfigurasi modul awam bukan rahsia (templat resit thermal, QR, slip WhatsApp)
+    match /settings/modules {
+      allow read: if true;
+      allow create, update: if isActiveAdmin() && isValidModuleSettings(request.resource.data);
+      allow delete: if isActiveAdmin();
+    }
+
+    // Konfigurasi penyegerakan Google Sheets (Admin Aktif sahaja; tiada rahsia awam)
+    match /settings/sheets_sync {
+      allow read, delete: if isActiveAdmin();
+      allow create, update: if isActiveAdmin() && isValidSheetsSyncSettings(request.resource.data);
     }
 
     // =========================================================================
     // 2. Pembilang Nombor Siri Tempahan (Atomik melalui runTransaction)
-    // Pembeli hanya dibenarkan menambah lastNumber sebanyak +1.
-    // Admin utama boleh menetapkan nilai awal semasa migrasi data lama.
+    // - Pembeli awam hanya dibenarkan get & tambah +1 pada `orders_<id>` semasa kempen dibuka.
+    // - Admin Utama boleh baca/cipta/kemas kini mana-mana pembilang untuk kempen baharu & migrasi.
     // =========================================================================
     match /counters/{counterId} {
-      allow read: if true;
-      allow create: if isPrimaryAdmin() || (
+      allow get: if isActiveAdmin() || counterId.matches('^orders_[a-zA-Z0-9_-]+$');
+      allow list: if isActiveAdmin();
+      allow create: if (isPrimaryAdmin() && isValidAdminCounter(request.resource.data)) || (
+        counterId.matches('^orders_[a-zA-Z0-9_-]+$') &&
+        isCampaignOpen() &&
         request.resource.data.keys().hasOnly(['lastNumber', 'updatedAt']) &&
-        request.resource.data.lastNumber == 1
+        request.resource.data.lastNumber is int &&
+        request.resource.data.lastNumber == 1 &&
+        request.resource.data.updatedAt == request.time
       );
-      allow update: if isPrimaryAdmin() || (
+      allow update: if (isPrimaryAdmin() && isValidAdminCounter(request.resource.data)) || (
+        counterId.matches('^orders_[a-zA-Z0-9_-]+$') &&
+        isCampaignOpen() &&
         request.resource.data.keys().hasOnly(['lastNumber', 'updatedAt']) &&
         request.resource.data.lastNumber is int &&
         resource.data.lastNumber is int &&
-        request.resource.data.lastNumber == resource.data.lastNumber + 1
+        request.resource.data.lastNumber == resource.data.lastNumber + 1 &&
+        request.resource.data.updatedAt == request.time
       );
       allow delete: if false;
     }
 
     // =========================================================================
-    // 3. Rekod Tempahan (Pembeli boleh hantar baharu; hanya Admin boleh baca/urus)
+    // 3. Rekod Tempahan (Pembeli boleh cipta baharu; hanya Admin Aktif boleh baca/kemas kini)
     // =========================================================================
     match /orders/{orderId} {
-      allow create: if isActiveAdmin() || (
-        (
-          !exists(/databases/$(database)/documents/settings/public_campaign) ||
-          get(/databases/$(database)/documents/settings/public_campaign).data.open == true
-        ) &&
-        request.resource.data.status == 'Baharu' &&
-        request.resource.data.id == orderId &&
-        request.resource.data.fullName is string &&
-        request.resource.data.fullName.size() > 0 &&
-        request.resource.data.fullName.size() <= 150 &&
-        request.resource.data.phone is string &&
-        request.resource.data.phone.size() >= 7 &&
-        request.resource.data.phone.size() <= 25 &&
-        request.resource.data.zone is string &&
-        request.resource.data.zone.size() > 0 &&
-        request.resource.data.zone.size() <= 80 &&
-        request.resource.data.church is string &&
-        request.resource.data.church.size() > 0 &&
-        request.resource.data.church.size() <= 150 &&
-        request.resource.data.items is list &&
-        request.resource.data.items.size() >= 1 &&
-        request.resource.data.items.size() <= 64 &&
-        request.resource.data.totalAmountCents is int &&
-        request.resource.data.totalAmountCents >= 0 &&
-        request.resource.data.totalPieces is int &&
-        request.resource.data.totalPieces >= 1 &&
-        request.resource.data.requestToken is string &&
-        request.resource.data.requestToken.size() == 36
-      );
-      allow read, update: if isActiveAdmin();
+      allow create: if (isActiveAdmin() && isValidAdminOrderCreate(orderId, request.resource.data)) ||
+        isValidPublicOrderCreate(orderId, request.resource.data);
+      allow read: if isActiveAdmin();
+      allow update: if isActiveAdmin() && isValidAdminOrderUpdate(request.resource.data);
       allow delete: if false;
     }
 
@@ -104,7 +427,8 @@ service cloud.firestore {
     // 4. Jejak Audit (Tidak boleh diubah atau dipadam selepas direkod)
     // =========================================================================
     match /audit_logs/{eventId} {
-      allow read, create: if isActiveAdmin();
+      allow read: if isActiveAdmin();
+      allow create: if isActiveAdmin() && isValidAuditLogCreate(eventId, request.resource.data);
       allow update, delete: if false;
     }
 
@@ -112,7 +436,8 @@ service cloud.firestore {
     // 5. Butiran Pesanan Pembekal / Kilang
     // =========================================================================
     match /supplier_details/{campaignKey} {
-      allow read, write: if isActiveAdmin();
+      allow read, delete: if isActiveAdmin();
+      allow create, update: if isActiveAdmin() && isValidSupplierDetails(request.resource.data);
     }
 
     // =========================================================================
@@ -120,31 +445,40 @@ service cloud.firestore {
     // =========================================================================
     match /campaigns/{campaignKey} {
       allow read: if isActiveAdmin();
-      allow write: if isPrimaryAdmin();
+      allow create, update: if isPrimaryAdmin() && isValidCampaignArchive(request.resource.data);
+      allow delete: if isPrimaryAdmin();
     }
 
     // =========================================================================
-    // 7. Direktori Pentadbir & Keselamatan PIN
-    // Staf hanya boleh membaca profil sendiri dan menukar PIN sementara sendiri.
-    // Admin utama mempunyai kawalan penuh.
+    // 7. Direktori Pentadbir & Pengasingan Keselamatan PIN
+    // - Staf hanya boleh membaca profil sendiri & mengemas kini PIN/percubaan sendiri.
+    // - `admin_security/master` diasingkan khusus untuk Admin Utama sahaja.
+    // - `admin_security/config` menyimpan PIN kongsi & semakan direktori sahaja.
     // =========================================================================
     match /admins/{email} {
       allow read: if isPrimaryAdmin() || (isSignedIn() && userEmail() == email);
-      allow create, delete: if isPrimaryAdmin();
-      allow update: if isPrimaryAdmin() || (
+      allow create: if isPrimaryAdmin() && isValidAdminProfile(email, request.resource.data);
+      allow update: if (isPrimaryAdmin() && isValidAdminProfile(email, request.resource.data)) || (
         isActiveAdmin() &&
         userEmail() == email &&
-        request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['pinSalt', 'pinHash', 'temporary', 'attempts', 'updatedAt'])
+        isValidStaffSelfUpdate(request.resource.data)
       );
+      allow delete: if isPrimaryAdmin();
     }
 
-    match /admin_security/{docId} {
+    match /admin_security/master {
+      allow read: if isPrimaryAdmin();
+      allow create, update: if isPrimaryAdmin() && isValidAdminSecurityMaster(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /admin_security/config {
       allow read: if isActiveAdmin();
-      allow write: if isPrimaryAdmin();
+      allow create, update: if isPrimaryAdmin() && isValidAdminSecurityConfig(request.resource.data);
+      allow delete: if false;
     }
 
-    // Sekat semua koleksi lain secara lalai
+    // Sekat semua koleksi dan dokumen lain secara lalai (Default Deny)
     match /{document=**} {
       allow read, write: if false;
     }
