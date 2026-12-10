@@ -5,12 +5,12 @@
  * - Tidak sesekali menyimpan cache bagi API Firebase, Google Auth, atau Apps Script.
  */
 
-const CACHE_NAME = 'dm-tempahan-pwa-v12';
+const CACHE_NAME = 'dm-tempahan-pwa-v13';
 const CORE_ASSETS = [
   './',
   './index.html',
   './admin.html',
-  './css/app.css?v=12',
+  './css/app.css?v=13',
   './manifest.json',
   './icons/icon.svg',
   './js/firebase-config.js',

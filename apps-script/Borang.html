@@ -515,12 +515,22 @@
               </label>
 
               <div class="flex flex-col gap-1.5 mt-1">
-                <label class="inline-flex items-center justify-center sm:justify-start gap-2 rounded-full bg-light-surface border border-light-outline-variant px-4 py-2.5 font-label text-label-sm text-light-on-surface cursor-pointer hover:bg-light-surface-container-high transition-colors duration-state-change">
-                  <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">upload_file</span>
-                  <span id="receiptUploadLabel">Muat Naik Resit Bayaran (PDF/JPG/PNG) *</span>
+                <span class="font-label text-label-sm text-light-on-surface">Bukti Resit Pembayaran <span class="text-light-primary">*</span></span>
+                <label id="receiptDropzone" class="group flex items-center justify-between gap-3 rounded-xl bg-light-surface border-2 border-dashed border-light-primary-container/60 hover:border-light-primary-container hover:bg-light-surface-container-low px-3.5 py-3 cursor-pointer transition-colors duration-state-change">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span id="receiptUploadIconBox" class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-light-primary-container/10 text-light-primary shrink-0">
+                      <span id="receiptUploadIcon" class="material-symbols-outlined text-title-lg" aria-hidden="true">upload_file</span>
+                    </span>
+                    <div class="flex flex-col min-w-0">
+                      <span id="receiptUploadLabel" class="font-label text-label-lg text-light-on-surface truncate">Muat Naik Resit Bayaran</span>
+                      <span id="receiptFileMeta" class="font-body text-label-sm text-light-on-surface-variant truncate">Ketik untuk pilih fail PDF, JPG atau PNG (maks 5 MB)</span>
+                    </div>
+                  </div>
+                  <span id="receiptUploadPill" class="inline-flex items-center gap-1 rounded-full bg-light-primary-container text-light-on-primary-container group-hover:bg-light-primary px-3.5 py-1.5 font-label text-label-sm shrink-0 transition-colors">
+                    <span>Pilih Fail</span>
+                  </span>
                   <input id="receiptFileInput" type="file" class="hidden" accept="image/jpeg,image/png,application/pdf,.pdf,.jpg,.jpeg,.png">
                 </label>
-                <span id="receiptFileMeta" class="font-body text-label-sm text-success hidden"></span>
               </div>
             </div>
           </div>
@@ -1552,8 +1562,7 @@
 
         await showReceiptModal(receipt);
         fileInput.value = '';
-        $('receiptFileMeta').classList.add('hidden');
-        $('receiptUploadLabel').textContent = 'Muat Naik Resit Bayaran (PDF/JPG/PNG) *';
+        updateReceiptUploadUI(null);
         $('paymentRefInput').value = '';
         appState.cart = [];
         renderCartUI();
@@ -1619,17 +1628,45 @@
     $('selectZone').addEventListener('change', populateChurches);
     document.querySelectorAll('.pay-btn').forEach(b => b.addEventListener('click', () => setPaymentMethod(b.dataset.pay)));
 
-    $('receiptFileInput').addEventListener('change', e => {
-      const f = e.target.files?.[0];
-      if (!f) {
-        $('receiptFileMeta').classList.add('hidden');
-        $('receiptUploadLabel').textContent = 'Muat Naik Resit Bayaran (PDF/JPG/PNG) *';
+    function updateReceiptUploadUI(file) {
+      const box = $('receiptDropzone');
+      const iconBox = $('receiptUploadIconBox');
+      const icon = $('receiptUploadIcon');
+      const label = $('receiptUploadLabel');
+      const meta = $('receiptFileMeta');
+      const pill = $('receiptUploadPill');
+      if (!file) {
+        if (box) box.className = 'group flex items-center justify-between gap-3 rounded-xl bg-light-surface border-2 border-dashed border-light-primary-container/60 hover:border-light-primary-container hover:bg-light-surface-container-low px-3.5 py-3 cursor-pointer transition-colors duration-state-change';
+        if (iconBox) iconBox.className = 'inline-flex items-center justify-center w-10 h-10 rounded-lg bg-light-primary-container/10 text-light-primary shrink-0';
+        if (icon) icon.textContent = 'upload_file';
+        if (label) label.textContent = 'Muat Naik Resit Bayaran';
+        if (meta) {
+          meta.className = 'font-body text-label-sm text-light-on-surface-variant truncate';
+          meta.textContent = 'Ketik untuk pilih fail PDF, JPG atau PNG (maks 5 MB)';
+        }
+        if (pill) {
+          pill.className = 'inline-flex items-center gap-1 rounded-full bg-light-primary-container text-light-on-primary-container group-hover:bg-light-primary px-3.5 py-1.5 font-label text-label-sm shrink-0 transition-colors';
+          pill.textContent = 'Pilih Fail';
+        }
         return;
       }
-      const kb = (f.size / 1024).toFixed(1);
-      $('receiptUploadLabel').textContent = 'Tukar Fail Resit';
-      $('receiptFileMeta').textContent = `Resit dipilih: ${f.name} (${kb} KB)`;
-      $('receiptFileMeta').classList.remove('hidden');
+      const kb = (file.size / 1024).toFixed(1);
+      if (box) box.className = 'group flex items-center justify-between gap-3 rounded-xl bg-success-container/40 border-2 border-solid border-success px-3.5 py-3 cursor-pointer transition-colors duration-state-change';
+      if (iconBox) iconBox.className = 'inline-flex items-center justify-center w-10 h-10 rounded-lg bg-success text-on-success shrink-0';
+      if (icon) icon.textContent = 'check_circle';
+      if (label) label.textContent = 'Resit Berjaya Dilampirkan';
+      if (meta) {
+        meta.className = 'font-body text-label-sm text-on-success-container font-medium truncate';
+        meta.textContent = `${file.name} (${kb} KB)`;
+      }
+      if (pill) {
+        pill.className = 'inline-flex items-center gap-1 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container px-3.5 py-1.5 font-label text-label-sm shrink-0 transition-colors';
+        pill.textContent = 'Tukar Fail';
+      }
+    }
+
+    $('receiptFileInput').addEventListener('change', e => {
+      updateReceiptUploadUI(e.target.files?.[0] || null);
     });
 
     $('btnCopyBankAccount').addEventListener('click', async () => {
