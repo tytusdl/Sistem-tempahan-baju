@@ -3372,26 +3372,74 @@
         refreshMockupPreviews();
         updateSettingsActions();
       });
-      inp.addEventListener('change', () => {
+      inp.addEventListener('change', async () => {
         const file = inp.files[0];
         if (!file) return;
         const st = get('mockupStatus');
-        if (!['image/jpeg', 'image/png'].includes(file.type) || !file.size || file.size > 2 * 1024 * 1024) {
+        if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || !file.size) {
           inp.value = '';
-          st.textContent = 'Pilih gambar JPG atau PNG sehingga 2 MB.';
+          const msg = 'Pilih gambar JPG, PNG atau WebP yang sah.';
+          st.textContent = msg;
+          showAdminToast(msg, 'error');
           return;
         }
-        const reader = new FileReader();
         availabilityBusy(true);
-        reader.onload = () => {
-          mockupEdits.set(slot, { name: file.name, preview: reader.result, upload: { mimeType: file.type, base64: reader.result.split(',')[1] } });
+        try {
+          let dataUrl = await new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(r.result);
+            r.onerror = () => reject(new Error('Fail gagal dibaca.'));
+            r.readAsDataURL(file);
+          });
+          let outMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+          // Mampatkan secara automatik jika fail melebihi 1.6 MB atau format WebP supaya sentiasa di bawah had 2 MB
+          if (file.size > 1.6 * 1024 * 1024 || file.type === 'image/webp') {
+            st.textContent = 'Mengoptimumkan saiz gambar…';
+            dataUrl = await new Promise((resolve, reject) => {
+              const im = new Image();
+              im.onload = () => {
+                const maxDim = 1500;
+                const scale = Math.min(1, maxDim / Math.max(im.width, im.height));
+                const w = Math.max(1, Math.round(im.width * scale));
+                const h = Math.max(1, Math.round(im.height * scale));
+                const cv = document.createElement('canvas');
+                cv.width = w;
+                cv.height = h;
+                const ctx = cv.getContext('2d');
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(im, 0, 0, w, h);
+                outMime = 'image/jpeg';
+                let q = 0.88;
+                let resUrl = cv.toDataURL('image/jpeg', q);
+                while (resUrl.length * 0.75 > 1.8 * 1024 * 1024 && q > 0.5) {
+                  q -= 0.1;
+                  resUrl = cv.toDataURL('image/jpeg', q);
+                }
+                resolve(resUrl);
+              };
+              im.onerror = () => reject(new Error('Gambar tidak dapat diproses.'));
+              im.src = dataUrl;
+            });
+          }
+          const base64 = dataUrl.split(',')[1] || '';
+          if (base64.length * 0.75 > 2 * 1024 * 1024) {
+            throw new Error('Gambar masih melebihi 2 MB selepas mampatan. Sila guna gambar bersaiz lebih kecil.');
+          }
+          mockupEdits.set(slot, { name: file.name, preview: dataUrl, upload: { mimeType: outMime, base64 } });
           url.value = '';
           refreshMockupPreviews();
           availabilityBusy(false);
-          st.textContent = 'Gambar dipilih. Tekan Simpan Semua Tetapan untuk memuat naik.';
-        };
-        reader.onerror = () => { inp.value = ''; availabilityBusy(false); st.textContent = 'Fail gagal dibaca.'; };
-        reader.readAsDataURL(file);
+          const msg = 'Gambar dipilih. Tekan "Muat Naik & Simpan Gambar" untuk memuat naik.';
+          st.textContent = msg;
+          showAdminToast(msg, 'info');
+        } catch (err) {
+          inp.value = '';
+          availabilityBusy(false);
+          const msg = err.message || 'Fail gagal dibaca.';
+          st.textContent = msg;
+          showAdminToast(msg, 'error');
+        }
       });
     }
     for (const btn of document.querySelectorAll('[data-remove-mockup]')) {
