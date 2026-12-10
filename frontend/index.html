@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Rubik:wght@400;500&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-  <link rel="stylesheet" href="./css/app.css?v=16">
+  <link rel="stylesheet" href="./css/app.css?v=17">
   <style>
     :where(.material-symbols-outlined) {
       display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
@@ -293,7 +293,7 @@
           <div class="flex flex-col gap-1">
             <span id="priceCardAdultTag" class="font-label text-label-sm text-light-on-surface-variant">DEWASA · PENDEK</span>
             <h3 id="priceCardAdultTitle" class="font-headline text-title-lg text-light-on-surface">Baju Dewasa</h3>
-            <p class="font-body text-body-md text-light-on-surface-variant">Potongan selesa harian, saiz S hingga 4XL tanpa surcaj.</p>
+            <p id="priceCardAdultDesc" class="font-body text-body-md text-light-on-surface-variant">Potongan selesa harian, saiz S hingga 4XL tanpa surcaj.</p>
           </div>
           <div class="flex items-baseline gap-gutter-xs pt-2">
             <span id="priceCardAdult" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM30.00</span>
@@ -868,7 +868,17 @@
 
   <script>
     const OUTSIDE_ZONE = 'LUAR PAROKI KOTA BELUD';
-    const LARGE_SIZES = ['5XL', '6XL', '7XL', '8XL'];
+    const ADULT_SIZE_ORDER = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'];
+    const DEFAULT_LARGE_SIZES = ['5XL', '6XL', '7XL', '8XL'];
+    function formatSizeRangeLabel(list) {
+      const ordered = ADULT_SIZE_ORDER.filter(s => Array.isArray(list) && list.includes(s));
+      if (!ordered.length) return '';
+      if (ordered.length === 1) return ordered[0];
+      const startIdx = ADULT_SIZE_ORDER.indexOf(ordered[0]);
+      const endIdx = ADULT_SIZE_ORDER.indexOf(ordered[ordered.length - 1]);
+      if (endIdx - startIdx + 1 === ordered.length) return `${ordered[0]}–${ordered[ordered.length - 1]}`;
+      return ordered.join(', ');
+    }
     const DEFAULT_MEASUREMENTS = {
       'S': ['48 cm', '68 cm', '41 cm'], 'M': ['50 cm', '70 cm', '43 cm'],
       'L': ['53 cm', '73 cm', '45 cm'], 'XL': ['56 cm', '75 cm', '48 cm'],
@@ -908,7 +918,8 @@
         collars: ['ROUND', 'POLO'],
         sleeves: ['SHORT', 'LONG'],
         adultSizes: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'],
-        kidsSizes: ['24', '26', '28', '30', '32']
+        kidsSizes: ['24', '26', '28', '30', '32'],
+        largeSizes: ['5XL', '6XL', '7XL', '8XL']
       },
       branding: {},
       bank: null,
@@ -931,12 +942,16 @@
       $('requestTokenInput').value = token;
     }
 
+    function getActiveLargeSizes() {
+      return Array.isArray(appState.variants?.largeSizes) ? appState.variants.largeSizes : DEFAULT_LARGE_SIZES;
+    }
+
     function unitPriceCents(cat, collar, sleeve, size) {
       const p = appState.prices;
       return (cat === 'ADULT' ? p.adult : p.kids) +
         (collar === 'POLO' ? p.polo : 0) +
         (sleeve === 'LONG' ? p.longSleeve : 0) +
-        (cat === 'ADULT' && LARGE_SIZES.includes(size) ? p.large : 0);
+        (cat === 'ADULT' && getActiveLargeSizes().includes(size) ? p.large : 0);
     }
 
     function updatePreviewMeasurements() {
@@ -993,7 +1008,7 @@
       box.replaceChildren(...list.map(sz => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        const isLarge = appState.category === 'ADULT' && LARGE_SIZES.includes(sz) && appState.prices.large > 0;
+        const isLarge = appState.category === 'ADULT' && getActiveLargeSizes().includes(sz) && appState.prices.large > 0;
         btn.textContent = isLarge ? `${sz} (+${fmtRM(appState.prices.large)})` : sz;
         const active = sz === appState.size;
         btn.className = active
@@ -1250,12 +1265,23 @@
       const onlyRound = collars.length === 1 && collars[0] === 'ROUND';
       const hasLong = sleeves.includes('LONG');
 
+      const adultSizes = Array.isArray(v.adultSizes) ? v.adultSizes : ADULT_SIZE_ORDER;
+      const activeLargeSizes = getActiveLargeSizes().filter(s => adultSizes.includes(s));
+      const largeLabel = formatSizeRangeLabel(activeLargeSizes);
+      const stdSizes = adultSizes.filter(s => !(p.large > 0 && activeLargeSizes.includes(s)));
+      const stdLabel = formatSizeRangeLabel(stdSizes);
+
       const collarLabel = onlyPolo ? 'Kolar Polo' : onlyRound ? 'Round Neck' : 'Round Neck / Polo';
       const adultBase = p.adult + (onlyPolo ? p.polo : 0);
       const kidsBase = p.kids + (onlyPolo ? p.polo : 0);
 
-      if ($('priceCardAdultTag')) $('priceCardAdultTag').textContent = hasLong ? 'DEWASA · LENGAN PENDEK' : 'DEWASA · LENGAN PENDEK';
+      if ($('priceCardAdultTag')) $('priceCardAdultTag').textContent = 'DEWASA · LENGAN PENDEK';
       if ($('priceCardAdultTitle')) $('priceCardAdultTitle').textContent = `Dewasa (${collarLabel})`;
+      if ($('priceCardAdultDesc')) {
+        $('priceCardAdultDesc').textContent = (p.large > 0 && largeLabel && stdLabel)
+          ? `Potongan selesa harian, saiz ${stdLabel} tanpa surcaj.`
+          : 'Potongan selesa harian, semua saiz aktif tanpa surcaj saiz.';
+      }
       if ($('priceCardKidsTitle')) $('priceCardKidsTitle').textContent = `Kanak-kanak (${collarLabel})`;
 
       $('priceCardAdult').textContent = fmtRM(adultBase);
@@ -1267,16 +1293,20 @@
         else parts.push('Kolar Polo tiada surcaj (+RM0.00)');
       }
       if (hasLong && p.longSleeve > 0) parts.push(`Lengan Panjang +${fmtRM(p.longSleeve)}`);
-      if (p.large > 0) parts.push(`Saiz 5XL–8XL +${fmtRM(p.large)}`);
+      if (p.large > 0 && largeLabel) parts.push(`Saiz ${largeLabel} +${fmtRM(p.large)}`);
 
       if (hasLong) {
         if ($('priceCardExtrasTag')) $('priceCardExtrasTag').textContent = 'LENGAN PANJANG / SURCAJ';
         if ($('priceCardExtrasTitle')) $('priceCardExtrasTitle').textContent = 'Dewasa Lengan Panjang';
         $('priceCardLong').textContent = fmtRM(adultBase + p.longSleeve);
-      } else {
-        if ($('priceCardExtrasTag')) $('priceCardExtrasTag').textContent = 'SAIZ BESAR (5XL – 8XL)';
-        if ($('priceCardExtrasTitle')) $('priceCardExtrasTitle').textContent = 'Dewasa Saiz 5XL–8XL';
+      } else if (p.large > 0 && largeLabel) {
+        if ($('priceCardExtrasTag')) $('priceCardExtrasTag').textContent = `SAIZ BESAR (${largeLabel})`;
+        if ($('priceCardExtrasTitle')) $('priceCardExtrasTitle').textContent = `Dewasa Saiz ${largeLabel}`;
         $('priceCardLong').textContent = fmtRM(adultBase + p.large);
+      } else {
+        if ($('priceCardExtrasTag')) $('priceCardExtrasTag').textContent = 'SURCAJ TAMBAHAN';
+        if ($('priceCardExtrasTitle')) $('priceCardExtrasTitle').textContent = 'Tiada Surcaj Saiz';
+        $('priceCardLong').textContent = fmtRM(adultBase);
       }
       $('priceCardExtrasDesc').textContent = parts.length ? (parts.join(' · ') + '.') : 'Tiada surcaj tambahan.';
       $('qnaPriceAnswer').textContent = `Harga asas dewasa ${fmtRM(adultBase)}, kanak-kanak ${fmtRM(kidsBase)}. ${parts.join(', ')}.`;

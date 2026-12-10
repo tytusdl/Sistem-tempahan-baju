@@ -625,7 +625,7 @@
               <input type="number" id="pricePolo" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
             </label>
             <label class="flex flex-col gap-1 col-span-2 sm:col-span-1">
-              <span class="font-label text-label-sm text-light-on-surface">Saiz 5XL–8XL</span>
+              <span id="priceLargeLabel" class="font-label text-label-sm text-light-on-surface">Surcaj Saiz (5XL–8XL)</span>
               <input type="number" id="priceLarge" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
             </label>
           </div>
@@ -672,6 +672,36 @@
                   <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="kidsSizes" value="28" class="rounded text-light-primary-container"> 28</label>
                   <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="kidsSizes" value="30" class="rounded text-light-primary-container"> 30</label>
                   <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="kidsSizes" value="32" class="rounded text-light-primary-container"> 32</label>
+                </div>
+              </div>
+              <div class="md:col-span-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="font-label text-label-sm text-light-on-surface">SAIZ DEWASA DENGAN CAJ TAMBAHAN (SURCAJ SAIZ)</span>
+                    <p class="font-body text-label-sm text-light-on-surface-variant">Pilih saiz mana yang dikenakan caj tambahan mengikut kilang semasa (cth: mulai 2XL, 3XL, atau 5XL).</p>
+                  </div>
+                  <select id="largeSizePreset" disabled aria-label="Pilihan pantas saiz bercaj tambahan" class="rounded-full bg-light-surface border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-light-on-surface">
+                    <option value="2XL">Mulai 2XL (2XL–8XL)</option>
+                    <option value="3XL">Mulai 3XL (3XL–8XL)</option>
+                    <option value="4XL">Mulai 4XL (4XL–8XL)</option>
+                    <option value="5XL">Mulai 5XL (5XL–8XL)</option>
+                    <option value="6XL">Mulai 6XL (6XL–8XL)</option>
+                    <option value="NONE">Tiada caj tambahan saiz</option>
+                    <option value="CUSTOM">Pilihan tersuai</option>
+                  </select>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="S" class="rounded text-light-primary-container"> S</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="M" class="rounded text-light-primary-container"> M</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="L" class="rounded text-light-primary-container"> L</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="XL" class="rounded text-light-primary-container"> XL</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="2XL" class="rounded text-light-primary-container"> 2XL</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="3XL" class="rounded text-light-primary-container"> 3XL</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="4XL" class="rounded text-light-primary-container"> 4XL</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="5XL" class="rounded text-light-primary-container"> 5XL</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="6XL" class="rounded text-light-primary-container"> 6XL</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="7XL" class="rounded text-light-primary-container"> 7XL</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="8XL" class="rounded text-light-primary-container"> 8XL</label>
                 </div>
               </div>
             </div>
@@ -2732,9 +2762,47 @@
       }
     }
 
+    const ADULT_SIZE_ORDER = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'];
+    const DEFAULT_LARGE_SIZES = ['5XL', '6XL', '7XL', '8XL'];
+    function formatSizeRangeLabel(list) {
+      const ordered = ADULT_SIZE_ORDER.filter(s => Array.isArray(list) && list.includes(s));
+      if (!ordered.length) return 'Tiada';
+      if (ordered.length === 1) return ordered[0];
+      const startIdx = ADULT_SIZE_ORDER.indexOf(ordered[0]);
+      const endIdx = ADULT_SIZE_ORDER.indexOf(ordered[ordered.length - 1]);
+      if (endIdx - startIdx + 1 === ordered.length) return `${ordered[0]}–${ordered[ordered.length - 1]}`;
+      return ordered.join(', ');
+    }
+    function syncLargeSizeControls() {
+      const selected = [...get('variantsSection').querySelectorAll('input[data-variant="largeSizes"]:checked')].map(c => c.value);
+      const lbl = get('priceLargeLabel');
+      if (lbl) lbl.textContent = selected.length ? `Surcaj Saiz (${formatSizeRangeLabel(selected)})` : 'Surcaj Saiz (Tiada)';
+      const preset = get('largeSizePreset');
+      if (!preset) return;
+      if (!selected.length) { preset.value = 'NONE'; return; }
+      const matchStart = ['2XL', '3XL', '4XL', '5XL', '6XL'].find(start => {
+        const expected = ADULT_SIZE_ORDER.slice(ADULT_SIZE_ORDER.indexOf(start));
+        return expected.length === selected.length && expected.every((s, i) => selected[i] === s);
+      });
+      preset.value = matchStart || 'CUSTOM';
+    }
+    get('largeSizePreset')?.addEventListener('change', event => {
+      const val = event.currentTarget.value;
+      if (val === 'CUSTOM') return;
+      const target = val === 'NONE' ? [] : ADULT_SIZE_ORDER.slice(ADULT_SIZE_ORDER.indexOf(val));
+      for (const c of get('variantsSection').querySelectorAll('input[data-variant="largeSizes"]')) {
+        c.checked = target.includes(c.value);
+      }
+      syncLargeSizeControls();
+      updateSettingsActions();
+    });
+    get('variantsSection')?.addEventListener('change', event => {
+      if (event.target?.dataset?.variant === 'largeSizes') syncLargeSizeControls();
+    });
+
     function variantInputs() { return get('variantsSection').querySelectorAll('input[data-variant]'); }
     function readVariants() {
-      const r = { categories: [], collars: [], sleeves: [], adultSizes: [], kidsSizes: [] };
+      const r = { categories: [], collars: [], sleeves: [], adultSizes: [], kidsSizes: [], largeSizes: [] };
       for (const c of variantInputs()) if (c.checked) r[c.dataset.variant].push(c.value);
       return r;
     }
@@ -2892,6 +2960,7 @@
       get('ordersOpen').disabled = disabled;
       for (const id of campaignInputs) get(id).disabled = disabled || (id.startsWith('product-') && savedAvailability?.productEditable === false);
       for (const c of variantInputs()) c.disabled = disabled;
+      if (get('largeSizePreset')) get('largeSizePreset').disabled = disabled;
       for (const c of get('campaignPics').querySelectorAll('input,button')) c.disabled = disabled;
       get('addCampaignPic').disabled = disabled || get('campaignPics').children.length >= 8;
       for (const id of ['settingsZoneChurches', 'newChurches']) {
@@ -2947,7 +3016,14 @@
       showZoneChurches(settings.zoneChurches);
       get('ordersOpen').checked = Boolean(settings.open);
       get('ordersOpenLabel').textContent = settings.open ? 'Dibuka' : 'Ditutup';
-      for (const c of variantInputs()) c.checked = (settings.variants?.[c.dataset.variant] || []).includes(c.value);
+      for (const c of variantInputs()) {
+        const key = c.dataset.variant;
+        const list = (key === 'largeSizes' && settings.variants?.largeSizes === undefined)
+          ? DEFAULT_LARGE_SIZES
+          : (settings.variants?.[key] || []);
+        c.checked = list.includes(c.value);
+      }
+      syncLargeSizeControls();
       get('campaignPics').replaceChildren();
       for (const contact of (settings.contacts || [])) addCampaignPic(contact);
       for (const [k, id] of Object.entries(campaignFields)) get(id).value = settings[k] ?? '';

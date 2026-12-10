@@ -80,7 +80,8 @@ export const VARIANT_DEFAULTS = {
   collars: ['ROUND', 'POLO'],
   sleeves: ['SHORT', 'LONG'],
   adultSizes: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'],
-  kidsSizes: ['24', '26', '28', '30', '32']
+  kidsSizes: ['24', '26', '28', '30', '32'],
+  largeSizes: ['5XL', '6XL', '7XL', '8XL']
 };
 
 export const PRICE_DEFAULTS = { adult: 3000, kids: 3000, polo: 500, longSleeve: 500, large: 500 };
@@ -260,11 +261,12 @@ function campaignKeyFor(campaignId) {
   return campaignId || 'divine_mercy';
 }
 
-function priceForItem(category, collarType, sleeveType, size, prices) {
+function priceForItem(category, collarType, sleeveType, size, prices, largeSizes = VARIANT_DEFAULTS.largeSizes) {
+  const extraSizes = Array.isArray(largeSizes) ? largeSizes : VARIANT_DEFAULTS.largeSizes;
   return (category === 'ADULT' ? prices.adult : prices.kids) +
     (collarType === 'POLO' ? prices.polo : 0) +
     (sleeveType === 'LONG' ? prices.longSleeve : 0) +
-    (category === 'ADULT' && ['5XL', '6XL', '7XL', '8XL'].includes(size) ? prices.large : 0);
+    (category === 'ADULT' && extraSizes.includes(size) ? prices.large : 0);
 }
 
 function campaignVariantAllowed(item, variants) {
@@ -704,7 +706,7 @@ export async function saveOrder(input, receipt) {
     throw new Error('Pilihan baju sudah berubah.');
   }
   if (order.items.some(item => item.unitPrice !== priceForItem(
-    item.category, item.collarType, item.sleeveType, item.size, settings.prices
+    item.category, item.collarType, item.sleeveType, item.size, settings.prices, settings.variants.largeSizes
   ))) {
     throw new Error('Harga tempahan sudah berubah.');
   }
@@ -1473,7 +1475,10 @@ function validateCampaignVariants(variants) {
     collars: filter(variants.collars, VARIANT_DEFAULTS.collars),
     sleeves: filter(variants.sleeves, VARIANT_DEFAULTS.sleeves),
     adultSizes: filter(variants.adultSizes, VARIANT_DEFAULTS.adultSizes),
-    kidsSizes: filter(variants.kidsSizes, VARIANT_DEFAULTS.kidsSizes)
+    kidsSizes: filter(variants.kidsSizes, VARIANT_DEFAULTS.kidsSizes),
+    largeSizes: variants.largeSizes === undefined
+      ? [...VARIANT_DEFAULTS.largeSizes]
+      : filter(variants.largeSizes, VARIANT_DEFAULTS.adultSizes)
   };
   if (!next.categories.length || !next.collars.length || !next.sleeves.length ||
       (next.categories.includes('ADULT') && !next.adultSizes.length) ||
