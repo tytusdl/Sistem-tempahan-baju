@@ -162,7 +162,7 @@
     .mockup-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
     .settings-fold > summary::-webkit-details-marker { display: none; }
     .settings-fold > summary { list-style: none; }
-    .settings-fold[open] .fold-chevron { transform: rotate(180deg); }
+    .settings-fold[open] > summary .fold-chevron { transform: rotate(180deg); }
     @media print {
       body { background: #FFFFFF !important; padding-bottom: 0 !important; }
       body.printing-po > *:not(#poPrintOverlay) { display: none !important; }
@@ -588,237 +588,263 @@
 
       <p id="availabilityMessage" role="status" class="rounded-lg border border-light-outline-variant bg-light-surface px-4 py-2.5 font-label text-label-sm text-light-on-surface empty:hidden"></p>
 
-      <!-- 1. Penerimaan Tempahan Baharu (Always Visible — Stitch Section 1) -->
-      <section class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <!-- 1. Penerimaan Tempahan Baharu (Collapsible Clean Card) -->
+      <details class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
+        <summary class="flex items-center justify-between gap-3 cursor-pointer">
           <div>
             <h2 class="font-headline text-title-lg text-light-on-surface">Penerimaan Tempahan Baharu</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant">Apabila dimatikan, borang awam memaparkan mesej penutupan dan menyekat penghantaran baharu.</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">Kawal pembukaan borang, tajuk kempen, lokasi pengambilan dan tarikh tutup.</p>
           </div>
-          <label class="inline-flex items-center gap-2.5 cursor-pointer rounded-full bg-light-surface-container border border-light-outline-variant px-4 py-2">
-            <input type="checkbox" id="ordersOpen" disabled class="w-5 h-5 rounded text-light-primary-container focus:ring-light-primary-container">
-            <span id="ordersOpenLabel" class="font-label text-label-lg text-light-on-surface">Dibuka</span>
-          </label>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-light-on-surface">Tajuk Kempen</span>
-            <input id="campaignTitle" type="text" maxlength="120" required class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container">
-          </label>
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-light-on-surface">Lokasi Pengambilan</span>
-            <input id="campaignPickup" type="text" maxlength="180" required class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container">
-          </label>
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-light-on-surface">Tarikh Mula (Waktu Malaysia)</span>
-            <input id="campaignStart" type="date" class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container">
-          </label>
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-light-on-surface">Tarikh Tutup (Waktu Malaysia)</span>
-            <input id="campaignEnd" type="date" class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container">
-          </label>
-          <label class="flex flex-col gap-1 sm:col-span-2">
-            <span class="font-label text-label-sm text-light-on-surface">Mesej Penutupan Tempahan</span>
-            <textarea id="campaignMessage" rows="2" maxlength="450" required class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container"></textarea>
-          </label>
-        </div>
-      </section>
-
-      <!-- 2. Kadar Harga & Surcaj (RM) + Varian Aktif (Stitch Section 2) -->
-      <section id="variantsSection" class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="variants-title" class="font-headline text-title-lg text-light-on-surface">Kadar Harga &amp; Surcaj (RM)</h2>
-          <span class="font-label text-label-sm text-light-on-surface-variant">Harga asas &amp; tambahan</span>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-gutter-sm">
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-light-on-surface">Asas Dewasa</span>
-            <input type="number" id="priceAdult" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
-          </label>
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-light-on-surface">Kanak-kanak</span>
-            <input type="number" id="priceKids" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
-          </label>
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-light-on-surface">L. Panjang</span>
-            <input type="number" id="priceLong" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
-          </label>
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-light-on-surface">Kolar Polo</span>
-            <input type="number" id="pricePolo" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
-          </label>
-          <label class="flex flex-col gap-1 col-span-2 sm:col-span-1">
-            <span class="font-label text-label-sm text-light-on-surface">Saiz 5XL–8XL</span>
-            <input type="number" id="priceLarge" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
-          </label>
-        </div>
-
-        <details class="settings-fold border-t border-light-outline-variant pt-gutter-sm">
-          <summary class="flex items-center justify-between cursor-pointer font-label text-label-lg text-light-on-surface">
-            <span>Varian &amp; Pilihan Saiz Aktif di Borang</span>
-            <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform" aria-hidden="true">expand_more</span>
-          </summary>
-          <div class="pt-gutter-md grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-            <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2">
-              <span class="font-label text-label-sm text-light-on-surface-variant">KATEGORI</span>
-              <label class="inline-flex items-center gap-2 font-body text-body-md"><input type="checkbox" data-variant="categories" value="ADULT" class="rounded text-light-primary-container focus:ring-light-primary-container"> Dewasa</label>
-              <label class="inline-flex items-center gap-2 font-body text-body-md"><input type="checkbox" data-variant="categories" value="KIDS" class="rounded text-light-primary-container focus:ring-light-primary-container"> Kanak-kanak</label>
-            </div>
-            <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2">
-              <span class="font-label text-label-sm text-light-on-surface-variant">JENIS KOLAR</span>
-              <label class="inline-flex items-center gap-2 font-body text-body-md"><input type="checkbox" data-variant="collars" value="ROUND" class="rounded text-light-primary-container focus:ring-light-primary-container"> Round Neck</label>
-              <label class="inline-flex items-center gap-2 font-body text-body-md"><input type="checkbox" data-variant="collars" value="POLO" class="rounded text-light-primary-container focus:ring-light-primary-container"> Polo</label>
-            </div>
-            <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2">
-              <span class="font-label text-label-sm text-light-on-surface-variant">PANJANG LENGAN</span>
-              <label class="inline-flex items-center gap-2 font-body text-body-md"><input type="checkbox" data-variant="sleeves" value="SHORT" class="rounded text-light-primary-container focus:ring-light-primary-container"> Pendek</label>
-              <label class="inline-flex items-center gap-2 font-body text-body-md"><input type="checkbox" data-variant="sleeves" value="LONG" class="rounded text-light-primary-container focus:ring-light-primary-container"> Panjang</label>
-            </div>
-            <div class="md:col-span-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2">
-              <span class="font-label text-label-sm text-light-on-surface-variant">SAIZ DEWASA</span>
-              <div class="flex flex-wrap gap-2">
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="S" class="rounded text-light-primary-container"> S</label>
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="M" class="rounded text-light-primary-container"> M</label>
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="L" class="rounded text-light-primary-container"> L</label>
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="XL" class="rounded text-light-primary-container"> XL</label>
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="2XL" class="rounded text-light-primary-container"> 2XL</label>
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="3XL" class="rounded text-light-primary-container"> 3XL</label>
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="4XL" class="rounded text-light-primary-container"> 4XL</label>
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="5XL" class="rounded text-light-primary-container"> 5XL</label>
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="6XL" class="rounded text-light-primary-container"> 6XL</label>
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="7XL" class="rounded text-light-primary-container"> 7XL</label>
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="8XL" class="rounded text-light-primary-container"> 8XL</label>
-              </div>
-            </div>
-            <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2">
-              <span class="font-label text-label-sm text-light-on-surface-variant">SAIZ KANAK-KANAK</span>
-              <div class="flex flex-wrap gap-2">
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="kidsSizes" value="24" class="rounded text-light-primary-container"> 24</label>
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="kidsSizes" value="26" class="rounded text-light-primary-container"> 26</label>
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="kidsSizes" value="28" class="rounded text-light-primary-container"> 28</label>
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="kidsSizes" value="30" class="rounded text-light-primary-container"> 30</label>
-                <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="kidsSizes" value="32" class="rounded text-light-primary-container"> 32</label>
-              </div>
-            </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="pt-gutter-md mt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-light-on-surface-variant">Apabila dimatikan, borang awam memaparkan mesej penutupan dan menyekat penghantaran baharu.</span>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer rounded-full bg-light-surface-container border border-light-outline-variant px-4 py-2 shrink-0">
+              <input type="checkbox" id="ordersOpen" disabled class="w-5 h-5 rounded text-light-primary-container focus:ring-light-primary-container">
+              <span id="ordersOpenLabel" class="font-label text-label-lg text-light-on-surface">Dibuka</span>
+            </label>
           </div>
-        </details>
-      </section>
 
-      <!-- 3. Senarai Zon Paroki & Gereja/Chapel (Stitch Section 3) -->
-      <section class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface">Tajuk Kempen</span>
+              <input id="campaignTitle" type="text" maxlength="120" required class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface">Lokasi Pengambilan</span>
+              <input id="campaignPickup" type="text" maxlength="180" required class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface">Tarikh Mula (Waktu Malaysia)</span>
+              <input id="campaignStart" type="date" class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface">Tarikh Tutup (Waktu Malaysia)</span>
+              <input id="campaignEnd" type="date" class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container">
+            </label>
+            <label class="flex flex-col gap-1 sm:col-span-2">
+              <span class="font-label text-label-sm text-light-on-surface">Mesej Penutupan Tempahan</span>
+              <textarea id="campaignMessage" rows="2" maxlength="450" required class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container"></textarea>
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <!-- 2. Kadar Harga & Surcaj (RM) + Varian Aktif (Collapsible Clean Card) -->
+      <details id="variantsSection" class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
+        <summary class="flex items-center justify-between gap-3 cursor-pointer">
           <div>
-            <h2 class="font-headline text-title-lg text-light-on-surface">Senarai Zon Paroki &amp; Gereja / Chapel</h2>
+            <h2 id="variants-title" class="font-headline text-title-lg text-light-on-surface">Kadar Harga, Surcaj &amp; Varian Baju</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Harga asas, surcaj kolar/lengan/saiz besar dan pilihan varian aktif.</p>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="pt-gutter-md mt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-gutter-sm">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface">Asas Dewasa</span>
+              <input type="number" id="priceAdult" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface">Kanak-kanak</span>
+              <input type="number" id="priceKids" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface">L. Panjang</span>
+              <input type="number" id="priceLong" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface">Kolar Polo</span>
+              <input type="number" id="pricePolo" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
+            </label>
+            <label class="flex flex-col gap-1 col-span-2 sm:col-span-1">
+              <span class="font-label text-label-sm text-light-on-surface">Saiz 5XL–8XL</span>
+              <input type="number" id="priceLarge" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
+            </label>
+          </div>
+
+          <details class="settings-fold border-t border-light-outline-variant pt-gutter-sm">
+            <summary class="flex items-center justify-between cursor-pointer font-label text-label-lg text-light-on-surface">
+              <span>Varian &amp; Pilihan Saiz Aktif di Borang</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="pt-gutter-md grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+              <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2">
+                <span class="font-label text-label-sm text-light-on-surface-variant">KATEGORI</span>
+                <label class="inline-flex items-center gap-2 font-body text-body-md"><input type="checkbox" data-variant="categories" value="ADULT" class="rounded text-light-primary-container focus:ring-light-primary-container"> Dewasa</label>
+                <label class="inline-flex items-center gap-2 font-body text-body-md"><input type="checkbox" data-variant="categories" value="KIDS" class="rounded text-light-primary-container focus:ring-light-primary-container"> Kanak-kanak</label>
+              </div>
+              <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2">
+                <span class="font-label text-label-sm text-light-on-surface-variant">JENIS KOLAR</span>
+                <label class="inline-flex items-center gap-2 font-body text-body-md"><input type="checkbox" data-variant="collars" value="ROUND" class="rounded text-light-primary-container focus:ring-light-primary-container"> Round Neck</label>
+                <label class="inline-flex items-center gap-2 font-body text-body-md"><input type="checkbox" data-variant="collars" value="POLO" class="rounded text-light-primary-container focus:ring-light-primary-container"> Polo</label>
+              </div>
+              <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2">
+                <span class="font-label text-label-sm text-light-on-surface-variant">PANJANG LENGAN</span>
+                <label class="inline-flex items-center gap-2 font-body text-body-md"><input type="checkbox" data-variant="sleeves" value="SHORT" class="rounded text-light-primary-container focus:ring-light-primary-container"> Pendek</label>
+                <label class="inline-flex items-center gap-2 font-body text-body-md"><input type="checkbox" data-variant="sleeves" value="LONG" class="rounded text-light-primary-container focus:ring-light-primary-container"> Panjang</label>
+              </div>
+              <div class="md:col-span-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2">
+                <span class="font-label text-label-sm text-light-on-surface-variant">SAIZ DEWASA</span>
+                <div class="flex flex-wrap gap-2">
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="S" class="rounded text-light-primary-container"> S</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="M" class="rounded text-light-primary-container"> M</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="L" class="rounded text-light-primary-container"> L</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="XL" class="rounded text-light-primary-container"> XL</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="2XL" class="rounded text-light-primary-container"> 2XL</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="3XL" class="rounded text-light-primary-container"> 3XL</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="4XL" class="rounded text-light-primary-container"> 4XL</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="5XL" class="rounded text-light-primary-container"> 5XL</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="6XL" class="rounded text-light-primary-container"> 6XL</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="7XL" class="rounded text-light-primary-container"> 7XL</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="adultSizes" value="8XL" class="rounded text-light-primary-container"> 8XL</label>
+                </div>
+              </div>
+              <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2">
+                <span class="font-label text-label-sm text-light-on-surface-variant">SAIZ KANAK-KANAK</span>
+                <div class="flex flex-wrap gap-2">
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="kidsSizes" value="24" class="rounded text-light-primary-container"> 24</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="kidsSizes" value="26" class="rounded text-light-primary-container"> 26</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="kidsSizes" value="28" class="rounded text-light-primary-container"> 28</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="kidsSizes" value="30" class="rounded text-light-primary-container"> 30</label>
+                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="kidsSizes" value="32" class="rounded text-light-primary-container"> 32</label>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <!-- 3. Senarai Zon Paroki & Gereja/Chapel (Collapsible Clean Card) -->
+      <details class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
+        <summary class="flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="font-headline text-title-lg text-light-on-surface">Senarai Zon Paroki &amp; Gereja / Chapel</h2>
+              <span id="settingsZoneCountBadge" class="px-2.5 py-0.5 rounded-full bg-light-surface-container font-label text-label-sm text-light-on-surface tabular-nums">0 Zon Aktif</span>
+            </div>
             <p class="font-body text-body-md text-light-on-surface-variant">Urus zon dan gereja pilihan pada borang tempahan.</p>
           </div>
-          <span id="settingsZoneCountBadge" class="px-3 py-1 rounded-full bg-light-surface-container font-label text-label-sm text-light-on-surface tabular-nums">0 Zon Aktif</span>
-        </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="pt-gutter-md mt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-md">
+          <div id="settingsZoneChurches" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-sm"></div>
 
-        <div id="settingsZoneChurches" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-sm"></div>
-
-        <div id="newChurches" class="flex flex-col gap-2"></div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant">
-          <p class="font-body text-label-sm text-light-on-surface-variant">Zon <strong>LUAR PAROKI</strong> ditambah automatik untuk pembeli luar paroki.</p>
-          <button type="button" id="addChurch" disabled class="inline-flex items-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-4 py-2 font-label text-label-sm hover:opacity-90 disabled:opacity-40">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_location_alt</span>
-            <span>Tambah Chapel</span>
-          </button>
-        </div>
-        <template id="newChurchTemplate">
-          <div class="campaign-pic grid grid-cols-1 sm:grid-cols-12 gap-2 items-end rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3">
-            <label class="sm:col-span-5 flex flex-col gap-1">
-              <span class="font-label text-label-sm text-light-on-surface">Zon</span>
-              <select data-field="zone" required class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md">
-                <option value="">Pilih zon tempatan</option>
-              </select>
-            </label>
-            <label class="sm:col-span-5 flex flex-col gap-1">
-              <span class="font-label text-label-sm text-light-on-surface">Nama Gereja / Chapel</span>
-              <input data-field="name" maxlength="100" required class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md">
-            </label>
-            <button type="button" data-remove class="sm:col-span-2 rounded-full bg-light-surface border border-light-outline-variant px-3 py-2 font-label text-label-sm text-light-primary hover:bg-light-error-container/50">Buang</button>
+          <div id="newChurches" class="flex flex-col gap-2"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant">
+            <p class="font-body text-label-sm text-light-on-surface-variant">Zon <strong>LUAR PAROKI</strong> ditambah automatik untuk pembeli luar paroki.</p>
+            <button type="button" id="addChurch" disabled class="inline-flex items-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-4 py-2 font-label text-label-sm hover:opacity-90 disabled:opacity-40">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_location_alt</span>
+              <span>Tambah Chapel</span>
+            </button>
           </div>
-        </template>
-      </section>
+          <template id="newChurchTemplate">
+            <div class="campaign-pic grid grid-cols-1 sm:grid-cols-12 gap-2 items-end rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3">
+              <label class="sm:col-span-5 flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">Zon</span>
+                <select data-field="zone" required class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md">
+                  <option value="">Pilih zon tempatan</option>
+                </select>
+              </label>
+              <label class="sm:col-span-5 flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">Nama Gereja / Chapel</span>
+                <input data-field="name" maxlength="100" required class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md">
+              </label>
+              <button type="button" data-remove class="sm:col-span-2 rounded-full bg-light-surface border border-light-outline-variant px-3 py-2 font-label text-label-sm text-light-primary hover:bg-light-error-container/50">Buang</button>
+            </div>
+          </template>
+        </div>
+      </details>
 
-      <!-- 4. Akaun Bank & DuitNow QR (Stitch Section 4) -->
-      <section class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- 4. Akaun Bank & DuitNow QR (Collapsible Clean Card) -->
+      <details class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
+        <summary class="flex items-center justify-between gap-3 cursor-pointer">
           <div>
             <h2 class="font-headline text-title-lg text-light-on-surface">Akaun Bank &amp; DuitNow QR</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant">Dipaparkan pada Langkah 3 borang tempahan pembeli.</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">Butiran bank rasmi &amp; imej QR DuitNow pada Langkah 3 borang pembeli.</p>
           </div>
-          <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-light-on-surface cursor-pointer hover:bg-light-surface-container-high">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_2</span>
-            <span>Tukar Gambar QR</span>
-            <input id="settingsQrFile" type="file" class="hidden" accept="image/jpeg,image/png" disabled>
-          </label>
+          <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="pt-gutter-md mt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex justify-end">
+            <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-light-on-surface cursor-pointer hover:bg-light-surface-container-high">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_2</span>
+              <span>Tukar Gambar QR</span>
+              <input id="settingsQrFile" type="file" class="hidden" accept="image/jpeg,image/png" disabled>
+            </label>
+          </div>
+
+          <form id="paymentSettingsForm" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+            <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">Nama Bank</span>
+                <input id="settingsBankName" maxlength="100" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">Pemegang Akaun</span>
+                <input id="settingsBankHolder" maxlength="150" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">No. Akaun</span>
+                <input id="settingsBankAccount" inputmode="numeric" maxlength="40" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-mono text-mono-sm">
+              </label>
+              <div class="sm:col-span-3 flex flex-wrap items-center gap-2 pt-1">
+                <button type="submit" id="savePaymentSettings" disabled class="inline-flex items-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-4 py-2 font-label text-label-sm disabled:opacity-40">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+                  <span>Simpan Butiran Bayaran</span>
+                </button>
+                <button type="button" id="reloadPaymentSettings" class="inline-flex items-center gap-1 rounded-full bg-light-surface-container border border-light-outline-variant px-3.5 py-2 font-label text-label-sm text-light-on-surface">Muat semula</button>
+                <span id="paymentSettingsStatus" role="status" class="font-label text-label-sm text-light-on-surface-variant"></span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col items-center gap-2 text-center">
+              <span class="font-label text-label-sm text-light-on-surface-variant">PRATONTON QR DUITNOW</span>
+              <div id="settingsQrFrame" class="settings-qr-frame" hidden>
+                <img id="settingsQrImage" alt="Pratonton QR DuitNow">
+              </div>
+              <p id="settingsQrEmpty" class="font-body text-label-sm text-light-on-surface-variant py-6">Tiada QR DuitNow disimpan.</p>
+              <span class="font-body text-label-sm text-light-on-surface-variant">JPG atau PNG sehingga 120 KB</span>
+            </div>
+          </form>
         </div>
+      </details>
 
-        <form id="paymentSettingsForm" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
-          <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm text-light-on-surface">Nama Bank</span>
-              <input id="settingsBankName" maxlength="100" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md">
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm text-light-on-surface">Pemegang Akaun</span>
-              <input id="settingsBankHolder" maxlength="150" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md">
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm text-light-on-surface">No. Akaun</span>
-              <input id="settingsBankAccount" inputmode="numeric" maxlength="40" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-mono text-mono-sm">
-            </label>
-            <div class="sm:col-span-3 flex flex-wrap items-center gap-2 pt-1">
-              <button type="submit" id="savePaymentSettings" disabled class="inline-flex items-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-4 py-2 font-label text-label-sm disabled:opacity-40">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
-                <span>Simpan Butiran Bayaran</span>
-              </button>
-              <button type="button" id="reloadPaymentSettings" class="inline-flex items-center gap-1 rounded-full bg-light-surface-container border border-light-outline-variant px-3.5 py-2 font-label text-label-sm text-light-on-surface">Muat semula</button>
-              <span id="paymentSettingsStatus" role="status" class="font-label text-label-sm text-light-on-surface-variant"></span>
-            </div>
-          </div>
-
-          <div class="lg:col-span-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col items-center gap-2 text-center">
-            <span class="font-label text-label-sm text-light-on-surface-variant">PRATONTON QR DUITNOW</span>
-            <div id="settingsQrFrame" class="settings-qr-frame" hidden>
-              <img id="settingsQrImage" alt="Pratonton QR DuitNow">
-            </div>
-            <p id="settingsQrEmpty" class="font-body text-label-sm text-light-on-surface-variant py-6">Tiada QR DuitNow disimpan.</p>
-            <span class="font-body text-label-sm text-light-on-surface-variant">JPG atau PNG sehingga 120 KB</span>
-          </div>
-        </form>
-      </section>
-
-      <!-- 5. Urusetia Bantuan & WhatsApp PIC (Stitch Section 5) -->
-      <section class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- 5. Urusetia Bantuan & WhatsApp PIC (Collapsible Clean Card) -->
+      <details class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
+        <summary class="flex items-center justify-between gap-3 cursor-pointer">
           <div>
             <h2 class="font-headline text-title-lg text-light-on-surface">Urusetia Bantuan &amp; WhatsApp PIC</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant">PIC pertama digunakan untuk pautan Bantuan pada bar atas borang pembeli.</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">Senarai petugas WhatsApp bantuan pada borang tempahan pembeli.</p>
           </div>
-          <button type="button" id="addCampaignPic" disabled class="inline-flex items-center gap-1 rounded-full bg-light-secondary text-light-on-secondary px-4 py-2 font-label text-label-sm disabled:opacity-40">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
-            <span>Tambah PIC</span>
-          </button>
-        </div>
-        <div id="campaignPics" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md"></div>
-        <template id="campaignPicTemplate">
-          <div class="campaign-pic rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-label text-label-sm text-light-primary">PETUGAS / PIC</span>
-              <button type="button" data-remove class="inline-flex items-center gap-0.5 font-label text-label-sm text-light-on-surface-variant hover:text-light-primary">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
-                <span>Buang</span>
-              </button>
+          <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="pt-gutter-md mt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-body text-body-md text-light-on-surface-variant">PIC pertama digunakan untuk pautan Bantuan pada bar atas borang pembeli.</span>
+            <button type="button" id="addCampaignPic" disabled class="inline-flex items-center gap-1 rounded-full bg-light-secondary text-light-on-secondary px-4 py-2 font-label text-label-sm disabled:opacity-40">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span>Tambah PIC</span>
+            </button>
+          </div>
+          <div id="campaignPics" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md"></div>
+          <template id="campaignPicTemplate">
+            <div class="campaign-pic rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-sm text-light-primary">PETUGAS / PIC</span>
+                <button type="button" data-remove class="inline-flex items-center gap-0.5 font-label text-label-sm text-light-on-surface-variant hover:text-light-primary">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+                  <span>Buang</span>
+                </button>
+              </div>
+              <input type="text" data-field="name" maxlength="90" required placeholder="Nama PIC" class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md">
+              <input type="text" data-field="role" maxlength="90" required placeholder="Peranan / Zon" class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md">
+              <input type="tel" data-field="phone" maxlength="25" required placeholder="+601..." class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-mono text-mono-sm">
             </div>
-            <input type="text" data-field="name" maxlength="90" required placeholder="Nama PIC" class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md">
-            <input type="text" data-field="role" maxlength="90" required placeholder="Peranan / Zon" class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md">
-            <input type="tel" data-field="phone" maxlength="25" required placeholder="+601..." class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-mono text-mono-sm">
-          </div>
-        </template>
-      </section>
+          </template>
+        </div>
+      </details>
 
       <!-- 6. Mockup Baju 4 Pandangan & Carta Saiz (Collapsible Clean Card) -->
       <details class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
