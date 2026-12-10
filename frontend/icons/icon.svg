@@ -1,22 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Sistem Tempahan Baju Divine Mercy">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#8A192B"/>
-      <stop offset="100%" stop-color="#4D0211"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#E2BF65"/>
-      <stop offset="100%" stop-color="#C59B27"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
-  <rect x="28" y="28" width="456" height="456" rx="84" fill="none" stroke="url(#gold)" stroke-width="6" opacity="0.7"/>
-  <!-- Stylized Shirt Silhouette -->
-  <path d="M174 128 L216 128 C224 154 288 154 296 128 L338 128 L412 178 L374 242 L342 222 L342 384 L170 384 L170 222 L138 242 L100 178 Z" fill="#FDF9F3"/>
-  <!-- Divine Mercy Rays Accent -->
-  <path d="M256 176 L220 330 M256 176 L292 330" stroke="#C59B27" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
-  <path d="M256 176 L238 334" stroke="#8A192B" stroke-width="10" stroke-linecap="round" opacity="0.9"/>
-  <path d="M256 176 L274 334" stroke="#3B82F6" stroke-width="10" stroke-linecap="round" opacity="0.75"/>
-  <circle cx="256" cy="176" r="14" fill="url(#gold)"/>
-  <text x="256" y="446" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="38" font-weight="700" letter-spacing="6">DIVINE MERCY</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Tempahan Baju Chapel St. Dominic Tambulion">
+  <rect width="512" height="512" rx="112" fill="#E62200"/>
+  <path d="M174 134 L216 134 C225 162 287 162 296 134 L338 134 L412 186 L374 250 L342 230 L342 382 L170 382 L170 230 L138 250 L100 186 Z" fill="#FFFFFF"/>
+  <circle cx="256" cy="256" r="24" fill="#18181B"/>
+  <path d="M256 238 V274 M244 252 H268" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
 </svg>

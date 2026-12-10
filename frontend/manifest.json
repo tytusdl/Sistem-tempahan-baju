@@ -1,15 +1,15 @@
 {
-  "name": "Sistem Tempahan Baju Divine Mercy",
-  "short_name": "Tempahan DM",
-  "description": "Aplikasi rasmi tempahan T-shirt Paroki Divine Mercy Kota Belud (Firebase masa nyata + sokongan PWA).",
+  "name": "Tempahan Baju Chapel St. Dominic Tambulion",
+  "short_name": "Tempahan Baju",
+  "description": "Sistem Tempahan Baju rasmi Chapel St. Dominic Tambulion, Kota Belud (Firebase masa nyata + PWA).",
   "lang": "ms",
   "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FDF9F3",
-  "theme_color": "#6B1A24",
+  "background_color": "#FFFFFF",
+  "theme_color": "#E62200",
   "categories": ["shopping", "productivity"],
   "icons": [
     {
@@ -23,14 +23,14 @@
     {
       "name": "Borang Tempahan Pembeli",
       "short_name": "Tempah Baju",
-      "description": "Buka borang tempahan T-shirt rasmi.",
+      "description": "Buka borang tempahan baju rasmi Chapel St. Dominic Tambulion.",
       "url": "./index.html",
       "icons": [{ "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     },
     {
       "name": "Panel Admin Urusetia",
       "short_name": "Panel Admin",
-      "description": "Semak tempahan masa nyata, cetak resit & segerak Google Sheets.",
+      "description": "Semak tempahan masa nyata, pesanan kilang & imbas QR serahan.",
       "url": "./admin.html",
       "icons": [{ "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     }

@@ -16,7 +16,7 @@ const repoRoot = path.resolve(__dirname, '..');
 function makeQueueStub(pageType) {
   return `<!-- PWA & Lapisan Sambungan Firebase (Cloud Firestore + Storage + Modul Fasa 4) -->
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#6B1A24">
+<meta name="theme-color" content="#E62200">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">

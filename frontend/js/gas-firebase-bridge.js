@@ -139,7 +139,7 @@ async function dispatchCall(methodName, args, onSuccess, onFailure) {
         link.href = safeUrl;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.style.cssText = 'display:inline-block;background:#6b1a24;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600';
+        link.style.cssText = 'display:inline-block;background:#E62200;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600';
         link.textContent = 'Buka Resit di Google Drive';
         box.append(note, link);
         viewer.replaceChildren(box);
@@ -206,21 +206,27 @@ function createRunner(successHandler = null, failureHandler = null) {
 function mountAdminAuthGate() {
   const overlay = document.createElement('div');
   overlay.id = 'firebaseAdminGate';
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#faf7f2;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#F8F9FA;display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Plus Jakarta Sans",system-ui,sans-serif';
   overlay.innerHTML = `
-    <div style="width:100%;max-width:390px;background:#fff;border:1px solid #e6ded4;border-radius:16px;padding:24px;box-shadow:0 12px 32px rgba(77,2,17,.08)">
-      <h2 style="margin:0 0 6px;color:#6b1a24;font-size:22px">Panel Admin Firebase</h2>
-      <p id="fbGateDesc" style="margin:0 0 18px;color:#665353;font-size:14px">Sahkan akaun Google pentadbir berdaftar untuk membuka papan pemuka masa nyata.</p>
+    <div style="width:100%;max-width:400px;background:#FFFFFF;border:1px solid #E4E6EB;border-radius:24px;padding:28px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:#E62200;color:#FFFFFF;font-size:20px;font-weight:800">🔒</span>
+        <div>
+          <h2 style="margin:0;color:#18181B;font-size:20px;font-weight:700">Panel Admin</h2>
+          <span style="font-size:12px;color:#5B6170;font-weight:600">Chapel St. Dominic Tambulion</span>
+        </div>
+      </div>
+      <p id="fbGateDesc" style="margin:0 0 18px;color:#5B6170;font-size:14px;line-height:1.5">Sahkan akaun Google pentadbir berdaftar untuk membuka papan pemuka masa nyata.</p>
       <div id="fbGateStepGoogle">
-        <button id="fbGoogleSignInBtn" type="button" style="width:100%;background:#6b1a24;color:#fff;border:0;border-radius:8px;padding:11px 16px;font-size:15px;font-weight:600;cursor:pointer">Teruskan dengan Google</button>
+        <button id="fbGoogleSignInBtn" type="button" style="width:100%;background:#E62200;color:#FFFFFF;border:0;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer">Teruskan dengan Google</button>
       </div>
       <form id="fbGateStepPin" hidden>
-        <label id="fbPinLabel" for="fbPinInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#251d1c">PIN Panel Admin (4 digit)</label>
-        <input id="fbPinInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ac9b91;border-radius:8px;font-size:18px;letter-spacing:6px;margin-bottom:12px">
-        <button id="fbPinSubmitBtn" type="submit" style="width:100%;background:#6b1a24;color:#fff;border:0;border-radius:8px;padding:11px 16px;font-size:15px;font-weight:600;cursor:pointer">Sahkan PIN</button>
-        <button id="fbSwitchAccountBtn" type="button" style="width:100%;margin-top:8px;background:transparent;color:#665353;border:1px solid #e6ded4;border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer">Tukar Akaun Google</button>
+        <label id="fbPinLabel" for="fbPinInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#18181B">PIN Panel Admin (4 digit)</label>
+        <input id="fbPinInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required style="width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #E4E6EB;background:#F8F9FA;border-radius:12px;font-size:18px;letter-spacing:6px;margin-bottom:12px;color:#18181B">
+        <button id="fbPinSubmitBtn" type="submit" style="width:100%;background:#E62200;color:#FFFFFF;border:0;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer">Sahkan PIN</button>
+        <button id="fbSwitchAccountBtn" type="button" style="width:100%;margin-top:8px;background:#F5F6F8;color:#18181B;border:1px solid #E4E6EB;border-radius:999px;padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer">Tukar Akaun Google</button>
       </form>
-      <p id="fbGateStatus" role="status" style="margin:12px 0 0;font-size:13px;color:#a92442;min-height:18px"></p>
+      <p id="fbGateStatus" role="status" style="margin:12px 0 0;font-size:13px;color:#BA1A1A;min-height:18px"></p>
     </div>
   `;
   document.body.appendChild(overlay);

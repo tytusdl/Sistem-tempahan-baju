@@ -14,7 +14,7 @@ const LOCAL_PREF_KEY = 'dm_phase4_printer_prefs';
 const DEFAULT_MODULES = {
   thermalWidth: 58,
   thermalAutoCut: true,
-  thermalHeaderNote: 'Paroki Divine Mercy Kota Belud',
+  thermalHeaderNote: 'Chapel St. Dominic Tambulion',
   thermalFooterNote: 'Terima kasih atas sokongan anda. Simpan slip ini untuk tuntutan baju.',
   waTemplateBaharu: 'Shalom {nama}, tempahan baju {kempen} ({id}) sebanyak {helai} helai (RM {jumlah}) telah diterima dan sedang disemak oleh urusetia. Terima kasih!',
   waTemplatePending: 'Shalom {nama}, tempahan baju {kempen} ({id}) berstatus Pending. Sila lengkapkan bayaran/resit atau hubungi urusetia untuk pengesahan.',
@@ -353,24 +353,24 @@ async function openOfficialPdfReceipt(order) {
     @page { size: A4 portrait; margin: 14mm; }
     body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #251d1c; background: #faf7f2; margin: 0; padding: 20px; }
     .sheet { max-width: 720px; margin: 0 auto; background: #fff; border: 1px solid #e6ded4; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(77,2,17,.08); }
-    .head { background: #6B1A24; color: #FDF9F3; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-    .head h1 { margin: 0; font-family: Georgia, serif; font-size: 22px; letter-spacing: .04em; }
-    .head p { margin: 4px 0 0; font-size: 13px; color: #F4ECD8; }
-    .badge { display: inline-block; background: #C59B27; color: #230006; font-weight: 700; font-size: 12px; padding: 5px 12px; border-radius: 999px; }
+    .head { background: #18181B; color: #FFFFFF; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 6px solid #E62200; }
+    .head h1 { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+    .head p { margin: 4px 0 0; font-size: 13px; color: #E4E4E7; }
+    .badge { display: inline-block; background: #DCFCE7; color: #14532D; font-weight: 700; font-size: 12px; padding: 5px 12px; border-radius: 999px; }
     .body { padding: 24px 28px; }
-    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; background: #FAF6EE; border: 1px solid #E4DFD5; border-radius: 10px; padding: 14px 16px; font-size: 13px; margin-bottom: 20px; }
-    .meta div span { display: block; font-size: 11px; color: #665353; text-transform: uppercase; letter-spacing: .04em; }
-    .meta div strong { font-size: 14px; color: #251d1c; }
+    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; background: #F8F9FA; border: 1px solid #E4E6EB; border-radius: 12px; padding: 14px 16px; font-size: 13px; margin-bottom: 20px; }
+    .meta div span { display: block; font-size: 11px; color: #5B6170; text-transform: uppercase; letter-spacing: .04em; }
+    .meta div strong { font-size: 14px; color: #18181B; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 18px; }
-    th { background: #F1EDE5; color: #4D0211; text-align: left; padding: 9px 8px; font-size: 12px; text-transform: uppercase; }
-    .summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; border-top: 2px solid #6B1A24; padding-top: 16px; }
+    th { background: #F5F6F8; color: #5B6170; text-align: left; padding: 9px 8px; font-size: 12px; text-transform: uppercase; }
+    .summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; border-top: 2px dashed #E4E6EB; padding-top: 16px; }
     .qr-box { display: flex; align-items: center; gap: 12px; }
-    .qr-box img { width: 96px; height: 96px; border: 1px solid #E4DFD5; padding: 4px; border-radius: 8px; background: #fff; }
+    .qr-box img { width: 96px; height: 96px; border: 1px solid #E4E6EB; padding: 4px; border-radius: 10px; background: #fff; }
     .total-box { text-align: right; }
-    .total-box .amt { font-size: 26px; font-weight: 800; color: #6B1A24; font-family: Georgia, serif; }
-    .foot { background: #FAF6EE; border-top: 1px solid #E4DFD5; padding: 12px 28px; font-size: 11px; color: #665353; display: flex; justify-content: space-between; }
+    .total-box .amt { font-size: 26px; font-weight: 800; color: #E62200; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+    .foot { background: #F8F9FA; border-top: 1px solid #E4E6EB; padding: 12px 28px; font-size: 11px; color: #5B6170; display: flex; justify-content: space-between; }
     .toolbar { max-width: 720px; margin: 0 auto 14px; display: flex; justify-content: flex-end; gap: 8px; }
-    .btn { background: #6B1A24; color: #fff; border: 0; padding: 9px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .btn { background: #E62200; color: #fff; border: 0; padding: 10px 18px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 13px; }
     @media print { body { background: #fff; padding: 0; } .toolbar { display: none; } .sheet { box-shadow: none; border: 1px solid #ccc; } }
   </style></head><body>
   <div class="toolbar"><button class="btn" onclick="window.print()">Cetak / Simpan sebagai PDF</button></div>
@@ -473,29 +473,29 @@ function ensureModalStyles() {
   const style = document.createElement('style');
   style.id = 'dmPhase4Styles';
   style.textContent = `
-    dialog.dm-p4-dialog { border: 1px solid #e6ded4; border-radius: 14px; padding: 0; max-width: 560px; width: calc(100% - 24px); background: #fff; color: #251d1c; box-shadow: 0 20px 50px rgba(77,2,17,.22); font-family: system-ui, -apple-system, sans-serif; }
-    dialog.dm-p4-dialog::backdrop { background: rgba(35,0,6,.48); backdrop-filter: blur(2px); }
-    .dm-p4-head { background: #6B1A24; color: #FDF9F3; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    dialog.dm-p4-dialog { border: 1px solid #E4E6EB; border-radius: 20px; padding: 0; max-width: 560px; width: calc(100% - 24px); background: #FFFFFF; color: #18181B; font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }
+    dialog.dm-p4-dialog::backdrop { background: rgba(24,24,27,.45); }
+    .dm-p4-head { background: #FFFFFF; color: #18181B; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #E4E6EB; border-top: 4px solid #E62200; }
     .dm-p4-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
-    .dm-p4-close { background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-weight: 700; }
-    .dm-p4-body { padding: 16px 18px; max-height: 74vh; overflow-y: auto; display: grid; gap: 14px; }
-    .dm-p4-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid #e6ded4; padding-bottom: 10px; }
-    .dm-p4-tab { background: #f5f0e8; color: #665353; border: 1px solid #e6ded4; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .dm-p4-tab[aria-selected="true"] { background: #6B1A24; color: #fff; border-color: #6B1A24; }
-    .dm-p4-preview { background: #FAF6EE; border: 1px dashed #c8b8a6; border-radius: 10px; padding: 12px; overflow-x: auto; text-align: center; }
-    .dm-p4-paper { display: inline-block; text-align: left; background: #fff; color: #111; padding: 12px; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,.08); font: 11px/1.38 'Courier New', monospace; white-space: pre; }
+    .dm-p4-close { background: #F5F6F8; color: #18181B; border: 1px solid #E4E6EB; border-radius: 999px; padding: 5px 12px; cursor: pointer; font-weight: 600; font-size: 12px; }
+    .dm-p4-body { padding: 18px 20px; max-height: 76vh; overflow-y: auto; display: grid; gap: 14px; }
+    .dm-p4-tabs { display: flex; gap: 6px; flex-wrap: wrap; background: #F5F6F8; border: 1px solid #E4E6EB; border-radius: 999px; padding: 4px; }
+    .dm-p4-tab { background: transparent; color: #5B6170; border: 0; border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .dm-p4-tab[aria-selected="true"] { background: #18181B; color: #FFFFFF; }
+    .dm-p4-preview { background: #F5F6F8; border: 1px dashed #8C93A3; border-radius: 12px; padding: 12px; overflow-x: auto; text-align: center; }
+    .dm-p4-paper { display: inline-block; text-align: left; background: #FFFFFF; color: #18181B; padding: 12px; border-radius: 6px; border: 1px solid #E4E6EB; font: 11px/1.38 'Red Hat Mono', 'Courier New', monospace; white-space: pre; }
     .dm-p4-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .dm-p4-btn { background: #6B1A24; color: #fff; border: 1px solid #6B1A24; border-radius: 8px; padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
-    .dm-p4-btn:hover { background: #4D0211; }
-    .dm-p4-btn.secondary { background: #fff; color: #4D0211; border-color: #d9cbba; }
-    .dm-p4-btn.secondary:hover { background: #f2ece3; }
-    .dm-p4-btn.wa { background: #087850; border-color: #087850; color: #fff; }
-    .dm-p4-btn.wa:hover { background: #065f40; }
-    .dm-p4-field { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
-    .dm-p4-field input, .dm-p4-field textarea, .dm-p4-field select { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #d9cbba; border-radius: 8px; font: inherit; font-weight: 400; background: #faf7f2; }
-    .dm-p4-status { font-size: 12px; color: #665353; min-height: 16px; }
-    .dm-p4-status.err { color: #a92442; font-weight: 600; }
-    .dm-p4-status.ok { color: #087850; font-weight: 600; }
+    .dm-p4-btn { background: #E62200; color: #FFFFFF; border: 1px solid #E62200; border-radius: 999px; padding: 8px 15px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .dm-p4-btn:hover { background: #B81900; border-color: #B81900; }
+    .dm-p4-btn.secondary { background: #F5F6F8; color: #18181B; border-color: #E4E6EB; }
+    .dm-p4-btn.secondary:hover { background: #ECEEF2; }
+    .dm-p4-btn.wa { background: #15803D; border-color: #15803D; color: #FFFFFF; }
+    .dm-p4-btn.wa:hover { background: #14532D; }
+    .dm-p4-field { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: #18181B; }
+    .dm-p4-field input, .dm-p4-field textarea, .dm-p4-field select { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #E4E6EB; border-radius: 12px; font: inherit; font-weight: 400; background: #F8F9FA; color: #18181B; }
+    .dm-p4-status { font-size: 12px; color: #5B6170; min-height: 16px; }
+    .dm-p4-status.err { color: #BA1A1A; font-weight: 600; }
+    .dm-p4-status.ok { color: #15803D; font-weight: 600; }
   `;
   document.head.appendChild(style);
 }
@@ -1168,3 +1168,13 @@ function initBuyerEnhancements() {
 
 if (IS_ADMIN) initAdminEnhancements();
 if (IS_BUYER) initBuyerEnhancements();
+
+// Dedahkan fungsi pembantu global untuk integrasi asli UI Stitch baharu
+window.__DM_OPEN_ORDER_TOOLS__ = openThermalAndWaModal;
+window.__DM_OPEN_PDF__ = openOfficialPdfReceipt;
+window.__DM_OPEN_SHEETS_SYNC__ = openSheetsSyncModal;
+window.__DM_OPEN_MODULES_CFG__ = openModulesConfigModal;
+window.__DM_BUILD_VERIFY_QR__ = async function (order) {
+  const { url, code } = await buildVerifyUrl(order);
+  return { url, code, dataUrl: generateQrDataUrl(url, 4) };
+};

@@ -247,14 +247,14 @@ service cloud.firestore {
 
     function isValidAdminOrderCreate(orderId, data) {
       return data.id is string && data.id == orderId &&
-        data.status in ['Baharu', 'Pending', 'Disahkan', 'Ditolak'] &&
+        data.status in ['Baharu', 'Pending', 'Disahkan', 'Sudah Diambil', 'Ditolak'] &&
         isValidOptionalString(data, 'picNote', 1000) &&
         (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
     function isValidAdminOrderUpdate(data) {
       return areImmutableFieldsUnchanged(['id', 'campaignId', 'createdAt', 'serialNumber']) &&
-        (!('status' in data) || data.status in ['Baharu', 'Pending', 'Disahkan', 'Ditolak']) &&
+        (!('status' in data) || data.status in ['Baharu', 'Pending', 'Disahkan', 'Sudah Diambil', 'Ditolak']) &&
         isValidOptionalString(data, 'picNote', 1000) &&
         (!('updatedAt' in data) || data.updatedAt is timestamp);
     }

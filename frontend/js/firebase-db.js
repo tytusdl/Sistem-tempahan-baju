@@ -52,7 +52,7 @@ import { firebaseConfig, appOptions, isFirebaseConfigured } from './firebase-con
 // ============================================================================
 
 export const OUTSIDE_ZONE = 'LUAR PAROKI KOTA BELUD';
-export const ADMIN_STATUSES = ['Baharu', 'Pending', 'Disahkan', 'Ditolak'];
+export const ADMIN_STATUSES = ['Baharu', 'Pending', 'Disahkan', 'Sudah Diambil', 'Ditolak'];
 export const MOCKUP_SLOTS = Object.freeze({
   front: 'Hadapan',
   back: 'Belakang',
@@ -1160,7 +1160,7 @@ export async function listSupplierSummary() {
 
   ordersSnap.forEach(d => {
     const order = d.data();
-    if (order.status !== 'Disahkan') return;
+    if (!['Disahkan', 'Sudah Diambil'].includes(order.status)) return;
     if (/^UJIAN\b/i.test((order.name || order.fullName || '').trim())) return;
     orderCount++;
     for (const item of order.items || []) {
