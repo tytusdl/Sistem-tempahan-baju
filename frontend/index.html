@@ -42,7 +42,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sistem Tempahan Baju Chapel St. Dominic Tambulion</title>
-  <link rel="stylesheet" href="./css/app.css?v=13">
+  <link rel="stylesheet" href="./css/app.css?v=15">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -51,7 +51,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Rubik:wght@400;500&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
-    .material-symbols-outlined {
+    :where(.material-symbols-outlined) {
       display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
       box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
     }
@@ -67,6 +67,38 @@
       .no-print { display: none !important; }
     }
   </style>
+  <script>
+    (function () {
+      try {
+        const raw = localStorage.getItem('dm_public_campaign_v1');
+        if (!raw) return;
+        const c = JSON.parse(raw);
+        const b = c && c.branding ? c.branding : {};
+        const slots = ['front', 'back', 'left', 'right'];
+        for (const s of slots) {
+          const u = b['mockup_' + s];
+          if (b['view_' + s] !== '' && u && /^https:\/\//i.test(u)) {
+            window.__INITIAL_SHIRT_URL__ = u;
+            const l = document.createElement('link');
+            l.rel = 'preload';
+            l.as = 'image';
+            l.fetchPriority = 'high';
+            l.href = u;
+            document.head.appendChild(l);
+            break;
+          }
+        }
+        const qr = c && c.bank && c.bank.qrImage;
+        if (qr && /^https:\/\//i.test(qr)) {
+          const q = document.createElement('link');
+          q.rel = 'preload';
+          q.as = 'image';
+          q.href = qr;
+          document.head.appendChild(q);
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body class="min-h-screen bg-light-background text-light-on-background font-body antialiased pb-28 lg:pb-0">
 
@@ -180,16 +212,48 @@
           </div>
 
           <div id="shirtPreviewBox" class="group relative rounded-lg bg-light-surface border border-light-outline-variant overflow-hidden w-full h-[380px] sm:h-[440px] lg:h-[500px] flex items-center justify-center p-1 cursor-zoom-in">
-            <img id="imgRealShirt" alt="Pratonton Reka Bentuk Baju Chapel St. Dominic Tambulion" class="max-w-full max-h-full w-auto h-auto object-contain hidden transition-transform duration-state-change">
+            <img id="imgRealShirt" alt="Pratonton Reka Bentuk Baju Chapel St. Dominic Tambulion" fetchpriority="high" decoding="sync" class="max-w-full max-h-full w-auto h-auto object-contain hidden transition-transform duration-state-change">
             <button type="button" id="btnZoomShirt" hidden aria-label="Zum gambar baju" class="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-light-surface/95 border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container transition-colors">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">zoom_in</span>
               <span>Zum</span>
             </button>
-            <div id="shirtLoadingState" class="flex flex-col items-center justify-center gap-2 text-center p-6 text-light-on-surface-variant">
+            <div id="shirtLoadingState" hidden class="flex flex-col items-center justify-center gap-2 text-center p-6 text-light-on-surface-variant">
               <span class="material-symbols-outlined text-headline-lg text-light-outline" aria-hidden="true">apparel</span>
               <span id="shirtFallbackText" class="font-label text-label-sm">Memuatkan gambar baju…</span>
             </div>
           </div>
+          <script>
+            (function () {
+              const img = document.getElementById('imgRealShirt');
+              const loadBox = document.getElementById('shirtLoadingState');
+              const zoomBtn = document.getElementById('btnZoomShirt');
+              const u = window.__INITIAL_SHIRT_URL__;
+              if (!img) return;
+              if (u) {
+                const reveal = () => {
+                  clearTimeout(window.__SHIRT_LOAD_TIMER__);
+                  const ratio = img.naturalWidth ? (img.naturalHeight / img.naturalWidth) : 1;
+                  img.style.transform = ratio > 1.38 ? 'scale(1.42)' : ratio > 1.22 ? 'scale(1.18)' : '';
+                  img.classList.remove('hidden');
+                  if (loadBox) loadBox.hidden = true;
+                  if (zoomBtn) zoomBtn.hidden = false;
+                };
+                img.onload = reveal;
+                img.src = u;
+                if (img.complete && img.naturalWidth > 0) {
+                  reveal();
+                } else if (loadBox) {
+                  window.__SHIRT_LOAD_TIMER__ = setTimeout(() => {
+                    if (img.classList.contains('hidden')) loadBox.hidden = false;
+                  }, 250);
+                }
+              } else if (loadBox) {
+                window.__SHIRT_LOAD_TIMER__ = setTimeout(() => {
+                  if (img.classList.contains('hidden')) loadBox.hidden = false;
+                }, 250);
+              }
+            })();
+          </script>
 
           <div class="grid grid-cols-3 gap-gutter-sm rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md items-center">
             <div class="flex flex-col">
@@ -1099,6 +1163,7 @@
       const zoomBtn = $('btnZoomShirt');
 
       const showUrl = url => {
+        clearTimeout(window.__SHIRT_LOAD_TIMER__);
         if (!url || !/^(https:\/\/|data:image\/)/i.test(url)) {
           img.classList.add('hidden');
           img.style.transform = '';
@@ -1108,6 +1173,7 @@
           return;
         }
         const reveal = () => {
+          clearTimeout(window.__SHIRT_LOAD_TIMER__);
           // Jika gambar menegak 9:16 dengan ruang putih atas/bawah, besarkan sedikit supaya baju penuh & jelas
           const ratio = img.naturalWidth ? (img.naturalHeight / img.naturalWidth) : 1;
           img.style.transform = ratio > 1.38 ? 'scale(1.42)' : ratio > 1.22 ? 'scale(1.18)' : '';
@@ -1117,6 +1183,7 @@
         };
         img.onload = reveal;
         img.onerror = () => {
+          clearTimeout(window.__SHIRT_LOAD_TIMER__);
           img.classList.add('hidden');
           if (zoomBtn) zoomBtn.hidden = true;
           loadBox.hidden = false;
@@ -1127,6 +1194,13 @@
           return;
         }
         img.src = url;
+        if (img.complete && img.naturalWidth > 0) {
+          reveal();
+        } else {
+          window.__SHIRT_LOAD_TIMER__ = setTimeout(() => {
+            if (img.classList.contains('hidden')) loadBox.hidden = false;
+          }, 250);
+        }
       };
 
       const direct = appState.branding['mockup_' + appState.shirtView];

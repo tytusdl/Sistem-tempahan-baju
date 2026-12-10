@@ -5,12 +5,13 @@
  * - Tidak sesekali menyimpan cache bagi API Firebase, Google Auth, atau Apps Script.
  */
 
-const CACHE_NAME = 'dm-tempahan-pwa-v14';
+const CACHE_NAME = 'dm-tempahan-pwa-v15';
+const MEDIA_CACHE = 'dm-tempahan-media-v1';
 const CORE_ASSETS = [
   './',
   './index.html',
   './admin.html',
-  './css/app.css?v=13',
+  './css/app.css?v=15',
   './manifest.json',
   './icons/icon.svg',
   './js/firebase-config.js',
@@ -31,10 +32,17 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME && k !== MEDIA_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
+
+function isCacheablePublicMedia(url) {
+  return (
+    url.hostname === 'firebasestorage.googleapis.com' &&
+    (url.pathname.includes('/o/mockups%2F') || url.pathname.includes('/o/payment%2F'))
+  );
+}
 
 function shouldBypassCache(url) {
   const host = url.hostname;
@@ -55,6 +63,26 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+
+  // Cache-first untuk gambar mockup baju & QR rasmi (URL bertoken unik Firebase Storage -> muat < 5ms serta-merta)
+  // Hanya untuk permintaan <img> (elak konflik opaque response dengan CORS fetch muat turun QR)
+  if (req.destination === 'image' && isCacheablePublicMedia(url)) {
+    event.respondWith(
+      caches.open(MEDIA_CACHE).then(cache =>
+        cache.match(req).then(cached => {
+          if (cached) return cached;
+          return fetch(req).then(res => {
+            if (res && (res.ok || res.type === 'opaque')) {
+              cache.put(req, res.clone()).catch(() => {});
+            }
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin || shouldBypassCache(url)) return;
 
   // Network-first untuk dokumen HTML, skrip JS & CSS tempatan (sentiasa dapat versi terbaru)
