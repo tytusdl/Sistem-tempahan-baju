@@ -209,68 +209,87 @@ function mountAdminAuthGate() {
   overlay.className = 'fixed inset-0 z-[9999] bg-light-surface-container-low text-light-on-background font-body antialiased flex flex-col items-center justify-center px-gutter-md sm:px-gutter-lg py-gutter-lg sm:py-gutter-xl gap-gutter-lg overflow-y-auto';
   overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#F8F9FA;';
   overlay.innerHTML = `
-    <section class="w-full max-w-md rounded-xl bg-light-surface border border-light-outline-variant p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-lg">
-      <!-- Brand Header -->
-      <div class="flex items-center gap-gutter-sm">
-        <span class="inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-light-primary-container text-light-on-primary-container shrink-0">
-          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">admin_panel_settings</span>
-        </span>
-        <div class="flex flex-col">
-          <span class="font-headline text-title-md text-light-on-surface">Panel Admin &amp; Urusetia</span>
-          <span class="font-label text-label-sm text-light-on-surface-variant">Chapel St. Dominic Tambulion</span>
+    <!-- Paparan sementara semasa menyemak sesi Google (elak kilatan skrin Log Masuk bila sudah log masuk) -->
+    <div id="fbGateChecking" class="flex flex-col items-center gap-3 text-center">
+      <span class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-light-primary-container text-light-on-primary-container">
+        <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">admin_panel_settings</span>
+      </span>
+      <span class="font-headline text-title-md text-light-on-surface">Panel Admin &amp; Urusetia</span>
+      <span class="font-body text-body-md text-light-on-surface-variant">Menyemak sesi log masuk…</span>
+    </div>
+
+    <div id="fbGateLoginWrap" hidden class="w-full max-w-md flex flex-col items-center gap-gutter-lg">
+      <section class="w-full rounded-xl bg-light-surface border border-light-outline-variant p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-lg">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-light-primary-container text-light-on-primary-container shrink-0">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">admin_panel_settings</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface">Panel Admin &amp; Urusetia</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Chapel St. Dominic Tambulion</span>
+          </div>
         </div>
-      </div>
 
-      <!-- Title & Description -->
-      <div class="flex flex-col gap-gutter-xs">
-        <h1 id="fbGateTitle" class="font-headline text-headline-lg-mobile sm:text-headline-md text-light-on-surface text-balance">Log masuk dengan akaun Google</h1>
-        <p id="fbGateDesc" class="font-body text-body-md text-light-on-surface-variant text-pretty">
-          Gunakan e-mel Google rasmi yang didaftarkan oleh penyelaras untuk mengurus tempahan baju, pengesahan resit, dan pesanan kilang.
-        </p>
-      </div>
-
-      <!-- Google Sign-In Button (Exact Stitch Lapak Style — terus masuk tanpa PIN) -->
-      <div id="fbGateStepGoogle" class="flex flex-col gap-gutter-sm">
-        <button id="fbGoogleSignInBtn" type="button" class="w-full inline-flex items-center justify-center gap-3 rounded-full bg-light-surface border border-light-outline-variant px-5 sm:px-6 py-3.5 font-label text-label-lg text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change disabled:opacity-50 cursor-pointer">
-          <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" aria-hidden="true">
-            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"></path>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"></path>
-            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"></path>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"></path>
-          </svg>
-          <span>Teruskan dengan Google</span>
-        </button>
-        <button id="fbSwitchAccountBtn" type="button" hidden class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-surface-container border border-light-outline-variant px-5 py-2.5 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change cursor-pointer">Log Keluar &amp; Tukar Akaun Google</button>
-      </div>
-
-      <!-- Status / Error Alert -->
-      <p id="fbGateStatus" role="status" class="rounded-lg bg-light-error-container text-light-on-error-container px-3.5 py-2.5 font-label text-label-sm empty:hidden"></p>
-
-      <!-- Restricted Access Notice -->
-      <div class="rounded-lg bg-light-surface-container border border-light-outline-variant p-gutter-md flex items-start gap-gutter-sm">
-        <span class="material-symbols-outlined text-light-primary text-title-lg shrink-0" aria-hidden="true">verified_user</span>
-        <div class="flex flex-col gap-0.5">
-          <span class="font-label text-label-sm text-light-on-surface">Akses Terhad Urusetia</span>
-          <p class="font-body text-body-md text-light-on-surface-variant">
-            Hanya e-mel Google yang diluluskan dalam senarai urusetia dibenarkan mengakses panel ini.
+        <!-- Title & Description -->
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 id="fbGateTitle" class="font-headline text-headline-lg-mobile sm:text-headline-md text-light-on-surface text-balance">Log masuk dengan akaun Google</h1>
+          <p id="fbGateDesc" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            Gunakan e-mel Google rasmi yang didaftarkan oleh penyelaras untuk mengurus tempahan baju, pengesahan resit, dan pesanan kilang.
           </p>
         </div>
-      </div>
-    </section>
 
-    <a href="./index.html" target="_top" class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
-      <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
-      <span>Kembali ke Borang Tempahan</span>
-    </a>
+        <!-- Google Sign-In Button (Exact Stitch Lapak Style — terus masuk tanpa PIN) -->
+        <div id="fbGateStepGoogle" class="flex flex-col gap-gutter-sm">
+          <button id="fbGoogleSignInBtn" type="button" class="w-full inline-flex items-center justify-center gap-3 rounded-full bg-light-surface border border-light-outline-variant px-5 sm:px-6 py-3.5 font-label text-label-lg text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change disabled:opacity-50 cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"></path>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"></path>
+              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"></path>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"></path>
+            </svg>
+            <span>Teruskan dengan Google</span>
+          </button>
+          <button id="fbSwitchAccountBtn" type="button" hidden class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-surface-container border border-light-outline-variant px-5 py-2.5 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change cursor-pointer">Log Keluar &amp; Tukar Akaun Google</button>
+        </div>
+
+        <!-- Status / Error Alert -->
+        <p id="fbGateStatus" role="status" class="rounded-lg bg-light-error-container text-light-on-error-container px-3.5 py-2.5 font-label text-label-sm empty:hidden"></p>
+
+        <!-- Restricted Access Notice -->
+        <div class="rounded-lg bg-light-surface-container border border-light-outline-variant p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-light-primary text-title-lg shrink-0" aria-hidden="true">verified_user</span>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label text-label-sm text-light-on-surface">Akses Terhad Urusetia</span>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Hanya e-mel Google yang diluluskan dalam senarai urusetia dibenarkan mengakses panel ini.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <a href="./index.html" target="_top" class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        <span>Kembali ke Borang Tempahan</span>
+      </a>
+    </div>
   `;
   document.body.appendChild(overlay);
 
+  const checkingBox = overlay.querySelector('#fbGateChecking');
+  const loginWrap = overlay.querySelector('#fbGateLoginWrap');
   const status = overlay.querySelector('#fbGateStatus');
   const googleBtn = overlay.querySelector('#fbGoogleSignInBtn');
   const switchBtn = overlay.querySelector('#fbSwitchAccountBtn');
 
+  function showLoginCard() {
+    checkingBox.hidden = true;
+    loginWrap.hidden = false;
+  }
+
   async function refreshGate() {
     if (!isFirebaseConfigured()) {
+      showLoginCard();
       status.textContent = 'Sila isi konfigurasi Firebase dalam frontend/js/firebase-config.js dahulu.';
       googleBtn.disabled = true;
       return;
@@ -278,19 +297,22 @@ function mountAdminAuthGate() {
     try {
       const state = await api.getAdminAuthStatus();
       if (!state.signedIn) {
+        showLoginCard();
         switchBtn.hidden = true;
         status.textContent = '';
         return;
       }
       if (!state.isAdmin) {
+        showLoginCard();
         switchBtn.hidden = false;
         status.textContent = `Akaun ${state.email} tidak berdaftar sebagai pentadbir aktif.`;
         return;
       }
-      // Akaun Google berdaftar & aktif: terus masuk ke Panel Admin tanpa PIN!
+      // Akaun Google berdaftar & aktif: terus masuk ke Panel Admin tanpa memaparkan skrin Log Masuk!
       overlay.remove();
       adminGateReadyResolve();
     } catch (err) {
+      showLoginCard();
       status.textContent = err.message || 'Gagal menyemak status log masuk.';
     }
   }
