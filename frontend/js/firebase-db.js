@@ -1524,9 +1524,24 @@ export async function saveAdminCampaign(input) {
     next[key] = text;
   }
 
-  if (input.zoneChurches !== undefined) next.zoneChurches = input.zoneChurches;
+  if (input.zoneChurches !== undefined) {
+    const normalizedZones = {};
+    const entries = Array.isArray(input.zoneChurches)
+      ? input.zoneChurches
+      : (input.zoneChurches && typeof input.zoneChurches === 'object' ? Object.entries(input.zoneChurches) : []);
+    for (const pair of entries) {
+      if (!Array.isArray(pair) || pair.length < 2) continue;
+      const zName = String(pair[0] || '').trim().replace(/\s+/g, ' ');
+      if (!zName) continue;
+      const list = Array.isArray(pair[1])
+        ? pair[1].map(c => String(c || '').trim()).filter(Boolean)
+        : [];
+      normalizedZones[zName] = list;
+    }
+    next.zoneChurches = normalizedZones;
+  }
   if (Array.isArray(input.newChurches) && input.newChurches.length) {
-    const merged = Object.fromEntries(Object.entries(next.zoneChurches).map(([z, c]) => [z, [...c]]));
+    const merged = Object.fromEntries(Object.entries(next.zoneChurches || {}).map(([z, c]) => [z, Array.isArray(c) ? [...c] : []]));
     for (const add of input.newChurches) {
       if (merged[add.zone] && add.name?.trim()) merged[add.zone].push(add.name.trim());
     }

@@ -5,7 +5,7 @@
  * - Tidak sesekali menyimpan cache bagi API Firebase, Google Auth, atau Apps Script.
  */
 
-const CACHE_NAME = 'dm-tempahan-pwa-v9';
+const CACHE_NAME = 'dm-tempahan-pwa-v10';
 const CORE_ASSETS = [
   './',
   './index.html',

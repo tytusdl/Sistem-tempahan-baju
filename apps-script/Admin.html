@@ -955,7 +955,13 @@
               <input type="url" id="product-chartPdf" maxlength="500" placeholder="https://" class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md">
             </label>
           </div>
-          <span id="mockupLocalStatus" role="status" class="font-label text-label-sm text-light-on-surface-variant empty:hidden"></span>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span id="mockupLocalStatus" role="status" class="font-label text-label-sm text-light-on-surface-variant"></span>
+            <button type="button" id="saveMockupBtn" disabled class="inline-flex items-center gap-1.5 rounded-full bg-light-primary-container text-light-on-primary-container px-5 py-2.5 font-label text-label-sm hover:bg-light-primary disabled:opacity-40">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">cloud_upload</span>
+              <span>Muat Naik &amp; Simpan Gambar</span>
+            </button>
+          </div>
         </div>
       </details>
 
@@ -1422,6 +1428,8 @@
       <input required class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md">
     </label>
   </template>
+
+  <div id="adminToast" hidden role="status" aria-live="polite" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 max-w-sm rounded-xl border px-4 py-3 font-label text-label-sm shadow-sm"></div>
 
   <footer id="adminFooter" class="max-w-6xl mx-auto px-gutter-lg py-gutter-lg border-t border-light-outline-variant text-center font-label text-label-sm text-light-on-surface-variant print:hidden">
     <span id="admin-footerOrganization">Chapel St. Dominic Tambulion · Panel Urusetia</span>
@@ -2901,9 +2909,25 @@
       )));
     }
 
+    let toastTimer = null;
+    function showAdminToast(text, kind = 'info') {
+      const el = get('adminToast');
+      if (!el) return;
+      if (toastTimer) clearTimeout(toastTimer);
+      el.textContent = text;
+      el.className = 'fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 max-w-sm rounded-xl border px-4 py-3 font-label text-label-sm ' +
+        (kind === 'error' ? 'bg-light-error-container border-light-error text-light-on-error-container'
+          : kind === 'success' ? 'bg-success-container border-success text-on-success-container'
+          : 'bg-light-secondary border-light-secondary text-light-on-secondary');
+      el.hidden = false;
+      toastTimer = setTimeout(() => { el.hidden = true; }, kind === 'error' ? 7000 : 4000);
+    }
+
     function updateSettingsActions() {
       const busy = campaignBusy || bankBusy;
-      get('saveAvailability').disabled = busy || !(paymentHasChanges() || (savedAvailability && campaignHasChanges(readCampaign())));
+      const canSave = !busy && (paymentHasChanges() || (savedAvailability && campaignHasChanges(readCampaign())));
+      get('saveAvailability').disabled = !canSave;
+      if (get('saveMockupBtn')) get('saveMockupBtn').disabled = !canSave;
       updateHeaderCta();
     }
 
@@ -3004,31 +3028,54 @@
       for (const inp of inputs) {
         if (inp.disabled || inp.validity.valid) continue;
         for (let s = inp.closest('details'); s; s = s.parentElement.closest('details')) s.open = true;
-        availabilityMessage('Semak medan bertanda merah sebelum menyimpan.', true);
+        const msg = 'Semak medan bertanda merah sebelum menyimpan.';
+        availabilityMessage(msg, true);
+        showAdminToast(msg, 'error');
         inp.reportValidity();
         return;
       }
       if (saveCampaign && draft.start && draft.end && draft.start > draft.end) {
-        availabilityMessage('Tarikh tutup mesti pada atau selepas tarikh mula.', true);
+        const msg = 'Tarikh tutup mesti pada atau selepas tarikh mula.';
+        availabilityMessage(msg, true);
+        showAdminToast(msg, 'error');
         return;
       }
       const payload = saveCampaign ? { ...draft, revision: savedAvailability.revision } : {};
       if (saveBank) payload.paymentSettings = readPaymentDraft();
-      if (mockupEdits.size) payload.mockupChanges = Object.fromEntries([...mockupEdits].map(([slot, edit]) => [slot, edit?.upload ?? null]));
+      const uploadingMockups = mockupEdits.size > 0;
+      if (uploadingMockups) payload.mockupChanges = Object.fromEntries([...mockupEdits].map(([slot, edit]) => [slot, edit?.upload ?? null]));
       if (saveCampaign) availabilityBusy(true);
       if (saveBank) paymentSettingsBusy(true);
-      availabilityMessage('Menyimpan semua tetapan…');
+      const savingText = uploadingMockups ? 'Memuat naik gambar & menyimpan tetapan…' : 'Menyimpan semua tetapan…';
+      availabilityMessage(savingText);
+      if (uploadingMockups) {
+        get('mockupStatus').textContent = savingText;
+        get('mockupLocalStatus').textContent = savingText;
+      }
+      showAdminToast(savingText, 'info');
       google.script.run.withSuccessHandler(settings => {
         if (saveBank) {
           showPaymentSettings(saveCampaign ? settings.paymentSettings : settings);
           get('paymentSettingsStatus').textContent = 'Butiran bayaran disimpan.';
         }
         if (saveCampaign) showAvailability(settings);
-        availabilityMessage('Semua perubahan tetapan berjaya disimpan.', false, true);
+        const doneText = uploadingMockups ? 'Gambar mockup & semua tetapan berjaya disimpan!' : 'Semua perubahan tetapan berjaya disimpan.';
+        availabilityMessage(doneText, false, true);
+        if (uploadingMockups) {
+          get('mockupStatus').textContent = 'Gambar mockup berjaya dimuat naik & disimpan!';
+          get('mockupLocalStatus').textContent = 'Disimpan.';
+        }
+        showAdminToast(doneText, 'success');
       }).withFailureHandler(err => {
         if (saveCampaign) availabilityBusy(false);
         if (saveBank) paymentSettingsBusy(false);
-        availabilityMessage(err.message || 'Tetapan gagal disimpan.', true);
+        const errText = err.message || 'Tetapan gagal disimpan.';
+        availabilityMessage(errText, true);
+        if (uploadingMockups) {
+          get('mockupStatus').textContent = errText;
+          get('mockupLocalStatus').textContent = errText;
+        }
+        showAdminToast(errText, 'error');
       }).saveAdminCampaign(payload);
     }
 
@@ -3312,6 +3359,7 @@
     for (const id of campaignInputs) get(id).addEventListener('input', () => availabilityBusy(false));
     for (const c of variantInputs()) c.addEventListener('change', () => availabilityBusy(false));
     get('saveAvailability').addEventListener('click', saveAvailability);
+    get('saveMockupBtn')?.addEventListener('click', saveAvailability);
 
     // Mockup file inputs & remove buttons
     for (const inp of mockupInputs) {
