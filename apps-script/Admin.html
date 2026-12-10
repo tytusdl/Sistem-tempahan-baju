@@ -121,8 +121,8 @@
     .settings-qr-frame img { display: block; width: 100%; }
     .settings-qr-frame.cropped { aspect-ratio: 1; overflow: hidden; }
     .settings-qr-frame.cropped img { position: absolute; max-width: none; width: 187.695%; left: -43.945%; top: -58.984%; }
-    .mockup-frame { position: relative; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; background: #F8F9FA; border: 1px solid #E4E6EB; border-radius: 12px; color: #5B6170; text-align: center; }
-    .mockup-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .mockup-frame { position: relative; aspect-ratio: 4 / 5; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #FFFFFF; border: 1px solid #E4E6EB; border-radius: 12px; color: #5B6170; text-align: center; }
+    .mockup-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 8px; box-sizing: border-box; }
     .settings-fold > summary::-webkit-details-marker { display: none; }
     .settings-fold > summary { list-style: none; }
     .settings-fold[open] > summary .fold-chevron { transform: rotate(180deg); }
@@ -837,7 +837,7 @@
               <div class="mockup-frame">
                 <img data-preview="front" alt="Mockup Depan" referrerpolicy="no-referrer" hidden>
                 <span class="flex flex-col items-center gap-1 text-label-sm"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">image</span><span>Tiada gambar</span></span>
-                <button type="button" data-remove-mockup="front" hidden disabled aria-label="Buang gambar depan" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-light-surface border border-light-outline-variant text-light-primary inline-flex items-center justify-center hover:bg-light-primary-container hover:text-light-on-primary-container"><span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span></button>
+                <button type="button" data-remove-mockup="front" hidden disabled aria-label="Buang gambar depan" class="absolute z-10 top-2 right-2 w-8 h-8 rounded-full bg-light-surface border border-light-outline-variant text-light-primary inline-flex items-center justify-center hover:bg-light-primary-container hover:text-light-on-primary-container"><span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span></button>
               </div>
               <label class="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary py-2 font-label text-label-sm cursor-pointer hover:opacity-90">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload</span><span>Pilih Gambar</span>
@@ -858,7 +858,7 @@
               <div class="mockup-frame">
                 <img data-preview="back" alt="Mockup Belakang" referrerpolicy="no-referrer" hidden>
                 <span class="flex flex-col items-center gap-1 text-label-sm"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">image</span><span>Tiada gambar</span></span>
-                <button type="button" data-remove-mockup="back" hidden disabled aria-label="Buang gambar belakang" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-light-surface border border-light-outline-variant text-light-primary inline-flex items-center justify-center hover:bg-light-primary-container hover:text-light-on-primary-container"><span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span></button>
+                <button type="button" data-remove-mockup="back" hidden disabled aria-label="Buang gambar belakang" class="absolute z-10 top-2 right-2 w-8 h-8 rounded-full bg-light-surface border border-light-outline-variant text-light-primary inline-flex items-center justify-center hover:bg-light-primary-container hover:text-light-on-primary-container"><span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span></button>
               </div>
               <label class="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary py-2 font-label text-label-sm cursor-pointer hover:opacity-90">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload</span><span>Pilih Gambar</span>
@@ -879,7 +879,7 @@
               <div class="mockup-frame">
                 <img data-preview="left" alt="Mockup Lengan Kiri" referrerpolicy="no-referrer" hidden>
                 <span class="flex flex-col items-center gap-1 text-label-sm"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">image</span><span>Tiada gambar</span></span>
-                <button type="button" data-remove-mockup="left" hidden disabled aria-label="Buang gambar lengan kiri" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-light-surface border border-light-outline-variant text-light-primary inline-flex items-center justify-center hover:bg-light-primary-container hover:text-light-on-primary-container"><span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span></button>
+                <button type="button" data-remove-mockup="left" hidden disabled aria-label="Buang gambar lengan kiri" class="absolute z-10 top-2 right-2 w-8 h-8 rounded-full bg-light-surface border border-light-outline-variant text-light-primary inline-flex items-center justify-center hover:bg-light-primary-container hover:text-light-on-primary-container"><span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span></button>
               </div>
               <label class="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary py-2 font-label text-label-sm cursor-pointer hover:opacity-90">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload</span><span>Pilih Gambar</span>
@@ -900,7 +900,7 @@
               <div class="mockup-frame">
                 <img data-preview="right" alt="Mockup Lengan Kanan" referrerpolicy="no-referrer" hidden>
                 <span class="flex flex-col items-center gap-1 text-label-sm"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">image</span><span>Tiada gambar</span></span>
-                <button type="button" data-remove-mockup="right" hidden disabled aria-label="Buang gambar lengan kanan" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-light-surface border border-light-outline-variant text-light-primary inline-flex items-center justify-center hover:bg-light-primary-container hover:text-light-on-primary-container"><span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span></button>
+                <button type="button" data-remove-mockup="right" hidden disabled aria-label="Buang gambar lengan kanan" class="absolute z-10 top-2 right-2 w-8 h-8 rounded-full bg-light-surface border border-light-outline-variant text-light-primary inline-flex items-center justify-center hover:bg-light-primary-container hover:text-light-on-primary-container"><span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span></button>
               </div>
               <label class="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary py-2 font-label text-label-sm cursor-pointer hover:opacity-90">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload</span><span>Pilih Gambar</span>
