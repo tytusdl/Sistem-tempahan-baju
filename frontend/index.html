@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Rubik:wght@400;500&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-  <link rel="stylesheet" href="./css/app.css?v=15">
+  <link rel="stylesheet" href="./css/app.css?v=16">
   <style>
     :where(.material-symbols-outlined) {
       display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
@@ -275,58 +275,55 @@
       </div>
     </section>
 
-    <!-- Kadar Harga Rasmi -->
-    <section id="harga" class="flex flex-col gap-gutter-md md:gap-gutter-lg">
-      <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+    <!-- Kadar Harga Rasmi (Satu Kotak Bersepadu) -->
+    <section id="harga" class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md md:p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-start justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
         <div class="flex flex-col gap-gutter-xs">
-          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Kadar Harga Rasmi</h2>
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-md text-light-on-surface" data-design-text-token="headline-md">Kadar Harga Rasmi</h2>
           <p id="campaignPriceSummary" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Termasuk cetakan berkualiti premium dan fabrik kapas lembut tahan lasak. Tiada caj tersembunyi.</p>
         </div>
-        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
           <span data-design-text-token="label-sm">Harga Tetap Chapel</span>
         </span>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm md:gap-gutter-md items-stretch">
-        <article class="h-full rounded-lg bg-light-surface border-2 border-light-primary-container p-gutter-md md:p-gutter-lg flex flex-col justify-between gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs md:gap-gutter-sm">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-label text-label-sm text-light-primary">DEWASA · PENDEK</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">Pilihan Utama</span>
-            </div>
-            <h3 class="font-headline text-title-lg text-light-on-surface">Standard Round Neck</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant">
+        <div class="flex flex-col justify-between gap-gutter-sm pb-gutter-md md:pb-0 md:pr-gutter-lg">
+          <div class="flex flex-col gap-1">
+            <span id="priceCardAdultTag" class="font-label text-label-sm text-light-on-surface-variant">DEWASA · PENDEK</span>
+            <h3 id="priceCardAdultTitle" class="font-headline text-title-lg text-light-on-surface">Baju Dewasa</h3>
             <p class="font-body text-body-md text-light-on-surface-variant">Potongan selesa harian, saiz S hingga 4XL tanpa surcaj.</p>
           </div>
-          <div class="flex items-baseline gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+          <div class="flex items-baseline gap-gutter-xs pt-2">
             <span id="priceCardAdult" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM30.00</span>
             <span class="font-body text-body-md text-light-on-surface-variant">/ sehelai</span>
           </div>
-        </article>
+        </div>
 
-        <article class="h-full rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md md:p-gutter-lg flex flex-col justify-between gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs md:gap-gutter-sm">
-            <span class="font-label text-label-sm text-light-on-surface-variant">LENGAN PANJANG / POLO</span>
-            <h3 class="font-headline text-title-lg text-light-on-surface">Dewasa Lengan Panjang</h3>
-            <p id="priceCardExtrasDesc" class="font-body text-body-md text-light-on-surface-variant">Pilihan lengan panjang atau berkolar Polo. Surcaj saiz khas 5XL–8XL diselaraskan automatik.</p>
-          </div>
-          <div class="flex items-baseline gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
-            <span id="priceCardLong" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM35.00</span>
-            <span class="font-body text-body-md text-light-on-surface-variant">/ sehelai</span>
-          </div>
-        </article>
-
-        <article class="h-full rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md md:p-gutter-lg flex flex-col justify-between gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs md:gap-gutter-sm">
+        <div class="flex flex-col justify-between gap-gutter-sm py-gutter-md md:py-0 md:px-gutter-lg">
+          <div class="flex flex-col gap-1">
             <span class="font-label text-label-sm text-light-on-surface-variant">KANAK-KANAK (24 – 32)</span>
-            <h3 class="font-headline text-title-lg text-light-on-surface">Standard Round Neck</h3>
+            <h3 id="priceCardKidsTitle" class="font-headline text-title-lg text-light-on-surface">Baju Kanak-kanak</h3>
             <p class="font-body text-body-md text-light-on-surface-variant">Sesuai untuk umur 1 hingga 12 tahun. Kain lembut dan sejuk.</p>
           </div>
-          <div class="flex items-baseline gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+          <div class="flex items-baseline gap-gutter-xs pt-2">
             <span id="priceCardKids" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM30.00</span>
             <span class="font-body text-body-md text-light-on-surface-variant">/ sehelai</span>
           </div>
-        </article>
+        </div>
+
+        <div class="flex flex-col justify-between gap-gutter-sm pt-gutter-md md:pt-0 md:pl-gutter-lg">
+          <div class="flex flex-col gap-1">
+            <span id="priceCardExtrasTag" class="font-label text-label-sm text-light-on-surface-variant">SURCAJ &amp; TAMBAHAN</span>
+            <h3 id="priceCardExtrasTitle" class="font-headline text-title-lg text-light-on-surface">Saiz Besar / Tambahan</h3>
+            <p id="priceCardExtrasDesc" class="font-body text-body-md text-light-on-surface-variant">Surcaj saiz khas 5XL–8XL diselaraskan automatik.</p>
+          </div>
+          <div class="flex items-baseline gap-gutter-xs pt-2">
+            <span id="priceCardLong" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM35.00</span>
+            <span id="priceCardLongUnit" class="font-body text-body-md text-light-on-surface-variant">/ sehelai</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1246,16 +1243,43 @@
 
     function applyPricingDisplay() {
       const p = appState.prices;
-      $('priceCardAdult').textContent = fmtRM(p.adult);
-      $('priceCardLong').textContent = fmtRM(p.adult + p.longSleeve);
-      $('priceCardKids').textContent = fmtRM(p.kids);
+      const v = appState.variants || {};
+      const collars = Array.isArray(v.collars) ? v.collars : ['ROUND', 'POLO'];
+      const sleeves = Array.isArray(v.sleeves) ? v.sleeves : ['SHORT', 'LONG'];
+      const onlyPolo = collars.length === 1 && collars[0] === 'POLO';
+      const onlyRound = collars.length === 1 && collars[0] === 'ROUND';
+      const hasLong = sleeves.includes('LONG');
+
+      const collarLabel = onlyPolo ? 'Kolar Polo' : onlyRound ? 'Round Neck' : 'Round Neck / Polo';
+      const adultBase = p.adult + (onlyPolo ? p.polo : 0);
+      const kidsBase = p.kids + (onlyPolo ? p.polo : 0);
+
+      if ($('priceCardAdultTag')) $('priceCardAdultTag').textContent = hasLong ? 'DEWASA · LENGAN PENDEK' : 'DEWASA · LENGAN PENDEK';
+      if ($('priceCardAdultTitle')) $('priceCardAdultTitle').textContent = `Dewasa (${collarLabel})`;
+      if ($('priceCardKidsTitle')) $('priceCardKidsTitle').textContent = `Kanak-kanak (${collarLabel})`;
+
+      $('priceCardAdult').textContent = fmtRM(adultBase);
+      $('priceCardKids').textContent = fmtRM(kidsBase);
+
       const parts = [];
-      if (p.polo > 0) parts.push(`Polo +${fmtRM(p.polo)}`);
-      else parts.push('Polo tiada surcaj (+RM0.00)');
-      if (p.longSleeve > 0) parts.push(`Lengan Panjang +${fmtRM(p.longSleeve)}`);
+      if (collars.includes('POLO')) {
+        if (p.polo > 0) parts.push(`Kolar Polo +${fmtRM(p.polo)}`);
+        else parts.push('Kolar Polo tiada surcaj (+RM0.00)');
+      }
+      if (hasLong && p.longSleeve > 0) parts.push(`Lengan Panjang +${fmtRM(p.longSleeve)}`);
       if (p.large > 0) parts.push(`Saiz 5XL–8XL +${fmtRM(p.large)}`);
-      $('priceCardExtrasDesc').textContent = parts.join(' · ') + '.';
-      $('qnaPriceAnswer').textContent = `Harga asas dewasa ${fmtRM(p.adult)}, kanak-kanak ${fmtRM(p.kids)}. ${parts.join(', ')}.`;
+
+      if (hasLong) {
+        if ($('priceCardExtrasTag')) $('priceCardExtrasTag').textContent = 'LENGAN PANJANG / SURCAJ';
+        if ($('priceCardExtrasTitle')) $('priceCardExtrasTitle').textContent = 'Dewasa Lengan Panjang';
+        $('priceCardLong').textContent = fmtRM(adultBase + p.longSleeve);
+      } else {
+        if ($('priceCardExtrasTag')) $('priceCardExtrasTag').textContent = 'SAIZ BESAR (5XL – 8XL)';
+        if ($('priceCardExtrasTitle')) $('priceCardExtrasTitle').textContent = 'Dewasa Saiz 5XL–8XL';
+        $('priceCardLong').textContent = fmtRM(adultBase + p.large);
+      }
+      $('priceCardExtrasDesc').textContent = parts.length ? (parts.join(' · ') + '.') : 'Tiada surcaj tambahan.';
+      $('qnaPriceAnswer').textContent = `Harga asas dewasa ${fmtRM(adultBase)}, kanak-kanak ${fmtRM(kidsBase)}. ${parts.join(', ')}.`;
 
       for (const item of appState.cart) {
         item.unitPrice = unitPriceCents(item.category, item.collarType, item.sleeveType, item.size);

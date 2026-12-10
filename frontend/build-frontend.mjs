@@ -62,7 +62,7 @@ function buildPage(srcRelative, destRelative, pageType) {
   html = html.replace(/<base\s+target="_top"\s*>\s*/gi, '');
 
   // Ganti Tailwind Play CDN (400KB runtime JS) dengan CSS statik pra-kompilasi (~32KB, 0 lag!)
-  html = html.replace(/<script\s+src="https:\/\/cdn\.tailwindcss\.com[^"]*"[^>]*><\/script>\s*/gi, '<link rel="stylesheet" href="./css/app.css?v=15">\n  ');
+  html = html.replace(/<script\s+src="https:\/\/cdn\.tailwindcss\.com[^"]*"[^>]*><\/script>\s*/gi, '<link rel="stylesheet" href="./css/app.css?v=16">\n  ');
   html = html.replace(/<script\s+id="tailwind-config"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
 
   // Suntik stub + modul Firebase di permulaan <head>
