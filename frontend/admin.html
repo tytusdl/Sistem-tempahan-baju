@@ -1000,35 +1000,20 @@
         </div>
       </details>
 
-      <!-- 8. Pengurusan Akses Pentadbir & PIN (Khas Admin Utama) -->
+      <!-- 8. Pengurusan Akses Pentadbir (Whitelist Akaun Google — Khas Admin Utama) -->
       <details id="access-section" class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
         <summary class="flex items-center justify-between gap-3 cursor-pointer">
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h2 class="font-headline text-title-lg text-light-on-surface">Kawalan Akses Pentadbir &amp; PIN</h2>
+              <h2 class="font-headline text-title-lg text-light-on-surface">Kawalan Akses Pentadbir (Whitelist Google)</h2>
               <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Khas Admin Utama</span>
             </div>
-            <p class="font-body text-body-md text-light-on-surface-variant">Urus senarai akaun Google (whitelist) dan PIN keselamatan urusetia.</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">Urus senarai e-mel akaun Google yang dibenarkan masuk ke Panel Admin.</p>
           </div>
           <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
         </summary>
         <div class="pt-gutter-md mt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-md">
           <p id="adminAccessStatus" role="status" class="font-label text-label-sm text-light-primary empty:hidden"></p>
-          <div class="rounded-lg bg-light-surface-container-low border-2 border-light-primary-container p-4 flex flex-col gap-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-headline text-title-md text-light-on-surface">Pengesahan Kunci Pentadbir Utama</h3>
-              <span id="masterLockBadge" hidden class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Akses Disahkan</span>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <p class="font-body text-body-md text-light-on-surface-variant">Gunakan PIN Induk 4-digit untuk membuka pengurusan pentadbir.</p>
-              <form id="masterUnlockForm" hidden class="flex items-center gap-2">
-                <input name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" required placeholder="••••" class="w-24 text-center tracking-widest rounded-full bg-light-surface border border-light-outline-variant px-3 py-1.5 font-mono text-mono-sm">
-                <button type="submit" class="rounded-full bg-light-primary-container text-light-on-primary-container px-4 py-1.5 font-label text-label-sm hover:bg-light-primary">Buka PIN</button>
-              </form>
-              <button id="setInitialMasterPin" type="button" hidden class="rounded-full bg-light-primary-container text-light-on-primary-container px-4 py-2 font-label text-label-sm">Tetapkan PIN Induk</button>
-            </div>
-            <p id="masterUnlockStatus" role="status" class="font-label text-label-sm text-light-on-surface-variant empty:hidden"></p>
-          </div>
 
           <div id="adminAccessContent" hidden class="flex flex-col gap-gutter-md">
             <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-wrap items-center justify-between gap-3">
@@ -1038,15 +1023,13 @@
                 <p id="primaryAdminDetails" class="font-body text-body-md text-light-on-surface-variant"></p>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button id="editPrimaryAdmin" type="button" class="rounded-full bg-light-surface border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm">Sunting Profil</button>
-                <button id="changeSharedPin" type="button" class="rounded-full bg-light-surface border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm">PIN Semua Admin</button>
-                <button id="changePrimaryPin" type="button" class="rounded-full bg-light-surface border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm">Tukar PIN Induk</button>
+                <button id="editPrimaryAdmin" type="button" class="rounded-full bg-light-surface border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm hover:bg-light-surface-container">Sunting Profil</button>
               </div>
             </div>
 
             <form id="addAdminForm" class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-3">
-              <h3 class="font-headline text-title-md text-light-on-surface">Daftar Pentadbir Baharu (Whitelist)</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <h3 class="font-headline text-title-md text-light-on-surface">Daftar Pentadbir Baharu (Whitelist Google)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Nama Penuh</span><input name="name" maxlength="90" required class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md"></label>
                 <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Nama Pengguna</span><input name="username" maxlength="40" required class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md"></label>
                 <label class="flex flex-col gap-1"><span class="font-label text-label-sm">E-mel Akaun Google</span><input name="email" type="email" maxlength="160" required class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md"></label>
@@ -1061,11 +1044,10 @@
                     <option>Pentadbir</option>
                   </select>
                 </label>
-                <label id="addTemporaryPinLabel" class="flex flex-col gap-1"><span class="font-label text-label-sm">PIN Sementara (4 digit)</span><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-mono text-mono-sm"></label>
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <p id="addAdminHint" class="font-body text-label-sm text-light-on-surface-variant"></p>
-                <button type="submit" class="rounded-full bg-light-secondary text-light-on-secondary px-5 py-2 font-label text-label-sm">Tambah Pentadbir</button>
+                <p id="addAdminHint" class="font-body text-label-sm text-light-on-surface-variant">Petugas yang didaftarkan boleh terus log masuk menggunakan akaun Google mereka.</p>
+                <button type="submit" class="rounded-full bg-light-secondary text-light-on-secondary px-5 py-2 font-label text-label-sm hover:opacity-90">Tambah Pentadbir</button>
               </div>
             </form>
 
@@ -1441,10 +1423,6 @@
     <p id="adminAccessTarget" class="font-body text-body-md text-light-on-surface-variant mt-1 mb-3"></p>
     <form id="confirmAdminAccessForm" class="flex flex-col gap-3">
       <div id="adminAccessFields" class="flex flex-col gap-3"></div>
-      <label id="adminCurrentPinLabel" class="flex flex-col gap-1">
-        <span class="font-label text-label-sm">PIN Induk Semasa</span>
-        <input name="currentPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-mono text-mono-sm">
-      </label>
       <p id="adminAccessDialogStatus" role="status" class="font-label text-label-sm text-light-primary empty:hidden"></p>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" id="cancelAdminAccess" class="rounded-full bg-light-surface-container border border-light-outline-variant px-4 py-2 font-label text-label-sm">Batal</button>
@@ -3046,11 +3024,10 @@
       }).saveAdminCampaign(payload);
     }
 
-    // ==================== ADMIN ACCESS MANAGEMENT ====================
+    // ==================== ADMIN ACCESS MANAGEMENT (GOOGLE WHITELIST ONLY) ====================
     const accessTitles = {
       add: 'Tambah Pentadbir', edit: 'Edit Maklumat Pentadbir', profile: 'Sunting Profil Admin Utama',
-      masterPin: 'Tukar PIN Induk', sharedPin: 'Tetapkan PIN Semua Admin', resetPin: 'Tukar PIN Sementara',
-      useSharedPin: 'Guna PIN Lalai', suspend: 'Gantung Pentadbir', activate: 'Aktifkan Pentadbir', remove: 'Buang Pentadbir'
+      suspend: 'Gantung Pentadbir', activate: 'Aktifkan Pentadbir', remove: 'Buang Pentadbir'
     };
     let adminAccess = null;
     let adminAccessLoading = false;
@@ -3072,16 +3049,9 @@
       adminAccess = data;
       adminAccessLoading = false;
       get('reloadAdminAccess').disabled = false;
-      get('adminAccessContent').hidden = !data.editable || !data.managementUnlocked;
+      get('adminAccessContent').hidden = !data.editable;
       get('adminAccessStatus').textContent = data.editable ? '' : 'Kawalan ini dikhaskan untuk admin utama.';
-      get('masterUnlockForm').hidden = !data.editable || !data.managementPinConfigured;
-      get('setInitialMasterPin').hidden = !data.editable || data.managementPinConfigured;
-      get('masterLockBadge').hidden = !data.editable || !data.managementUnlocked;
       if (!data.editable) return;
-      const pin = get('addAdminForm').elements.pin;
-      pin.disabled = Boolean(data.sharedPinEnabled);
-      get('addTemporaryPinLabel').hidden = pin.disabled;
-      get('addAdminHint').textContent = pin.disabled ? 'Pentadbir baharu guna PIN lalai.' : 'Pentadbir baharu perlu menukar PIN sementara.';
       get('primaryAdminName').textContent = `${data.primary.name} (@${data.primary.username})`;
       get('primaryAdminDetails').textContent = [data.primary.role, data.primary.email, data.primary.phone].filter(Boolean).join(' · ');
       const list = get('adminAccessRows');
@@ -3097,20 +3067,19 @@
           <td class="px-3 py-2.5"><div class="font-label text-label-lg">${escHtml(staff.name)}</div><div class="font-mono text-mono-sm text-light-on-surface-variant">@${escHtml(staff.username || '—')}</div></td>
           <td class="px-3 py-2.5 font-body text-body-md">${escHtml(staff.email)}</td>
           <td class="px-3 py-2.5 font-body text-body-md">${escHtml(staff.role || '—')}</td>
-          <td class="px-3 py-2.5"><span class="px-2.5 py-0.5 rounded-full font-label text-label-sm ${staff.active ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container'}">${staff.active ? 'Aktif' : 'Digantung'}</span><div class="text-label-sm text-light-on-surface-variant mt-0.5">PIN ${escHtml(staff.pinState)}</div></td>
+          <td class="px-3 py-2.5"><span class="px-2.5 py-0.5 rounded-full font-label text-label-sm ${staff.active ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container'}">${staff.active ? 'Aktif' : 'Digantung'}</span></td>
         `;
         const actCell = tr.insertCell();
         actCell.className = 'px-3 py-2.5 text-right';
         const wrap = document.createElement('div');
         wrap.className = 'inline-flex flex-wrap justify-end gap-1';
-        const actions = [['edit','Edit'], ['resetPin','PIN'], [staff.active ? 'suspend' : 'activate', staff.active ? 'Gantung' : 'Aktifkan'], ['remove','Buang']];
-        if (data.sharedPinEnabled && staff.pinState === 'Sementara') actions.splice(2, 0, ['useSharedPin', 'PIN Lalai']);
+        const actions = [['edit','Edit'], [staff.active ? 'suspend' : 'activate', staff.active ? 'Gantung' : 'Aktifkan'], ['remove','Buang']];
         for (const [act, lbl] of actions) {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'rounded-full bg-light-surface-container border border-light-outline-variant px-2.5 py-1 font-label text-label-sm hover:bg-light-surface-container-high';
           b.textContent = lbl;
-          b.addEventListener('click', () => openAdminAccess(act, act === 'edit' ? staff : { email: staff.email, needsUsername: !staff.username }));
+          b.addEventListener('click', () => openAdminAccess(act, act === 'edit' ? staff : { email: staff.email }));
           wrap.append(b);
         }
         actCell.append(wrap);
@@ -3122,11 +3091,7 @@
       const form = get('confirmAdminAccessForm');
       form.reset();
       accessDraft = action === 'edit' ? { action, email: values.email } : { action, ...values };
-      get('adminCurrentPinLabel').hidden = action === 'add';
-      form.elements.currentPin.disabled = action === 'add';
-      const initialMaster = action === 'masterPin' && !adminAccess.managementPinConfigured;
-      get('adminCurrentPinLabel').querySelector('span').textContent = initialMaster ? 'PIN Panel Admin Semasa' : 'PIN Induk Semasa';
-      get('adminAccessDialogTitle').textContent = initialMaster ? 'Tetapkan PIN Induk Berasingan' : accessTitles[action];
+      get('adminAccessDialogTitle').textContent = accessTitles[action] || 'Sahkan Tindakan';
       get('adminAccessTarget').textContent = values.email || (action === 'profile' ? adminAccess.primary.email : '');
       get('adminAccessDialogStatus').textContent = '';
       const container = get('adminAccessFields');
@@ -3134,10 +3099,6 @@
       const fields = [];
       if (action === 'edit') fields.push(['name','Nama Penuh',90], ['username','Nama Pengguna',40], ['newEmail','E-mel Google',160], ['role','Peranan',90]);
       if (action === 'profile') fields.push(['name','Nama Penuh',90], ['username','Nama Pengguna',40], ['role','Jawatan',90], ['phone','Telefon / WhatsApp',25]);
-      if (action === 'resetPin' && values.needsUsername) fields.push(['username','Nama Pengguna',40]);
-      if (['resetPin', 'masterPin', 'sharedPin'].includes(action)) {
-        fields.push(['pin', action === 'resetPin' ? 'PIN Sementara Baharu' : 'PIN Baharu', 4], ['confirmPin','Ulang PIN Baharu',4]);
-      }
       for (const [name, label, max] of fields) {
         const field = get('adminAccessInputTemplate').content.firstElementChild.cloneNode(true);
         field.querySelector('span').textContent = label;
@@ -3145,7 +3106,6 @@
         inp.name = name;
         inp.maxLength = max;
         inp.required = name !== 'phone';
-        if (max === 4) { inp.type = 'password'; inp.inputMode = 'numeric'; inp.pattern = '[0-9]{4}'; inp.autocomplete = 'off'; }
         if (name === 'newEmail') inp.type = 'email';
         if (action === 'edit') inp.value = values[name === 'newEmail' ? 'email' : name] || '';
         if (action === 'profile') inp.value = adminAccess.primary[name] || '';
@@ -3154,35 +3114,13 @@
       get('adminAccessDialog').showModal();
     }
 
-    get('masterUnlockForm').addEventListener('submit', event => {
-      event.preventDefault();
-      if (!adminAccess?.editable) return;
-      const form = event.currentTarget;
-      const pin = form.elements.pin.value;
-      form.reset();
-      const btn = form.querySelector('button');
-      btn.disabled = true;
-      get('masterUnlockStatus').textContent = 'Mengesahkan PIN…';
-      google.script.run.withSuccessHandler(data => {
-        btn.disabled = false;
-        showAdminAccess(data);
-        get('masterUnlockStatus').textContent = 'PIN Induk disahkan.';
-      }).withFailureHandler(err => {
-        btn.disabled = false;
-        get('masterUnlockStatus').textContent = err.message || 'PIN tidak sah.';
-      }).unlockAdminManagement(pin);
-    });
-    get('setInitialMasterPin').addEventListener('click', () => openAdminAccess('masterPin'));
     get('reloadAdminAccess').addEventListener('click', loadAdminAccess);
     get('editPrimaryAdmin').addEventListener('click', () => openAdminAccess('profile'));
-    get('changeSharedPin').addEventListener('click', () => openAdminAccess('sharedPin'));
-    get('changePrimaryPin').addEventListener('click', () => openAdminAccess('masterPin'));
     get('cancelAdminAccess').addEventListener('click', () => get('adminAccessDialog').close());
     get('adminAccessDialog').addEventListener('close', () => { get('confirmAdminAccessForm').reset(); accessDraft = null; });
     get('addAdminForm').addEventListener('submit', event => {
       event.preventDefault();
       const values = Object.fromEntries(new FormData(event.currentTarget));
-      event.currentTarget.elements.pin.value = '';
       openAdminAccess('add', values);
     });
     get('confirmAdminAccessForm').addEventListener('submit', event => {
@@ -3191,31 +3129,17 @@
       const form = event.currentTarget;
       const values = Object.fromEntries(new FormData(form));
       const status = get('adminAccessDialogStatus');
-      if (values.confirmPin !== undefined && values.pin !== values.confirmPin) {
-        status.textContent = 'PIN baharu tidak sepadan.';
-        return;
-      }
       const action = accessDraft.action;
       for (const c of form.elements) c.disabled = true;
       status.textContent = 'Menyimpan…';
       google.script.run.withSuccessHandler(data => {
         for (const c of form.elements) c.disabled = false;
-        form.elements.currentPin.disabled = get('adminCurrentPinLabel').hidden;
-        if (data.requireCurrentPin) {
-          get('adminCurrentPinLabel').hidden = false;
-          form.elements.currentPin.disabled = false;
-          status.textContent = 'Masukkan PIN Induk Semasa untuk meneruskan.';
-          form.elements.currentPin.focus();
-          return;
-        }
         get('adminAccessDialog').close();
         if (action === 'add') get('addAdminForm').reset();
         showAdminAccess(data);
         get('adminAccessStatus').textContent = 'Tetapan akses disimpan.';
       }).withFailureHandler(err => {
         for (const c of form.elements) c.disabled = false;
-        form.elements.currentPin.disabled = get('adminCurrentPinLabel').hidden;
-        form.elements.currentPin.value = '';
         status.textContent = err.message || 'Gagal disimpan.';
       }).saveAdminCampaign({ adminAccess: { ...accessDraft, ...values, revision: adminAccess.revision } });
     });

@@ -229,7 +229,7 @@ function mountAdminAuthGate() {
         </p>
       </div>
 
-      <!-- Step 1: Google Sign-In Button (Exact Stitch Lapak Style) -->
+      <!-- Google Sign-In Button (Exact Stitch Lapak Style — terus masuk tanpa PIN) -->
       <div id="fbGateStepGoogle" class="flex flex-col gap-gutter-sm">
         <button id="fbGoogleSignInBtn" type="button" class="w-full inline-flex items-center justify-center gap-3 rounded-full bg-light-surface border border-light-outline-variant px-5 sm:px-6 py-3.5 font-label text-label-lg text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change disabled:opacity-50 cursor-pointer">
           <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" aria-hidden="true">
@@ -240,15 +240,8 @@ function mountAdminAuthGate() {
           </svg>
           <span>Teruskan dengan Google</span>
         </button>
+        <button id="fbSwitchAccountBtn" type="button" hidden class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-surface-container border border-light-outline-variant px-5 py-2.5 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change cursor-pointer">Log Keluar &amp; Tukar Akaun Google</button>
       </div>
-
-      <!-- Step 2: 4-Digit Admin PIN Form -->
-      <form id="fbGateStepPin" hidden class="flex flex-col gap-gutter-sm">
-        <label id="fbPinLabel" for="fbPinInput" class="font-label text-label-sm text-light-on-surface">PIN Panel Admin (4 digit)</label>
-        <input id="fbPinInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required placeholder="••••" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-4 py-3 font-mono text-title-lg tracking-[0.4em] text-center text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container focus:outline-none">
-        <button id="fbPinSubmitBtn" type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-primary-container text-light-on-primary-container px-6 py-3.5 font-label text-label-lg hover:bg-light-primary transition-colors duration-state-change disabled:opacity-50 cursor-pointer">Sahkan PIN</button>
-        <button id="fbSwitchAccountBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-surface-container border border-light-outline-variant px-5 py-2.5 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change cursor-pointer">Tukar Akaun Google</button>
-      </form>
 
       <!-- Status / Error Alert -->
       <p id="fbGateStatus" role="status" class="rounded-lg bg-light-error-container text-light-on-error-container px-3.5 py-2.5 font-label text-label-sm empty:hidden"></p>
@@ -272,21 +265,9 @@ function mountAdminAuthGate() {
   `;
   document.body.appendChild(overlay);
 
-  const titleEl = overlay.querySelector('#fbGateTitle');
-  const desc = overlay.querySelector('#fbGateDesc');
-  const stepGoogle = overlay.querySelector('#fbGateStepGoogle');
-  const stepPin = overlay.querySelector('#fbGateStepPin');
-  const pinLabel = overlay.querySelector('#fbPinLabel');
-  const pinInput = overlay.querySelector('#fbPinInput');
   const status = overlay.querySelector('#fbGateStatus');
   const googleBtn = overlay.querySelector('#fbGoogleSignInBtn');
-  const pinBtn = overlay.querySelector('#fbPinSubmitBtn');
   const switchBtn = overlay.querySelector('#fbSwitchAccountBtn');
-
-  const DEFAULT_TITLE = 'Log masuk dengan akaun Google';
-  const DEFAULT_DESC = 'Gunakan e-mel Google rasmi yang didaftarkan oleh penyelaras untuk mengurus tempahan baju, pengesahan resit, dan pesanan kilang.';
-
-  let tempPinMode = false;
 
   async function refreshGate() {
     if (!isFirebaseConfigured()) {
@@ -297,37 +278,18 @@ function mountAdminAuthGate() {
     try {
       const state = await api.getAdminAuthStatus();
       if (!state.signedIn) {
-        titleEl.textContent = DEFAULT_TITLE;
-        desc.textContent = DEFAULT_DESC;
-        stepGoogle.hidden = false;
-        stepPin.hidden = true;
+        switchBtn.hidden = true;
         status.textContent = '';
         return;
       }
       if (!state.isAdmin) {
-        titleEl.textContent = DEFAULT_TITLE;
-        desc.textContent = DEFAULT_DESC;
-        stepGoogle.hidden = false;
-        stepPin.hidden = true;
+        switchBtn.hidden = false;
         status.textContent = `Akaun ${state.email} tidak berdaftar sebagai pentadbir aktif.`;
         return;
       }
-      if (state.pinVerified) {
-        overlay.remove();
-        adminGateReadyResolve();
-        return;
-      }
-      tempPinMode = Boolean(state.needsTempPinChange);
-      titleEl.textContent = tempPinMode ? 'Tetapkan PIN Baharu' : 'Pengesahan PIN Urusetia';
-      desc.textContent = tempPinMode
-        ? `Akaun: ${state.email}. Sila tetapkan PIN baharu 4 digit untuk meneruskan.`
-        : `Akaun disahkan: ${state.email}. Masukkan PIN 4 digit untuk membuka panel admin.`;
-      pinLabel.textContent = tempPinMode ? 'PIN Baharu (4 digit)' : 'PIN Panel Admin (4 digit)';
-      pinBtn.textContent = tempPinMode ? 'Simpan PIN Baharu' : 'Sahkan PIN';
-      stepGoogle.hidden = true;
-      stepPin.hidden = false;
-      status.textContent = '';
-      pinInput.focus();
+      // Akaun Google berdaftar & aktif: terus masuk ke Panel Admin tanpa PIN!
+      overlay.remove();
+      adminGateReadyResolve();
     } catch (err) {
       status.textContent = err.message || 'Gagal menyemak status log masuk.';
     }
@@ -349,24 +311,6 @@ function mountAdminAuthGate() {
   switchBtn.addEventListener('click', async () => {
     await api.logoutAdmin();
     await refreshGate();
-  });
-
-  stepPin.addEventListener('submit', async e => {
-    e.preventDefault();
-    pinBtn.disabled = true;
-    status.textContent = 'Mengesahkan PIN…';
-    try {
-      if (tempPinMode) await api.changeTemporaryAdminPin(pinInput.value);
-      else await api.unlockAdminPin(pinInput.value);
-      pinInput.value = '';
-      await refreshGate();
-    } catch (err) {
-      pinInput.value = '';
-      status.textContent = err.message || 'PIN tidak sah.';
-      pinInput.focus();
-    } finally {
-      pinBtn.disabled = false;
-    }
   });
 
   api.onAdminAuthChanged(() => {

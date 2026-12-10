@@ -418,7 +418,7 @@ export async function signInAdminWithGoogle() {
   return { email, profile: adminSnap.data() };
 }
 
-async function getCurrentAdminContext({ requirePin = true } = {}) {
+async function getCurrentAdminContext() {
   const { auth, db } = ensureFirebase();
   const user = auth.currentUser;
   const email = (user?.email || '').trim().toLowerCase();
@@ -430,17 +430,6 @@ async function getCurrentAdminContext({ requirePin = true } = {}) {
   const profile = adminSnap.data();
   const secSnap = await getDoc(doc(db, 'admin_security', 'config'));
   const security = secSnap.exists() ? secSnap.data() : {};
-
-  if (requirePin) {
-    const effectiveHash = profile.pinHash || security.sharedPinHash || '';
-    if (effectiveHash) {
-      const sess = readLocalSession(PIN_SESSION_KEY);
-      const expectedToken = `${email}:${effectiveHash}:${profile.sessionEpoch || ''}`;
-      if (!sess || sess.token !== expectedToken || profile.temporary) {
-        throw new Error('Sila sahkan PIN Panel Admin terlebih dahulu.');
-      }
-    }
-  }
   return { email, profile, security };
 }
 
@@ -455,12 +444,6 @@ export async function getAdminAuthStatus() {
     return { signedIn: true, email, isAdmin: false, pinVerified: false, needsTempPinChange: false };
   }
   const profile = adminSnap.data();
-  const secSnap = await getDoc(doc(db, 'admin_security', 'config'));
-  const security = secSnap.exists() ? secSnap.data() : {};
-  const effectiveHash = profile.pinHash || security.sharedPinHash || '';
-  const sess = readLocalSession(PIN_SESSION_KEY);
-  const expectedToken = `${email}:${effectiveHash}:${profile.sessionEpoch || ''}`;
-  const pinVerified = !effectiveHash || (sess?.token === expectedToken);
 
   return {
     signedIn: true,
@@ -469,9 +452,9 @@ export async function getAdminAuthStatus() {
     name: profile.name || email,
     isAdmin: true,
     isPrimary: Boolean(profile.isPrimary),
-    pinRequired: Boolean(effectiveHash),
-    pinVerified: pinVerified && !profile.temporary,
-    needsTempPinChange: Boolean(profile.temporary && pinVerified)
+    pinRequired: false,
+    pinVerified: true,
+    needsTempPinChange: false
   };
 }
 
@@ -1234,12 +1217,11 @@ async function buildAdminAccessView(email, profile, security) {
       pinState: r.temporary ? 'Sementara' : (r.pinHash || security.sharedPinHash) ? 'Aktif' : 'Belum ditetapkan'
     });
   });
-  const masterSess = readLocalSession(MASTER_SESSION_KEY);
   return {
     editable: true,
-    sharedPinEnabled: Boolean(security.sharedPinHash),
-    managementPinConfigured: Boolean(master.masterPinHash),
-    managementUnlocked: Boolean(master.masterPinHash && masterSess?.token === `${email}:${master.masterPinHash}`),
+    sharedPinEnabled: false,
+    managementPinConfigured: false,
+    managementUnlocked: true,
     revision: security.directoryRevision || '',
     primary: {
       email,
@@ -1332,28 +1314,6 @@ async function saveAdminAccessInternal(input, email, profile, security) {
   const { db } = ensureFirebase();
   const action = input.action;
   const secRef = doc(db, 'admin_security', 'config');
-  const masterRef = doc(db, 'admin_security', 'master');
-  const master = await readMasterSecurity(db, security);
-
-  if (!master.masterPinHash && action !== 'masterPin') {
-    throw new Error('Tetapkan PIN Induk dahulu.');
-  }
-
-  const masterSess = readLocalSession(MASTER_SESSION_KEY);
-  const masterUnlocked = Boolean(master.masterPinHash && masterSess?.token === `${email}:${master.masterPinHash}`);
-  if (action === 'add' && input.currentPin === undefined) {
-    if (!masterUnlocked) return { requireCurrentPin: true };
-  } else {
-    const usingMaster = Boolean(master.masterPinHash);
-    const verifyRef = usingMaster ? masterRef : doc(db, 'admins', email);
-    const verifyAttempts = usingMaster ? master.attempts : profile.attempts;
-    const verifySalt = usingMaster ? master.masterPinSalt : (profile.pinSalt || security.sharedPinSalt);
-    const verifyHash = usingMaster ? master.masterPinHash : (profile.pinHash || security.sharedPinHash);
-    await verifyPinWithLockout(db, verifyRef, verifyAttempts, verifySalt, verifyHash, input.currentPin);
-    if (usingMaster) {
-      writeLocalSession(MASTER_SESSION_KEY, { email, token: `${email}:${master.masterPinHash}` });
-    }
-  }
 
   const allAdminsSnap = await getDocs(collection(db, 'admins'));
   const allAdmins = allAdminsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1376,52 +1336,6 @@ async function saveAdminAccessInternal(input, email, profile, security) {
       phone: String(input.phone || '').trim(),
       updatedAt: serverTimestamp()
     });
-  } else if (action === 'sharedPin') {
-    if (!/^\d{4}$/.test(input.pin || '')) throw new Error('Masukkan PIN empat digit.');
-    if (await pinMatchesHash(input.pin, master.masterPinSalt, master.masterPinHash)) {
-      throw new Error('PIN Panel Admin mesti berbeza daripada PIN Induk.');
-    }
-    const salt = uuid();
-    const hash = await sha256Base64(salt + input.pin);
-    nextSecurity.sharedPinSalt = salt;
-    nextSecurity.sharedPinHash = hash;
-    await updateDoc(doc(db, 'admins', email), {
-      pinSalt: salt, pinHash: hash, temporary: false, attempts: null, sessionEpoch: uuid(), updatedAt: serverTimestamp()
-    });
-    // Kosongkan PIN individu semua staf supaya semua menggunakan PIN lalai baharu (pariti Code.gs)
-    await Promise.all(
-      allAdmins
-        .filter(a => a.id !== email && !a.isPrimary)
-        .map(a => updateDoc(doc(db, 'admins', a.id), {
-          pinSalt: '', pinHash: '', temporary: false, attempts: null, sessionEpoch: uuid(), updatedAt: serverTimestamp()
-        }))
-    );
-    await setDoc(secRef, nextSecurity);
-    clearLocalAdminSessions();
-    return { reauthenticate: true };
-  } else if (action === 'masterPin') {
-    if (!/^\d{4}$/.test(input.pin || '')) throw new Error('Masukkan PIN empat digit.');
-    if (await pinMatchesHash(input.pin, master.masterPinSalt, master.masterPinHash)) {
-      throw new Error('Pilih PIN yang berbeza daripada PIN Induk semasa.');
-    }
-    const pinChecks = [
-      [profile.pinSalt, profile.pinHash],
-      [security.sharedPinSalt, security.sharedPinHash],
-      ...allAdmins.map(a => [a.pinSalt, a.pinHash])
-    ];
-    for (const [s, h] of pinChecks) {
-      if (await pinMatchesHash(input.pin, s, h)) {
-        throw new Error('PIN Induk mesti berbeza daripada PIN Panel Admin.');
-      }
-    }
-    const salt = uuid();
-    const hash = await sha256Base64(salt + input.pin);
-    await setDoc(masterRef, {
-      masterPinSalt: salt,
-      masterPinHash: hash,
-      attempts: null,
-      updatedAt: serverTimestamp()
-    });
   } else {
     const targetEmail = requiredText(input.email, 'e-mel Google', 160).toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail) || targetEmail === email) {
@@ -1442,19 +1356,11 @@ async function saveAdminAccessInternal(input, email, profile, security) {
         role: requiredText(input.role, 'peranan petugas', 90),
         active: true,
         isPrimary: false,
+        temporary: false,
         date: malaysiaDate(),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       };
-      if (!security.sharedPinHash) {
-        if (!/^\d{4}$/.test(input.pin || '')) throw new Error('Masukkan PIN empat digit.');
-        if (await pinMatchesHash(input.pin, master.masterPinSalt, master.masterPinHash)) {
-          throw new Error('PIN petugas mesti berbeza daripada PIN Induk.');
-        }
-        staffData.pinSalt = uuid();
-        staffData.pinHash = await sha256Base64(staffData.pinSalt + input.pin);
-        staffData.temporary = true;
-      }
       await setDoc(targetRef, staffData);
     } else if (action === 'remove') {
       await deleteDoc(targetRef);
