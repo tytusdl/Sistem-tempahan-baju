@@ -2699,18 +2699,40 @@
         state.textContent = mockupEdits.has(slot) ? (draft ? 'Draf' : 'Buang') : savedFile ? 'Aktif' : url ? 'URL' : 'Tiada';
         nameEl.textContent = draft?.name || '';
         nameEl.hidden = !draft?.name;
+
+        let targetSrc = '';
+        let needsFetch = false;
+        if (mockupEdits.has(slot)) {
+          targetSrc = draft?.preview || draft?.url || '';
+        } else if (typeof savedFile === 'string' && (/^https:\/\/[^\s]+$/i.test(savedFile) || savedFile.startsWith('data:image/'))) {
+          targetSrc = savedFile;
+        } else if (savedFile) {
+          needsFetch = true;
+        } else if (/^https:\/\/[^\s]+$/i.test(url)) {
+          targetSrc = url;
+        }
+
+        if (!targetSrc && !needsFetch) {
+          img.hidden = true;
+          img.removeAttribute('src');
+          img.nextElementSibling.hidden = false;
+          continue;
+        }
+
+        if (targetSrc && img.getAttribute('src') === targetSrc && !img.hidden) {
+          img.nextElementSibling.hidden = true;
+          continue;
+        }
+
         img.hidden = true;
-        img.removeAttribute('src');
         img.nextElementSibling.hidden = false;
         img.onload = () => { img.hidden = false; img.nextElementSibling.hidden = true; };
-        if (mockupEdits.has(slot)) {
-          if (draft?.preview || draft?.url) img.src = draft.preview || draft.url;
-        } else if (savedFile) {
+        if (targetSrc) {
+          img.src = targetSrc;
+        } else if (needsFetch) {
           google.script.run.withSuccessHandler(data => {
             if (data && rev === mockupPreviewRevision) img.src = data;
           }).withFailureHandler(() => {}).getCampaignMockup(slot);
-        } else if (/^https:\/\/[^\s]+$/i.test(url)) {
-          img.src = url;
         }
       }
     }
@@ -3355,21 +3377,36 @@
           st.textContent = 'Pilihan draf dibatalkan.';
           return;
         }
+        // Optimistic UI: kosongkan slot serta-merta supaya terasa pantas, kemudian simpan di latar
+        const prevSavedFiles = { ...(savedAvailability.mockupFiles || {}) };
+        const prevUrlVal = savedAvailability[key] || '';
+        const prevRevision = savedAvailability.revision;
+        const nextFilesOptimistic = { ...prevSavedFiles };
+        delete nextFilesOptimistic[slot];
+        savedAvailability.mockupFiles = nextFilesOptimistic;
+        savedAvailability[key] = '';
+        url.value = '';
+        file.value = '';
+        refreshMockupPreviews();
         availabilityBusy(true);
-        st.textContent = 'Membuang gambar…';
+        st.textContent = 'Menyimpan pemadaman…';
         google.script.run.withSuccessHandler(res => {
           savedAvailability.revision = res.revision;
           savedAvailability.mockupFiles = res.mockupFiles;
           savedAvailability[key] = '';
-          url.value = '';
-          file.value = '';
           refreshMockupPreviews();
           availabilityBusy(false);
           st.textContent = 'Gambar berjaya dibuang.';
         }).withFailureHandler(err => {
+          // Pulihkan jika gagal
+          savedAvailability.revision = prevRevision;
+          savedAvailability.mockupFiles = prevSavedFiles;
+          savedAvailability[key] = prevUrlVal;
+          url.value = prevUrlVal;
+          refreshMockupPreviews();
           availabilityBusy(false);
           st.textContent = err.message || 'Gambar gagal dibuang.';
-        }).removeCampaignMockup(slot, savedAvailability.revision);
+        }).removeCampaignMockup(slot, prevRevision);
       });
     }
 

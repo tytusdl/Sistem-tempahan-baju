@@ -1544,6 +1544,7 @@ export async function saveAdminCampaign(input) {
   if (input.mockupChanges && typeof input.mockupChanges === 'object') {
     if (!productEditable) throw new Error('Hanya admin utama boleh mengurus gambar mockup.');
     const campKey = campaignKeyFor(current.campaignId);
+    const uploadTasks = [];
     for (const [slot, image] of Object.entries(input.mockupChanges)) {
       if (!Object.prototype.hasOwnProperty.call(MOCKUP_SLOTS, slot)) continue;
       const prevPath = next.mockupStoragePaths[slot] || '';
@@ -1560,20 +1561,24 @@ export async function saveAdminCampaign(input) {
         if (bytes.length > MOCKUP_LIMIT) throw new Error('Gambar mockup melebihi 2 MB.');
         const ext = image.mimeType === 'image/png' ? 'png' : 'jpg';
         const newPath = `mockups/${campKey}/${slot}.${ext}`;
-        const mRef = ref(storage, newPath);
-        await uploadBytes(mRef, new Blob([bytes], { type: image.mimeType }), { contentType: image.mimeType });
-        const url = await getDownloadURL(mRef);
-        if (prevPath && prevPath !== newPath) pathsToDelete.push(prevPath);
-        next.mockupFiles[slot] = url;
-        next.mockupStoragePaths[slot] = newPath;
-        next['mockup_' + slot] = url;
+        uploadTasks.push((async () => {
+          const mRef = ref(storage, newPath);
+          await uploadBytes(mRef, new Blob([bytes], { type: image.mimeType }), { contentType: image.mimeType });
+          const url = await getDownloadURL(mRef);
+          if (prevPath && prevPath !== newPath) pathsToDelete.push(prevPath);
+          next.mockupFiles[slot] = url;
+          next.mockupStoragePaths[slot] = newPath;
+          next['mockup_' + slot] = url;
+        })());
       }
     }
+    if (uploadTasks.length) await Promise.all(uploadTasks);
   }
 
   await setDoc(doc(db, 'settings', 'public_campaign'), { ...next, updatedAt: serverTimestamp() });
   if (pathsToDelete.length) {
-    await Promise.all(pathsToDelete.map(p => deleteStoragePathIfAny(storage, p)));
+    // Padam fail lama di Storage secara latar belakang supaya UI tidak tersekat
+    Promise.all(pathsToDelete.map(p => deleteStoragePathIfAny(storage, p))).catch(() => {});
   }
 
   const output = {
@@ -1589,21 +1594,44 @@ export async function saveAdminCampaign(input) {
 }
 
 export async function removeCampaignMockup(slot, revision) {
-  const { profile } = await getCurrentAdminContext();
+  if (!Object.prototype.hasOwnProperty.call(MOCKUP_SLOTS, slot)) {
+    throw new Error('Slot gambar mockup tidak sah.');
+  }
+  const { db, storage } = ensureFirebase();
+  const [{ profile }, current] = await Promise.all([
+    getCurrentAdminContext(),
+    readCampaignSettings()
+  ]);
   if (!profile.isPrimary) throw new Error('Hanya admin utama boleh membuang gambar mockup.');
-  const current = await readCampaignSettings();
-  const result = await saveAdminCampaign({
-    title: current.title,
-    pickup: current.pickup,
-    start: current.start,
-    end: current.end,
-    closedMessage: current.closedMessage,
-    open: current.open,
-    revision,
+  if (typeof revision === 'string' && revision && (current.revision || '') !== revision) {
+    throw new Error('Tetapan sudah berubah. Muat semula halaman dan cuba lagi.');
+  }
+
+  const campKey = campaignKeyFor(current.campaignId);
+  const nextFiles = { ...(current.mockupFiles || {}) };
+  const nextPaths = { ...(current.mockupStoragePaths || {}) };
+  const prevPath = nextPaths[slot] || '';
+  const pathsToDelete = prevPath
+    ? [prevPath]
+    : [`mockups/${campKey}/${slot}.jpg`, `mockups/${campKey}/${slot}.png`];
+
+  delete nextFiles[slot];
+  delete nextPaths[slot];
+  const nextRevision = uuid();
+
+  await setDoc(doc(db, 'settings', 'public_campaign'), {
+    ...current,
     ['mockup_' + slot]: '',
-    mockupChanges: { [slot]: null }
+    mockupFiles: nextFiles,
+    mockupStoragePaths: nextPaths,
+    revision: nextRevision,
+    updatedAt: serverTimestamp()
   });
-  return { revision: result.revision, mockupFiles: result.mockupFiles, cleanupPending: false };
+
+  // Padam fail di Firebase Storage secara latar belakang (tidak menyekat respons UI)
+  Promise.all(pathsToDelete.map(p => deleteStoragePathIfAny(storage, p))).catch(() => {});
+
+  return { revision: nextRevision, mockupFiles: nextFiles, cleanupPending: false };
 }
 
 export async function listCampaignTabs() {
