@@ -393,9 +393,14 @@ function writeLocalSession(key, value) {
   sessionStorage.setItem(key, JSON.stringify({ ...value, expiresAt: Date.now() + SESSION_TTL_MS }));
 }
 
+let adminContextCache = null;
+let campaignSettingsCache = null;
+
 export function clearLocalAdminSessions() {
   sessionStorage.removeItem(PIN_SESSION_KEY);
   sessionStorage.removeItem(MASTER_SESSION_KEY);
+  adminContextCache = null;
+  campaignSettingsCache = null;
 }
 
 export function onAdminAuthChanged(callback) {
@@ -418,18 +423,25 @@ export async function signInAdminWithGoogle() {
   return { email, profile: adminSnap.data() };
 }
 
-async function getCurrentAdminContext() {
+async function getCurrentAdminContext({ forceRefresh = false } = {}) {
   const { auth, db } = ensureFirebase();
   const user = auth.currentUser;
   const email = (user?.email || '').trim().toLowerCase();
   if (!email) throw new Error('Sila log masuk dengan akaun Google pentadbir dahulu.');
-  const adminSnap = await getDoc(doc(db, 'admins', email));
+  if (!forceRefresh && adminContextCache && adminContextCache.email === email && Date.now() < adminContextCache.expiresAt) {
+    return { email, profile: adminContextCache.profile, security: adminContextCache.security };
+  }
+  const [adminSnap, secSnap] = await Promise.all([
+    getDoc(doc(db, 'admins', email)),
+    getDoc(doc(db, 'admin_security', 'config'))
+  ]);
   if (!adminSnap.exists() || adminSnap.data().active !== true) {
+    adminContextCache = null;
     throw new Error('Akses panel admin ditolak.');
   }
   const profile = adminSnap.data();
-  const secSnap = await getDoc(doc(db, 'admin_security', 'config'));
   const security = secSnap.exists() ? secSnap.data() : {};
+  adminContextCache = { email, profile, security, expiresAt: Date.now() + 60 * 1000 };
   return { email, profile, security };
 }
 
@@ -543,11 +555,14 @@ export async function logoutAdmin() {
 // Tetapan Kempen & Borang Pembeli Awam
 // ============================================================================
 
-async function readCampaignSettings() {
+async function readCampaignSettings({ forceRefresh = false } = {}) {
+  if (!forceRefresh && campaignSettingsCache && Date.now() < campaignSettingsCache.expiresAt) {
+    return campaignSettingsCache.data;
+  }
   const { db } = ensureFirebase();
   const snap = await getDoc(doc(db, 'settings', 'public_campaign'));
   const saved = snap.exists() ? snap.data() : {};
-  return {
+  const data = {
     ...defaultCampaignObject(),
     ...saved,
     prices: { ...PRICE_DEFAULTS, ...(saved.prices || {}) },
@@ -555,6 +570,8 @@ async function readCampaignSettings() {
     zoneChurches: saved.zoneChurches || PARISH_ZONES_DATA,
     mockupFiles: saved.mockupFiles || {}
   };
+  campaignSettingsCache = { data, expiresAt: Date.now() + 15 * 1000 };
+  return data;
 }
 
 async function readPaymentSettings() {
@@ -1414,6 +1431,7 @@ async function saveAdminAccessInternal(input, email, profile, security) {
   }
 
   await setDoc(secRef, nextSecurity);
+  adminContextCache = null;
   const freshProfile = (await getDoc(doc(db, 'admins', email))).data();
   return buildAdminAccessView(email, freshProfile, nextSecurity);
 }
@@ -1591,6 +1609,7 @@ export async function saveAdminCampaign(input) {
   }
 
   await setDoc(doc(db, 'settings', 'public_campaign'), { ...next, updatedAt: serverTimestamp() });
+  campaignSettingsCache = { data: next, expiresAt: Date.now() + 15 * 1000 };
   if (pathsToDelete.length) {
     // Padam fail lama di Storage secara latar belakang supaya UI tidak tersekat
     Promise.all(pathsToDelete.map(p => deleteStoragePathIfAny(storage, p))).catch(() => {});
@@ -1634,14 +1653,18 @@ export async function removeCampaignMockup(slot, revision) {
   delete nextPaths[slot];
   const nextRevision = uuid();
 
-  await setDoc(doc(db, 'settings', 'public_campaign'), {
+  const updatedDoc = {
     ...current,
     ['mockup_' + slot]: '',
     mockupFiles: nextFiles,
     mockupStoragePaths: nextPaths,
-    revision: nextRevision,
+    revision: nextRevision
+  };
+  await setDoc(doc(db, 'settings', 'public_campaign'), {
+    ...updatedDoc,
     updatedAt: serverTimestamp()
   });
+  campaignSettingsCache = { data: updatedDoc, expiresAt: Date.now() + 15 * 1000 };
 
   // Padam fail di Firebase Storage secara latar belakang (tidak menyekat respons UI)
   Promise.all(pathsToDelete.map(p => deleteStoragePathIfAny(storage, p))).catch(() => {});

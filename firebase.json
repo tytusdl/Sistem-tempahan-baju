@@ -18,7 +18,7 @@
       ],
       "headers": [
         {
-          "source": "**/*.@(html|js)",
+          "source": "**/*.@(html|js|css)",
           "headers": [
             { "key": "Cache-Control", "value": "no-cache" }
           ]
@@ -42,7 +42,7 @@
       ],
       "headers": [
         {
-          "source": "**/*.@(html|js)",
+          "source": "**/*.@(html|js|css)",
           "headers": [
             { "key": "Cache-Control", "value": "no-cache" }
           ]

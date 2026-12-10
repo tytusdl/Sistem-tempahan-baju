@@ -96,6 +96,9 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Rubik:wght@400;500&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
@@ -227,8 +230,12 @@
             </div>
           </div>
 
-          <div class="relative rounded-lg bg-light-surface border border-light-outline-variant overflow-hidden w-full h-80 sm:h-96 lg:h-[420px] flex items-center justify-center p-3">
-            <img id="imgRealShirt" alt="Pratonton Reka Bentuk Baju Chapel St. Dominic Tambulion" class="max-w-full max-h-full w-auto h-auto object-contain hidden">
+          <div id="shirtPreviewBox" class="group relative rounded-lg bg-light-surface border border-light-outline-variant overflow-hidden w-full h-[380px] sm:h-[440px] lg:h-[500px] flex items-center justify-center p-1 cursor-zoom-in">
+            <img id="imgRealShirt" alt="Pratonton Reka Bentuk Baju Chapel St. Dominic Tambulion" class="max-w-full max-h-full w-auto h-auto object-contain hidden transition-transform duration-state-change">
+            <button type="button" id="btnZoomShirt" hidden aria-label="Zum gambar baju" class="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-light-surface/95 border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">zoom_in</span>
+              <span>Zum</span>
+            </button>
             <div id="shirtLoadingState" class="flex flex-col items-center justify-center gap-2 text-center p-6 text-light-on-surface-variant">
               <span class="material-symbols-outlined text-headline-lg text-light-outline" aria-hidden="true">apparel</span>
               <span id="shirtFallbackText" class="font-label text-label-sm">Memuatkan gambar baju…</span>
@@ -823,6 +830,22 @@
     </div>
   </div>
 
+  <!-- Lightbox Zoom Gambar Baju -->
+  <dialog id="shirtZoomDialog" aria-label="Zum Pratonton Baju" class="w-[min(92vw,760px)] max-h-[92vh] rounded-xl border border-light-outline-variant bg-light-surface p-gutter-md text-light-on-surface">
+    <div class="flex items-center justify-between gap-2 pb-3 border-b border-light-outline-variant">
+      <div class="flex items-center gap-2">
+        <span class="font-headline text-title-md text-light-on-surface">Pratonton Penuh Baju</span>
+        <span id="shirtZoomLabel" class="px-2.5 py-0.5 rounded-full bg-light-surface-container font-label text-label-sm text-light-on-surface-variant">Depan</span>
+      </div>
+      <button type="button" id="closeShirtZoom" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container hover:bg-light-surface-container-high text-light-on-surface" aria-label="Tutup zum">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <div class="mt-3 flex items-center justify-center overflow-auto max-h-[75vh] bg-light-surface rounded-lg">
+      <img id="shirtZoomImg" alt="Zum Reka Bentuk Baju" class="max-w-full max-h-[73vh] w-auto h-auto object-contain">
+    </div>
+  </dialog>
+
   <script>
     const OUTSIDE_ZONE = 'LUAR PAROKI KOTA BELUD';
     const LARGE_SIZES = ['5XL', '6XL', '7XL', '8XL'];
@@ -1114,16 +1137,36 @@
       const img = $('imgRealShirt');
       const loadBox = $('shirtLoadingState');
       const fallbackText = $('shirtFallbackText');
+      const zoomBtn = $('btnZoomShirt');
 
       const showUrl = url => {
         if (!url || !/^(https:\/\/|data:image\/)/i.test(url)) {
           img.classList.add('hidden');
+          img.style.transform = '';
+          if (zoomBtn) zoomBtn.hidden = true;
           loadBox.hidden = false;
           fallbackText.textContent = 'Pratonton baju rasmi Chapel St. Dominic Tambulion';
           return;
         }
-        img.onload = () => { img.classList.remove('hidden'); loadBox.hidden = true; };
-        img.onerror = () => { img.classList.add('hidden'); loadBox.hidden = false; fallbackText.textContent = 'Gambar tidak dapat dimuat.'; };
+        const reveal = () => {
+          // Jika gambar menegak 9:16 dengan ruang putih atas/bawah, besarkan sedikit supaya baju penuh & jelas
+          const ratio = img.naturalWidth ? (img.naturalHeight / img.naturalWidth) : 1;
+          img.style.transform = ratio > 1.38 ? 'scale(1.42)' : ratio > 1.22 ? 'scale(1.18)' : '';
+          img.classList.remove('hidden');
+          loadBox.hidden = true;
+          if (zoomBtn) zoomBtn.hidden = false;
+        };
+        img.onload = reveal;
+        img.onerror = () => {
+          img.classList.add('hidden');
+          if (zoomBtn) zoomBtn.hidden = true;
+          loadBox.hidden = false;
+          fallbackText.textContent = 'Gambar tidak dapat dimuat.';
+        };
+        if (img.getAttribute('src') === url && img.complete && img.naturalWidth > 0) {
+          reveal();
+          return;
+        }
         img.src = url;
       };
 
@@ -1142,6 +1185,7 @@
       }
       const req = ++shirtRenderReq;
       img.classList.add('hidden');
+      if (zoomBtn) zoomBtn.hidden = true;
       loadBox.hidden = false;
       fallbackText.textContent = 'Memuatkan gambar…';
       window.google?.script?.run
@@ -1154,6 +1198,18 @@
         })
         ?.getCampaignMockup(appState.shirtView);
     }
+
+    function openShirtZoom() {
+      const img = $('imgRealShirt');
+      if (!img || img.classList.contains('hidden') || !img.src) return;
+      const viewNames = { front: 'Depan', back: 'Belakang', left: 'Lengan Kiri', right: 'Lengan Kanan' };
+      $('shirtZoomLabel').textContent = viewNames[appState.shirtView] || 'Baju';
+      $('shirtZoomImg').src = img.src;
+      $('shirtZoomDialog').showModal();
+    }
+    $('shirtPreviewBox')?.addEventListener('click', openShirtZoom);
+    $('closeShirtZoom')?.addEventListener('click', () => $('shirtZoomDialog').close());
+    $('shirtZoomDialog')?.addEventListener('click', e => { if (e.target === $('shirtZoomDialog')) $('shirtZoomDialog').close(); });
 
     function applyPricingDisplay() {
       const p = appState.prices;
@@ -1220,98 +1276,128 @@
       $('heroStatusDot').className = 'w-2 h-2 rounded-full shrink-0 ' + (closed ? 'bg-light-error' : 'bg-success');
     }
 
+    const PUBLIC_CACHE_KEY = 'dm_public_campaign_v1';
+    let lastAppliedCampaignJson = '';
+
+    function applyPublicCampaignData(campaign) {
+      if (!campaign) return;
+      const sig = JSON.stringify(campaign);
+      if (sig === lastAppliedCampaignJson) return;
+      lastAppliedCampaignJson = sig;
+
+      appState.campaignId = campaign.campaignId || '';
+      appState.campaignTitle = campaign.title || 'Tempahan Baju Chapel St. Dominic Tambulion';
+      const branding = campaign.branding || {};
+      appState.branding = branding;
+      appState.organization = branding.footerOrganization || 'Chapel St. Dominic Tambulion';
+      appState.mockupViews = campaign.mockupViews || [];
+      appState.mockupCache.clear();
+
+      document.title = appState.campaignTitle;
+      $('public-brandName').textContent = branding.brandName || 'Tempahan Baju';
+      $('public-brandSubtitle').textContent = branding.brandSubtitle || appState.organization;
+      $('public-heroBadge').textContent = branding.heroBadge || `${appState.organization} · ${campaign.acceptOrders ? 'Tempahan Dibuka' : 'Ditutup'}`;
+      $('campaignHeading').textContent = branding.heroTitle || appState.campaignTitle;
+      if (branding.welcome) $('public-welcome').textContent = branding.welcome;
+      if (branding.buyerNote) $('public-buyerNote').textContent = branding.buyerNote;
+      if (branding.footerCopyright) $('public-footerCopyright').textContent = branding.footerCopyright;
+      if (branding.footerOrganization) $('public-footerOrganization').textContent = branding.footerOrganization;
+      if (branding.footerLocation) $('public-footerLocation').textContent = branding.footerLocation;
+      if (branding.cashGuideTitle) $('public-cashGuideTitle').textContent = branding.cashGuideTitle;
+      if (branding.cashGuideInstructions) $('public-cashGuideInstructions').textContent = branding.cashGuideInstructions;
+      if (branding.cashGuideConfirmation) $('public-cashGuideConfirmation').textContent = branding.cashGuideConfirmation;
+      if (campaign.pickup) {
+        $('pickupLocation').value = campaign.pickup;
+        $('qnaPickupAnswer').textContent = `Agihan dibuat melalui penyelaras zon pilihan anda atau terus di ${campaign.pickup}. Tunjukkan slip tempahan ber-QR semasa mengambil baju.`;
+      }
+      if (campaign.end) {
+        $('campaignClosingDate').textContent = campaign.end.split('-').reverse().join('/');
+        $('closingDateChip').hidden = false;
+      } else {
+        $('closingDateChip').hidden = true;
+      }
+      $('slipCampaignTitle').textContent = appState.campaignTitle;
+      $('slipOrgLabel').textContent = appState.organization;
+      $('chartCampaignTitle').textContent = `Carta Saiz · ${appState.organization}`;
+      $('chartFabric').textContent = branding.shirtFabric || 'Fabrik Kapas Lembut Tahan Lasak';
+      if (branding.chartPdf) {
+        $('chartPdfLink').href = branding.chartPdf;
+        $('chartPdfLink').hidden = false;
+      }
+      $('showSizeChart').hidden = branding.chartVisible === '';
+
+      // Mockup view tabs + pramuat semua gambar supaya tukar Depan/Belakang 0ms serta-merta
+      const slots = ['front', 'back', 'left', 'right'];
+      const activeViews = slots.filter(s => branding['view_' + s] !== '' && (appState.mockupViews.includes(s) || branding['mockup_' + s]));
+      slots.forEach(s => {
+        const btn = document.querySelector(`.view-tab[data-view="${s}"]`);
+        if (btn) btn.hidden = activeViews.length ? !activeViews.includes(s) : (s !== 'front' && s !== 'back');
+        const u = branding['mockup_' + s];
+        if (u && /^https:\/\//i.test(u)) {
+          const pre = new Image();
+          pre.src = u;
+        }
+      });
+      const keepView = activeViews.includes(appState.shirtView) ? appState.shirtView : (activeViews[0] || 'front');
+      setShirtView(keepView);
+
+      if (campaign.zoneChurches) {
+        PARISH_ZONES_DATA = campaign.zoneChurches;
+        populateZones();
+      }
+      if (campaign.variants) {
+        appState.variants = campaign.variants;
+        if (!appState.variants.categories.includes(appState.category)) appState.category = appState.variants.categories[0] || 'ADULT';
+        if (!appState.variants.collars.includes(appState.collarType)) appState.collarType = appState.variants.collars[0] || 'ROUND';
+        if (!appState.variants.sleeves.includes(appState.sleeveType)) appState.sleeveType = appState.variants.sleeves[0] || 'SHORT';
+      }
+      if (campaign.prices) appState.prices = campaign.prices;
+      applyPricingDisplay();
+      renderContacts(campaign.contacts);
+
+      // Bank & QR DuitNow
+      appState.bank = campaign.bank || null;
+      $('bankDetails').hidden = !appState.bank;
+      if (appState.bank) {
+        $('paymentBankName').textContent = appState.bank.name || '';
+        $('paymentBankHolder').textContent = appState.bank.holder || '';
+        $('paymentBankAccount').textContent = appState.bank.account || '';
+      }
+      const qrSrc = appState.bank?.qrImage || '';
+      $('paymentQr').hidden = !qrSrc;
+      $('paymentInfoCol').className = qrSrc ? 'sm:col-span-7 flex flex-col gap-gutter-sm' : 'sm:col-span-12 flex flex-col gap-gutter-sm';
+      if (qrSrc) {
+        $('paymentQrImage').src = qrSrc;
+        $('paymentQrFrame').classList.toggle('payment-qr-crop', appState.bank?.qrCrop === true);
+      }
+
+      setClosedState(!campaign.acceptOrders, campaign.notice);
+    }
+
     function loadPublicCampaign() {
+      // 1. Papar data cache LocalStorage serta-merta (< 10ms) supaya tiada skrin kosong/lag
+      try {
+        const cachedRaw = localStorage.getItem(PUBLIC_CACHE_KEY);
+        if (cachedRaw) applyPublicCampaignData(JSON.parse(cachedRaw));
+      } catch (e) {}
+
+      // 2. Segerakkan data terkini daripada Firestore di latar belakang
       const runner = window.google?.script?.run;
       if (!runner) {
-        populateZones();
-        applyPricingDisplay();
+        if (!lastAppliedCampaignJson) {
+          populateZones();
+          applyPricingDisplay();
+        }
         return;
       }
       runner.withSuccessHandler(campaign => {
-        appState.campaignId = campaign.campaignId || '';
-        appState.campaignTitle = campaign.title || 'Tempahan Baju Chapel St. Dominic Tambulion';
-        const branding = campaign.branding || {};
-        appState.branding = branding;
-        appState.organization = branding.footerOrganization || 'Chapel St. Dominic Tambulion';
-        appState.mockupViews = campaign.mockupViews || [];
-        appState.mockupCache.clear();
-
-        document.title = appState.campaignTitle;
-        $('public-brandName').textContent = branding.brandName || 'Tempahan Baju';
-        $('public-brandSubtitle').textContent = branding.brandSubtitle || appState.organization;
-        $('public-heroBadge').textContent = branding.heroBadge || `${appState.organization} · ${campaign.acceptOrders ? 'Tempahan Dibuka' : 'Ditutup'}`;
-        $('campaignHeading').textContent = branding.heroTitle || appState.campaignTitle;
-        if (branding.welcome) $('public-welcome').textContent = branding.welcome;
-        if (branding.buyerNote) $('public-buyerNote').textContent = branding.buyerNote;
-        if (branding.footerCopyright) $('public-footerCopyright').textContent = branding.footerCopyright;
-        if (branding.footerOrganization) $('public-footerOrganization').textContent = branding.footerOrganization;
-        if (branding.footerLocation) $('public-footerLocation').textContent = branding.footerLocation;
-        if (branding.cashGuideTitle) $('public-cashGuideTitle').textContent = branding.cashGuideTitle;
-        if (branding.cashGuideInstructions) $('public-cashGuideInstructions').textContent = branding.cashGuideInstructions;
-        if (branding.cashGuideConfirmation) $('public-cashGuideConfirmation').textContent = branding.cashGuideConfirmation;
-        if (campaign.pickup) {
-          $('pickupLocation').value = campaign.pickup;
-          $('qnaPickupAnswer').textContent = `Agihan dibuat melalui penyelaras zon pilihan anda atau terus di ${campaign.pickup}. Tunjukkan slip tempahan ber-QR semasa mengambil baju.`;
-        }
-        if (campaign.end) {
-          $('campaignClosingDate').textContent = campaign.end.split('-').reverse().join('/');
-          $('closingDateChip').hidden = false;
-        } else {
-          $('closingDateChip').hidden = true;
-        }
-        $('slipCampaignTitle').textContent = appState.campaignTitle;
-        $('slipOrgLabel').textContent = appState.organization;
-        $('chartCampaignTitle').textContent = `Carta Saiz · ${appState.organization}`;
-        $('chartFabric').textContent = branding.shirtFabric || 'Fabrik Kapas Lembut Tahan Lasak';
-        if (branding.chartPdf) {
-          $('chartPdfLink').href = branding.chartPdf;
-          $('chartPdfLink').hidden = false;
-        }
-        $('showSizeChart').hidden = branding.chartVisible === '';
-
-        // Mockup view tabs
-        const slots = ['front', 'back', 'left', 'right'];
-        const activeViews = slots.filter(s => branding['view_' + s] !== '' && (appState.mockupViews.includes(s) || branding['mockup_' + s]));
-        slots.forEach(s => {
-          const btn = document.querySelector(`.view-tab[data-view="${s}"]`);
-          if (btn) btn.hidden = activeViews.length ? !activeViews.includes(s) : (s !== 'front' && s !== 'back');
-        });
-        setShirtView(activeViews[0] || 'front');
-
-        if (campaign.zoneChurches) {
-          PARISH_ZONES_DATA = campaign.zoneChurches;
-          populateZones();
-        }
-        if (campaign.variants) {
-          appState.variants = campaign.variants;
-          if (!appState.variants.categories.includes(appState.category)) appState.category = appState.variants.categories[0] || 'ADULT';
-          if (!appState.variants.collars.includes(appState.collarType)) appState.collarType = appState.variants.collars[0] || 'ROUND';
-          if (!appState.variants.sleeves.includes(appState.sleeveType)) appState.sleeveType = appState.variants.sleeves[0] || 'SHORT';
-        }
-        if (campaign.prices) appState.prices = campaign.prices;
-        applyPricingDisplay();
-        renderContacts(campaign.contacts);
-
-        // Bank & QR DuitNow
-        appState.bank = campaign.bank || null;
-        $('bankDetails').hidden = !appState.bank;
-        if (appState.bank) {
-          $('paymentBankName').textContent = appState.bank.name || '';
-          $('paymentBankHolder').textContent = appState.bank.holder || '';
-          $('paymentBankAccount').textContent = appState.bank.account || '';
-        }
-        const qrSrc = appState.bank?.qrImage || '';
-        $('paymentQr').hidden = !qrSrc;
-        $('paymentInfoCol').className = qrSrc ? 'sm:col-span-7 flex flex-col gap-gutter-sm' : 'sm:col-span-12 flex flex-col gap-gutter-sm';
-        if (qrSrc) {
-          $('paymentQrImage').src = qrSrc;
-          $('paymentQrFrame').classList.toggle('payment-qr-crop', appState.bank?.qrCrop === true);
-        }
-
-        setClosedState(!campaign.acceptOrders, campaign.notice);
+        try { localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify(campaign)); } catch (e) {}
+        applyPublicCampaignData(campaign);
       }).withFailureHandler(() => {
-        populateZones();
-        applyPricingDisplay();
+        if (!lastAppliedCampaignJson) {
+          populateZones();
+          applyPricingDisplay();
+        }
       }).getPublicCampaign();
 
       runner.withSuccessHandler(entry => {

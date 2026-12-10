@@ -5,11 +5,12 @@
  * - Tidak sesekali menyimpan cache bagi API Firebase, Google Auth, atau Apps Script.
  */
 
-const CACHE_NAME = 'dm-tempahan-pwa-v11';
+const CACHE_NAME = 'dm-tempahan-pwa-v12';
 const CORE_ASSETS = [
   './',
   './index.html',
   './admin.html',
+  './css/app.css?v=12',
   './manifest.json',
   './icons/icon.svg',
   './js/firebase-config.js',
@@ -56,8 +57,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || shouldBypassCache(url)) return;
 
-  // Network-first untuk dokumen HTML dan skrip JS tempatan (sentiasa dapat versi terbaru)
-  if (req.mode === 'navigate' || req.headers.get('accept')?.includes('text/html') || url.pathname.endsWith('.js')) {
+  // Network-first untuk dokumen HTML, skrip JS & CSS tempatan (sentiasa dapat versi terbaru)
+  if (req.mode === 'navigate' || req.headers.get('accept')?.includes('text/html') || url.pathname.endsWith('.js') || url.pathname.endsWith('.css')) {
     event.respondWith(
       fetch(new Request(req, { cache: 'no-cache' }))
         .then(res => {

@@ -45,99 +45,12 @@
   <title>Panel Admin — Sistem Tempahan Baju Chapel St. Dominic Tambulion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Rubik:wght@400;500&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">
-    globalThis.tailwind = globalThis.tailwind || {};
-    globalThis.tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            'vermilion-accent': '#E62200',
-            'success': '#15803D',
-            'on-success': '#FFFFFF',
-            'success-container': '#DCFCE7',
-            'on-success-container': '#14532D',
-            'warning': '#B45309',
-            'on-warning': '#FFFFFF',
-            'warning-container': '#FEF3C7',
-            'on-warning-container': '#78350F',
-            'light-primary': '#B81900',
-            'light-on-primary': '#FFFFFF',
-            'light-primary-container': '#E62200',
-            'light-on-primary-container': '#FFFFFF',
-            'light-secondary': '#18181B',
-            'light-on-secondary': '#FFFFFF',
-            'light-secondary-container': '#F5F6F8',
-            'light-on-secondary-container': '#18181B',
-            'light-tertiary': '#0055CE',
-            'light-on-tertiary': '#FFFFFF',
-            'light-error': '#BA1A1A',
-            'light-on-error': '#FFFFFF',
-            'light-error-container': '#FFDAD6',
-            'light-on-error-container': '#93000A',
-            'light-background': '#FFFFFF',
-            'light-on-background': '#18181B',
-            'light-surface': '#FFFFFF',
-            'light-surface-container-lowest': '#FFFFFF',
-            'light-surface-container-low': '#F8F9FA',
-            'light-surface-container': '#F5F6F8',
-            'light-surface-container-high': '#ECEEF2',
-            'light-surface-container-highest': '#E2E5EB',
-            'light-on-surface': '#18181B',
-            'light-on-surface-variant': '#5B6170',
-            'light-outline': '#8C93A3',
-            'light-outline-variant': '#E4E6EB'
-          },
-          borderRadius: {
-            'sm': '6px',
-            'DEFAULT': '12px',
-            'md': '12px',
-            'lg': '16px',
-            'xl': '24px',
-            'full': '9999px'
-          },
-          spacing: {
-            'gutter-xs': '4px',
-            'gutter-sm': '8px',
-            'gutter-md': '16px',
-            'gutter-lg': '24px',
-            'gutter-xl': '32px',
-            'section': '48px',
-            'page-margin': '24px'
-          },
-          fontFamily: {
-            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
-            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
-            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
-            'body': ['"Rubik"', 'sans-serif'],
-            'label': ['"Plus Jakarta Sans"', 'sans-serif'],
-            'mono': ['"Red Hat Mono"', 'monospace']
-          },
-          fontSize: {
-            'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '800' }],
-            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
-            'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
-            'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
-            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
-            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
-            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
-            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
-            'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
-            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
-            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
-            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }]
-          },
-          transitionDuration: {
-            'state-change': '120ms',
-            'surface-enter': '220ms'
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="./css/app.css?v=12">
   <style>
     [hidden] { display: none !important; }
     .material-symbols-outlined {
@@ -1531,6 +1444,7 @@
     function filterZone(zone) {
       get('zone').value = zone;
       refreshChurches();
+      renderDashboard();
       page = 0;
       render();
     }
@@ -1738,7 +1652,6 @@
       );
 
       renderStatusChips();
-      renderDashboard();
 
       const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
       page = Math.min(page, pages - 1);
@@ -1987,8 +1900,6 @@
       if (section === 'settings') {
         if (!savedAvailability && !campaignBusy) loadAvailability();
         if (!paymentSettings && !get('reloadPaymentSettings').disabled) loadPaymentSettings();
-        if (!get('reloadAudit').disabled) loadAudit();
-        if (!adminAccess && !adminAccessLoading) loadAdminAccess();
       }
       if (section === 'qr-scanner-view') {
         renderRecentScans();
@@ -3359,9 +3270,17 @@
 
     // ==================== EVENT WIRING ====================
     for (const id of ['zone', 'church', 'status', 'paymentMethod']) {
-      get(id).addEventListener('change', () => { if (id === 'zone') refreshChurches(); page = 0; render(); });
+      get(id).addEventListener('change', () => {
+        if (id === 'zone') { refreshChurches(); renderDashboard(); }
+        page = 0;
+        render();
+      });
     }
-    get('search').addEventListener('input', () => { page = 0; render(); });
+    let searchDebounceTimer = null;
+    get('search').addEventListener('input', () => {
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => { page = 0; render(); }, 110);
+    });
     get('clearFiltersBtn').addEventListener('click', () => {
       get('search').value = '';
       get('zone').value = '';
@@ -3369,8 +3288,16 @@
       get('status').value = '';
       get('paymentMethod').value = '';
       refreshChurches();
+      renderDashboard();
       page = 0;
       render();
+    });
+    // Lazy-load Audit & Admin Access hanya apabila kad lipatannya dibuka
+    get('settingsAuditFold')?.addEventListener('toggle', e => {
+      if (e.currentTarget.open && !auditEvents.length && !get('reloadAudit').disabled) loadAudit();
+    });
+    get('access-section')?.addEventListener('toggle', e => {
+      if (e.currentTarget.open && !adminAccess && !adminAccessLoading) loadAdminAccess();
     });
     get('previous').addEventListener('click', () => { page--; render(); });
     get('next').addEventListener('click', () => { page++; render(); });
@@ -3383,18 +3310,23 @@
     get('dmBtnSheetsSync').addEventListener('click', () => window.__DM_OPEN_SHEETS_SYNC__ && window.__DM_OPEN_SHEETS_SYNC__());
     get('dmBtnPhase4Cfg').addEventListener('click', () => window.__DM_OPEN_MODULES_CFG__ && window.__DM_OPEN_MODULES_CFG__());
 
+    let settingsDirtyTimer = null;
+    function scheduleSettingsCheck() {
+      if (settingsDirtyTimer) clearTimeout(settingsDirtyTimer);
+      settingsDirtyTimer = setTimeout(updateSettingsActions, 80);
+    }
     get('ordersOpen').addEventListener('change', () => {
       get('ordersOpenLabel').textContent = get('ordersOpen').checked ? 'Dibuka' : 'Ditutup';
-      availabilityBusy(false);
+      scheduleSettingsCheck();
     });
-    get('campaignPics').addEventListener('input', () => availabilityBusy(false));
+    get('campaignPics').addEventListener('input', scheduleSettingsCheck);
     get('addCampaignPic').addEventListener('click', () => {
       const row = addCampaignPic();
       availabilityBusy(false);
       row.querySelector('input').focus();
     });
-    for (const id of campaignInputs) get(id).addEventListener('input', () => availabilityBusy(false));
-    for (const c of variantInputs()) c.addEventListener('change', () => availabilityBusy(false));
+    for (const id of campaignInputs) get(id).addEventListener('input', scheduleSettingsCheck);
+    for (const c of variantInputs()) c.addEventListener('change', scheduleSettingsCheck);
     get('saveAvailability').addEventListener('click', saveAvailability);
     get('saveMockupBtn')?.addEventListener('click', saveAvailability);
 
@@ -3428,37 +3360,70 @@
             r.onerror = () => reject(new Error('Fail gagal dibaca.'));
             r.readAsDataURL(file);
           });
-          let outMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-          // Mampatkan secara automatik jika fail melebihi 1.6 MB atau format WebP supaya sentiasa di bawah had 2 MB
-          if (file.size > 1.6 * 1024 * 1024 || file.type === 'image/webp') {
-            st.textContent = 'Mengoptimumkan saiz gambar…';
-            dataUrl = await new Promise((resolve, reject) => {
-              const im = new Image();
-              im.onload = () => {
-                const maxDim = 1500;
-                const scale = Math.min(1, maxDim / Math.max(im.width, im.height));
-                const w = Math.max(1, Math.round(im.width * scale));
-                const h = Math.max(1, Math.round(im.height * scale));
-                const cv = document.createElement('canvas');
-                cv.width = w;
-                cv.height = h;
-                const ctx = cv.getContext('2d');
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillRect(0, 0, w, h);
-                ctx.drawImage(im, 0, 0, w, h);
-                outMime = 'image/jpeg';
-                let q = 0.88;
-                let resUrl = cv.toDataURL('image/jpeg', q);
-                while (resUrl.length * 0.75 > 1.8 * 1024 * 1024 && q > 0.5) {
-                  q -= 0.1;
-                  resUrl = cv.toDataURL('image/jpeg', q);
+          let outMime = 'image/jpeg';
+          // Auto-pangkas ruang putih berlebihan & optimumkan resolusi (<= 1100px, ~150-300 KB) supaya baju besar & muat naik pantas!
+          st.textContent = 'Mengoptimumkan & membesarkan paparan baju…';
+          dataUrl = await new Promise((resolve, reject) => {
+            const im = new Image();
+            im.onload = () => {
+              const probeScale = Math.min(1, 500 / Math.max(im.width, im.height));
+              const pw = Math.max(1, Math.round(im.width * probeScale));
+              const ph = Math.max(1, Math.round(im.height * probeScale));
+              const probe = document.createElement('canvas');
+              probe.width = pw;
+              probe.height = ph;
+              const pctx = probe.getContext('2d');
+              pctx.fillStyle = '#FFFFFF';
+              pctx.fillRect(0, 0, pw, ph);
+              pctx.drawImage(im, 0, 0, pw, ph);
+              const px = pctx.getImageData(0, 0, pw, ph).data;
+              let minX = pw, minY = ph, maxX = 0, maxY = 0;
+              for (let y = 0; y < ph; y++) {
+                for (let x = 0; x < pw; x++) {
+                  const i = (y * pw + x) * 4;
+                  if (px[i] < 245 || px[i + 1] < 245 || px[i + 2] < 245) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                  }
                 }
-                resolve(resUrl);
-              };
-              im.onerror = () => reject(new Error('Gambar tidak dapat diproses.'));
-              im.src = dataUrl;
-            });
-          }
+              }
+              let sx = 0, sy = 0, sw = im.width, sh = im.height;
+              if (maxX > minX && maxY > minY) {
+                const padX = Math.round((maxX - minX) * 0.04);
+                const padY = Math.round((maxY - minY) * 0.04);
+                sx = Math.max(0, Math.floor((minX - padX) / probeScale));
+                sy = Math.max(0, Math.floor((minY - padY) / probeScale));
+                const ex = Math.min(im.width, Math.ceil((maxX + padX) / probeScale));
+                const ey = Math.min(im.height, Math.ceil((maxY + padY) / probeScale));
+                if (ex - sx > im.width * 0.2 && ey - sy > im.height * 0.2) {
+                  sw = ex - sx;
+                  sh = ey - sy;
+                }
+              }
+              const maxDim = 1100;
+              const scale = Math.min(1, maxDim / Math.max(sw, sh));
+              const w = Math.max(1, Math.round(sw * scale));
+              const h = Math.max(1, Math.round(sh * scale));
+              const cv = document.createElement('canvas');
+              cv.width = w;
+              cv.height = h;
+              const ctx = cv.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
+              let q = 0.88;
+              let resUrl = cv.toDataURL('image/jpeg', q);
+              while (resUrl.length * 0.75 > 650 * 1024 && q > 0.62) {
+                q -= 0.08;
+                resUrl = cv.toDataURL('image/jpeg', q);
+              }
+              resolve(resUrl);
+            };
+            im.onerror = () => reject(new Error('Gambar tidak dapat diproses.'));
+            im.src = dataUrl;
+          });
           const base64 = dataUrl.split(',')[1] || '';
           if (base64.length * 0.75 > 2 * 1024 * 1024) {
             throw new Error('Gambar masih melebihi 2 MB selepas mampatan. Sila guna gambar bersaiz lebih kecil.');
