@@ -989,8 +989,8 @@
         </div>
       </details>
 
-      <!-- 8. Pengurusan Akses Pentadbir (Whitelist Akaun Google — Khas Admin Utama) -->
-      <details id="access-section" class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
+      <!-- 8. Pengurusan Akses Pentadbir (Whitelist Akaun Google — Khas Admin Utama, tersembunyi untuk admin biasa) -->
+      <details id="access-section" hidden class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
         <summary class="flex items-center justify-between gap-3 cursor-pointer">
           <div class="flex items-start gap-3 min-w-0">
             <span class="fold-num inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container border border-light-outline-variant font-headline text-label-lg text-light-on-surface tabular-nums shrink-0 mt-0.5 transition-colors">8</span>
@@ -3018,6 +3018,17 @@
       for (const [k, id] of Object.entries(campaignFields)) get(id).value = settings[k] ?? '';
       for (const [k, id] of Object.entries(priceFields)) get(id).value = ((settings.prices?.[k] || 0) / 100).toFixed(2);
       refreshMockupPreviews();
+      const accSec = get('access-section');
+      if (accSec) {
+        accSec.hidden = !settings.isPrimaryAdmin;
+        if (!settings.isPrimaryAdmin) accSec.open = false;
+      }
+      let foldIndex = 1;
+      for (const fold of document.querySelectorAll('#settings > details.settings-fold')) {
+        if (fold.hidden) continue;
+        const badge = fold.querySelector(':scope > summary .fold-num');
+        if (badge) badge.textContent = String(foldIndex++);
+      }
       const b = get('availabilityBadge');
       b.textContent = settings.acceptOrders ? 'Tempahan Dibuka' : 'Tempahan Ditutup';
       b.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-label text-label-sm ' +

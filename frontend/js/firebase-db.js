@@ -1270,13 +1270,14 @@ export async function getAdminCampaign(section) {
   if (section === 'access') return buildAdminAccessView(email, profile, security);
   if (section === 'payment') {
     const payment = await readPaymentSettings();
-    return { ...payment, editable: Boolean(profile.isPrimary) };
+    return { ...payment, editable: true };
   }
   const settings = await readCampaignSettings();
   return {
     ...settings,
     ...campaignAvailability(settings),
-    productEditable: Boolean(profile.isPrimary),
+    isPrimaryAdmin: Boolean(profile.isPrimary),
+    productEditable: true,
     driveFolders: {
       root: appOptions.legacyDriveUrl || '',
       receipts: appOptions.legacyDriveUrl || '',
@@ -1285,8 +1286,7 @@ export async function getAdminCampaign(section) {
   };
 }
 
-async function savePaymentSettingsInternal(input, profile) {
-  if (!profile.isPrimary) throw new Error('Hanya admin utama boleh mengubah butiran bayaran.');
+async function savePaymentSettingsInternal(input) {
   const { db, storage } = ensureFirebase();
   const name = requiredText(input.name, 'nama bank', 100);
   const holder = requiredText(input.holder, 'nama pemegang akaun', 150);
@@ -1501,7 +1501,7 @@ export async function saveAdminCampaign(input) {
   const { email, profile, security } = await getCurrentAdminContext();
   if (input?.adminAccess) return saveAdminAccessInternal(input.adminAccess, email, profile, security);
   if (input?.paymentSettings && input.open === undefined) {
-    return savePaymentSettingsInternal(input.paymentSettings, profile);
+    return savePaymentSettingsInternal(input.paymentSettings);
   }
 
   if (!input || typeof input.open !== 'boolean' || typeof input.revision !== 'string' ||
@@ -1516,7 +1516,7 @@ export async function saveAdminCampaign(input) {
     throw new Error('Tetapan sudah berubah. Muat semula halaman dan cuba lagi.');
   }
 
-  const productEditable = Boolean(profile.isPrimary);
+  const productEditable = true;
   const next = {
     ...current,
     title: requiredText(input.title, 'tajuk kempen', 120),
@@ -1623,11 +1623,12 @@ export async function saveAdminCampaign(input) {
   const output = {
     ...next,
     ...campaignAvailability(next),
+    isPrimaryAdmin: Boolean(profile.isPrimary),
     productEditable,
     driveFolders: { root: appOptions.legacyDriveUrl || '', receipts: appOptions.legacyDriveUrl || '', mockups: '' }
   };
   if (input.paymentSettings) {
-    output.paymentSettings = await savePaymentSettingsInternal(input.paymentSettings, profile);
+    output.paymentSettings = await savePaymentSettingsInternal(input.paymentSettings);
   }
   return output;
 }
@@ -1637,11 +1638,10 @@ export async function removeCampaignMockup(slot, revision) {
     throw new Error('Slot gambar mockup tidak sah.');
   }
   const { db, storage } = ensureFirebase();
-  const [{ profile }, current] = await Promise.all([
+  const [, current] = await Promise.all([
     getCurrentAdminContext(),
     readCampaignSettings()
   ]);
-  if (!profile.isPrimary) throw new Error('Hanya admin utama boleh membuang gambar mockup.');
   if (typeof revision === 'string' && revision && (current.revision || '') !== revision) {
     throw new Error('Tetapan sudah berubah. Muat semula halaman dan cuba lagi.');
   }
@@ -1695,13 +1695,12 @@ export async function listCampaignTabs() {
     active: settings.title,
     orders: appOptions.legacySheetUrl || '',
     history,
-    canCreate: Boolean(profile.isPrimary)
+    canCreate: true
   };
 }
 
 export async function createShirtCampaign(title, revision) {
-  const { profile } = await getCurrentAdminContext();
-  if (!profile.isPrimary) throw new Error('Hanya admin utama boleh membuat kempen baju baharu.');
+  await getCurrentAdminContext();
   const cleanTitle = requiredText(title, 'nama kempen baju', 80);
   const { db } = ensureFirebase();
   const current = await readCampaignSettings();
@@ -1733,6 +1732,7 @@ export async function createShirtCampaign(title, revision) {
   };
   await setDoc(doc(db, 'settings', 'public_campaign'), { ...next, updatedAt: serverTimestamp() });
   await setDoc(doc(db, 'counters', `orders_${newCampaignId}`), { lastNumber: 0, updatedAt: serverTimestamp() });
+  campaignSettingsCache = null;
   return { title: cleanTitle };
 }
 

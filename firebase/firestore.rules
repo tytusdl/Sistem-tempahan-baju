@@ -10,7 +10,7 @@ rules_version = '2';
 //       Baca: Awam | Tulis: Admin Aktif.
 //   - settings/payment         : Butiran akaun bank & URL QR DuitNow (`name`, `holder`,
 //       `account`, `qrImage`, `qrCrop`, `revision`, `updatedAt`).
-//       Baca: Awam | Tulis: Admin Utama.
+//       Baca: Awam | Tulis: Admin Aktif.
 //   - settings/modules         : Konfigurasi awam bukan rahsia untuk templat resit thermal,
 //       verifikasi QR & paparan slip WhatsApp pembeli (`updatedAt`, dsb.).
 //       Baca: Awam | Tulis: Admin Aktif.
@@ -23,7 +23,7 @@ rules_version = '2';
 //   - Medan: lastNumber (int >= 0), updatedAt (timestamp)
 //   - Pembeli awam hanya dibenarkan get + create (lastNumber == 1) / update (+1)
 //     pada counterId berformat `^orders_[a-zA-Z0-9_-]+$` semasa kempen dibuka.
-//   - Admin Utama mempunyai kawalan penuh untuk cipta kempen baharu & migrasi.
+//   - Admin Aktif boleh mencipta/mengemas kini pembilang untuk cipta kempen baharu & migrasi.
 //
 // Koleksi: orders/{orderId}
 //   - Dokumen tempahan pembeli dengan 26 medan tetap semasa penghantaran awam:
@@ -48,7 +48,7 @@ rules_version = '2';
 //
 // Koleksi: campaigns/{campaignKey}
 //   - Arkib kempen terdahulu (salinan tetapan kempen + archivedAt).
-//   - Baca: Admin Aktif | Tulis: Admin Utama.
+//   - Baca, Cipta & Kemas Kini: Admin Aktif | Padam: Admin Utama.
 //
 // Koleksi: admins/{email}
 //   - Dokumen profil pentadbir (kunci dokumen = e-mel huruf kecil):
@@ -368,10 +368,10 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Tetapan bayaran bank & QR DuitNow (baca awam, tulis Admin Utama sahaja)
+    // Tetapan bayaran bank & QR DuitNow (baca awam, tulis Admin Aktif)
     match /settings/payment {
       allow read: if true;
-      allow create, update: if isPrimaryAdmin() && isValidPaymentSettings(request.resource.data);
+      allow create, update: if isActiveAdmin() && isValidPaymentSettings(request.resource.data);
       allow delete: if false;
     }
 
@@ -391,12 +391,12 @@ service cloud.firestore {
     // =========================================================================
     // 2. Pembilang Nombor Siri Tempahan (Atomik melalui runTransaction)
     // - Pembeli awam hanya dibenarkan get & tambah +1 pada `orders_<id>` semasa kempen dibuka.
-    // - Admin Utama boleh baca/cipta/kemas kini mana-mana pembilang untuk kempen baharu & migrasi.
+    // - Admin Aktif boleh baca/cipta/kemas kini mana-mana pembilang untuk kempen baharu & migrasi.
     // =========================================================================
     match /counters/{counterId} {
       allow get: if isActiveAdmin() || counterId.matches('^orders_[a-zA-Z0-9_-]+$');
       allow list: if isActiveAdmin();
-      allow create: if (isPrimaryAdmin() && isValidAdminCounter(request.resource.data)) || (
+      allow create: if (isActiveAdmin() && isValidAdminCounter(request.resource.data)) || (
         counterId.matches('^orders_[a-zA-Z0-9_-]+$') &&
         isCampaignOpen() &&
         request.resource.data.keys().hasOnly(['lastNumber', 'updatedAt']) &&
@@ -404,7 +404,7 @@ service cloud.firestore {
         request.resource.data.lastNumber == 1 &&
         request.resource.data.updatedAt == request.time
       );
-      allow update: if (isPrimaryAdmin() && isValidAdminCounter(request.resource.data)) || (
+      allow update: if (isActiveAdmin() && isValidAdminCounter(request.resource.data)) || (
         counterId.matches('^orders_[a-zA-Z0-9_-]+$') &&
         isCampaignOpen() &&
         request.resource.data.keys().hasOnly(['lastNumber', 'updatedAt']) &&
@@ -449,7 +449,7 @@ service cloud.firestore {
     // =========================================================================
     match /campaigns/{campaignKey} {
       allow read: if isActiveAdmin();
-      allow create, update: if isPrimaryAdmin() && isValidCampaignArchive(request.resource.data);
+      allow create, update: if isActiveAdmin() && isValidCampaignArchive(request.resource.data);
       allow delete: if isPrimaryAdmin();
     }
 

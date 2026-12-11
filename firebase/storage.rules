@@ -47,7 +47,7 @@ service firebase.storage {
     // =========================================================================
     match /mockups/{campaignKey}/{fileName} {
       allow read: if true;
-      allow write: if isPrimaryAdmin() &&
+      allow write: if isActiveAdmin() &&
         (request.resource == null || (
           request.resource.size <= 2 * 1024 * 1024 &&
           request.resource.contentType.matches('image/jpeg|image/png')
@@ -59,7 +59,7 @@ service firebase.storage {
     // =========================================================================
     match /payment/{fileName} {
       allow read: if true;
-      allow write: if isPrimaryAdmin() &&
+      allow write: if isActiveAdmin() &&
         (request.resource == null || (
           request.resource.size <= 512 * 1024 &&
           request.resource.contentType.matches('image/jpeg|image/png')
