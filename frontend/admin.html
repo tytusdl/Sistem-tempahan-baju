@@ -3023,7 +3023,7 @@
       b.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-label text-label-sm ' +
         (settings.acceptOrders ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container');
       b.hidden = false;
-      availabilityMessage(settings.acceptOrders ? 'Tempahan sedang dibuka.' : (settings.notice || 'Tempahan ditutup.'));
+      availabilityMessage(settings.acceptOrders ? '' : (settings.notice || ''));
       availabilityBusy(false);
     }
 
