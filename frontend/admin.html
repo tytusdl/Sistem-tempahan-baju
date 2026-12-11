@@ -76,6 +76,7 @@
     .settings-fold > summary::-webkit-details-marker { display: none; }
     .settings-fold > summary { list-style: none; }
     .settings-fold[open] > summary .fold-chevron { transform: rotate(180deg); }
+    .settings-fold[open] > summary .fold-num { background: #E62200; border-color: #E62200; color: #FFFFFF; }
     @media print {
       body { background: #FFFFFF !important; padding-bottom: 0 !important; }
       body.printing-po > *:not(#poPrintOverlay) { display: none !important; }
@@ -504,9 +505,12 @@
       <!-- 1. Penerimaan Tempahan Baharu (Collapsible Clean Card) -->
       <details class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
         <summary class="flex items-center justify-between gap-3 cursor-pointer">
-          <div>
-            <h2 class="font-headline text-title-lg text-light-on-surface">Penerimaan Tempahan Baharu</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant">Kawal pembukaan borang, tajuk kempen, lokasi pengambilan dan tarikh tutup.</p>
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="fold-num inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container border border-light-outline-variant font-headline text-label-lg text-light-on-surface tabular-nums shrink-0 mt-0.5 transition-colors">1</span>
+            <div class="min-w-0">
+              <h2 class="font-headline text-title-lg text-light-on-surface">Penerimaan Tempahan Baharu</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Kawal pembukaan borang, tajuk kempen, lokasi pengambilan dan tarikh tutup.</p>
+            </div>
           </div>
           <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
         </summary>
@@ -547,9 +551,12 @@
       <!-- 2. Kadar Harga & Surcaj (RM) + Varian Aktif (Collapsible Clean Card) -->
       <details id="variantsSection" class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
         <summary class="flex items-center justify-between gap-3 cursor-pointer">
-          <div>
-            <h2 id="variants-title" class="font-headline text-title-lg text-light-on-surface">Kadar Harga, Surcaj &amp; Varian Baju</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant">Harga asas, surcaj kolar/lengan/saiz besar dan pilihan varian aktif.</p>
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="fold-num inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container border border-light-outline-variant font-headline text-label-lg text-light-on-surface tabular-nums shrink-0 mt-0.5 transition-colors">2</span>
+            <div class="min-w-0">
+              <h2 id="variants-title" class="font-headline text-title-lg text-light-on-surface">Kadar Harga, Surcaj &amp; Varian Baju</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Harga asas, surcaj kolar/lengan/saiz besar dan pilihan varian aktif.</p>
+            </div>
           </div>
           <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
         </summary>
@@ -659,12 +666,15 @@
       <!-- 3. Senarai Zon Paroki & Gereja/Chapel (Collapsible Clean Card) -->
       <details class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
         <summary class="flex items-center justify-between gap-3 cursor-pointer">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 class="font-headline text-title-lg text-light-on-surface">Senarai Zon Paroki &amp; Gereja / Chapel</h2>
-              <span id="settingsZoneCountBadge" class="px-2.5 py-0.5 rounded-full bg-light-surface-container font-label text-label-sm text-light-on-surface tabular-nums">0 Zon Aktif</span>
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="fold-num inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container border border-light-outline-variant font-headline text-label-lg text-light-on-surface tabular-nums shrink-0 mt-0.5 transition-colors">3</span>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="font-headline text-title-lg text-light-on-surface">Senarai Zon Paroki &amp; Gereja / Chapel</h2>
+                <span id="settingsZoneCountBadge" class="px-2.5 py-0.5 rounded-full bg-light-surface-container font-label text-label-sm text-light-on-surface tabular-nums">0 Zon Aktif</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant">Urus zon dan gereja pilihan pada borang tempahan.</p>
             </div>
-            <p class="font-body text-body-md text-light-on-surface-variant">Urus zon dan gereja pilihan pada borang tempahan.</p>
           </div>
           <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
         </summary>
@@ -700,9 +710,12 @@
       <!-- 4. Akaun Bank & DuitNow QR (Collapsible Clean Card) -->
       <details class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
         <summary class="flex items-center justify-between gap-3 cursor-pointer">
-          <div>
-            <h2 class="font-headline text-title-lg text-light-on-surface">Akaun Bank &amp; DuitNow QR</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant">Butiran bank rasmi &amp; imej QR DuitNow pada Langkah 3 borang pembeli.</p>
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="fold-num inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container border border-light-outline-variant font-headline text-label-lg text-light-on-surface tabular-nums shrink-0 mt-0.5 transition-colors">4</span>
+            <div class="min-w-0">
+              <h2 class="font-headline text-title-lg text-light-on-surface">Akaun Bank &amp; DuitNow QR</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Butiran bank rasmi &amp; imej QR DuitNow pada Langkah 3 borang pembeli.</p>
+            </div>
           </div>
           <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
         </summary>
@@ -754,9 +767,12 @@
       <!-- 5. Urusetia Bantuan & WhatsApp PIC (Collapsible Clean Card) -->
       <details class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
         <summary class="flex items-center justify-between gap-3 cursor-pointer">
-          <div>
-            <h2 class="font-headline text-title-lg text-light-on-surface">Urusetia Bantuan &amp; WhatsApp PIC</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant">Senarai petugas WhatsApp bantuan pada borang tempahan pembeli.</p>
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="fold-num inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container border border-light-outline-variant font-headline text-label-lg text-light-on-surface tabular-nums shrink-0 mt-0.5 transition-colors">5</span>
+            <div class="min-w-0">
+              <h2 class="font-headline text-title-lg text-light-on-surface">Urusetia Bantuan &amp; WhatsApp PIC</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Senarai petugas WhatsApp bantuan pada borang tempahan pembeli.</p>
+            </div>
           </div>
           <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
         </summary>
@@ -789,9 +805,12 @@
       <!-- 6. Mockup Baju 4 Pandangan & Carta Saiz (Collapsible Clean Card) -->
       <details class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
         <summary class="flex items-center justify-between gap-3 cursor-pointer">
-          <div>
-            <h2 class="font-headline text-title-lg text-light-on-surface">Gambar Mockup Baju (4 Pandangan) &amp; Carta Saiz</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant">Muat naik gambar Depan, Belakang, Lengan Kiri &amp; Kanan serta ukuran saiz.</p>
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="fold-num inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container border border-light-outline-variant font-headline text-label-lg text-light-on-surface tabular-nums shrink-0 mt-0.5 transition-colors">6</span>
+            <div class="min-w-0">
+              <h2 class="font-headline text-title-lg text-light-on-surface">Gambar Mockup Baju (4 Pandangan) &amp; Carta Saiz</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Muat naik gambar Depan, Belakang, Lengan Kiri &amp; Kanan serta ukuran saiz.</p>
+            </div>
           </div>
           <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
         </summary>
@@ -948,9 +967,12 @@
       <!-- 7. Penjenamaan, Panduan Tunai & Kaki Halaman (Collapsible Clean Card) -->
       <details class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
         <summary class="flex items-center justify-between gap-3 cursor-pointer">
-          <div>
-            <h2 class="font-headline text-title-lg text-light-on-surface">Penjenamaan, Panduan Tunai &amp; Kaki Halaman</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant">Teks tajuk borang, kata alu-aluan, panduan tunai PIC dan hak cipta.</p>
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="fold-num inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container border border-light-outline-variant font-headline text-label-lg text-light-on-surface tabular-nums shrink-0 mt-0.5 transition-colors">7</span>
+            <div class="min-w-0">
+              <h2 class="font-headline text-title-lg text-light-on-surface">Penjenamaan, Panduan Tunai &amp; Kaki Halaman</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Teks tajuk borang, kata alu-aluan, panduan tunai PIC dan hak cipta.</p>
+            </div>
           </div>
           <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
         </summary>
@@ -975,12 +997,15 @@
       <!-- 8. Pengurusan Akses Pentadbir (Whitelist Akaun Google — Khas Admin Utama) -->
       <details id="access-section" class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
         <summary class="flex items-center justify-between gap-3 cursor-pointer">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 class="font-headline text-title-lg text-light-on-surface">Kawalan Akses Pentadbir (Whitelist Google)</h2>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Khas Admin Utama</span>
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="fold-num inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container border border-light-outline-variant font-headline text-label-lg text-light-on-surface tabular-nums shrink-0 mt-0.5 transition-colors">8</span>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="font-headline text-title-lg text-light-on-surface">Kawalan Akses Pentadbir (Whitelist Google)</h2>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Khas Admin Utama</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant">Urus senarai e-mel akaun Google yang dibenarkan masuk ke Panel Admin.</p>
             </div>
-            <p class="font-body text-body-md text-light-on-surface-variant">Urus senarai e-mel akaun Google yang dibenarkan masuk ke Panel Admin.</p>
           </div>
           <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
         </summary>
@@ -1045,9 +1070,12 @@
       <!-- 9. Integrasi Google Sheets, Resit Thermal, WhatsApp & Kempen Arkib -->
       <details class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
         <summary class="flex items-center justify-between gap-3 cursor-pointer">
-          <div>
-            <h2 class="font-headline text-title-lg text-light-on-surface">Integrasi Sheets, Resit Thermal, WhatsApp &amp; Arkib Kempen</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant">Segerak data ke Google Sheets, tetapan cetakan 58/80mm, notifikasi WA dan kempen baharu.</p>
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="fold-num inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container border border-light-outline-variant font-headline text-label-lg text-light-on-surface tabular-nums shrink-0 mt-0.5 transition-colors">9</span>
+            <div class="min-w-0">
+              <h2 class="font-headline text-title-lg text-light-on-surface">Integrasi Sheets, Resit Thermal, WhatsApp &amp; Arkib Kempen</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Segerak data ke Google Sheets, tetapan cetakan 58/80mm, notifikasi WA dan kempen baharu.</p>
+            </div>
           </div>
           <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
         </summary>
@@ -1102,9 +1130,12 @@
       <!-- 10. Jejak Audit & Log Aktiviti -->
       <details id="settingsAuditFold" class="settings-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
         <summary class="flex items-center justify-between gap-3 cursor-pointer">
-          <div>
-            <h2 class="font-headline text-title-lg text-light-on-surface">Jejak Audit &amp; Log Aktiviti</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant">Sehingga 100 rekod perubahan status dan catatan PIC terkini dengan butang Buat Asal (Undo).</p>
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="fold-num inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container border border-light-outline-variant font-headline text-label-lg text-light-on-surface tabular-nums shrink-0 mt-0.5 transition-colors">10</span>
+            <div class="min-w-0">
+              <h2 class="font-headline text-title-lg text-light-on-surface">Jejak Audit &amp; Log Aktiviti</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Sehingga 100 rekod perubahan status dan catatan PIC terkini dengan butang Buat Asal (Undo).</p>
+            </div>
           </div>
           <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
         </summary>
