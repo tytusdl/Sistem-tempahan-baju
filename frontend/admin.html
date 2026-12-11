@@ -3231,7 +3231,34 @@
       const fields = [];
       if (action === 'edit') fields.push(['name','Nama Penuh',90], ['username','Nama Pengguna',40], ['newEmail','E-mel Google',160], ['role','Peranan',90]);
       if (action === 'profile') fields.push(['name','Nama Penuh',90], ['username','Nama Pengguna',40], ['role','Jawatan',90], ['phone','Telefon / WhatsApp',25]);
+      const STAFF_ROLE_OPTIONS = [
+        'Pengesahan & Semakan Resit',
+        'Unit Kewangan & Audit Bayaran',
+        'Pengurusan Logistik & Kilang',
+        'Penyelaras Serahan Kring / Zon',
+        'Pangkalan Data & IT Paroki',
+        'Pentadbir'
+      ];
       for (const [name, label, max] of fields) {
+        if (action === 'edit' && name === 'role') {
+          const wrap = document.createElement('label');
+          wrap.className = 'flex flex-col gap-1';
+          const sp = document.createElement('span');
+          sp.className = 'font-label text-label-sm';
+          sp.textContent = label;
+          const sel = document.createElement('select');
+          sel.name = 'role';
+          sel.required = true;
+          sel.className = 'rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md';
+          const currentRole = String(values.role || '').trim();
+          const roleList = [...STAFF_ROLE_OPTIONS];
+          if (currentRole && !roleList.includes(currentRole)) roleList.unshift(currentRole);
+          sel.replaceChildren(new Option('Pilih peranan', ''), ...roleList.map(r => new Option(r, r)));
+          sel.value = currentRole;
+          wrap.append(sp, sel);
+          container.append(wrap);
+          continue;
+        }
         const field = get('adminAccessInputTemplate').content.firstElementChild.cloneNode(true);
         field.querySelector('span').textContent = label;
         const inp = field.querySelector('input');
