@@ -118,19 +118,15 @@
 
       <!-- Desktop Center Pill Navigation (NO QR Scanner on Desktop per Stitch spec) -->
       <nav class="hidden lg:flex items-center gap-1 rounded-full bg-light-surface-container border border-light-outline-variant p-1 shrink-0" aria-label="Menu admin">
-        <button type="button" id="showOrders" aria-controls="order-panel" aria-pressed="true" class="nav-pill inline-flex items-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-3 py-1.5 font-label text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change">
+        <button type="button" id="showOrders" aria-controls="order-panel" aria-pressed="true" class="nav-pill inline-flex items-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-3.5 py-1.5 font-label text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
           <span>Ringkasan</span>
         </button>
-        <button type="button" id="showZones" class="nav-pill inline-flex items-center gap-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface px-3 py-1.5 font-label text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span>
-          <span>Pecahan Zon</span>
-        </button>
-        <button type="button" id="showSupplier" aria-controls="supplier" aria-pressed="false" class="nav-pill inline-flex items-center gap-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface px-3 py-1.5 font-label text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change">
+        <button type="button" id="showSupplier" aria-controls="supplier" aria-pressed="false" class="nav-pill inline-flex items-center gap-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface px-3.5 py-1.5 font-label text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">factory</span>
           <span>Pesanan Kilang</span>
         </button>
-        <button type="button" id="showSettings" aria-controls="settings" aria-pressed="false" class="nav-pill inline-flex items-center gap-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface px-3 py-1.5 font-label text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change">
+        <button type="button" id="showSettings" aria-controls="settings" aria-pressed="false" class="nav-pill inline-flex items-center gap-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface px-3.5 py-1.5 font-label text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
           <span>Tetapan</span>
         </button>
@@ -1933,15 +1929,16 @@
 
       // Desktop nav pills styling
       const desktopMap = {
-        'order-panel': scrollToId === 'zon' ? 'showZones' : 'showOrders',
+        'order-panel': 'showOrders',
         supplier: 'showSupplier',
         settings: 'showSettings'
       };
-      for (const btnId of ['showOrders', 'showZones', 'showSupplier', 'showSettings']) {
+      for (const btnId of ['showOrders', 'showSupplier', 'showSettings']) {
         const el = get(btnId);
+        if (!el) continue;
         const isActive = desktopMap[section] === btnId;
         el.setAttribute('aria-pressed', String(isActive));
-        el.className = 'nav-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-label text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change ' +
+        el.className = 'nav-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-label text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change ' +
           (isActive ? 'bg-light-secondary text-light-on-secondary' : 'text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface');
       }
 
@@ -1971,7 +1968,6 @@
     }
 
     get('showOrders').addEventListener('click', () => showWorkspace('order-panel'));
-    get('showZones').addEventListener('click', () => showWorkspace('order-panel', 'zon'));
     get('showSupplier').addEventListener('click', () => showWorkspace('supplier'));
     get('showSettings').addEventListener('click', () => showWorkspace('settings'));
     document.querySelectorAll('.mob-nav-btn').forEach(btn => {
