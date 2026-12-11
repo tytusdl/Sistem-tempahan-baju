@@ -149,62 +149,60 @@
 
   <!-- Shared Admin Top Shell (Desktop + Mobile) -->
   <header id="adminTopHeader" class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant print:hidden">
-    <div class="max-w-6xl mx-auto px-gutter-md lg:px-gutter-lg py-3 flex items-center justify-between gap-gutter-sm lg:gap-gutter-md">
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-3 flex items-center justify-between gap-3">
       <!-- Brand -->
-      <div class="flex items-center gap-2.5 lg:gap-gutter-sm min-w-0">
+      <div class="flex items-center gap-2.5 min-w-0 shrink-0">
         <span class="inline-flex items-center justify-center w-9 h-9 lg:w-10 lg:h-10 rounded-lg bg-light-primary-container text-light-on-primary-container shrink-0">
           <span class="material-symbols-outlined text-title-md lg:text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">admin_panel_settings</span>
         </span>
         <div class="flex flex-col min-w-0">
-          <div class="flex items-center gap-1.5 lg:gap-2">
-            <span class="font-headline text-title-md text-light-on-surface leading-tight truncate">Panel Admin</span>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-headline text-title-md text-light-on-surface leading-tight whitespace-nowrap">Panel Admin</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap shrink-0">
               <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
               <span>Urusetia</span>
             </span>
           </div>
-          <span id="admin-brandSubtitle" class="font-label text-label-sm text-light-on-surface-variant leading-tight truncate">Chapel St. Dominic Tambulion</span>
+          <span id="admin-brandSubtitle" class="font-label text-label-sm text-light-on-surface-variant leading-tight truncate max-w-[200px] sm:max-w-[240px]">Chapel St. Dominic Tambulion</span>
           <span id="admin-brandName" hidden>Chapel St. Dominic Tambulion</span>
           <span id="admin-brandTag" hidden></span>
         </div>
       </div>
 
       <!-- Desktop Center Pill Navigation (NO QR Scanner on Desktop per Stitch spec) -->
-      <nav class="hidden lg:flex items-center gap-1 rounded-full bg-light-surface-container border border-light-outline-variant p-1" aria-label="Menu admin">
-        <button type="button" id="showOrders" aria-controls="order-panel" aria-pressed="true" class="nav-pill inline-flex items-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-3.5 py-1.5 font-label text-label-sm transition-colors duration-state-change">
+      <nav class="hidden lg:flex items-center gap-1 rounded-full bg-light-surface-container border border-light-outline-variant p-1 shrink-0" aria-label="Menu admin">
+        <button type="button" id="showOrders" aria-controls="order-panel" aria-pressed="true" class="nav-pill inline-flex items-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-3 py-1.5 font-label text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
           <span>Ringkasan</span>
         </button>
-        <button type="button" id="showZones" class="nav-pill inline-flex items-center gap-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface px-3.5 py-1.5 font-label text-label-sm transition-colors duration-state-change">
+        <button type="button" id="showZones" class="nav-pill inline-flex items-center gap-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface px-3 py-1.5 font-label text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span>
           <span>Pecahan Zon</span>
         </button>
-        <button type="button" id="showSupplier" aria-controls="supplier" aria-pressed="false" class="nav-pill inline-flex items-center gap-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface px-3.5 py-1.5 font-label text-label-sm transition-colors duration-state-change">
+        <button type="button" id="showSupplier" aria-controls="supplier" aria-pressed="false" class="nav-pill inline-flex items-center gap-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface px-3 py-1.5 font-label text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">factory</span>
           <span>Pesanan Kilang</span>
         </button>
-        <button type="button" id="showSettings" aria-controls="settings" aria-pressed="false" class="nav-pill inline-flex items-center gap-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface px-3.5 py-1.5 font-label text-label-sm transition-colors duration-state-change">
+        <button type="button" id="showSettings" aria-controls="settings" aria-pressed="false" class="nav-pill inline-flex items-center gap-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface px-3 py-1.5 font-label text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
           <span>Tetapan</span>
         </button>
       </nav>
 
       <!-- Header Right Actions -->
-      <div class="flex items-center gap-1.5 lg:gap-gutter-sm shrink-0">
-        <button type="button" id="dmBtnSheetsSync" title="Segerak & Import Google Sheets" class="hidden xl:inline-flex items-center gap-1.5 rounded-full bg-light-surface-container border border-light-outline-variant px-3 py-2 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="dmBtnSheetsSync" title="Segerak & Import Google Sheets" aria-label="Segerak Google Sheets" class="hidden xl:inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">table_view</span>
-          <span>Sheets</span>
         </button>
-        <button type="button" id="dmBtnPhase4Cfg" title="Tetapan Resit & Notifikasi WA" class="hidden xl:inline-flex items-center gap-1.5 rounded-full bg-light-surface-container border border-light-outline-variant px-3 py-2 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+        <button type="button" id="dmBtnPhase4Cfg" title="Tetapan Resit Thermal & Notifikasi WA" aria-label="Tetapan Resit & WA" class="hidden xl:inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">print</span>
-          <span>Resit &amp; WA</span>
         </button>
-        <a id="buyerLink" href="./index.html" target="_top" title="Buka Borang Pembeli" class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-light-surface-container border border-light-outline-variant px-3.5 py-2 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+        <a id="buyerLink" href="./index.html" target="_top" title="Buka Borang Pembeli" class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-light-surface-container border border-light-outline-variant px-3 py-2 font-label text-label-sm text-light-on-surface whitespace-nowrap hover:bg-light-surface-container-high transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">storefront</span>
           <span>Borang</span>
         </a>
         <!-- Contextual Primary CTA (changes per active workspace) -->
-        <button type="button" id="headerPrimaryCta" class="inline-flex items-center gap-1.5 rounded-full bg-light-primary-container text-light-on-primary-container px-3.5 lg:px-4 py-1.5 lg:py-2 font-label text-label-sm hover:bg-light-primary transition-colors duration-state-change disabled:opacity-50">
+        <button type="button" id="headerPrimaryCta" class="inline-flex items-center gap-1.5 rounded-full bg-light-primary-container text-light-on-primary-container px-3.5 py-2 font-label text-label-sm whitespace-nowrap hover:bg-light-primary transition-colors duration-state-change disabled:opacity-50">
           <span id="headerPrimaryCtaIcon" class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
           <span id="headerPrimaryCtaText">Eksport CSV</span>
         </button>
@@ -213,7 +211,7 @@
         </button>
       </div>
     </div>
-    <p id="logoutStatus" role="status" class="max-w-6xl mx-auto px-gutter-lg pb-1 text-right font-label text-label-sm text-light-on-surface-variant empty:hidden"></p>
+    <p id="logoutStatus" role="status" class="max-w-7xl mx-auto px-gutter-lg pb-1 text-right font-label text-label-sm text-light-on-surface-variant empty:hidden"></p>
   </header>
 
   <!-- Signed Out Screen -->
@@ -1996,7 +1994,7 @@
         const el = get(btnId);
         const isActive = desktopMap[section] === btnId;
         el.setAttribute('aria-pressed', String(isActive));
-        el.className = 'nav-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-label text-label-sm transition-colors duration-state-change ' +
+        el.className = 'nav-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-label text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change ' +
           (isActive ? 'bg-light-secondary text-light-on-secondary' : 'text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface');
       }
 
