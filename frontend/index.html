@@ -213,9 +213,9 @@
 
           <div id="shirtPreviewBox" class="group relative rounded-lg bg-light-surface border border-light-outline-variant overflow-hidden w-full h-[380px] sm:h-[440px] lg:h-[500px] flex items-center justify-center p-1 cursor-zoom-in">
             <img id="imgRealShirt" alt="Pratonton Reka Bentuk Baju Chapel St. Dominic Tambulion" fetchpriority="high" decoding="sync" class="max-w-full max-h-full w-auto h-auto object-contain hidden transition-transform duration-state-change">
-            <button type="button" id="btnZoomShirt" hidden aria-label="Zum gambar baju" class="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-light-surface/95 border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container transition-colors">
+            <button type="button" id="btnZoomShirt" hidden aria-label="Zoom gambar baju" class="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-light-surface/95 border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container transition-colors">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">zoom_in</span>
-              <span>Zum</span>
+              <span>Zoom</span>
             </button>
             <div id="shirtLoadingState" hidden class="flex flex-col items-center justify-center gap-2 text-center p-6 text-light-on-surface-variant">
               <span class="material-symbols-outlined text-headline-lg text-light-outline" aria-hidden="true">apparel</span>
@@ -851,18 +851,18 @@
   </div>
 
   <!-- Lightbox Zoom Gambar Baju -->
-  <dialog id="shirtZoomDialog" aria-label="Zum Pratonton Baju" class="w-[min(92vw,760px)] max-h-[92vh] rounded-xl border border-light-outline-variant bg-light-surface p-gutter-md text-light-on-surface">
+  <dialog id="shirtZoomDialog" aria-label="Zoom Pratonton Baju" class="w-[min(92vw,760px)] max-h-[92vh] rounded-xl border border-light-outline-variant bg-light-surface p-gutter-md text-light-on-surface">
     <div class="flex items-center justify-between gap-2 pb-3 border-b border-light-outline-variant">
       <div class="flex items-center gap-2">
         <span class="font-headline text-title-md text-light-on-surface">Pratonton Penuh Baju</span>
         <span id="shirtZoomLabel" class="px-2.5 py-0.5 rounded-full bg-light-surface-container font-label text-label-sm text-light-on-surface-variant">Depan</span>
       </div>
-      <button type="button" id="closeShirtZoom" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container hover:bg-light-surface-container-high text-light-on-surface" aria-label="Tutup zum">
+      <button type="button" id="closeShirtZoom" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container hover:bg-light-surface-container-high text-light-on-surface" aria-label="Tutup zoom">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
       </button>
     </div>
     <div class="mt-3 flex items-center justify-center overflow-auto max-h-[75vh] bg-light-surface rounded-lg">
-      <img id="shirtZoomImg" alt="Zum Reka Bentuk Baju" class="max-w-full max-h-[73vh] w-auto h-auto object-contain">
+      <img id="shirtZoomImg" alt="Zoom Reka Bentuk Baju" class="max-w-full max-h-[73vh] w-auto h-auto object-contain">
     </div>
   </dialog>
 
