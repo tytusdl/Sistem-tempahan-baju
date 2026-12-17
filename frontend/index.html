@@ -56,6 +56,9 @@
       box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
     }
     [hidden] { display: none !important; }
+    summary::-webkit-details-marker { display: none; }
+    summary { list-style: none; }
+    details.qna-fold[open] > summary .qna-chevron { transform: rotate(180deg); }
     .payment-qr-crop { position: relative; aspect-ratio: 1; overflow: hidden; width: 152px; height: 152px; }
     .payment-qr-crop img { position: absolute; max-width: none; width: 187.695%; left: -43.945%; top: -58.984%; }
     @media (prefers-reduced-motion: reduce) {
@@ -594,55 +597,48 @@
       </aside>
     </form>
 
-    <!-- Soalan Lazim (QnA) -->
-    <section id="qna" class="flex flex-col gap-gutter-md md:gap-gutter-lg pt-gutter-sm">
-      <div class="flex flex-col gap-1">
-        <span class="font-label text-label-sm text-light-primary">SOALAN LAZIM</span>
-        <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Soalan Lazim (QnA)</h2>
-        <p class="font-body text-body-md text-light-on-surface-variant">Jawapan ringkas mengenai tempahan, bayaran QR DuitNow, saiz, dan serahan zon.</p>
-      </div>
+    <!-- Soalan Lazim (QnA — Diminimumkan secara lalai, 1 klik buka semua) -->
+    <section id="qna" class="pt-gutter-sm">
+      <details class="qna-fold rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md md:p-gutter-lg">
+        <summary class="flex items-center justify-between gap-gutter-md cursor-pointer focus:outline-none">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="font-label text-label-sm text-light-primary">SOALAN LAZIM</span>
+            <h2 class="font-headline text-title-lg md:text-headline-md text-light-on-surface">Soalan Lazim (QnA)</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Jawapan ringkas mengenai tempahan, bayaran QR DuitNow, saiz, dan serahan zon.</p>
+          </div>
+          <span class="material-symbols-outlined qna-chevron text-light-on-surface-variant text-headline-md transition-transform shrink-0" aria-hidden="true">expand_more</span>
+        </summary>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm md:gap-gutter-md items-start">
-        <details open class="group rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md md:p-gutter-lg">
-          <summary class="flex items-center justify-between gap-gutter-sm cursor-pointer list-none font-headline text-title-md text-light-on-surface">
-            <span>Bilakah tarikh tutup tempahan dan bila baju siap?</span>
-            <span class="material-symbols-outlined text-light-on-surface-variant text-title-lg transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
-          </summary>
-          <p class="mt-3 font-body text-body-md text-light-on-surface-variant">
-            Tempahan dibuka mengikut tempoh kempen semasa. Proses cetakan kilang mengambil masa sekitar 2 hingga 3 minggu selepas tarikh tutup tempahan.
-          </p>
-        </details>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm md:gap-gutter-md pt-gutter-md mt-gutter-md border-t border-light-outline-variant">
+          <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md">
+            <h3 class="font-headline text-title-md text-light-on-surface">Bilakah tarikh tutup tempahan dan bila baju siap?</h3>
+            <p class="mt-2 font-body text-body-md text-light-on-surface-variant">
+              Tempahan dibuka mengikut tempoh kempen semasa. Proses cetakan kilang mengambil masa sekitar 2 hingga 3 minggu selepas tarikh tutup tempahan.
+            </p>
+          </div>
 
-        <details class="group rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md md:p-gutter-lg">
-          <summary class="flex items-center justify-between gap-gutter-sm cursor-pointer list-none font-headline text-title-md text-light-on-surface">
-            <span>Bagaimanakah cara bayar guna QR DuitNow?</span>
-            <span class="material-symbols-outlined text-light-on-surface-variant text-title-lg transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
-          </summary>
-          <p class="mt-3 font-body text-body-md text-light-on-surface-variant">
-            Pilih QR DuitNow di Bahagian 3, imbas kod QR atau tekan Muat Turun QR, kemudian muat naik resit bayaran anda sebelum menghantar tempahan.
-          </p>
-        </details>
+          <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md">
+            <h3 class="font-headline text-title-md text-light-on-surface">Bagaimanakah cara bayar guna QR DuitNow?</h3>
+            <p class="mt-2 font-body text-body-md text-light-on-surface-variant">
+              Pilih QR DuitNow di Bahagian 3, imbas kod QR atau tekan Muat Turun QR, kemudian muat naik resit bayaran anda sebelum menghantar tempahan.
+            </p>
+          </div>
 
-        <details class="group rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md md:p-gutter-lg">
-          <summary class="flex items-center justify-between gap-gutter-sm cursor-pointer list-none font-headline text-title-md text-light-on-surface">
-            <span>Adakah surcaj untuk saiz besar atau lengan panjang?</span>
-            <span class="material-symbols-outlined text-light-on-surface-variant text-title-lg transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
-          </summary>
-          <p id="qnaPriceAnswer" class="mt-3 font-body text-body-md text-light-on-surface-variant">
-            Harga dan surcaj bagi lengan panjang, berkolar Polo, serta saiz khas 5XL–8XL dikira secara automatik semasa anda memilih varian di Bahagian 1.
-          </p>
-        </details>
+          <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md">
+            <h3 class="font-headline text-title-md text-light-on-surface">Adakah surcaj untuk saiz besar atau lengan panjang?</h3>
+            <p id="qnaPriceAnswer" class="mt-2 font-body text-body-md text-light-on-surface-variant">
+              Harga dan surcaj bagi lengan panjang, berkolar Polo, serta saiz khas dikira secara automatik semasa anda memilih varian di Bahagian 1.
+            </p>
+          </div>
 
-        <details class="group rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md md:p-gutter-lg">
-          <summary class="flex items-center justify-between gap-gutter-sm cursor-pointer list-none font-headline text-title-md text-light-on-surface">
-            <span>Di manakah lokasi serahan atau ambil baju?</span>
-            <span class="material-symbols-outlined text-light-on-surface-variant text-title-lg transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
-          </summary>
-          <p id="qnaPickupAnswer" class="mt-3 font-body text-body-md text-light-on-surface-variant">
-            Agihan dibuat melalui penyelaras zon pilihan anda atau terus di Chapel St. Dominic Tambulion. Tunjukkan slip tempahan ber-QR semasa mengambil baju.
-          </p>
-        </details>
-      </div>
+          <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md">
+            <h3 class="font-headline text-title-md text-light-on-surface">Di manakah lokasi serahan atau ambil baju?</h3>
+            <p id="qnaPickupAnswer" class="mt-2 font-body text-body-md text-light-on-surface-variant">
+              Agihan dibuat melalui penyelaras zon pilihan anda atau terus di Chapel St. Dominic Tambulion. Tunjukkan slip tempahan ber-QR semasa mengambil baju.
+            </p>
+          </div>
+        </div>
+      </details>
     </section>
 
   </main>
