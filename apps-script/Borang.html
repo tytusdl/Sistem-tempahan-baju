@@ -124,7 +124,7 @@
   <script>
     (function () {
       try {
-        const raw = localStorage.getItem('dm_public_campaign_v1');
+        const raw = localStorage.getItem('dm_public_campaign_v2');
         if (!raw) return;
         const c = JSON.parse(raw);
         const b = c && c.branding ? c.branding : {};
@@ -214,7 +214,7 @@
         </h1>
 
         <p id="public-welcome" class="font-body text-body-md md:text-body-lg text-light-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-lg">
-          Pilih kolar, lengan, dan saiz dari S hingga 8XL serta saiz kanak-kanak. Semak ukuran sebelum menghantar pesanan dan terima slip digital serta-merta.
+          Pilih kolar, lengan, dan saiz dari 2XS hingga 15XL serta saiz kanak-kanak (umur 1–14 tahun). Semak ukuran sebelum menghantar pesanan dan terima slip digital serta-merta.
         </p>
 
         <div id="closingDateChip" hidden class="inline-flex items-center gap-2 self-start rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2 font-label text-label-sm text-light-on-surface">
@@ -312,11 +312,11 @@
           <div class="grid grid-cols-3 gap-gutter-sm rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md items-center">
             <div class="flex flex-col">
               <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Lebar Dada</span>
-              <span id="previewChest" class="font-headline text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">50 cm</span>
+              <span id="previewChest" class="font-headline text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">20"</span>
             </div>
             <div class="flex flex-col">
               <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Labuh Baju</span>
-              <span id="previewLength" class="font-headline text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">70 cm</span>
+              <span id="previewLength" class="font-headline text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">27.5"</span>
             </div>
             <div class="flex items-center justify-end">
               <button type="button" id="showSizeChart" class="inline-flex items-center gap-1 rounded-full bg-light-surface-container px-3.5 py-2 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
@@ -357,9 +357,9 @@
 
         <div class="flex flex-col justify-between gap-gutter-sm py-gutter-md md:py-0 md:px-gutter-lg">
           <div class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-light-on-surface-variant">KANAK-KANAK (24 – 32)</span>
+            <span id="priceCardKidsTag" class="font-label text-label-sm text-light-on-surface-variant">KANAK-KANAK (1-2 – 13-14)</span>
             <h3 id="priceCardKidsTitle" class="font-headline text-title-lg text-light-on-surface">Baju Kanak-kanak</h3>
-            <p class="font-body text-body-md text-light-on-surface-variant">Sesuai untuk umur 1 hingga 12 tahun. Kain lembut dan sejuk.</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">Sesuai untuk umur 1 hingga 14 tahun. Kain lembut dan sejuk.</p>
           </div>
           <div class="flex items-baseline gap-gutter-xs pt-2">
             <span id="priceCardKids" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM30.00</span>
@@ -371,7 +371,7 @@
           <div class="flex flex-col gap-1">
             <span id="priceCardExtrasTag" class="font-label text-label-sm text-light-on-surface-variant">SURCAJ &amp; TAMBAHAN</span>
             <h3 id="priceCardExtrasTitle" class="font-headline text-title-lg text-light-on-surface">Saiz Besar / Tambahan</h3>
-            <p id="priceCardExtrasDesc" class="font-body text-body-md text-light-on-surface-variant">Surcaj saiz khas 5XL–8XL diselaraskan automatik.</p>
+            <p id="priceCardExtrasDesc" class="font-body text-body-md text-light-on-surface-variant">Surcaj saiz khas diselaraskan automatik.</p>
           </div>
           <div class="flex items-baseline gap-gutter-xs pt-2">
             <span id="priceCardLong" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM35.00</span>
@@ -408,14 +408,14 @@
                 <span class="material-symbols-outlined text-light-primary-container text-title-lg shrink-0" aria-hidden="true">person</span>
                 <div class="min-w-0">
                   <div class="font-label text-label-lg text-light-on-surface">Dewasa</div>
-                  <div class="font-body text-label-sm md:text-body-md text-light-on-surface-variant">Saiz S – 8XL</div>
+                  <div id="catAdultRangeLabel" class="font-body text-label-sm md:text-body-md text-light-on-surface-variant">Saiz 2XS – 15XL</div>
                 </div>
               </button>
               <button type="button" id="btnCatKids" data-cat="KIDS" class="cat-btn rounded-lg border border-light-outline-variant bg-light-surface p-3 md:p-gutter-md flex items-center gap-gutter-sm text-left hover:border-light-outline transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-light-on-surface-variant text-title-lg shrink-0" aria-hidden="true">child_care</span>
                 <div class="min-w-0">
                   <div class="font-label text-label-lg text-light-on-surface">Kanak-kanak</div>
-                  <div class="font-body text-label-sm md:text-body-md text-light-on-surface-variant">Saiz 24 – 32</div>
+                  <div id="catKidsRangeLabel" class="font-body text-label-sm md:text-body-md text-light-on-surface-variant">Umur 1-2 – 13-14 thn</div>
                 </div>
               </button>
             </div>
@@ -731,8 +731,8 @@
     <div class="p-gutter-lg flex flex-col gap-gutter-md max-h-[75vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div class="inline-flex rounded-full bg-light-surface-container border border-light-outline-variant p-1">
-          <button type="button" id="btnChartAdult" class="rounded-full bg-light-secondary text-light-on-secondary px-4 py-1.5 font-label text-label-sm">Dewasa (S – 8XL)</button>
-          <button type="button" id="btnChartKids" class="rounded-full text-light-on-surface-variant px-4 py-1.5 font-label text-label-sm">Kanak-kanak (24 – 32)</button>
+          <button type="button" id="btnChartAdult" class="rounded-full bg-light-secondary text-light-on-secondary px-4 py-1.5 font-label text-label-sm">Dewasa (2XS – 15XL)</button>
+          <button type="button" id="btnChartKids" class="rounded-full text-light-on-surface-variant px-4 py-1.5 font-label text-label-sm">Kanak-kanak (1-2 – 13-14)</button>
         </div>
         <a id="chartPdfLink" hidden target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-full bg-light-surface-container border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-light-on-surface">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
@@ -743,15 +743,20 @@
         <table class="w-full text-left border-collapse text-body-md">
           <thead class="bg-light-surface-container border-b border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">
             <tr>
-              <th class="px-3.5 py-2.5">Saiz</th>
-              <th class="px-3.5 py-2.5">Lebar Dada</th>
-              <th class="px-3.5 py-2.5">Labuh Baju</th>
-              <th class="px-3.5 py-2.5">Bahu</th>
+              <th class="px-3 py-2.5 whitespace-nowrap">Saiz</th>
+              <th class="px-3 py-2.5 whitespace-nowrap">Dada (Inci)</th>
+              <th class="px-3 py-2.5 whitespace-nowrap">Labuh (Inci)</th>
+              <th class="px-3 py-2.5 whitespace-nowrap">L. Pendek</th>
+              <th class="px-3 py-2.5 whitespace-nowrap">L. Panjang</th>
             </tr>
           </thead>
           <tbody id="sizeChartTableBody" class="divide-y divide-light-outline-variant tabular-nums"></tbody>
         </table>
       </div>
+      <p class="font-body text-label-sm text-light-on-surface-variant">
+        • Ukuran saiz kemungkinan ± 1 inci daripada ukuran sebenar atas proses jahitan atau potongan.<br>
+        • Carta saiz di atas adalah untuk baju full sublimation (Asian Unisex).
+      </p>
     </div>
   </dialog>
 
@@ -915,27 +920,51 @@
 
   <script>
     const OUTSIDE_ZONE = 'LUAR PAROKI KOTA BELUD';
-    const ADULT_SIZE_ORDER = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'];
-    const DEFAULT_LARGE_SIZES = ['5XL', '6XL', '7XL', '8XL'];
-    function formatSizeRangeLabel(list) {
-      const ordered = ADULT_SIZE_ORDER.filter(s => Array.isArray(list) && list.includes(s));
+    const ADULT_SIZE_ORDER = ['2XS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL', '9XL', '10XL', '11XL', '12XL', '13XL', '14XL', '15XL'];
+    const KIDS_SIZE_ORDER = ['1-2', '3-4', '5-6', '7-8', '9-10', '11-12', '13-14'];
+    const DEFAULT_LARGE_SIZES = ['5XL', '6XL', '7XL', '8XL', '9XL', '10XL', '11XL', '12XL', '13XL', '14XL', '15XL'];
+    function formatSizeRangeLabel(list, order = ADULT_SIZE_ORDER) {
+      const ordered = order.filter(s => Array.isArray(list) && list.includes(s));
       if (!ordered.length) return '';
       if (ordered.length === 1) return ordered[0];
-      const startIdx = ADULT_SIZE_ORDER.indexOf(ordered[0]);
-      const endIdx = ADULT_SIZE_ORDER.indexOf(ordered[ordered.length - 1]);
+      const startIdx = order.indexOf(ordered[0]);
+      const endIdx = order.indexOf(ordered[ordered.length - 1]);
       if (endIdx - startIdx + 1 === ordered.length) return `${ordered[0]}–${ordered[ordered.length - 1]}`;
       return ordered.join(', ');
     }
-    const DEFAULT_MEASUREMENTS = {
-      'S': ['48 cm', '68 cm', '41 cm'], 'M': ['50 cm', '70 cm', '43 cm'],
-      'L': ['53 cm', '73 cm', '45 cm'], 'XL': ['56 cm', '75 cm', '48 cm'],
-      '2XL': ['58 cm', '77 cm', '50 cm'], '3XL': ['61 cm', '79 cm', '52 cm'],
-      '4XL': ['63 cm', '81 cm', '54 cm'], '5XL': ['66 cm', '83 cm', '56 cm'],
-      '6XL': ['69 cm', '85 cm', '58 cm'], '7XL': ['71 cm', '86 cm', '59 cm'],
-      '8XL': ['74 cm', '87 cm', '60 cm'],
-      '24': ['33 cm', '45 cm', '29 cm'], '26': ['36 cm', '49 cm', '31 cm'],
-      '28': ['39 cm', '53 cm', '33 cm'], '30': ['42 cm', '57 cm', '35 cm'],
-      '32': ['44 cm', '61 cm', '37 cm']
+    // Carta Saiz Rasmi R2 Tshirt & Heatpress Supply (Inci): [Dada, Labuh, L. Pendek, L. Panjang]
+    const DEFAULT_SIZE_CHART = {
+      adult: {
+        '2XS':  ['17"', '23"',    '7.25"',  '19"'],
+        'XS':   ['18"', '25.5"',  '7.25"',  '20.5"'],
+        'S':    ['19"', '26.5"',  '7.75"',  '21"'],
+        'M':    ['20"', '27.5"',  '8.25"',  '22"'],
+        'L':    ['21"', '28.5"',  '8.75"',  '22.5"'],
+        'XL':   ['22"', '29.5"',  '9.25"',  '23"'],
+        '2XL':  ['23"', '30.5"',  '9.75"',  '23.5"'],
+        '3XL':  ['24"', '31.5"',  '10.25"', '24"'],
+        '4XL':  ['25"', '32.5"',  '10.75"', '24.5"'],
+        '5XL':  ['26"', '33.5"',  '11.25"', '25"'],
+        '6XL':  ['27"', '33.75"', '11.25"', '25.5"'],
+        '7XL':  ['28"', '34"',    '11.5"',  '26"'],
+        '8XL':  ['29"', '34"',    '11.8"',  '26.3"'],
+        '9XL':  ['30"', '34"',    '12.5"',  '26.5"'],
+        '10XL': ['31"', '35"',    '13"',    '26.5"'],
+        '11XL': ['32"', '35"',    '13.5"',  '26.5"'],
+        '12XL': ['33"', '35"',    '14"',    '26.8"'],
+        '13XL': ['34"', '35"',    '14.5"',  '26.8"'],
+        '14XL': ['35"', '35"',    '15"',    '26.8"'],
+        '15XL': ['36"', '35"',    '15"',    '26.8"']
+      },
+      kids: {
+        '1-2':   ['11"', '17"',   '5"',   '16"'],
+        '3-4':   ['12"', '17.5"', '5.5"', '16.5"'],
+        '5-6':   ['13"', '18"',   '6"',   '17"'],
+        '7-8':   ['14"', '19"',   '6.3"', '17.5"'],
+        '9-10':  ['15"', '20.5"', '6.8"', '18"'],
+        '11-12': ['16"', '22"',   '7.3"', '18.5"'],
+        '13-14': ['17"', '23"',   '7.8"', '19"']
+      }
     };
 
     let PARISH_ZONES_DATA = {
@@ -964,10 +993,11 @@
         categories: ['ADULT', 'KIDS'],
         collars: ['ROUND', 'POLO'],
         sleeves: ['SHORT', 'LONG'],
-        adultSizes: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'],
-        kidsSizes: ['24', '26', '28', '30', '32'],
-        largeSizes: ['5XL', '6XL', '7XL', '8XL']
+        adultSizes: [...ADULT_SIZE_ORDER],
+        kidsSizes: [...KIDS_SIZE_ORDER],
+        largeSizes: [...DEFAULT_LARGE_SIZES]
       },
+      sizeChart: DEFAULT_SIZE_CHART,
       branding: {},
       bank: null,
       mockupViews: [],
@@ -1001,8 +1031,13 @@
         (cat === 'ADULT' && getActiveLargeSizes().includes(size) ? p.large : 0);
     }
 
+    function getSizeRow(cat, sz) {
+      const g = cat === 'KIDS' ? 'kids' : 'adult';
+      return appState.sizeChart?.[g]?.[sz] || DEFAULT_SIZE_CHART[g]?.[sz] || ['20"', '27.5"', '8.25"', '22"'];
+    }
+
     function updatePreviewMeasurements() {
-      const m = DEFAULT_MEASUREMENTS[appState.size] || ['50 cm', '70 cm', '43 cm'];
+      const m = getSizeRow(appState.category, appState.size);
       $('previewChest').textContent = m[0];
       $('previewLength').textContent = m[1];
       const catLabel = appState.category === 'ADULT' ? 'Dewasa' : 'Kanak-kanak';
@@ -1313,6 +1348,15 @@
       const hasLong = sleeves.includes('LONG');
 
       const adultSizes = Array.isArray(v.adultSizes) ? v.adultSizes : ADULT_SIZE_ORDER;
+      const kidsSizes = Array.isArray(v.kidsSizes) ? v.kidsSizes : KIDS_SIZE_ORDER;
+      const adultRangeLabel = formatSizeRangeLabel(adultSizes, ADULT_SIZE_ORDER) || '2XS–15XL';
+      const kidsRangeLabel = formatSizeRangeLabel(kidsSizes, KIDS_SIZE_ORDER) || '1-2–13-14';
+      if ($('catAdultRangeLabel')) $('catAdultRangeLabel').textContent = `Saiz ${adultRangeLabel}`;
+      if ($('catKidsRangeLabel')) $('catKidsRangeLabel').textContent = `Umur ${kidsRangeLabel} thn`;
+      if ($('priceCardKidsTag')) $('priceCardKidsTag').textContent = `KANAK-KANAK (${kidsRangeLabel})`;
+      if ($('btnChartAdult')) $('btnChartAdult').textContent = `Dewasa (${adultRangeLabel})`;
+      if ($('btnChartKids')) $('btnChartKids').textContent = `Kanak-kanak (${kidsRangeLabel})`;
+
       const activeLargeSizes = getActiveLargeSizes().filter(s => adultSizes.includes(s));
       const largeLabel = formatSizeRangeLabel(activeLargeSizes);
       const stdSizes = adultSizes.filter(s => !(p.large > 0 && activeLargeSizes.includes(s)));
@@ -1410,7 +1454,7 @@
       $('heroStatusDot').className = 'w-2 h-2 rounded-full shrink-0 ' + (closed ? 'bg-light-error' : 'bg-success');
     }
 
-    const PUBLIC_CACHE_KEY = 'dm_public_campaign_v1';
+    const PUBLIC_CACHE_KEY = 'dm_public_campaign_v2';
     let lastAppliedCampaignJson = '';
 
     function applyPublicCampaignData(campaign) {
@@ -1485,6 +1529,7 @@
         if (!appState.variants.collars.includes(appState.collarType)) appState.collarType = appState.variants.collars[0] || 'ROUND';
         if (!appState.variants.sleeves.includes(appState.sleeveType)) appState.sleeveType = appState.variants.sleeves[0] || 'SHORT';
       }
+      if (campaign.sizeChart) appState.sizeChart = campaign.sizeChart;
       if (campaign.prices) appState.prices = campaign.prices;
       applyPricingDisplay();
       renderContacts(campaign.contacts);
@@ -1711,19 +1756,15 @@
       const isKids = cat === 'KIDS';
       $('btnChartAdult').className = !isKids ? 'rounded-full bg-light-secondary text-light-on-secondary px-4 py-1.5 font-label text-label-sm' : 'rounded-full text-light-on-surface-variant px-4 py-1.5 font-label text-label-sm';
       $('btnChartKids').className = isKids ? 'rounded-full bg-light-secondary text-light-on-secondary px-4 py-1.5 font-label text-label-sm' : 'rounded-full text-light-on-surface-variant px-4 py-1.5 font-label text-label-sm';
-      const rows = isKids
-        ? [['24 (3–4 thn)', 0], ['26 (5–6 thn)', 1], ['28 (7–8 thn)', 2], ['30 (9–10 thn)', 3], ['32 (11–12 thn)', 4]]
-        : [['S', 5], ['M', 6], ['L', 7], ['XL', 8], ['2XL – 4XL', 9], ['5XL – 8XL', 10]];
-      const defaults = [
-        ['33 cm','45 cm','29 cm'], ['36 cm','49 cm','31 cm'], ['39 cm','53 cm','33 cm'], ['42 cm','57 cm','35 cm'], ['44 cm','61 cm','37 cm'],
-        ['48 cm','68 cm','41 cm'], ['50 cm','70 cm','43 cm'], ['53 cm','73 cm','45 cm'], ['56 cm','75 cm','48 cm'], ['58 - 63 cm','77 - 81 cm','50 - 54 cm'], ['66 - 74 cm','83 - 87 cm','56 - 60 cm']
-      ];
-      $('sizeChartTableBody').replaceChildren(...rows.map(([label, idx]) => {
+      const order = isKids ? KIDS_SIZE_ORDER : ADULT_SIZE_ORDER;
+      const activeList = isKids ? (appState.variants?.kidsSizes || KIDS_SIZE_ORDER) : (appState.variants?.adultSizes || ADULT_SIZE_ORDER);
+      const visibleSizes = order.filter(s => activeList.includes(s));
+      const rows = visibleSizes.length ? visibleSizes : order;
+      $('sizeChartTableBody').replaceChildren(...rows.map(sz => {
         const tr = document.createElement('tr');
-        const c0 = appState.branding[`measure_${idx}_0`] || defaults[idx][0];
-        const c1 = appState.branding[`measure_${idx}_1`] || defaults[idx][1];
-        const c2 = appState.branding[`measure_${idx}_2`] || defaults[idx][2];
-        tr.innerHTML = `<td class="px-3.5 py-2.5 font-label text-label-lg text-light-on-surface">${label}</td><td class="px-3.5 py-2.5">${c0}</td><td class="px-3.5 py-2.5">${c1}</td><td class="px-3.5 py-2.5">${c2}</td>`;
+        const [c0, c1, c2, c3] = getSizeRow(isKids ? 'KIDS' : 'ADULT', sz);
+        const label = isKids ? `${sz} thn` : sz;
+        tr.innerHTML = `<td class="px-3 py-2 font-label text-label-lg text-light-on-surface whitespace-nowrap">${label}</td><td class="px-3 py-2 whitespace-nowrap">${c0}</td><td class="px-3 py-2 whitespace-nowrap">${c1}</td><td class="px-3 py-2 whitespace-nowrap">${c2}</td><td class="px-3 py-2 whitespace-nowrap">${c3}</td>`;
         return tr;
       }));
     }

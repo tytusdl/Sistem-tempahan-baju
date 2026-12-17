@@ -79,10 +79,65 @@ export const VARIANT_DEFAULTS = {
   categories: ['ADULT', 'KIDS'],
   collars: ['ROUND', 'POLO'],
   sleeves: ['SHORT', 'LONG'],
-  adultSizes: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'],
-  kidsSizes: ['24', '26', '28', '30', '32'],
-  largeSizes: ['5XL', '6XL', '7XL', '8XL']
+  adultSizes: ['2XS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL', '9XL', '10XL', '11XL', '12XL', '13XL', '14XL', '15XL'],
+  kidsSizes: ['1-2', '3-4', '5-6', '7-8', '9-10', '11-12', '13-14'],
+  largeSizes: ['5XL', '6XL', '7XL', '8XL', '9XL', '10XL', '11XL', '12XL', '13XL', '14XL', '15XL']
 };
+
+export const LEGACY_KIDS_SIZES = ['24', '26', '28', '30', '32'];
+
+// Carta Saiz Rasmi Kilang R2 Tshirt & Heatpress Supply (Asian Unisex Full Sublimation, dalam Inci)
+// Format setiap saiz: [Half Chest, Body Length, Short Sleeve, Long Sleeve]
+export const DEFAULT_SIZE_CHART = {
+  adult: {
+    '2XS':  ['17"', '23"',    '7.25"',  '19"'],
+    'XS':   ['18"', '25.5"',  '7.25"',  '20.5"'],
+    'S':    ['19"', '26.5"',  '7.75"',  '21"'],
+    'M':    ['20"', '27.5"',  '8.25"',  '22"'],
+    'L':    ['21"', '28.5"',  '8.75"',  '22.5"'],
+    'XL':   ['22"', '29.5"',  '9.25"',  '23"'],
+    '2XL':  ['23"', '30.5"',  '9.75"',  '23.5"'],
+    '3XL':  ['24"', '31.5"',  '10.25"', '24"'],
+    '4XL':  ['25"', '32.5"',  '10.75"', '24.5"'],
+    '5XL':  ['26"', '33.5"',  '11.25"', '25"'],
+    '6XL':  ['27"', '33.75"', '11.25"', '25.5"'],
+    '7XL':  ['28"', '34"',    '11.5"',  '26"'],
+    '8XL':  ['29"', '34"',    '11.8"',  '26.3"'],
+    '9XL':  ['30"', '34"',    '12.5"',  '26.5"'],
+    '10XL': ['31"', '35"',    '13"',    '26.5"'],
+    '11XL': ['32"', '35"',    '13.5"',  '26.5"'],
+    '12XL': ['33"', '35"',    '14"',    '26.8"'],
+    '13XL': ['34"', '35"',    '14.5"',  '26.8"'],
+    '14XL': ['35"', '35"',    '15"',    '26.8"'],
+    '15XL': ['36"', '35"',    '15"',    '26.8"']
+  },
+  kids: {
+    '1-2':   ['11"', '17"',   '5"',   '16"'],
+    '3-4':   ['12"', '17.5"', '5.5"', '16.5"'],
+    '5-6':   ['13"', '18"',   '6"',   '17"'],
+    '7-8':   ['14"', '19"',   '6.3"', '17.5"'],
+    '9-10':  ['15"', '20.5"', '6.8"', '18"'],
+    '11-12': ['16"', '22"',   '7.3"', '18.5"'],
+    '13-14': ['17"', '23"',   '7.8"', '19"']
+  }
+};
+
+function mergeSizeChart(savedChart) {
+  const out = { adult: {}, kids: {} };
+  for (const s of VARIANT_DEFAULTS.adultSizes) {
+    const row = savedChart?.adult?.[s];
+    out.adult[s] = Array.isArray(row) && row.length === 4
+      ? row.map((v, i) => String(v || DEFAULT_SIZE_CHART.adult[s][i]).trim().slice(0, 20))
+      : [...DEFAULT_SIZE_CHART.adult[s]];
+  }
+  for (const s of VARIANT_DEFAULTS.kidsSizes) {
+    const row = savedChart?.kids?.[s];
+    out.kids[s] = Array.isArray(row) && row.length === 4
+      ? row.map((v, i) => String(v || DEFAULT_SIZE_CHART.kids[s][i]).trim().slice(0, 20))
+      : [...DEFAULT_SIZE_CHART.kids[s]];
+  }
+  return out;
+}
 
 export const PRICE_DEFAULTS = { adult: 3000, kids: 3000, polo: 500, longSleeve: 500, large: 500 };
 
@@ -564,11 +619,31 @@ async function readCampaignSettings({ forceRefresh = false } = {}) {
   const { db } = ensureFirebase();
   const snap = await getDoc(doc(db, 'settings', 'public_campaign'));
   const saved = snap.exists() ? snap.data() : {};
+  const rawVariants = { ...VARIANT_DEFAULTS, ...(saved.variants || {}) };
+  let variants = rawVariants;
+
+  // Naik taraf automatik daripada senarai saiz lama (S–8XL, 24–32) kepada carta saiz rasmi kilang R2 (2XS–15XL, 1-2–13-14)
+  if (saved.sizeChartVersion !== 'r2_v1') {
+    const hasLegacyKids = Array.isArray(rawVariants.kidsSizes) && rawVariants.kidsSizes.every(s => LEGACY_KIDS_SIZES.includes(s));
+    const prevLarge = Array.isArray(rawVariants.largeSizes) ? rawVariants.largeSizes : VARIANT_DEFAULTS.largeSizes;
+    const upgradedLarge = prevLarge.includes('8XL')
+      ? [...new Set([...prevLarge, '9XL', '10XL', '11XL', '12XL', '13XL', '14XL', '15XL'])]
+      : prevLarge;
+    variants = {
+      ...rawVariants,
+      adultSizes: [...VARIANT_DEFAULTS.adultSizes],
+      kidsSizes: hasLegacyKids || !rawVariants.kidsSizes?.length ? [...VARIANT_DEFAULTS.kidsSizes] : rawVariants.kidsSizes,
+      largeSizes: VARIANT_DEFAULTS.adultSizes.filter(s => upgradedLarge.includes(s))
+    };
+  }
+
   const data = {
     ...defaultCampaignObject(),
     ...saved,
     prices: { ...PRICE_DEFAULTS, ...(saved.prices || {}) },
-    variants: { ...VARIANT_DEFAULTS, ...(saved.variants || {}) },
+    variants,
+    sizeChart: mergeSizeChart(saved.sizeChart),
+    sizeChartVersion: saved.sizeChartVersion || 'r2_v1',
     zoneChurches: saved.zoneChurches || PARISH_ZONES_DATA,
     mockupFiles: saved.mockupFiles || {}
   };
@@ -608,6 +683,7 @@ export async function getPublicCampaign() {
     contacts: settings.contacts,
     prices: settings.prices,
     variants: settings.variants,
+    sizeChart: settings.sizeChart || mergeSizeChart(),
     ...campaignAvailability(settings)
   };
 }
@@ -1155,7 +1231,7 @@ export async function listSupplierSummary() {
     readSupplierDetails(settings.campaignId)
   ]);
 
-  const sizes = ['24', '26', '28', '30', '32', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'];
+  const sizes = [...VARIANT_DEFAULTS.kidsSizes, ...LEGACY_KIDS_SIZES, ...VARIANT_DEFAULTS.adultSizes];
   const variants = new Map();
   let pieces = 0;
   let orderCount = 0;
@@ -1573,6 +1649,8 @@ export async function saveAdminCampaign(input) {
   if (input.contacts !== undefined) next.contacts = validateCampaignContacts(input.contacts);
   if (input.prices !== undefined) next.prices = validateCampaignPrices(input.prices);
   if (input.variants !== undefined) next.variants = validateCampaignVariants(input.variants);
+  if (input.sizeChart !== undefined) next.sizeChart = mergeSizeChart(input.sizeChart);
+  next.sizeChartVersion = 'r2_v1';
 
   // Muat naik & bersihkan gambar mockup di Firebase Storage
   next.mockupFiles = { ...(current.mockupFiles || {}) };
