@@ -609,26 +609,22 @@
           <span class="material-symbols-outlined text-light-on-surface-variant fold-chevron transition-transform shrink-0" aria-hidden="true">expand_more</span>
         </summary>
         <div class="pt-gutter-md mt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-md">
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-gutter-sm">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
             <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm text-light-on-surface">Asas Dewasa</span>
+              <span class="font-label text-label-sm text-light-on-surface">Asas Dewasa (RM)</span>
               <input type="number" id="priceAdult" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
             </label>
             <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm text-light-on-surface">Kanak-kanak</span>
+              <span class="font-label text-label-sm text-light-on-surface">Kanak-kanak (RM)</span>
               <input type="number" id="priceKids" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
             </label>
             <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm text-light-on-surface">L. Panjang</span>
+              <span class="font-label text-label-sm text-light-on-surface">L. Panjang (+RM)</span>
               <input type="number" id="priceLong" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
             </label>
             <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm text-light-on-surface">Kolar Polo</span>
+              <span class="font-label text-label-sm text-light-on-surface">Kolar Polo (+RM)</span>
               <input type="number" id="pricePolo" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
-            </label>
-            <label class="flex flex-col gap-1 col-span-2 sm:col-span-1">
-              <span id="priceLargeLabel" class="font-label text-label-sm text-light-on-surface">Surcaj Saiz (5XL–8XL)</span>
-              <input type="number" id="priceLarge" min="0" max="1000" step="0.01" required disabled class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md tabular-nums">
             </label>
           </div>
 
@@ -687,44 +683,15 @@
                   <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="kidsSizes" value="13-14" class="rounded text-light-primary-container"> 13-14</label>
                 </div>
               </div>
-              <div class="md:col-span-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2.5">
+              <div class="md:col-span-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span class="font-label text-label-sm text-light-on-surface">SAIZ DEWASA DENGAN CAJ TAMBAHAN (SURCAJ SAIZ)</span>
-                    <p class="font-body text-label-sm text-light-on-surface-variant">Pilih saiz mana yang dikenakan caj tambahan mengikut kilang semasa (cth: mulai 2XL, 3XL, atau 5XL).</p>
+                    <span class="font-label text-label-sm text-light-on-surface">CAJ TAMBAHAN MENGIKUT SAIZ DEWASA (+RM)</span>
+                    <p class="font-body text-label-sm text-light-on-surface-variant">Boleh letak harga tambahan berbeza bagi setiap saiz (cth: 3XL = 5, 4XL = 9, 5XL = 12). Biarkan 0 jika tiada caj tambahan.</p>
                   </div>
-                  <select id="largeSizePreset" disabled aria-label="Pilihan pantas saiz bercaj tambahan" class="rounded-full bg-light-surface border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-light-on-surface">
-                    <option value="2XL">Mulai 2XL (2XL–15XL)</option>
-                    <option value="3XL">Mulai 3XL (3XL–15XL)</option>
-                    <option value="4XL">Mulai 4XL (4XL–15XL)</option>
-                    <option value="5XL">Mulai 5XL (5XL–15XL)</option>
-                    <option value="6XL">Mulai 6XL (6XL–15XL)</option>
-                    <option value="NONE">Tiada caj tambahan saiz</option>
-                    <option value="CUSTOM">Pilihan tersuai</option>
-                  </select>
+                  <button type="button" id="clearAllSizeSurcharges" disabled class="rounded-full bg-light-surface border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container disabled:opacity-40">Kosongkan Semua (RM0)</button>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="2XS" class="rounded text-light-primary-container"> 2XS</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="XS" class="rounded text-light-primary-container"> XS</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="S" class="rounded text-light-primary-container"> S</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="M" class="rounded text-light-primary-container"> M</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="L" class="rounded text-light-primary-container"> L</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="XL" class="rounded text-light-primary-container"> XL</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="2XL" class="rounded text-light-primary-container"> 2XL</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="3XL" class="rounded text-light-primary-container"> 3XL</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="4XL" class="rounded text-light-primary-container"> 4XL</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="5XL" class="rounded text-light-primary-container"> 5XL</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="6XL" class="rounded text-light-primary-container"> 6XL</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="7XL" class="rounded text-light-primary-container"> 7XL</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="8XL" class="rounded text-light-primary-container"> 8XL</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="9XL" class="rounded text-light-primary-container"> 9XL</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="10XL" class="rounded text-light-primary-container"> 10XL</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="11XL" class="rounded text-light-primary-container"> 11XL</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="12XL" class="rounded text-light-primary-container"> 12XL</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="13XL" class="rounded text-light-primary-container"> 13XL</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="14XL" class="rounded text-light-primary-container"> 14XL</label>
-                  <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface border border-light-outline-variant px-3 py-1 font-label text-label-sm"><input type="checkbox" data-variant="largeSizes" value="15XL" class="rounded text-light-primary-container"> 15XL</label>
-                </div>
+                <div id="sizeSurchargesGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2"></div>
               </div>
             </div>
           </div>
@@ -2755,7 +2722,7 @@
       footerOrganization: 'branding-footerOrganization', footerLocation: 'branding-footerLocation',
       footerCopyright: 'branding-footerCopyright', footerService: 'branding-footerService'
     };
-    const priceFields = { adult: 'priceAdult', kids: 'priceKids', polo: 'pricePolo', longSleeve: 'priceLong', large: 'priceLarge' };
+    const priceFields = { adult: 'priceAdult', kids: 'priceKids', polo: 'pricePolo', longSleeve: 'priceLong' };
     for (const input of document.querySelectorAll('[id^="product-"]')) campaignFields[input.id.slice(8)] = input.id;
     const campaignInputs = [...Object.values(campaignFields), ...Object.values(priceFields)];
 
@@ -2895,45 +2862,77 @@
       }
       return out;
     }
-    function formatSizeRangeLabel(list) {
-      const ordered = ADULT_SIZE_ORDER.filter(s => Array.isArray(list) && list.includes(s));
-      if (!ordered.length) return 'Tiada';
-      if (ordered.length === 1) return ordered[0];
-      const startIdx = ADULT_SIZE_ORDER.indexOf(ordered[0]);
-      const endIdx = ADULT_SIZE_ORDER.indexOf(ordered[ordered.length - 1]);
-      if (endIdx - startIdx + 1 === ordered.length) return `${ordered[0]}–${ordered[ordered.length - 1]}`;
-      return ordered.join(', ');
+    function renderSizeSurchargesGrid(surchargesMap = {}) {
+      const grid = get('sizeSurchargesGrid');
+      if (!grid) return;
+      const activeAdults = new Set([...get('variantsSection').querySelectorAll('input[data-variant="adultSizes"]:checked')].map(c => c.value));
+      grid.replaceChildren(...ADULT_SIZE_ORDER.map(sz => {
+        const cents = Number(surchargesMap?.[sz] || 0);
+        const active = activeAdults.has(sz);
+        const tile = document.createElement('label');
+        tile.dataset.surchargeTile = sz;
+        tile.className = 'flex items-center justify-between gap-1.5 rounded-lg bg-light-surface border px-2.5 py-1.5 transition-colors ' +
+          (cents > 0 ? 'border-light-primary-container' : 'border-light-outline-variant') +
+          (active ? '' : ' opacity-55');
+        const sp = document.createElement('span');
+        sp.className = 'font-label text-label-sm text-light-on-surface w-10 shrink-0';
+        sp.textContent = sz;
+        const right = document.createElement('div');
+        right.className = 'flex items-center gap-1 flex-1 min-w-0';
+        const rm = document.createElement('span');
+        rm.className = 'font-label text-label-sm text-light-on-surface-variant shrink-0';
+        rm.textContent = '+RM';
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.min = '0';
+        inp.max = '1000';
+        inp.step = '0.01';
+        inp.dataset.sizeSurcharge = sz;
+        inp.value = cents > 0 ? (cents / 100).toFixed(2) : '0.00';
+        inp.className = 'w-full min-w-[52px] rounded border border-light-outline-variant bg-light-surface-container-low px-2 py-1 font-body text-label-sm tabular-nums text-right';
+        inp.addEventListener('input', () => {
+          const val = Number(inp.value);
+          tile.classList.toggle('border-light-primary-container', val > 0);
+          tile.classList.toggle('border-light-outline-variant', !(val > 0));
+        });
+        right.append(rm, inp);
+        tile.append(sp, right);
+        return tile;
+      }));
     }
-    function syncLargeSizeControls() {
-      const selected = [...get('variantsSection').querySelectorAll('input[data-variant="largeSizes"]:checked')].map(c => c.value);
-      const lbl = get('priceLargeLabel');
-      if (lbl) lbl.textContent = selected.length ? `Surcaj Saiz (${formatSizeRangeLabel(selected)})` : 'Surcaj Saiz (Tiada)';
-      const preset = get('largeSizePreset');
-      if (!preset) return;
-      if (!selected.length) { preset.value = 'NONE'; return; }
-      const matchStart = ['2XL', '3XL', '4XL', '5XL', '6XL'].find(start => {
-        const expected = ADULT_SIZE_ORDER.slice(ADULT_SIZE_ORDER.indexOf(start));
-        return expected.length === selected.length && expected.every((s, i) => selected[i] === s);
-      });
-      preset.value = matchStart || 'CUSTOM';
-    }
-    get('largeSizePreset')?.addEventListener('change', event => {
-      const val = event.currentTarget.value;
-      if (val === 'CUSTOM') return;
-      const target = val === 'NONE' ? [] : ADULT_SIZE_ORDER.slice(ADULT_SIZE_ORDER.indexOf(val));
-      for (const c of get('variantsSection').querySelectorAll('input[data-variant="largeSizes"]')) {
-        c.checked = target.includes(c.value);
+    function readSizeSurcharges() {
+      const out = {};
+      for (const inp of document.querySelectorAll('input[data-size-surcharge]')) {
+        const raw = Number(inp.value);
+        const cents = Number.isFinite(raw) ? Math.round(raw * 100) : 0;
+        if (cents > 0) out[inp.dataset.sizeSurcharge] = cents;
       }
-      syncLargeSizeControls();
-      updateSettingsActions();
-    });
+      return out;
+    }
+    function syncSurchargeTileVisibility() {
+      const activeAdults = new Set([...get('variantsSection').querySelectorAll('input[data-variant="adultSizes"]:checked')].map(c => c.value));
+      for (const tile of document.querySelectorAll('[data-surcharge-tile]')) {
+        tile.classList.toggle('opacity-55', !activeAdults.has(tile.dataset.surchargeTile));
+      }
+    }
     get('variantsSection')?.addEventListener('change', event => {
-      if (event.target?.dataset?.variant === 'largeSizes') syncLargeSizeControls();
+      if (event.target?.dataset?.variant === 'adultSizes') syncSurchargeTileVisibility();
+    });
+    get('clearAllSizeSurcharges')?.addEventListener('click', () => {
+      for (const inp of document.querySelectorAll('input[data-size-surcharge]')) {
+        inp.value = '0.00';
+        const tile = inp.closest('[data-surcharge-tile]');
+        if (tile) {
+          tile.classList.remove('border-light-primary-container');
+          tile.classList.add('border-light-outline-variant');
+        }
+      }
+      updateSettingsActions();
     });
 
     function variantInputs() { return get('variantsSection').querySelectorAll('input[data-variant]'); }
     function readVariants() {
-      const r = { categories: [], collars: [], sleeves: [], adultSizes: [], kidsSizes: [], largeSizes: [] };
+      const r = { categories: [], collars: [], sleeves: [], adultSizes: [], kidsSizes: [], largeSizes: Object.keys(readSizeSurcharges()) };
       for (const c of variantInputs()) if (c.checked) r[c.dataset.variant].push(c.value);
       return r;
     }
@@ -3085,7 +3084,11 @@
         })),
         variants: readVariants(),
         sizeChart: readAdminSizeChart(),
-        prices: Object.fromEntries(Object.entries(priceFields).map(([k, id]) => [k, Math.round(get(id).valueAsNumber * 100)])),
+        prices: {
+          ...Object.fromEntries(Object.entries(priceFields).map(([k, id]) => [k, Math.round(get(id).valueAsNumber * 100)])),
+          large: 0,
+          sizeSurcharges: readSizeSurcharges()
+        },
         contacts: [...get('campaignPics').children].map(r => Object.fromEntries([...r.querySelectorAll('input')].map(i => [i.dataset.field, i.value.trim()]))),
         ...Object.fromEntries(Object.entries(campaignFields).map(([k, id]) => [k, get(id).value.trim()]))
       };
@@ -3100,8 +3103,9 @@
       get('ordersOpen').disabled = disabled;
       for (const id of campaignInputs) get(id).disabled = disabled || (id.startsWith('product-') && savedAvailability?.productEditable === false);
       for (const c of variantInputs()) c.disabled = disabled;
+      for (const inp of document.querySelectorAll('input[data-size-surcharge]')) inp.disabled = disabled;
       for (const inp of document.querySelectorAll('input[data-chart-group]')) inp.disabled = disabled;
-      if (get('largeSizePreset')) get('largeSizePreset').disabled = disabled;
+      if (get('clearAllSizeSurcharges')) get('clearAllSizeSurcharges').disabled = disabled;
       for (const c of get('campaignPics').querySelectorAll('input,button')) c.disabled = disabled;
       get('addCampaignPic').disabled = disabled || get('campaignPics').children.length >= 8;
       for (const id of ['settingsZoneChurches', 'newChurches']) {
@@ -3159,12 +3163,9 @@
       get('ordersOpenLabel').textContent = settings.open ? 'Dibuka' : 'Ditutup';
       for (const c of variantInputs()) {
         const key = c.dataset.variant;
-        const list = (key === 'largeSizes' && settings.variants?.largeSizes === undefined)
-          ? DEFAULT_LARGE_SIZES
-          : (settings.variants?.[key] || []);
-        c.checked = list.includes(c.value);
+        c.checked = (settings.variants?.[key] || []).includes(c.value);
       }
-      syncLargeSizeControls();
+      renderSizeSurchargesGrid(settings.prices?.sizeSurcharges || {});
       get('campaignPics').replaceChildren();
       for (const contact of (settings.contacts || [])) addCampaignPic(contact);
       for (const [k, id] of Object.entries(campaignFields)) get(id).value = settings[k] ?? '';
@@ -3636,6 +3637,9 @@
     });
     for (const id of campaignInputs) get(id).addEventListener('input', scheduleSettingsCheck);
     for (const c of variantInputs()) c.addEventListener('change', scheduleSettingsCheck);
+    get('sizeSurchargesGrid')?.addEventListener('input', scheduleSettingsCheck);
+    get('adminSizeChartAdultBody')?.addEventListener('input', scheduleSettingsCheck);
+    get('adminSizeChartKidsBody')?.addEventListener('input', scheduleSettingsCheck);
     get('saveAvailability').addEventListener('click', saveAvailability);
     get('saveMockupBtn')?.addEventListener('click', saveAvailability);
 

@@ -161,7 +161,25 @@ function mergeSizeChart(savedChart) {
   return out;
 }
 
-export const PRICE_DEFAULTS = { adult: 3000, kids: 3000, polo: 500, longSleeve: 500, large: 500 };
+export const PRICE_DEFAULTS = { adult: 3000, kids: 3000, polo: 500, longSleeve: 500, large: 0 };
+
+function normalizeSizeSurcharges(rawMap, fallbackLargeCents = 0, fallbackLargeSizes = []) {
+  const out = {};
+  if (rawMap && typeof rawMap === 'object' && !Array.isArray(rawMap)) {
+    for (const sz of VARIANT_DEFAULTS.adultSizes) {
+      const val = Number(rawMap[sz] || 0);
+      if (Number.isSafeInteger(val) && val > 0 && val <= 100000) out[sz] = val;
+    }
+    return out;
+  }
+  const flat = Number(fallbackLargeCents || 0);
+  if (Number.isSafeInteger(flat) && flat > 0 && Array.isArray(fallbackLargeSizes)) {
+    for (const sz of VARIANT_DEFAULTS.adultSizes) {
+      if (fallbackLargeSizes.includes(sz)) out[sz] = flat;
+    }
+  }
+  return out;
+}
 
 export const CAMPAIGN_DEFAULTS = {
   campaignId: '',
@@ -338,12 +356,20 @@ function campaignKeyFor(campaignId) {
   return campaignId || 'divine_mercy';
 }
 
-function priceForItem(category, collarType, sleeveType, size, prices, largeSizes = VARIANT_DEFAULTS.largeSizes) {
+function sizeSurchargeFor(category, size, prices, largeSizes = VARIANT_DEFAULTS.largeSizes) {
+  if (category !== 'ADULT') return 0;
+  if (prices && prices.sizeSurcharges && typeof prices.sizeSurcharges === 'object') {
+    return Number(prices.sizeSurcharges[size] || 0);
+  }
   const extraSizes = Array.isArray(largeSizes) ? largeSizes : VARIANT_DEFAULTS.largeSizes;
+  return extraSizes.includes(size) ? Number(prices?.large || 0) : 0;
+}
+
+function priceForItem(category, collarType, sleeveType, size, prices, largeSizes = VARIANT_DEFAULTS.largeSizes) {
   return (category === 'ADULT' ? prices.adult : prices.kids) +
     (collarType === 'POLO' ? prices.polo : 0) +
     (sleeveType === 'LONG' ? prices.longSleeve : 0) +
-    (category === 'ADULT' && extraSizes.includes(size) ? prices.large : 0);
+    sizeSurchargeFor(category, size, prices, largeSizes);
 }
 
 function campaignVariantAllowed(item, variants) {
@@ -659,10 +685,29 @@ async function readCampaignSettings({ forceRefresh = false } = {}) {
     };
   }
 
+  const mergedBasePrices = { ...PRICE_DEFAULTS, ...(saved.prices || {}) };
+  const sizeSurcharges = normalizeSizeSurcharges(
+    saved.prices?.sizeSurcharges,
+    saved.prices?.large,
+    variants.largeSizes
+  );
+  const prices = {
+    adult: Number(mergedBasePrices.adult || 0),
+    kids: Number(mergedBasePrices.kids || 0),
+    polo: Number(mergedBasePrices.polo || 0),
+    longSleeve: Number(mergedBasePrices.longSleeve || 0),
+    large: 0,
+    sizeSurcharges
+  };
+  variants = {
+    ...variants,
+    largeSizes: Object.keys(sizeSurcharges)
+  };
+
   const data = {
     ...defaultCampaignObject(),
     ...saved,
-    prices: { ...PRICE_DEFAULTS, ...(saved.prices || {}) },
+    prices,
     variants,
     sizeChart: mergeSizeChart(saved.sizeChart),
     sizeChartVersion: saved.sizeChartVersion || 'r2_v1',
@@ -1556,12 +1601,24 @@ function validateCampaignPrices(prices) {
   if (!prices || typeof prices !== 'object') throw new Error('Semak tetapan harga baju.');
   const result = {};
   for (const key of Object.keys(PRICE_DEFAULTS)) {
-    const val = Number(prices[key]);
+    const val = key === 'large' && prices.large === undefined ? 0 : Number(prices[key]);
     if (!Number.isSafeInteger(val) || val < 0 || val > 100000) {
       throw new Error('Harga baju mesti dalam julat RM0 hingga RM1,000.');
     }
     result[key] = val;
   }
+  const surcharges = {};
+  if (prices.sizeSurcharges && typeof prices.sizeSurcharges === 'object') {
+    for (const sz of VARIANT_DEFAULTS.adultSizes) {
+      if (prices.sizeSurcharges[sz] === undefined) continue;
+      const val = Number(prices.sizeSurcharges[sz]);
+      if (!Number.isSafeInteger(val) || val < 0 || val > 100000) {
+        throw new Error(`Caj tambahan saiz ${sz} mesti antara RM0 hingga RM1,000.`);
+      }
+      if (val > 0) surcharges[sz] = val;
+    }
+  }
+  result.sizeSurcharges = surcharges;
   return result;
 }
 

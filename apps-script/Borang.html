@@ -1024,12 +1024,19 @@
       return Array.isArray(appState.variants?.largeSizes) ? appState.variants.largeSizes : DEFAULT_LARGE_SIZES;
     }
 
+    function getSizeSurchargeCents(cat, sz) {
+      if (cat !== 'ADULT') return 0;
+      const map = appState.prices?.sizeSurcharges;
+      if (map && typeof map === 'object') return Number(map[sz] || 0);
+      return getActiveLargeSizes().includes(sz) ? Number(appState.prices?.large || 0) : 0;
+    }
+
     function unitPriceCents(cat, collar, sleeve, size) {
       const p = appState.prices;
       return (cat === 'ADULT' ? p.adult : p.kids) +
         (collar === 'POLO' ? p.polo : 0) +
         (sleeve === 'LONG' ? p.longSleeve : 0) +
-        (cat === 'ADULT' && getActiveLargeSizes().includes(size) ? p.large : 0);
+        getSizeSurchargeCents(cat, size);
     }
 
     function getSizeRow(cat, sz) {
@@ -1091,8 +1098,8 @@
       box.replaceChildren(...list.map(sz => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        const isLarge = appState.category === 'ADULT' && getActiveLargeSizes().includes(sz) && appState.prices.large > 0;
-        btn.textContent = isLarge ? `${sz} (+${fmtRM(appState.prices.large)})` : sz;
+        const extraCents = getSizeSurchargeCents(appState.category, sz);
+        btn.textContent = extraCents > 0 ? `${sz} (+${fmtRM(extraCents)})` : sz;
         const active = sz === appState.size;
         btn.className = active
           ? 'rounded-full bg-light-primary-container text-light-on-primary-container px-4 py-2 font-label text-label-sm md:text-label-lg transition-colors duration-state-change'
@@ -1393,7 +1400,25 @@
       const extras = [];
       if (collars.includes('POLO') && !onlyPolo && p.polo > 0) extras.push(`Kolar Polo (+${fmtRM(p.polo)})`);
       if (hasLong && p.longSleeve > 0) extras.push(`Lengan Panjang (+${fmtRM(p.longSleeve)})`);
-      if (p.large > 0 && largeLabel) extras.push(`Saiz ${largeLabel} (+${fmtRM(p.large)})`);
+
+      // Kumpulkan saiz dewasa berturutan yang mempunyai caj tambahan yang sama (cth: 3XL +RM5, 4XL +RM9, 5XL–8XL +RM12)
+      const activeOrderedAdults = ADULT_SIZE_ORDER.filter(s => adultSizes.includes(s));
+      const sizeGroups = [];
+      for (const sz of activeOrderedAdults) {
+        const c = getSizeSurchargeCents('ADULT', sz);
+        if (c <= 0) continue;
+        const prev = sizeGroups[sizeGroups.length - 1];
+        if (prev && prev.cents === c && prev.lastIdx + 1 === activeOrderedAdults.indexOf(sz)) {
+          prev.sizes.push(sz);
+          prev.lastIdx = activeOrderedAdults.indexOf(sz);
+        } else {
+          sizeGroups.push({ cents: c, sizes: [sz], lastIdx: activeOrderedAdults.indexOf(sz) });
+        }
+      }
+      for (const g of sizeGroups) {
+        const lbl = g.sizes.length === 1 ? g.sizes[0] : `${g.sizes[0]}–${g.sizes[g.sizes.length - 1]}`;
+        extras.push(`Saiz ${lbl} (+${fmtRM(g.cents)})`);
+      }
 
       const surchargeBar = $('priceSurchargeBar');
       if (extras.length) {
