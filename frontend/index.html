@@ -916,9 +916,17 @@
       }
     };
 
+    const ZONE_DISPLAY_ORDER = [
+      'ZON TAMBULION',
+      'ZON PEKAN',
+      'ZON TIMBANG',
+      'ZON KELAWAT',
+      'ZON PURAK OGIS',
+      'ZON BANGKAHAK'
+    ];
     let PARISH_ZONES_DATA = {
-      'ZON PEKAN': ['St Edmund Kota Belud', 'St Cecelia Piasau', 'St Anastasia Ratau', 'St Flora Lasau Tintapon'],
       'ZON TAMBULION': ['St Dominic Tambulion', 'St William Tempasuk 1', 'St Augustine Tempasuk 2'],
+      'ZON PEKAN': ['St Edmund Kota Belud', 'St Cecelia Piasau', 'St Anastasia Ratau', 'St Flora Lasau Tintapon'],
       'ZON TIMBANG': ['St Joseph Mantanau', 'St Alphonsus Ulu Kukut', 'St Hilary Timbang', 'Salib Suci Dudar'],
       'ZON KELAWAT': ['St Thomas Kelawat', 'St Raphael Pompod', 'St John Vianney', 'St Anthony Pituru', 'St Francis Assisi'],
       'ZON PURAK OGIS': ['St William Purak Ogis', 'St Nancy Melangkap', 'St Cathrine Kebayau', 'St Martin Sogoh'],
@@ -1145,7 +1153,15 @@
       const sel = $('selectZone');
       const prev = sel.value;
       sel.replaceChildren(new Option('-- Pilih Zon --', ''));
-      for (const [zone, churches] of Object.entries(PARISH_ZONES_DATA)) {
+      const sortedEntries = Object.entries(PARISH_ZONES_DATA).sort(([a], [b]) => {
+        const ia = ZONE_DISPLAY_ORDER.indexOf(a.toUpperCase());
+        const ib = ZONE_DISPLAY_ORDER.indexOf(b.toUpperCase());
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b, 'ms');
+      });
+      for (const [zone, churches] of sortedEntries) {
         if (!Array.isArray(churches) || !churches.length) continue;
         sel.add(new Option(zone, zone));
       }

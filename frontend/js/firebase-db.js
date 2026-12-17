@@ -66,14 +66,36 @@ export const SUPPLIER_FIELDS = [
   'printing', 'instructions', 'unitCost', 'depositRate'
 ];
 
+export const ZONE_DISPLAY_ORDER = [
+  'ZON TAMBULION',
+  'ZON PEKAN',
+  'ZON TIMBANG',
+  'ZON KELAWAT',
+  'ZON PURAK OGIS',
+  'ZON BANGKAHAK'
+];
+
 export const PARISH_ZONES_DATA = {
-  'ZON PEKAN': ['St Edmund Kota Belud', 'St Cecelia Piasau', 'St Anastasia Ratau', 'St Flora Lasau Tintapon'],
   'ZON TAMBULION': ['St Dominic Tambulion', 'St William Tempasuk 1', 'St Augustine Tempasuk 2'],
+  'ZON PEKAN': ['St Edmund Kota Belud', 'St Cecelia Piasau', 'St Anastasia Ratau', 'St Flora Lasau Tintapon'],
   'ZON TIMBANG': ['St Joseph Mantanau', 'St Alphonsus Ulu Kukut', 'St Hilary Timbang', 'Salib Suci Dudar'],
   'ZON KELAWAT': ['St Thomas Kelawat', 'St Raphael Pompod', 'St John Vianney', 'St Anthony Pituru', 'St Francis Assisi'],
   'ZON PURAK OGIS': ['St William Purak Ogis', 'St Nancy Melangkap', 'St Cathrine Kebayau', 'St Martin Sogoh'],
   'ZON BANGKAHAK': ['Santa Maria Ratu Bangkahak', 'St John of the Cross Gonok', 'St Theresa Kalibungan', 'St Francis Xavier Sumsum']
 };
+
+function sortZoneChurches(zones) {
+  const src = zones && typeof zones === 'object' ? zones : PARISH_ZONES_DATA;
+  const entries = Object.entries(src).sort(([a], [b]) => {
+    const ia = ZONE_DISPLAY_ORDER.indexOf(a.toUpperCase());
+    const ib = ZONE_DISPLAY_ORDER.indexOf(b.toUpperCase());
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.localeCompare(b, 'ms');
+  });
+  return Object.fromEntries(entries);
+}
 
 export const VARIANT_DEFAULTS = {
   categories: ['ADULT', 'KIDS'],
@@ -644,7 +666,7 @@ async function readCampaignSettings({ forceRefresh = false } = {}) {
     variants,
     sizeChart: mergeSizeChart(saved.sizeChart),
     sizeChartVersion: saved.sizeChartVersion || 'r2_v1',
-    zoneChurches: saved.zoneChurches || PARISH_ZONES_DATA,
+    zoneChurches: sortZoneChurches(saved.zoneChurches || PARISH_ZONES_DATA),
     mockupFiles: saved.mockupFiles || {}
   };
   campaignSettingsCache = { data, expiresAt: Date.now() + 15 * 1000 };

@@ -2893,8 +2893,16 @@
       return row;
     }
 
+    const ZONE_DISPLAY_ORDER = ['ZON TAMBULION', 'ZON PEKAN', 'ZON TIMBANG', 'ZON KELAWAT', 'ZON PURAK OGIS', 'ZON BANGKAHAK'];
     function showZoneChurches(zoneChurches) {
-      const entries = Object.entries(zoneChurches || {});
+      const entries = Object.entries(zoneChurches || {}).sort(([a], [b]) => {
+        const ia = ZONE_DISPLAY_ORDER.indexOf(a.toUpperCase());
+        const ib = ZONE_DISPLAY_ORDER.indexOf(b.toUpperCase());
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b, 'ms');
+      });
       get('settingsZoneCountBadge').textContent = `${entries.length} Zon Aktif`;
       const cards = entries.map(([zone, churches]) => {
         const card = document.createElement('div');
