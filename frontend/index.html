@@ -294,37 +294,37 @@
       <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant">
         <div class="flex flex-col justify-between gap-gutter-sm pb-gutter-md md:pb-0 md:pr-gutter-lg">
           <div class="flex flex-col gap-1">
-            <span id="priceCardAdultTag" class="font-label text-label-sm text-light-on-surface-variant">DEWASA · PENDEK</span>
-            <h3 id="priceCardAdultTitle" class="font-headline text-title-lg text-light-on-surface">Baju Dewasa</h3>
-            <p id="priceCardAdultDesc" class="font-body text-body-md text-light-on-surface-variant">Potongan selesa harian, saiz S hingga 4XL tanpa surcaj.</p>
+            <span id="priceCardAdultTag" class="font-label text-label-sm text-light-on-surface-variant">DEWASA</span>
+            <h3 id="priceCardAdultTitle" class="font-headline text-title-lg text-light-on-surface">Dewasa</h3>
+            <p id="priceCardAdultDesc" class="font-body text-body-md text-light-on-surface-variant">Harga asas tanpa caj tambahan.</p>
           </div>
           <div class="flex items-baseline gap-gutter-xs pt-2">
-            <span id="priceCardAdult" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM30.00</span>
+            <span id="priceCardAdult" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM36.00</span>
             <span class="font-body text-body-md text-light-on-surface-variant">/ sehelai</span>
           </div>
         </div>
 
         <div class="flex flex-col justify-between gap-gutter-sm py-gutter-md md:py-0 md:px-gutter-lg">
           <div class="flex flex-col gap-1">
-            <span id="priceCardKidsTag" class="font-label text-label-sm text-light-on-surface-variant">KANAK-KANAK (1-2 – 13-14)</span>
-            <h3 id="priceCardKidsTitle" class="font-headline text-title-lg text-light-on-surface">Baju Kanak-kanak</h3>
-            <p class="font-body text-body-md text-light-on-surface-variant">Sesuai untuk umur 1 hingga 14 tahun. Kain lembut dan sejuk.</p>
+            <span id="priceCardExtrasTag" class="font-label text-label-sm text-light-on-surface-variant">DEWASA · SAIZ TAMBAHAN</span>
+            <h3 id="priceCardExtrasTitle" class="font-headline text-title-lg text-light-on-surface">Dewasa (2XL – 8XL)</h3>
+            <p id="priceCardExtrasDesc" class="font-body text-body-md text-light-on-surface-variant">Harga penuh termasuk caj tambahan saiz.</p>
           </div>
           <div class="flex items-baseline gap-gutter-xs pt-2">
-            <span id="priceCardKids" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM30.00</span>
-            <span class="font-body text-body-md text-light-on-surface-variant">/ sehelai</span>
+            <span id="priceCardLong" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM41.00</span>
+            <span id="priceCardLongUnit" class="font-body text-body-md text-light-on-surface-variant">/ sehelai</span>
           </div>
         </div>
 
         <div class="flex flex-col justify-between gap-gutter-sm pt-gutter-md md:pt-0 md:pl-gutter-lg">
           <div class="flex flex-col gap-1">
-            <span id="priceCardExtrasTag" class="font-label text-label-sm text-light-on-surface-variant">SURCAJ &amp; TAMBAHAN</span>
-            <h3 id="priceCardExtrasTitle" class="font-headline text-title-lg text-light-on-surface">Saiz Besar / Tambahan</h3>
-            <p id="priceCardExtrasDesc" class="font-body text-body-md text-light-on-surface-variant">Surcaj saiz khas diselaraskan automatik.</p>
+            <span id="priceCardKidsTag" class="font-label text-label-sm text-light-on-surface-variant">KANAK-KANAK · UMUR 1–14 THN</span>
+            <h3 id="priceCardKidsTitle" class="font-headline text-title-lg text-light-on-surface">Kanak-kanak</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Sesuai untuk umur 1 hingga 14 tahun. Kain lembut dan sejuk.</p>
           </div>
           <div class="flex items-baseline gap-gutter-xs pt-2">
-            <span id="priceCardLong" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM35.00</span>
-            <span id="priceCardLongUnit" class="font-body text-body-md text-light-on-surface-variant">/ sehelai</span>
+            <span id="priceCardKids" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM36.00</span>
+            <span class="font-body text-body-md text-light-on-surface-variant">/ sehelai</span>
           </div>
         </div>
       </div>
@@ -1314,13 +1314,16 @@
 
       const adultSizes = Array.isArray(v.adultSizes) ? v.adultSizes : ADULT_SIZE_ORDER;
       const kidsSizes = Array.isArray(v.kidsSizes) ? v.kidsSizes : KIDS_SIZE_ORDER;
+      const orderedKids = KIDS_SIZE_ORDER.filter(s => kidsSizes.includes(s));
       const adultRangeLabel = formatSizeRangeLabel(adultSizes, ADULT_SIZE_ORDER) || '2XS–15XL';
-      const kidsRangeLabel = formatSizeRangeLabel(kidsSizes, KIDS_SIZE_ORDER) || '1-2–13-14';
+      const kidsAgeRange = orderedKids.length
+        ? `${orderedKids[0].split('-')[0]}–${(orderedKids[orderedKids.length - 1].split('-')[1] || orderedKids[orderedKids.length - 1])}`
+        : '1–14';
       if ($('catAdultRangeLabel')) $('catAdultRangeLabel').textContent = `Saiz ${adultRangeLabel}`;
-      if ($('catKidsRangeLabel')) $('catKidsRangeLabel').textContent = `Umur ${kidsRangeLabel} thn`;
-      if ($('priceCardKidsTag')) $('priceCardKidsTag').textContent = `KANAK-KANAK (${kidsRangeLabel})`;
+      if ($('catKidsRangeLabel')) $('catKidsRangeLabel').textContent = `Umur ${kidsAgeRange} tahun`;
+      if ($('priceCardKidsTag')) $('priceCardKidsTag').textContent = `KANAK-KANAK · UMUR ${kidsAgeRange} THN`;
       if ($('btnChartAdult')) $('btnChartAdult').textContent = `Dewasa (${adultRangeLabel})`;
-      if ($('btnChartKids')) $('btnChartKids').textContent = `Kanak-kanak (${kidsRangeLabel})`;
+      if ($('btnChartKids')) $('btnChartKids').textContent = `Kanak-kanak (${kidsAgeRange} thn)`;
 
       const activeLargeSizes = getActiveLargeSizes().filter(s => adultSizes.includes(s));
       const largeLabel = formatSizeRangeLabel(activeLargeSizes);
@@ -1331,41 +1334,46 @@
       const adultBase = p.adult + (onlyPolo ? p.polo : 0);
       const kidsBase = p.kids + (onlyPolo ? p.polo : 0);
 
-      if ($('priceCardAdultTag')) $('priceCardAdultTag').textContent = 'DEWASA · LENGAN PENDEK';
+      if ($('priceCardAdultTag')) {
+        $('priceCardAdultTag').textContent = (p.large > 0 && largeLabel && stdLabel)
+          ? `DEWASA · SAIZ ${stdLabel}`
+          : `DEWASA · SAIZ ${adultRangeLabel}`;
+      }
       if ($('priceCardAdultTitle')) $('priceCardAdultTitle').textContent = `Dewasa (${collarLabel})`;
       if ($('priceCardAdultDesc')) {
         $('priceCardAdultDesc').textContent = (p.large > 0 && largeLabel && stdLabel)
-          ? `Potongan selesa harian, saiz ${stdLabel} tanpa surcaj.`
-          : 'Potongan selesa harian, semua saiz aktif tanpa surcaj saiz.';
+          ? `Harga asas bagi saiz ${stdLabel} tanpa caj tambahan.`
+          : 'Potongan selesa harian, semua saiz aktif pada harga asas.';
       }
       if ($('priceCardKidsTitle')) $('priceCardKidsTitle').textContent = `Kanak-kanak (${collarLabel})`;
 
       $('priceCardAdult').textContent = fmtRM(adultBase);
       $('priceCardKids').textContent = fmtRM(kidsBase);
 
-      const parts = [];
-      if (collars.includes('POLO')) {
-        if (p.polo > 0) parts.push(`Kolar Polo +${fmtRM(p.polo)}`);
-        else parts.push('Kolar Polo tiada surcaj (+RM0.00)');
-      }
-      if (hasLong && p.longSleeve > 0) parts.push(`Lengan Panjang +${fmtRM(p.longSleeve)}`);
-      if (p.large > 0 && largeLabel) parts.push(`Saiz ${largeLabel} +${fmtRM(p.large)}`);
+      const qnaParts = [];
+      if (collars.includes('POLO') && p.polo > 0) qnaParts.push(`Kolar Polo +${fmtRM(p.polo)}`);
+      if (hasLong && p.longSleeve > 0) qnaParts.push(`Lengan Panjang +${fmtRM(p.longSleeve)}`);
+      if (p.large > 0 && largeLabel) qnaParts.push(`Saiz ${largeLabel} +${fmtRM(p.large)}`);
 
-      if (hasLong) {
-        if ($('priceCardExtrasTag')) $('priceCardExtrasTag').textContent = 'LENGAN PANJANG / SURCAJ';
+      if (hasLong && p.longSleeve > 0) {
+        if ($('priceCardExtrasTag')) $('priceCardExtrasTag').textContent = 'DEWASA · LENGAN PANJANG';
         if ($('priceCardExtrasTitle')) $('priceCardExtrasTitle').textContent = 'Dewasa Lengan Panjang';
         $('priceCardLong').textContent = fmtRM(adultBase + p.longSleeve);
+        $('priceCardExtrasDesc').textContent = p.large > 0 && largeLabel
+          ? `Termasuk caj lengan panjang (+${fmtRM(p.longSleeve)}). Saiz ${largeLabel} +${fmtRM(p.large)}.`
+          : `Harga penuh termasuk caj lengan panjang (+${fmtRM(p.longSleeve)}).`;
       } else if (p.large > 0 && largeLabel) {
-        if ($('priceCardExtrasTag')) $('priceCardExtrasTag').textContent = `SAIZ BESAR (${largeLabel})`;
-        if ($('priceCardExtrasTitle')) $('priceCardExtrasTitle').textContent = `Dewasa Saiz ${largeLabel}`;
+        if ($('priceCardExtrasTag')) $('priceCardExtrasTag').textContent = `DEWASA · SAIZ ${largeLabel}`;
+        if ($('priceCardExtrasTitle')) $('priceCardExtrasTitle').textContent = `Dewasa (${largeLabel})`;
         $('priceCardLong').textContent = fmtRM(adultBase + p.large);
+        $('priceCardExtrasDesc').textContent = `Harga penuh termasuk caj tambahan saiz (+${fmtRM(p.large)}).`;
       } else {
-        if ($('priceCardExtrasTag')) $('priceCardExtrasTag').textContent = 'SURCAJ TAMBAHAN';
-        if ($('priceCardExtrasTitle')) $('priceCardExtrasTitle').textContent = 'Tiada Surcaj Saiz';
+        if ($('priceCardExtrasTag')) $('priceCardExtrasTag').textContent = 'DEWASA · SEMUA SAIZ';
+        if ($('priceCardExtrasTitle')) $('priceCardExtrasTitle').textContent = 'Tiada Caj Tambahan';
         $('priceCardLong').textContent = fmtRM(adultBase);
+        $('priceCardExtrasDesc').textContent = 'Semua saiz dewasa pada harga asas yang sama.';
       }
-      $('priceCardExtrasDesc').textContent = parts.length ? (parts.join(' · ') + '.') : 'Tiada surcaj tambahan.';
-      $('qnaPriceAnswer').textContent = `Harga asas dewasa ${fmtRM(adultBase)}, kanak-kanak ${fmtRM(kidsBase)}. ${parts.join(', ')}.`;
+      $('qnaPriceAnswer').textContent = `Harga asas dewasa ${fmtRM(adultBase)}, kanak-kanak ${fmtRM(kidsBase)}.` + (qnaParts.length ? ` Tambahan: ${qnaParts.join(', ')}.` : '');
 
       for (const item of appState.cart) {
         item.unitPrice = unitPriceCents(item.category, item.collarType, item.sleeveType, item.size);
