@@ -2102,51 +2102,53 @@ export async function importMigrationJson(data, onProgress = () => {}) {
   if (!profile.isPrimary) {
     throw new Error('Hanya Admin Utama dibenarkan menjalankan import migrasi.');
   }
-  if (!data || typeof data !== 'object' || !data.campaignSettings) {
-    throw new Error('Fail JSON tidak sah. Pastikan anda memilih fail migrasi-tempahan-baju-*.json.');
+  if (!data || typeof data !== 'object' || (!data.campaignSettings && !Array.isArray(data.orders))) {
+    throw new Error('Fail JSON tidak sah. Pastikan fail mempunyai data kempen atau senarai tempahan (orders).');
   }
 
   const { db, storage } = ensureFirebase();
-  const campaignId = data.campaignId || data.campaignSettings.campaignId || '';
+  const campaignId = data.campaignId ?? data.campaignSettings?.campaignId ?? '';
   const campKey = campaignKeyFor(campaignId);
   const report = msg => { try { onProgress(msg); } catch { /* abaikan */ } };
 
-  // 1. Muat naik gambar mockup sebenar ke Firebase Storage
+  // 1. Muat naik gambar mockup sebenar ke Firebase Storage (jika ada campaignSettings)
   let mockupsUploaded = 0;
-  const cleanCampaign = { ...data.campaignSettings };
-  const validMockups = {};
-  const mockupStoragePaths = {};
-  if (cleanCampaign.mockupFiles && typeof cleanCampaign.mockupFiles === 'object') {
-    for (const [slot, val] of Object.entries(cleanCampaign.mockupFiles)) {
-      if (typeof val === 'string' && /^https:\/\//i.test(val.trim())) {
-        validMockups[slot] = val.trim();
+  if (data.campaignSettings) {
+    const cleanCampaign = { ...data.campaignSettings };
+    const validMockups = {};
+    const mockupStoragePaths = {};
+    if (cleanCampaign.mockupFiles && typeof cleanCampaign.mockupFiles === 'object') {
+      for (const [slot, val] of Object.entries(cleanCampaign.mockupFiles)) {
+        if (typeof val === 'string' && /^https:\/\//i.test(val.trim())) {
+          validMockups[slot] = val.trim();
+        }
       }
     }
-  }
-  if (data.mockupImages && typeof data.mockupImages === 'object') {
-    for (const [slot, img] of Object.entries(data.mockupImages)) {
-      if (!Object.prototype.hasOwnProperty.call(MOCKUP_SLOTS, slot) || !img?.base64) continue;
-      const mime = img.mimeType === 'image/jpeg' ? 'image/jpeg' : 'image/png';
-      const ext = mime === 'image/jpeg' ? 'jpg' : 'png';
-      const destPath = `mockups/${campKey}/${slot}.${ext}`;
-      report(`Memuat naik gambar mockup ${MOCKUP_SLOTS[slot]}…`);
-      const bytes = base64ToUint8Array(img.base64);
-      const mRef = ref(storage, destPath);
-      await uploadBytes(mRef, new Blob([bytes], { type: mime }), { contentType: mime });
-      const url = await getDownloadURL(mRef);
-      validMockups[slot] = url;
-      mockupStoragePaths[slot] = destPath;
-      cleanCampaign[`mockup_${slot}`] = url;
-      mockupsUploaded++;
+    if (data.mockupImages && typeof data.mockupImages === 'object') {
+      for (const [slot, img] of Object.entries(data.mockupImages)) {
+        if (!Object.prototype.hasOwnProperty.call(MOCKUP_SLOTS, slot) || !img?.base64) continue;
+        const mime = img.mimeType === 'image/jpeg' ? 'image/jpeg' : 'image/png';
+        const ext = mime === 'image/jpeg' ? 'jpg' : 'png';
+        const destPath = `mockups/${campKey}/${slot}.${ext}`;
+        report(`Memuat naik gambar mockup ${MOCKUP_SLOTS[slot]}…`);
+        const bytes = base64ToUint8Array(img.base64);
+        const mRef = ref(storage, destPath);
+        await uploadBytes(mRef, new Blob([bytes], { type: mime }), { contentType: mime });
+        const url = await getDownloadURL(mRef);
+        validMockups[slot] = url;
+        mockupStoragePaths[slot] = destPath;
+        cleanCampaign[`mockup_${slot}`] = url;
+        mockupsUploaded++;
+      }
     }
+    cleanCampaign.mockupFiles = validMockups;
+    cleanCampaign.mockupStoragePaths = mockupStoragePaths;
+    report('Menyimpan tetapan kempen sebenar ke Firestore…');
+    await setDoc(doc(db, 'settings', 'public_campaign'), {
+      ...cleanCampaign,
+      updatedAt: serverTimestamp()
+    });
   }
-  cleanCampaign.mockupFiles = validMockups;
-  cleanCampaign.mockupStoragePaths = mockupStoragePaths;
-  report('Menyimpan tetapan kempen sebenar ke Firestore…');
-  await setDoc(doc(db, 'settings', 'public_campaign'), {
-    ...cleanCampaign,
-    updatedAt: serverTimestamp()
-  });
 
   // 2. Muat naik QR DuitNow ke Firebase Storage & simpan tetapan bayaran
   let qrUploaded = false;
