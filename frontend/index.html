@@ -749,14 +749,45 @@
     </div>
   </footer>
 
+  <!-- Mobile Cart Bottom Sheet Drawer -->
+  <div id="mobileCartDrawer" hidden class="lg:hidden fixed inset-0 z-50 flex flex-col justify-end">
+    <div id="mobileCartBackdrop" class="absolute inset-0 bg-black/40"></div>
+    <div class="relative bg-light-surface rounded-t-2xl border-t border-light-outline-variant p-gutter-md max-h-[75vh] flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-2 pb-gutter-xs border-b border-light-outline-variant">
+        <div class="flex items-center gap-2 min-w-0">
+          <h3 class="font-headline text-title-lg text-light-on-surface truncate">Senarai Baju Dipilih</h3>
+          <span id="mobileCartBadge" class="inline-flex items-center rounded-full bg-light-surface-container px-2.5 py-0.5 font-label text-label-sm text-light-on-surface tabular-nums shrink-0">0 Helai</span>
+        </div>
+        <button type="button" id="btnCloseMobileCart" aria-label="Tutup senarai baju" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div id="mobileCartItems" class="flex flex-col gap-gutter-sm overflow-y-auto pr-0.5"></div>
+
+      <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-body text-body-md text-light-on-surface-variant">Jumlah Perlu Dibayar</span>
+          <span id="mobileCartTotal" class="font-headline text-title-lg text-light-on-surface tabular-nums">RM0.00</span>
+        </div>
+        <button type="button" id="btnCloseMobileCartFooter" class="w-full rounded-full bg-light-secondary text-light-on-secondary py-3 font-label text-label-lg hover:bg-light-on-surface-variant transition-colors">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Mobile Sticky Bottom Checkout Dock -->
   <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-light-surface border-t border-light-outline-variant px-gutter-md py-2.5 flex flex-col gap-1.5">
     <p id="mobileDockHint" hidden class="font-label text-label-sm text-light-primary truncate"></p>
     <div class="flex items-center justify-between gap-gutter-md">
-      <div class="flex flex-col">
-        <span id="mobileDockCount" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">0 Helai · Jumlah</span>
-        <span id="mobileDockTotal" class="font-headline text-title-lg text-light-on-surface tabular-nums">RM0.00</span>
-      </div>
+      <button type="button" id="btnMobileCartToggle" aria-expanded="false" aria-controls="mobileCartDrawer" class="flex items-center gap-2 text-left rounded-lg px-2 py-1 -ml-2 hover:bg-light-surface-container active:bg-light-surface-container transition-colors">
+        <div class="flex flex-col">
+          <span id="mobileDockCount" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">0 Helai · Jumlah</span>
+          <span id="mobileDockTotal" class="font-headline text-title-lg text-light-on-surface tabular-nums">RM0.00</span>
+        </div>
+        <span id="mobileDockChevron" class="material-symbols-outlined text-title-lg text-light-on-surface-variant transition-transform" aria-hidden="true">expand_less</span>
+      </button>
       <button type="button" id="btnMobileSubmit" disabled class="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-primary-container text-light-on-primary-container px-5 py-3 font-label text-label-lg hover:bg-light-primary disabled:opacity-50 disabled:cursor-not-allowed">
         <span id="btnMobileSubmitText">Hantar Tempahan</span>
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
@@ -1200,54 +1231,82 @@
       updatePreviewMeasurements();
     }
 
+    function buildCartRow(item, idx) {
+      const row = document.createElement('div');
+      row.className = 'rounded-lg bg-light-surface border border-light-outline-variant p-3.5 flex items-center justify-between gap-gutter-sm';
+      const left = document.createElement('div');
+      left.className = 'min-w-0';
+      const title = document.createElement('p');
+      title.className = 'font-headline text-label-lg text-light-on-surface';
+      title.textContent = `${item.category === 'ADULT' ? 'Dewasa' : 'Kanak-kanak'} · ${item.collarType === 'POLO' ? 'Polo' : 'Round Neck'} · ${item.sleeveType === 'LONG' ? 'Panjang' : 'Pendek'}`;
+      const sub = document.createElement('p');
+      sub.className = 'font-body text-label-sm text-light-on-surface-variant tabular-nums';
+      sub.textContent = `Saiz ${item.size} × ${item.quantity} helai (${fmtRM(item.unitPrice)})`;
+      left.append(title, sub);
+
+      const right = document.createElement('div');
+      right.className = 'flex items-center gap-2 shrink-0';
+      const amt = document.createElement('span');
+      amt.className = 'font-headline text-title-md text-light-on-surface tabular-nums';
+      amt.textContent = fmtRM(item.subtotal);
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.title = 'Buang item';
+      del.setAttribute('aria-label', 'Buang item');
+      del.className = 'w-7 h-7 rounded-full bg-light-surface-container text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container inline-flex items-center justify-center';
+      del.innerHTML = '<span class="material-symbols-outlined text-body-lg" aria-hidden="true">close</span>';
+      del.addEventListener('click', () => {
+        appState.cart.splice(idx, 1);
+        renderCartUI();
+      });
+      right.append(amt, del);
+      row.append(left, right);
+      return row;
+    }
+
+    function openMobileCart() {
+      const drawer = $('mobileCartDrawer');
+      if (!drawer) return;
+      drawer.hidden = false;
+      $('btnMobileCartToggle')?.setAttribute('aria-expanded', 'true');
+      $('mobileDockChevron')?.classList.add('rotate-180');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileCart() {
+      const drawer = $('mobileCartDrawer');
+      if (!drawer || drawer.hidden) return;
+      drawer.hidden = true;
+      $('btnMobileCartToggle')?.setAttribute('aria-expanded', 'false');
+      $('mobileDockChevron')?.classList.remove('rotate-180');
+      if ($('printReceiptModal')?.classList.contains('hidden')) {
+        document.body.style.overflow = '';
+      }
+    }
+
     function renderCartUI() {
       const box = $('cart-items');
+      const mobBox = $('mobileCartItems');
       const totalPieces = appState.cart.reduce((s, it) => s + it.quantity, 0);
       const totalCents = appState.cart.reduce((s, it) => s + it.subtotal, 0);
 
       $('cart-badge').textContent = `${totalPieces} Helai`;
       $('cart-total').textContent = fmtRM(totalCents);
-      $('mobileDockCount').textContent = `${totalPieces} Helai · Jumlah`;
+      $('mobileDockCount').textContent = totalPieces > 0 ? `${totalPieces} Helai · Semak senarai` : '0 Helai · Jumlah';
       $('mobileDockTotal').textContent = fmtRM(totalCents);
+      if ($('mobileCartBadge')) $('mobileCartBadge').textContent = `${totalPieces} Helai`;
+      if ($('mobileCartTotal')) $('mobileCartTotal').textContent = fmtRM(totalCents);
       if (typeof updateSubmitReadiness === 'function') updateSubmitReadiness();
 
+      const emptyHtml = '<div class="rounded-lg bg-light-surface border border-dashed border-light-outline-variant p-gutter-md text-center font-body text-body-md text-light-on-surface-variant">Belum ada baju dipilih. Pilih saiz di Bahagian 1 dan tekan <strong>Tambah Ke Senarai</strong>.</div>';
       if (!appState.cart.length) {
-        box.innerHTML = '<div class="rounded-lg bg-light-surface border border-dashed border-light-outline-variant p-gutter-md text-center font-body text-body-md text-light-on-surface-variant">Belum ada baju dipilih. Pilih saiz di Bahagian 1 dan tekan <strong>Tambah Ke Senarai</strong>.</div>';
+        box.innerHTML = emptyHtml;
+        if (mobBox) mobBox.innerHTML = emptyHtml;
         return;
       }
 
-      box.replaceChildren(...appState.cart.map((item, idx) => {
-        const row = document.createElement('div');
-        row.className = 'rounded-lg bg-light-surface border border-light-outline-variant p-3.5 flex items-center justify-between gap-gutter-sm';
-        const left = document.createElement('div');
-        left.className = 'min-w-0';
-        const title = document.createElement('p');
-        title.className = 'font-headline text-label-lg text-light-on-surface';
-        title.textContent = `${item.category === 'ADULT' ? 'Dewasa' : 'Kanak-kanak'} · ${item.collarType === 'POLO' ? 'Polo' : 'Round Neck'} · ${item.sleeveType === 'LONG' ? 'Panjang' : 'Pendek'}`;
-        const sub = document.createElement('p');
-        sub.className = 'font-body text-label-sm text-light-on-surface-variant tabular-nums';
-        sub.textContent = `Saiz ${item.size} × ${item.quantity} helai (${fmtRM(item.unitPrice)})`;
-        left.append(title, sub);
-
-        const right = document.createElement('div');
-        right.className = 'flex items-center gap-2 shrink-0';
-        const amt = document.createElement('span');
-        amt.className = 'font-headline text-title-md text-light-on-surface tabular-nums';
-        amt.textContent = fmtRM(item.subtotal);
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.title = 'Buang item';
-        del.setAttribute('aria-label', 'Buang item');
-        del.className = 'w-7 h-7 rounded-full bg-light-surface-container text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container inline-flex items-center justify-center';
-        del.innerHTML = '<span class="material-symbols-outlined text-body-lg" aria-hidden="true">close</span>';
-        del.addEventListener('click', () => {
-          appState.cart.splice(idx, 1);
-          renderCartUI();
-        });
-        right.append(amt, del);
-        row.append(left, right);
-        return row;
-      }));
+      box.replaceChildren(...appState.cart.map((item, idx) => buildCartRow(item, idx)));
+      if (mobBox) mobBox.replaceChildren(...appState.cart.map((item, idx) => buildCartRow(item, idx)));
     }
 
     function addToCart() {
@@ -1866,6 +1925,7 @@
     async function handleOrderSubmit(event) {
       if (event) event.preventDefault();
       if ($('btnSubmitOrder').disabled) return;
+      closeMobileCart();
       showFeedback('');
 
       if (!appState.cart.length) {
@@ -2236,6 +2296,13 @@
 
     $('orderForm').addEventListener('submit', handleOrderSubmit);
     $('btnMobileSubmit').addEventListener('click', () => handleOrderSubmit());
+    $('btnMobileCartToggle')?.addEventListener('click', () => {
+      if ($('mobileCartDrawer')?.hidden) openMobileCart();
+      else closeMobileCart();
+    });
+    $('mobileCartBackdrop')?.addEventListener('click', closeMobileCart);
+    $('btnCloseMobileCart')?.addEventListener('click', closeMobileCart);
+    $('btnCloseMobileCartFooter')?.addEventListener('click', closeMobileCart);
 
     $('btnCloseReceiptTop').addEventListener('click', closeReceiptModal);
     $('btnNewOrder').addEventListener('click', closeReceiptModal);
