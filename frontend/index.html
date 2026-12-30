@@ -315,37 +315,28 @@
 
     <!-- Kadar Harga Rasmi (Satu Kotak Bersepadu) -->
     <section id="harga" class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md md:p-gutter-lg flex flex-col gap-gutter-md">
-      <div class="flex flex-wrap items-start justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
-        <div class="flex flex-col gap-gutter-xs">
-          <h2 class="font-headline text-headline-lg-mobile md:text-headline-md text-light-on-surface" data-design-text-token="headline-md">Kadar Harga Rasmi</h2>
-          <p id="campaignPriceSummary" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Termasuk cetakan full sublimation premium dan kain Microfiber Diamond yang sejuk serta tahan lasak. Tiada caj tersembunyi.</p>
-        </div>
-        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
-          <span data-design-text-token="label-sm">Harga Tetap Chapel</span>
-        </span>
+      <div class="pb-gutter-sm border-b border-light-outline-variant">
+        <h2 class="font-headline text-headline-lg-mobile md:text-headline-md text-light-on-surface" data-design-text-token="headline-md">Kadar Harga Rasmi</h2>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant">
-        <div class="flex flex-col justify-between gap-gutter-sm pb-gutter-md md:pb-0 md:pr-gutter-lg">
+        <div class="flex flex-col justify-between gap-gutter-xs pb-gutter-md md:pb-0 md:pr-gutter-lg">
           <div class="flex flex-col gap-1">
             <span id="priceCardAdultTag" class="font-label text-label-sm text-light-on-surface-variant">DEWASA</span>
             <h3 id="priceCardAdultTitle" class="font-headline text-title-lg text-light-on-surface">Dewasa</h3>
-            <p id="priceCardAdultDesc" class="font-body text-body-md text-light-on-surface-variant">Potongan selesa harian, kain Diamond yang sejuk dan ringan.</p>
           </div>
-          <div class="flex items-baseline gap-gutter-xs pt-2">
+          <div class="flex items-baseline gap-gutter-xs pt-1">
             <span id="priceCardAdult" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM36.00</span>
             <span class="font-body text-body-md text-light-on-surface-variant">/ sehelai</span>
           </div>
         </div>
 
-        <div class="flex flex-col justify-between gap-gutter-sm pt-gutter-md md:pt-0 md:pl-gutter-lg">
+        <div class="flex flex-col justify-between gap-gutter-xs pt-gutter-md md:pt-0 md:pl-gutter-lg">
           <div class="flex flex-col gap-1">
             <span id="priceCardKidsTag" class="font-label text-label-sm text-light-on-surface-variant">KANAK-KANAK · UMUR 1–14 THN</span>
             <h3 id="priceCardKidsTitle" class="font-headline text-title-lg text-light-on-surface">Kanak-kanak</h3>
-            <p class="font-body text-body-md text-light-on-surface-variant">Sesuai untuk umur 1 hingga 14 tahun. Kain Diamond lembut dan sejuk.</p>
           </div>
-          <div class="flex items-baseline gap-gutter-xs pt-2">
+          <div class="flex items-baseline gap-gutter-xs pt-1">
             <span id="priceCardKids" class="font-headline text-headline-md text-light-on-surface tabular-nums">RM36.00</span>
             <span class="font-body text-body-md text-light-on-surface-variant">/ sehelai</span>
           </div>
@@ -1373,9 +1364,6 @@
         $('priceCardAdultTag').textContent = `DEWASA · SAIZ ${adultRangeLabel}`;
       }
       if ($('priceCardAdultTitle')) $('priceCardAdultTitle').textContent = `Dewasa (${collarLabel})`;
-      if ($('priceCardAdultDesc')) {
-        $('priceCardAdultDesc').textContent = 'Potongan selesa harian, kain Diamond yang sejuk dan ringan.';
-      }
       if ($('priceCardKidsTitle')) $('priceCardKidsTitle').textContent = `Kanak-kanak (${collarLabel})`;
 
       $('priceCardAdult').textContent = fmtRM(adultBase);
