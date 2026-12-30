@@ -608,7 +608,7 @@
             <p id="public-cashGuideInstructions" class="font-body text-body-md text-light-on-surface-variant">Sila sediakan wang tunai yang secukupnya dan serahkan terus kepada PIC Tempahan Baju (Urusetia Tempahan).</p>
             <p id="public-cashGuideConfirmation" class="font-label text-label-sm text-light-primary">Tempahan akan disemak oleh urus setia selepas bayaran diterima.</p>
             <div class="mt-1 rounded-md bg-warning-container/70 border border-warning/30 px-3 py-2 font-body text-label-sm text-on-warning-container">
-              <strong>Wajib untuk bayaran tunai:</strong> Selepas menekan <em>Hantar Tempahan</em>, anda wajib menghantar mesej WhatsApp catatan pembelian kepada urusetia (<strong>Rujo</strong> atau <strong>Sagi</strong>) menggunakan templat yang disediakan pada slip tempahan.
+              <strong>Wajib untuk bayaran tunai:</strong> Selepas menekan <em>Hantar Tempahan</em>, anda wajib menghantar mesej kepada urusetia (<strong>Rujo</strong> atau <strong>Sagi</strong>) melalui pilihan yang disediakan.
             </div>
           </div>
         </div>
@@ -863,20 +863,9 @@
               <span id="slipCashWaStatus" class="inline-flex items-center gap-1 rounded-full bg-light-surface border border-light-outline-variant px-2.5 py-0.5 font-label text-label-sm text-light-primary">Belum dihantar</span>
             </div>
             <p class="font-body text-body-md text-light-on-surface">
-              Bagi bayaran <strong>Tunai (Cash to PIC)</strong>, sila tekan salah satu butang di bawah untuk menghantar catatan pembelian ini terus kepada urusetia (<strong>Rujo</strong> atau <strong>Sagi</strong>) supaya bayaran tunai anda diketahui dan direkodkan.
+              Bagi bayaran <strong>Tunai (Cash to PIC)</strong>, sila pilih dan tekan salah satu butang di bawah untuk menghantar mesej tempahan anda kepada urusetia (<strong>Rujo</strong> atau <strong>Sagi</strong>).
             </p>
             <div id="slipCashWaButtons" class="flex flex-wrap gap-2"></div>
-            <details class="rounded-lg bg-light-surface border border-light-outline-variant p-3">
-              <summary class="cursor-pointer font-label text-label-sm text-light-on-surface-variant flex items-center justify-between">
-                <span>Lihat / Salin Templat Mesej WhatsApp</span>
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
-              </summary>
-              <pre id="slipCashWaPreview" class="mt-2 whitespace-pre-wrap font-body text-label-sm text-light-on-surface bg-light-surface-container-low rounded-md p-2.5 border border-light-outline-variant"></pre>
-              <button type="button" id="btnCopyCashWaMsg" class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-3.5 py-1.5 font-label text-label-sm hover:bg-light-on-surface-variant">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
-                <span>Salin Mesej</span>
-              </button>
-            </details>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm md:gap-gutter-md">
@@ -1741,13 +1730,12 @@
             'Mohon maklumkan bila saya boleh menyerahkan bayaran tunai ini kepada PIC Tempahan Baju. Terima kasih!'
           ].join('\n');
 
-          $('slipCashWaPreview').textContent = waMsg;
           const statusEl = $('slipCashWaStatus');
           statusEl.textContent = 'Belum dihantar';
           statusEl.className = 'inline-flex items-center gap-1 rounded-full bg-light-surface border border-light-outline-variant px-2.5 py-0.5 font-label text-label-sm text-light-primary';
 
           const markSent = () => {
-            statusEl.textContent = 'WhatsApp dibuka ✓';
+            statusEl.textContent = 'Mesej dibuka ✓';
             statusEl.className = 'inline-flex items-center gap-1 rounded-full bg-success-container text-on-success-container px-2.5 py-0.5 font-label text-label-sm';
           };
 
@@ -1766,19 +1754,10 @@
             a.className = idx === 0
               ? 'inline-flex items-center gap-2 rounded-full bg-light-primary-container text-light-on-primary-container px-5 py-2.5 font-label text-label-lg hover:bg-light-primary transition-colors'
               : 'inline-flex items-center gap-2 rounded-full bg-light-secondary text-light-on-secondary px-5 py-2.5 font-label text-label-lg hover:bg-light-on-surface-variant transition-colors';
-            a.innerHTML = `<span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span><span>Hantar ke WhatsApp ${c.name.replace(/</g, '&lt;')}</span>`;
+            a.innerHTML = `<span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span><span>Hantar ke ${c.name.replace(/</g, '&lt;')} (${String(c.phone || '').replace(/</g, '&lt;')})</span>`;
             a.addEventListener('click', markSent);
             return a;
           }));
-
-          $('btnCopyCashWaMsg').onclick = async () => {
-            try { await navigator.clipboard.writeText(waMsg); } catch { /* abaikan */ }
-            const btn = $('btnCopyCashWaMsg');
-            const orig = btn.innerHTML;
-            btn.innerHTML = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span><span>Mesej Disalin!</span>';
-            markSent();
-            setTimeout(() => { btn.innerHTML = orig; }, 1800);
-          };
         }
       }
 
