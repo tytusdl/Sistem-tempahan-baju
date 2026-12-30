@@ -494,7 +494,13 @@
 
           <!-- Pilihan Saiz (Dinamik daripada Firestore) -->
           <div class="flex flex-col gap-gutter-sm">
-            <span class="font-label text-label-lg text-light-on-surface">Pilih Saiz</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-lg text-light-on-surface">Pilih Saiz</span>
+              <button type="button" id="showSizeChartInline" class="inline-flex items-center gap-1 rounded-full bg-light-surface-container border border-light-outline-variant px-3 py-1 font-label text-label-sm text-light-primary hover:bg-light-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">straighten</span>
+                <span>Carta Saiz</span>
+              </button>
+            </div>
             <div id="sizeButtonsContainer" class="flex flex-wrap gap-gutter-sm"></div>
           </div>
 
@@ -1851,6 +1857,7 @@
         $('chartPdfLink').hidden = false;
       }
       $('showSizeChart').hidden = branding.chartVisible === '';
+      if ($('showSizeChartInline')) $('showSizeChartInline').hidden = branding.chartVisible === '';
 
       // Mockup view tabs + pramuat semua gambar supaya tukar Depan/Belakang 0ms serta-merta
       const slots = ['front', 'back', 'left', 'right'];
@@ -2467,6 +2474,10 @@
     });
 
     $('showSizeChart').addEventListener('click', () => {
+      renderSizeChart(appState.category);
+      $('sizeChartModal').showModal();
+    });
+    $('showSizeChartInline')?.addEventListener('click', () => {
       renderSizeChart(appState.category);
       $('sizeChartModal').showModal();
     });
