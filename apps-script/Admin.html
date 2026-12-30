@@ -1478,6 +1478,7 @@
     let zoneExportRows = [];
     let statuses = ['Baharu', 'Pending', 'Disahkan', 'Sudah Diambil', 'Ditolak'];
     let page = 0;
+    let statusFilterInitialized = false;
     let activeWorkspace = 'order-panel';
     let supplierRows = [];
     let supplierDetails = null;
@@ -1650,7 +1651,8 @@
 
     function renderStatusChips() {
       const current = get('status').value;
-      const values = ['', ...distinct([...statuses, ...orders.map(o => o.status)])];
+      const allStatuses = distinct([...statuses, ...orders.map(o => o.status)]);
+      const values = ['Baharu', '', ...allStatuses.filter(s => s !== 'Baharu')];
       const container = get('statusChips');
       container.replaceChildren(...values.map(val => {
         const count = val ? orders.filter(o => o.status === val).length : orders.length;
@@ -1693,6 +1695,10 @@
         }
         setOptions(get('zone'), 'Semua zon', distinct(orders.map(o => o.zone)));
         setOptions(get('status'), 'Semua status', distinct([...statuses, ...orders.map(o => o.status)]));
+        if (!statusFilterInitialized) {
+          get('status').value = 'Baharu';
+          statusFilterInitialized = true;
+        }
         refreshChurches();
         renderDashboard();
         if (!data.isRealtimeUpdate) page = 0;
@@ -1728,7 +1734,7 @@
       const filters = ['zone', 'church', 'status'];
       const query = get('search').value.trim().toLowerCase();
       const paymentMethod = get('paymentMethod').value;
-      const hasFilters = Boolean(query || paymentMethod || filters.some(k => get(k).value));
+      const hasFilters = Boolean(query || paymentMethod || get('zone').value || get('church').value || (get('status').value && get('status').value !== 'Baharu'));
       get('clearFiltersBtn').hidden = !hasFilters;
 
       const filtered = orders.filter(order =>
@@ -3595,7 +3601,7 @@
       get('search').value = '';
       get('zone').value = '';
       get('church').value = '';
-      get('status').value = '';
+      get('status').value = 'Baharu';
       get('paymentMethod').value = '';
       refreshChurches();
       renderDashboard();
