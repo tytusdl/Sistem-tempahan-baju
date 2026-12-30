@@ -35,6 +35,7 @@ const METHODS = {
   getCampaignMockup: api.getCampaignMockup,
   saveOrder: api.saveOrder,
   createAdminOfflineOrder: api.createAdminOfflineOrder,
+  markOrdersHandedToTreasurer: api.markOrdersHandedToTreasurer,
   getOrderAvailability: api.getOrderAvailability,
   setOrderAvailability: api.setOrderAvailability,
   getAdminPanelUrl: api.getAdminPanelUrl,

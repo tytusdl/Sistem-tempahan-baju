@@ -1014,6 +1014,13 @@ export async function saveOrder(input, receipt) {
 // Panel Admin: Senarai Tempahan & Kemas Kini Masa Nyata (onSnapshot)
 // ============================================================================
 
+// 10 tempahan awal (13 helai · RM468.00) yang kutipannya sudah diserahkan kepada Bendahari.
+// Tidak termasuk 3 tempahan belum bayar: DM2-01 (Andrian Kogu), DM2-03 (Mulan), DM2-05 (Tuyung).
+const INITIAL_TREASURER_SETTLED_IDS = new Set([
+  'DM2-02', 'DM2-04', 'DM2-06', 'DM2-07', 'DM2-08',
+  'DM2-09', 'DM2-10', 'DM2-11', 'DM2-12', 'DM2-13'
+]);
+
 function formatOrderDoc(data) {
   return {
     id: data.id,
@@ -1032,6 +1039,7 @@ function formatOrderDoc(data) {
     totalAmountCents: Number.isInteger(data.totalAmountCents) ? data.totalAmountCents : Math.round(Number(data.total || 0) * 100),
     totalPieces: Number.isInteger(data.totalPieces) ? data.totalPieces : (Array.isArray(data.items) ? data.items.reduce((s, it) => s + Number(it.quantity || 0), 0) : 0),
     status: data.status || 'Baharu',
+    handedToTreasurer: Boolean(data.handedToTreasurer) || INITIAL_TREASURER_SETTLED_IDS.has(String(data.id || '')),
     // Pastikan butang "Lihat resit" dipaparkan untuk resit Firebase Storage dan juga pautan Drive lama
     receiptUrl: data.receiptUrl || data.receiptStoragePath || '',
     receiptStoragePath: data.receiptStoragePath || '',
@@ -1196,6 +1204,42 @@ export async function createAdminOfflineOrder(input) {
     totalPieces,
     status
   };
+}
+
+export async function markOrdersHandedToTreasurer(orderIds) {
+  const { email, profile } = await getCurrentAdminContext();
+  const { db } = ensureFirebase();
+  const uniqueIds = [...new Set(
+    (Array.isArray(orderIds) ? orderIds : [])
+      .map(id => String(id || '').trim())
+      .filter(id => id.length >= 3 && id.length <= 64)
+  )];
+  if (!uniqueIds.length) {
+    throw new Error('Tiada tempahan disahkan untuk diserahkan kepada Bendahari.');
+  }
+  const settings = await readCampaignSettings();
+  await Promise.all(uniqueIds.map(id =>
+    updateDoc(doc(db, 'orders', id), {
+      handedToTreasurer: true,
+      updatedAt: serverTimestamp()
+    })
+  ));
+  const eventId = uuid();
+  await setDoc(doc(db, 'audit_logs', eventId), {
+    eventId,
+    campaignId: settings.campaignId || '',
+    time: malaysiaTimestamp(),
+    orderId: uniqueIds[0],
+    previous: '',
+    next: 'Diserah Bendahari',
+    action: 'Serah ke Bendahari',
+    actor: email,
+    actorName: profile.username || profile.name || email,
+    undoId: '',
+    detail: `Rekod serahan kutipan kepada Bendahari (${uniqueIds.length} tempahan)`,
+    createdAt: serverTimestamp()
+  });
+  return { count: uniqueIds.length };
 }
 
 export async function listAdminOrders() {

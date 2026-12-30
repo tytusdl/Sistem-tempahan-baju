@@ -294,9 +294,12 @@
         </article>
 
         <article class="h-full rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-lg flex flex-col justify-between gap-1.5 lg:gap-gutter-sm">
-          <span class="font-label text-label-sm text-light-on-surface-variant">JUMLAH KUTIPAN</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label text-label-sm text-light-on-surface-variant">JUMLAH KUTIPAN</span>
+            <button type="button" id="btnHandoverTreasurer" hidden class="rounded-full bg-light-surface-container border border-light-outline-variant px-2.5 py-0.5 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-high transition-colors">Serah Bendahari</button>
+          </div>
           <span id="metricTotal" class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface tabular-nums">—</span>
-          <span class="font-body text-label-sm lg:text-body-md text-light-on-surface-variant">Pindahan bank &amp; tunai PIC</span>
+          <span id="metricTotalSub" class="font-body text-label-sm lg:text-body-md text-light-on-surface-variant">Pindahan bank &amp; tunai PIC</span>
         </article>
       </section>
 
@@ -1718,6 +1721,9 @@
     }
 
     // ==================== DASHBOARD & ZONE BREAKDOWN ====================
+    let unhandedConfirmedIds = [];
+    let unhandedConfirmedTotal = 0;
+
     function renderDashboard() {
       const grouped = new Map();
       let totalPieces = 0;
@@ -1725,7 +1731,9 @@
       let confirmedCount = 0;
       let pendingCount = 0;
       let rejectedCount = 0;
-      let totalCollected = 0;
+      let handedTotal = 0;
+      let currentCollected = 0;
+      const nextUnhandedIds = [];
 
       for (const order of orders) {
         const zone = order.zone || 'Zon belum ditetapkan';
@@ -1743,7 +1751,12 @@
           group.total += paid;
           confirmedCount++;
           confirmedPieces += qty;
-          totalCollected += paid;
+          if (order.handedToTreasurer) {
+            handedTotal += paid;
+          } else {
+            currentCollected += paid;
+            nextUnhandedIds.push(order.id);
+          }
         } else if (awaiting(order.status)) {
           group.pending++;
           pendingCount++;
@@ -1754,11 +1767,23 @@
         grouped.set(zone, group);
       }
 
+      unhandedConfirmedIds = nextUnhandedIds;
+      unhandedConfirmedTotal = currentCollected;
+      const fmtRm = val => money.format(val).replace('MYR', 'RM').replace(/\s+/g, '');
+
       get('metricOrders').textContent = orders.length;
       get('metricOrdersSub').textContent = `${confirmedCount} disahkan · ${pendingCount} baharu`;
       get('metricConfirmedPieces').textContent = confirmedPieces + (window.innerWidth < 1024 ? ' helai' : '');
       get('metricPiecesSub').textContent = `${totalPieces} jumlah helai · sedia ke kilang`;
-      get('metricTotal').textContent = money.format(totalCollected).replace('MYR', 'RM').replace(/\s+/g, '');
+      get('metricTotal').textContent = fmtRm(currentCollected);
+      if (get('metricTotalSub')) {
+        get('metricTotalSub').textContent = handedTotal > 0
+          ? `${fmtRm(handedTotal)} sudah serah Bendahari`
+          : 'Pindahan bank & tunai PIC';
+      }
+      if (get('btnHandoverTreasurer')) {
+        get('btnHandoverTreasurer').hidden = !(currentCollected > 0 && nextUnhandedIds.length > 0);
+      }
       get('metricPending').textContent = pendingCount;
       get('metricPendingSub').textContent = rejectedCount ? `${rejectedCount} ditolak · perlu semakan` : 'Perlu pengesahan resit';
 
@@ -4105,6 +4130,25 @@
     get('previous').addEventListener('click', () => { page--; render(); });
     get('next').addEventListener('click', () => { page++; render(); });
     get('reload').addEventListener('click', loadOrders);
+    get('btnHandoverTreasurer')?.addEventListener('click', () => {
+      if (!unhandedConfirmedIds.length || unhandedConfirmedTotal <= 0) return;
+      const fmtVal = money.format(unhandedConfirmedTotal).replace('MYR', 'RM').replace(/\s+/g, '');
+      if (!confirm(`Tandakan kutipan ${fmtVal} (${unhandedConfirmedIds.length} tempahan) sebagai sudah diserahkan kepada Bendahari?`)) return;
+      const btn = get('btnHandoverTreasurer');
+      const ids = [...unhandedConfirmedIds];
+      btn.disabled = true;
+      report('Merekod serahan kutipan kepada Bendahari…');
+      google.script.run.withSuccessHandler(() => {
+        const idSet = new Set(ids);
+        orders.forEach(o => { if (idSet.has(o.id)) o.handedToTreasurer = true; });
+        btn.disabled = false;
+        renderDashboard();
+        report(`Kutipan ${fmtVal} (${ids.length} tempahan) ditanda sudah serah Bendahari.`);
+      }).withFailureHandler(err => {
+        btn.disabled = false;
+        report(err?.message || 'Gagal merekod serahan kepada Bendahari.', true);
+      }).markOrdersHandedToTreasurer(ids);
+    });
     get('printSummary').addEventListener('click', () => window.print());
     get('exportOrders').addEventListener('click', () => exportOrderRows(orders));
     get('exportZones').addEventListener('click', exportZoneOverview);
