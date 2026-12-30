@@ -21,10 +21,10 @@ export const firebaseConfig = {
  * Tetapan tambahan aplikasi web Firebase.
  */
 export const appOptions = {
-  // Awalan nombor siri tempahan baharu (contoh: DM2-000001)
+  // Awalan nombor siri tempahan baharu (contoh: DM2-01)
   orderPrefix: 'DM2',
-  // Panjang digit nombor siri (6 -> 000001)
-  orderSerialDigits: 6,
+  // Panjang minimum digit nombor siri (2 -> 01, 02, ..., 99, 100)
+  orderSerialDigits: 2,
   // Laluan halaman Borang Pembeli dan Panel Admin
   buyerUrl: './index.html',
   adminUrl: './admin.html',

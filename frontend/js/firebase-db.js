@@ -932,7 +932,7 @@ export async function saveOrder(input, receipt) {
   });
 
   const prefix = appOptions.orderPrefix || 'DM2';
-  const digits = appOptions.orderSerialDigits || 6;
+  const digits = appOptions.orderSerialDigits || 2;
   const orderId = `${prefix}-${String(nextNumber).padStart(digits, '0')}`;
   const timestamp = malaysiaTimestamp();
   const [year, month] = timestamp.slice(0, 7).split('-');
@@ -1036,6 +1036,8 @@ function formatOrderDoc(data) {
     receiptUrl: data.receiptUrl || data.receiptStoragePath || '',
     receiptStoragePath: data.receiptStoragePath || '',
     receiptMimeType: data.receiptMimeType || '',
+    orderChannel: data.orderChannel === 'FIZIKAL' ? 'FIZIKAL' : 'ONLINE',
+    createdByAdminName: data.createdByAdminName || '',
     paymentMethod: data.paymentMethod || '',
     paymentReference: data.paymentReference || '',
     picNote: data.picNote || '',
@@ -1055,6 +1057,145 @@ function brandingFromSettings(settings) {
   return Object.fromEntries(
     ['title', 'brandName', 'brandTag', 'brandSubtitle', 'footerOrganization'].map(k => [k, settings[k]])
   );
+}
+
+export async function createAdminOfflineOrder(input) {
+  const { email, profile } = await getCurrentAdminContext();
+  const { db } = ensureFirebase();
+  const settings = await readCampaignSettings();
+  const campaignId = settings.campaignId || '';
+  const campKey = campaignKeyFor(campaignId);
+
+  const fullName = requiredText(input?.fullName, 'nama pembeli', 150);
+  const phoneRaw = String(input?.phone || '').trim();
+  if (phoneRaw.length > 25) throw new Error('Nombor telefon terlalu panjang.');
+  const zone = requiredText(input?.zone, 'zon tempahan', 80);
+  const parish = zone === OUTSIDE_ZONE ? requiredText(input?.parish, 'nama paroki asal', 150) : '';
+  const church = requiredText(input?.church, 'nama gereja atau chapel', 150);
+
+  const deliveryMethod = typeof input?.deliveryMethod === 'string' && DELIVERY_METHODS.includes(input.deliveryMethod.trim())
+    ? input.deliveryMethod.trim()
+    : 'Chapel St. Dominic, Tambulion';
+  const isPos = deliveryMethod === POS_DELIVERY_METHOD;
+  const courier = isPos ? String(input?.courier || '').trim() : '';
+  const shippingAddress = isPos ? String(input?.shippingAddress || '').trim() : '';
+  const shippingNote = isPos ? String(input?.shippingNote || '').trim() : '';
+  if (isPos) {
+    if (!COURIER_OPTIONS.includes(courier)) {
+      throw new Error('Sila pilih kurier (Pos Laju atau Box Express untuk di Sabah sahaja).');
+    }
+    if (shippingAddress.length < 5 || shippingAddress.length > 500) {
+      throw new Error('Sila isi alamat penghantaran penuh (5 hingga 500 aksara).');
+    }
+    if (shippingNote.length > 300) {
+      throw new Error('Sila hadkan nota penghantaran kepada 300 aksara.');
+    }
+  }
+
+  const paymentMethod = ['CASH', 'TRANSFER'].includes(input?.paymentMethod) ? input.paymentMethod : 'CASH';
+  const status = ['Baharu', 'Disahkan', 'Pending', 'Sudah Diambil'].includes(input?.status) ? input.status : 'Disahkan';
+  const picNote = String(input?.picNote || '').trim().slice(0, 1000);
+
+  if (!Array.isArray(input?.items) || input.items.length < 1 || input.items.length > 64) {
+    throw new Error('Sila tambah sekurang-kurangnya satu helai baju.');
+  }
+
+  const sizes = { ADULT: VARIANT_DEFAULTS.adultSizes, KIDS: VARIANT_DEFAULTS.kidsSizes };
+  const items = input.items.map(item => {
+    const category = item?.category === 'KIDS' ? 'KIDS' : 'ADULT';
+    const collarType = item?.collarType === 'ROUND' ? 'ROUND' : 'POLO';
+    const sleeveType = item?.sleeveType === 'LONG' ? 'LONG' : 'SHORT';
+    const size = String(item?.size || '').trim();
+    const quantity = Number(item?.quantity || 0);
+    if (!sizes[category].includes(size) || !Number.isInteger(quantity) || quantity < 1 || quantity > 10000) {
+      throw new Error('Saiz atau kuantiti baju tidak sah.');
+    }
+    const unitPrice = priceForItem(category, collarType, sleeveType, size, settings.prices, settings.variants?.largeSizes);
+    const type = [
+      category === 'ADULT' ? 'Dewasa' : 'Kanak-kanak',
+      collarType === 'POLO' ? 'Polo' : 'Round Neck',
+      sleeveType === 'LONG' ? 'Lengan Panjang' : 'Lengan Pendek'
+    ].join(' · ');
+    return { type, collarType, sleeveType, size, quantity, unitPrice, subtotal: unitPrice * quantity };
+  });
+
+  const counterRef = doc(db, 'counters', `orders_${campKey}`);
+  const nextNumber = await runTransaction(db, async tx => {
+    const snap = await tx.get(counterRef);
+    const current = snap.exists() && Number.isInteger(snap.data().lastNumber) ? snap.data().lastNumber : 0;
+    const next = current + 1;
+    tx.set(counterRef, { lastNumber: next, updatedAt: serverTimestamp() });
+    return next;
+  });
+
+  const prefix = appOptions.orderPrefix || 'DM2';
+  const digits = appOptions.orderSerialDigits || 2;
+  const orderId = `${prefix}-${String(nextNumber).padStart(digits, '0')}`;
+  const timestamp = malaysiaTimestamp();
+  const totalPieces = items.reduce((sum, it) => sum + it.quantity, 0);
+  const totalAmountCents = items.reduce((sum, it) => sum + it.subtotal, 0);
+  const totalDisplay = (totalAmountCents / 100).toFixed(2);
+  const actorName = profile.username || profile.name || email;
+
+  await setDoc(doc(db, 'orders', orderId), {
+    id: orderId,
+    orderRef: orderId,
+    serialNumber: nextNumber,
+    campaignId,
+    requestToken: uuid(),
+    date: timestamp,
+    timestamp,
+    name: fullName,
+    fullName,
+    phone: phoneRaw,
+    zone,
+    parish,
+    church,
+    deliveryMethod,
+    courier,
+    shippingAddress,
+    shippingNote,
+    orderChannel: 'FIZIKAL',
+    createdByAdmin: email,
+    createdByAdminName: actorName,
+    total: totalDisplay,
+    totalAmountCents,
+    totalPieces,
+    status,
+    paymentMethod,
+    paymentReference: '',
+    receiptUrl: '',
+    receiptStoragePath: '',
+    receiptMimeType: '',
+    picNote,
+    items,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+
+  const eventId = uuid();
+  await setDoc(doc(db, 'audit_logs', eventId), {
+    eventId,
+    campaignId,
+    time: timestamp,
+    orderId,
+    previous: '',
+    next: status,
+    action: 'Tempahan Fizikal',
+    actor: email,
+    actorName,
+    undoId: '',
+    detail: `Rekod jualan fizikal/kertas (${totalPieces} helai · RM${totalDisplay})`,
+    createdAt: serverTimestamp()
+  });
+
+  return {
+    id: orderId,
+    orderRef: orderId,
+    total: totalDisplay,
+    totalPieces,
+    status
+  };
 }
 
 export async function listAdminOrders() {

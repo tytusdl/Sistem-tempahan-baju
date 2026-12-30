@@ -343,12 +343,18 @@
           <div class="flex flex-wrap items-center justify-between gap-gutter-sm lg:gap-gutter-md">
             <div class="relative flex-1 min-w-[240px] lg:max-w-md">
               <span class="material-symbols-outlined absolute left-3.5 top-2.5 text-light-on-surface-variant text-title-lg pointer-events-none" aria-hidden="true">search</span>
-              <input type="search" id="search" placeholder="Cari nama, telefon atau ID (cth: DM2-000004)" class="w-full rounded-full bg-light-surface border border-light-outline-variant pl-11 pr-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container focus:outline-none">
+              <input type="search" id="search" placeholder="Cari nama, telefon atau ID (cth: DM2-01)" class="w-full rounded-full bg-light-surface border border-light-outline-variant pl-11 pr-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container focus:outline-none">
             </div>
-            <div id="statusChips" aria-label="Penapis status pantas" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="openOfflineOrderBtn" class="inline-flex items-center gap-1.5 rounded-full bg-light-primary-container text-light-on-primary-container px-4 py-2 font-label text-label-sm hover:bg-light-primary transition-colors duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">storefront</span>
+                <span>+ Tempahan Fizikal</span>
+              </button>
+              <div id="statusChips" aria-label="Penapis status pantas" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+            </div>
           </div>
 
-          <!-- Advanced Secondary Filters (Zone, Church, Payment) -->
+          <!-- Advanced Secondary Filters (Zone, Church, Payment, Channel) -->
           <div class="flex flex-wrap items-center gap-2">
             <select id="zone" aria-label="Tapis zon" class="rounded-full bg-light-surface border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container">
               <option value="">Semua zon</option>
@@ -361,6 +367,11 @@
               <option value="TRANSFER">QR / Bank</option>
               <option value="CASH">Tunai</option>
               <option value="unrecorded">Belum direkodkan</option>
+            </select>
+            <select id="channelFilter" aria-label="Tapis saluran tempahan" class="rounded-full bg-light-surface border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container">
+              <option value="">Semua saluran (Online &amp; Fizikal)</option>
+              <option value="FIZIKAL">Fizikal (Kaunter / Kertas)</option>
+              <option value="ONLINE">Online (Borang Web)</option>
             </select>
             <select id="status" aria-label="Status" hidden></select>
             <button type="button" id="clearFiltersBtn" hidden class="inline-flex items-center gap-1 rounded-full bg-light-surface-container px-3 py-1.5 font-label text-label-sm text-light-primary hover:bg-light-error-container/50">
@@ -1446,6 +1457,160 @@
 
   <dialog id="auditDialog" aria-labelledby="auditTitle" class="w-[min(1000px,calc(100%-24px))] max-h-[85vh] rounded-xl border border-light-outline-variant bg-light-surface p-gutter-lg text-light-on-surface"></dialog>
 
+  <dialog id="offlineOrderDialog" aria-labelledby="offlineOrderTitle" class="w-[min(720px,calc(100%-24px))] max-h-[92vh] rounded-xl border border-light-outline-variant bg-light-surface p-gutter-lg text-light-on-surface overflow-y-auto">
+    <div class="flex items-center justify-between gap-2 pb-3 border-b border-light-outline-variant">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-warning-container text-on-warning-container">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">storefront</span>
+        </span>
+        <div>
+          <h2 id="offlineOrderTitle" class="font-headline text-title-lg text-light-on-surface">Tambah Tempahan Fizikal (Offline)</h2>
+          <p class="font-body text-label-sm text-light-on-surface-variant">Khas untuk merekod tempahan manual / kertas jualan gereja (dilabel automatik sebagai <strong>Fizikal</strong>).</p>
+        </div>
+      </div>
+      <button type="button" id="closeOfflineOrder" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-high">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <p id="offlineOrderStatus" role="status" class="mt-3 rounded-lg px-3.5 py-2 font-label text-label-sm empty:hidden"></p>
+
+    <form id="offlineOrderForm" class="mt-3 flex flex-col gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface">Nama Penuh Pembeli *</span>
+          <input id="offFullName" type="text" required maxlength="150" class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface">No. Telefon <span class="text-light-on-surface-variant font-body">(Pilihan)</span></span>
+          <input id="offPhone" type="tel" maxlength="25" class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md">
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface">Zon *</span>
+          <select id="offZone" required class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md"></select>
+        </label>
+        <label id="offLocalChurchWrap" class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface">Chapel / Gereja *</span>
+          <select id="offChurch" required class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md"></select>
+        </label>
+      </div>
+
+      <div id="offOutsideWrap" hidden class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface">Nama Paroki Asal *</span>
+          <input id="offCustomParish" type="text" maxlength="150" class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface">Nama Gereja / Chapel *</span>
+          <input id="offCustomChurch" type="text" maxlength="150" class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md">
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <label class="sm:col-span-2 flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface">Pilihan Pengambilan *</span>
+          <select id="offDeliveryMethod" required class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md">
+            <option value="Chapel St. Dominic, Tambulion">Chapel St. Dominic, Tambulion</option>
+            <option value="Paroki St. Edmund, Kota Belud">Paroki St. Edmund, Kota Belud</option>
+            <option value="Penghantaran melalui Pos (kos ditanggung oleh pembeli)">Penghantaran melalui Pos (kos ditanggung oleh pembeli)</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface">Kaedah Bayaran</span>
+          <select id="offPaymentMethod" class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md">
+            <option value="CASH">Tunai</option>
+            <option value="TRANSFER">QR / Bank</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="offShippingWrap" hidden class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface">Pilihan Kurier *</span>
+          <select id="offCourier" class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md">
+            <option value="">-- Pilih Kurier --</option>
+            <option value="Pos Laju">Pos Laju</option>
+            <option value="Box Express (untuk di Sabah sahaja)">Box Express (untuk di Sabah sahaja)</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface">Alamat Penghantaran Penuh *</span>
+          <textarea id="offShippingAddress" rows="2" maxlength="500" class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md"></textarea>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface">Nota Penghantaran (Pilihan)</span>
+          <input id="offShippingNote" type="text" maxlength="300" class="rounded-md bg-light-surface border border-light-outline-variant px-3 py-2 font-body text-body-md">
+        </label>
+      </div>
+
+      <!-- Pembina Item Baju Pantas -->
+      <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-headline text-title-sm text-light-on-surface">Senarai Baju Ditempah *</span>
+          <span id="offCartTotal" class="font-headline text-title-md text-light-primary tabular-nums">0 helai · RM0.00</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm">Kategori</span>
+            <select id="offItemCat" class="rounded-md bg-light-surface border border-light-outline-variant px-2.5 py-2 font-body text-label-sm">
+              <option value="ADULT">Dewasa</option>
+              <option value="KIDS">Kanak-kanak</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm">Kolar</span>
+            <select id="offItemCollar" class="rounded-md bg-light-surface border border-light-outline-variant px-2.5 py-2 font-body text-label-sm">
+              <option value="POLO">Polo</option>
+              <option value="ROUND">Round Neck</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm">Lengan</span>
+            <select id="offItemSleeve" class="rounded-md bg-light-surface border border-light-outline-variant px-2.5 py-2 font-body text-label-sm">
+              <option value="SHORT">Pendek</option>
+              <option value="LONG">Panjang</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm">Saiz</span>
+            <select id="offItemSize" class="rounded-md bg-light-surface border border-light-outline-variant px-2.5 py-2 font-body text-label-sm"></select>
+          </label>
+          <div class="flex items-end gap-1.5 col-span-2 sm:col-span-1">
+            <label class="w-16 flex flex-col gap-1">
+              <span class="font-label text-label-sm">Qty</span>
+              <input id="offItemQty" type="number" min="1" max="500" value="1" class="rounded-md bg-light-surface border border-light-outline-variant px-2 py-2 font-body text-label-sm tabular-nums">
+            </label>
+            <button type="button" id="offAddItemBtn" class="flex-1 rounded-md bg-light-secondary text-light-on-secondary px-3 py-2 font-label text-label-sm hover:bg-light-on-surface-variant">+ Tambah</button>
+          </div>
+        </div>
+        <div id="offItemsList" class="flex flex-col gap-1.5 empty:hidden"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface">Status Tempahan</span>
+          <select id="offStatus" class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md">
+            <option value="Disahkan">Disahkan (Sudah bayar di kaunter)</option>
+            <option value="Baharu">Baharu (Tempah dulu / belum bayar)</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface">Nota Kertas / PIC <span class="text-light-on-surface-variant font-body">(Pilihan)</span></span>
+          <input id="offPicNote" type="text" maxlength="300" placeholder="cth: Kaunter Ahad STDT" class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md">
+        </label>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-light-outline-variant">
+        <button type="button" id="cancelOfflineOrder" class="rounded-full bg-light-surface-container border border-light-outline-variant px-4 py-2 font-label text-label-sm">Batal</button>
+        <button type="button" id="saveOfflineAddAnother" class="rounded-full bg-light-secondary text-light-on-secondary px-4 py-2 font-label text-label-sm hover:bg-light-on-surface-variant">Simpan &amp; Tambah Lagi</button>
+        <button type="submit" id="saveOfflineClose" class="rounded-full bg-light-primary-container text-light-on-primary-container px-5 py-2 font-label text-label-sm hover:bg-light-primary">Simpan &amp; Tutup</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="adminAccessDialog" aria-labelledby="adminAccessDialogTitle" class="w-[min(480px,calc(100%-24px))] rounded-xl border border-light-outline-variant bg-light-surface p-gutter-lg text-light-on-surface">
     <h2 id="adminAccessDialogTitle" class="font-headline text-title-lg text-light-on-surface"></h2>
     <p id="adminAccessTarget" class="font-body text-body-md text-light-on-surface-variant mt-1 mb-3"></p>
@@ -1503,6 +1668,13 @@
       const previous = select.value;
       select.replaceChildren(new Option(all, ''), ...values.map(v => new Option(v, v)));
       if (values.includes(previous)) select.value = previous;
+    }
+
+    function channelPillHtml(channel) {
+      if (channel === 'FIZIKAL') {
+        return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm"><span class="material-symbols-outlined text-label-md" aria-hidden="true">storefront</span><span>Fizikal</span></span>';
+      }
+      return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm"><span class="material-symbols-outlined text-label-md" aria-hidden="true">language</span><span>Online</span></span>';
     }
 
     function statusPillHtml(status) {
@@ -1734,13 +1906,15 @@
       const filters = ['zone', 'church', 'status'];
       const query = get('search').value.trim().toLowerCase();
       const paymentMethod = get('paymentMethod').value;
-      const hasFilters = Boolean(query || paymentMethod || get('zone').value || get('church').value || (get('status').value && get('status').value !== 'Baharu'));
+      const channelFilter = get('channelFilter') ? get('channelFilter').value : '';
+      const hasFilters = Boolean(query || paymentMethod || channelFilter || get('zone').value || get('church').value || (get('status').value && get('status').value !== 'Baharu'));
       get('clearFiltersBtn').hidden = !hasFilters;
 
       const filtered = orders.filter(order =>
         filters.every(key => !get(key).value || order[key] === get(key).value) &&
         (!paymentMethod || paymentMethod === (order.paymentMethod || 'unrecorded')) &&
-        (!query || [order.id, order.orderRef || order.id, order.name, order.phone, order.zone, order.church, order.deliveryMethod, order.courier, order.shippingAddress, order.shippingNote].some(v => String(v || '').toLowerCase().includes(query)))
+        (!channelFilter || (order.orderChannel || 'ONLINE') === channelFilter) &&
+        (!query || [order.id, order.orderRef || order.id, order.name, order.phone, order.zone, order.church, order.deliveryMethod, order.courier, order.shippingAddress, order.shippingNote, order.orderChannel].some(v => String(v || '').toLowerCase().includes(query)))
       );
 
       renderStatusChips();
@@ -1794,7 +1968,7 @@
 
       const idCell = tr.insertCell();
       idCell.className = 'px-4 py-3.5 align-top';
-      idCell.innerHTML = `<div class="font-mono text-mono-sm text-light-on-surface font-medium">${escHtml(order.orderRef || order.id)}</div><div class="font-body text-label-sm text-light-on-surface-variant mt-0.5">${escHtml(order.date || '')}</div>`;
+      idCell.innerHTML = `<div class="flex items-center gap-1.5 flex-wrap"><span class="font-mono text-mono-sm text-light-on-surface font-medium">${escHtml(order.orderRef || order.id)}</span>${channelPillHtml(order.orderChannel)}</div><div class="font-body text-label-sm text-light-on-surface-variant mt-0.5">${escHtml(order.date || '')}</div>`;
 
       const buyerCell = tr.insertCell();
       buyerCell.className = 'px-4 py-3.5 align-top';
@@ -1892,7 +2066,10 @@
 
       card.innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <span class="font-mono text-mono-sm text-light-on-surface-variant">${escHtml(order.orderRef || order.id)}</span>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">${escHtml(order.orderRef || order.id)}</span>
+            ${channelPillHtml(order.orderChannel)}
+          </div>
           <div class="flex items-center gap-1.5 flex-wrap justify-end">
             ${paymentPillHtml(order.paymentMethod)}
             ${statusPillHtml(order.status)}
@@ -2597,9 +2774,9 @@
       if (!records.length) return;
       const suffix = zone ? '-' + zone.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '';
       downloadCsv('tempahan' + suffix + '.csv', [
-        ['ID Tempahan', 'Tarikh', 'Pembeli', 'Telefon', 'Zon', 'Paroki', 'Gereja', 'Pilihan Pengambilan', 'Kurier', 'Alamat Penghantaran', 'Nota Penghantaran', 'Jumlah Helai', 'Jumlah (RM)', 'Kaedah', 'Status'],
+        ['ID Tempahan', 'Saluran', 'Tarikh', 'Pembeli', 'Telefon', 'Zon', 'Paroki', 'Gereja', 'Pilihan Pengambilan', 'Kurier', 'Alamat Penghantaran', 'Nota Penghantaran', 'Jumlah Helai', 'Jumlah (RM)', 'Kaedah', 'Status'],
         ...records.map(o => [
-          o.orderRef || o.id, o.date, o.name, o.phone, o.zone, o.parish, o.church,
+          o.orderRef || o.id, o.orderChannel === 'FIZIKAL' ? 'Fizikal' : 'Online', o.date, o.name, o.phone, o.zone, o.parish, o.church,
           o.deliveryMethod || '', o.courier || '', o.shippingAddress || '', o.shippingNote || '',
           countPieces(o), amount(o).toFixed(2), o.paymentMethod || '', o.status
         ])
@@ -3597,13 +3774,252 @@
     get('auditNext').addEventListener('click', () => { auditPage++; renderAudit(); });
 
     // ==================== EVENT WIRING ====================
-    for (const id of ['zone', 'church', 'status', 'paymentMethod']) {
-      get(id).addEventListener('change', () => {
+    for (const id of ['zone', 'church', 'status', 'paymentMethod', 'channelFilter']) {
+      get(id)?.addEventListener('change', () => {
         if (id === 'zone') { refreshChurches(); renderDashboard(); }
         page = 0;
         render();
       });
     }
+
+    // ==================== MODAL TEMPAHAN FIZIKAL (OFFLINE / KERTAS) ====================
+    const OFF_OUTSIDE_ZONE = 'LUAR PAROKI KOTA BELUD';
+    const OFF_POS_DELIVERY = 'Penghantaran melalui Pos (kos ditanggung oleh pembeli)';
+    const OFF_ADULT_SIZES = ['2XS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL','9XL','10XL','11XL','12XL','13XL','14XL','15XL'];
+    const OFF_KIDS_SIZES = ['1-2','3-4','5-6','7-8','9-10','11-12','13-14'];
+    let offlineItems = [];
+
+    function offlineGetCfg() {
+      const s = savedAvailability || {};
+      return {
+        zoneChurches: s.zoneChurches || { 'ZON TAMBULION': ['St Dominic Tambulion'] },
+        prices: s.prices || { adult: 3600, kids: 3600, longSleeve: 0, polo: 0, large: 0, sizeSurcharges: {} },
+        variants: s.variants || { adultSizes: OFF_ADULT_SIZES, kidsSizes: OFF_KIDS_SIZES, collars: ['POLO'], sleeves: ['SHORT'], largeSizes: [] }
+      };
+    }
+
+    function offlineUnitPriceCents(cat, collar, sleeve, size) {
+      const { prices, variants } = offlineGetCfg();
+      let cents = cat === 'KIDS' ? Number(prices.kids || 0) : Number(prices.adult || 0);
+      if (collar === 'POLO') cents += Number(prices.polo || 0);
+      if (sleeve === 'LONG') cents += Number(prices.longSleeve || 0);
+      if (cat === 'ADULT') {
+        const map = prices.sizeSurcharges && typeof prices.sizeSurcharges === 'object' ? prices.sizeSurcharges : null;
+        if (map && Object.keys(map).length) {
+          cents += Number(map[size] || 0);
+        } else if (Array.isArray(variants.largeSizes) && variants.largeSizes.includes(size)) {
+          cents += Number(prices.large || 0);
+        }
+      }
+      return cents;
+    }
+
+    function offlinePopulateZones() {
+      const { zoneChurches } = offlineGetCfg();
+      const ordered = Object.keys(zoneChurches).sort((a, b) => {
+        const ia = ZONE_DISPLAY_ORDER.indexOf(a.toUpperCase());
+        const ib = ZONE_DISPLAY_ORDER.indexOf(b.toUpperCase());
+        if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+        return a.localeCompare(b, 'ms');
+      });
+      const sel = get('offZone');
+      sel.replaceChildren(...ordered.map(z => new Option(z, z)), new Option(OFF_OUTSIDE_ZONE, OFF_OUTSIDE_ZONE));
+      if (ordered.includes('ZON TAMBULION')) sel.value = 'ZON TAMBULION';
+      offlinePopulateChurches();
+    }
+
+    function offlinePopulateChurches() {
+      const z = get('offZone').value;
+      const isOutside = z === OFF_OUTSIDE_ZONE;
+      get('offLocalChurchWrap').hidden = isOutside;
+      get('offOutsideWrap').hidden = !isOutside;
+      get('offChurch').required = !isOutside;
+      get('offCustomParish').required = isOutside;
+      get('offCustomChurch').required = isOutside;
+      if (!isOutside) {
+        const list = offlineGetCfg().zoneChurches[z] || [];
+        get('offChurch').replaceChildren(...list.map(c => new Option(c, c)));
+      }
+    }
+
+    function offlineSyncSizes() {
+      const { variants } = offlineGetCfg();
+      const cat = get('offItemCat').value;
+      const active = cat === 'KIDS'
+        ? OFF_KIDS_SIZES.filter(s => (variants.kidsSizes || OFF_KIDS_SIZES).includes(s))
+        : OFF_ADULT_SIZES.filter(s => (variants.adultSizes || OFF_ADULT_SIZES).includes(s));
+      const list = active.length ? active : (cat === 'KIDS' ? OFF_KIDS_SIZES : OFF_ADULT_SIZES);
+      const sel = get('offItemSize');
+      sel.replaceChildren(...list.map(s => new Option(cat === 'KIDS' ? `${s} thn` : s, s)));
+      if (cat === 'ADULT' && list.includes('M')) sel.value = 'M';
+    }
+
+    function offlineRenderItems() {
+      const wrap = get('offItemsList');
+      let pieces = 0;
+      let totalCents = 0;
+      wrap.replaceChildren(...offlineItems.map((it, idx) => {
+        pieces += it.quantity;
+        totalCents += it.subtotal;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 rounded-md bg-light-surface border border-light-outline-variant px-3 py-1.5 font-body text-label-sm';
+        row.innerHTML = `<span class="truncate"><strong>${it.quantity}× Saiz ${escHtml(it.size)}</strong> · ${escHtml(it.label)} (${money.format(it.subtotal / 100).replace('MYR', 'RM').replace(/\s+/g, '')})</span>`;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'text-light-primary hover:underline font-label shrink-0';
+        del.textContent = 'Buang';
+        del.addEventListener('click', () => { offlineItems.splice(idx, 1); offlineRenderItems(); });
+        row.append(del);
+        return row;
+      }));
+      get('offCartTotal').textContent = `${pieces} helai · ${money.format(totalCents / 100).replace('MYR', 'RM').replace(/\s+/g, '')}`;
+    }
+
+    function offlineToggleShipping() {
+      const isPos = get('offDeliveryMethod').value === OFF_POS_DELIVERY;
+      get('offShippingWrap').hidden = !isPos;
+      get('offCourier').required = isPos;
+      get('offShippingAddress').required = isPos;
+    }
+
+    function offlineResetForm(keepStatusBanner = false) {
+      get('offFullName').value = '';
+      get('offPhone').value = '';
+      get('offCustomParish').value = '';
+      get('offCustomChurch').value = '';
+      get('offDeliveryMethod').value = 'Chapel St. Dominic, Tambulion';
+      get('offCourier').value = '';
+      get('offShippingAddress').value = '';
+      get('offShippingNote').value = '';
+      get('offPaymentMethod').value = 'CASH';
+      get('offStatus').value = 'Disahkan';
+      get('offPicNote').value = '';
+      get('offItemQty').value = '1';
+      offlineItems = [];
+      offlineRenderItems();
+      offlineToggleShipping();
+      if (!keepStatusBanner) {
+        get('offlineOrderStatus').textContent = '';
+        get('offlineOrderStatus').className = 'mt-3 rounded-lg px-3.5 py-2 font-label text-label-sm empty:hidden';
+      }
+    }
+
+    function openOfflineOrderModal() {
+      const hydrate = () => {
+        offlinePopulateZones();
+        const { variants } = offlineGetCfg();
+        const collars = variants.collars && variants.collars.length ? variants.collars : ['POLO', 'ROUND'];
+        const sleeves = variants.sleeves && variants.sleeves.length ? variants.sleeves : ['SHORT', 'LONG'];
+        get('offItemCollar').replaceChildren(...collars.map(c => new Option(c === 'POLO' ? 'Polo' : 'Round Neck', c)));
+        get('offItemSleeve').replaceChildren(...sleeves.map(s => new Option(s === 'LONG' ? 'Panjang' : 'Pendek', s)));
+        offlineSyncSizes();
+        offlineResetForm(false);
+      };
+      hydrate();
+      get('offlineOrderDialog').showModal();
+      get('offFullName').focus();
+      if (!savedAvailability) {
+        google.script.run.withSuccessHandler(data => {
+          showAvailability(data);
+          hydrate();
+        }).withFailureHandler(() => {}).getAdminCampaign();
+      }
+    }
+
+    function submitOfflineOrder(keepOpen) {
+      const statusBox = get('offlineOrderStatus');
+      const setErr = msg => {
+        statusBox.className = 'mt-3 rounded-lg px-3.5 py-2 font-label text-label-sm bg-light-error-container text-light-on-error-container';
+        statusBox.textContent = msg;
+      };
+      const fullName = get('offFullName').value.trim();
+      if (!fullName) { setErr('Sila isi Nama Penuh Pembeli.'); get('offFullName').focus(); return; }
+      const zone = get('offZone').value;
+      const isOutside = zone === OFF_OUTSIDE_ZONE;
+      const parish = isOutside ? get('offCustomParish').value.trim() : '';
+      const church = isOutside ? get('offCustomChurch').value.trim() : get('offChurch').value;
+      if (!zone || !church || (isOutside && !parish)) { setErr('Sila lengkapkan Zon dan Gereja / Chapel.'); return; }
+      if (!offlineItems.length) { setErr('Sila tambah sekurang-kurangnya satu helai baju ke dalam senarai.'); return; }
+
+      const deliveryMethod = get('offDeliveryMethod').value;
+      const isPos = deliveryMethod === OFF_POS_DELIVERY;
+      const courier = isPos ? get('offCourier').value : '';
+      const shippingAddress = isPos ? get('offShippingAddress').value.trim() : '';
+      const shippingNote = isPos ? get('offShippingNote').value.trim() : '';
+      if (isPos && (!courier || shippingAddress.length < 5)) {
+        setErr('Sila pilih Kurier dan isi Alamat Penghantaran Penuh.');
+        return;
+      }
+
+      const b1 = get('saveOfflineClose');
+      const b2 = get('saveOfflineAddAnother');
+      b1.disabled = true;
+      b2.disabled = true;
+      statusBox.className = 'mt-3 rounded-lg px-3.5 py-2 font-label text-label-sm bg-light-surface-container text-light-on-surface';
+      statusBox.textContent = 'Menyimpan tempahan fizikal…';
+
+      google.script.run.withSuccessHandler(res => {
+        b1.disabled = false;
+        b2.disabled = false;
+        const msg = `Berjaya disimpan: ${res.orderRef || res.id} · ${fullName} (${res.totalPieces} helai · RM${res.total}) [Fizikal]`;
+        report(msg);
+        if (keepOpen) {
+          offlineResetForm(true);
+          statusBox.className = 'mt-3 rounded-lg px-3.5 py-2 font-label text-label-sm bg-success-container text-on-success-container';
+          statusBox.textContent = msg + ' — Sedia untuk kertas seterusnya.';
+          get('offFullName').focus();
+        } else {
+          get('offlineOrderDialog').close();
+        }
+      }).withFailureHandler(err => {
+        b1.disabled = false;
+        b2.disabled = false;
+        setErr(err?.message || 'Gagal menyimpan tempahan fizikal.');
+      }).createAdminOfflineOrder({
+        fullName,
+        phone: get('offPhone').value.trim(),
+        zone,
+        parish,
+        church,
+        deliveryMethod,
+        courier,
+        shippingAddress,
+        shippingNote,
+        paymentMethod: get('offPaymentMethod').value,
+        status: get('offStatus').value,
+        picNote: get('offPicNote').value.trim(),
+        items: offlineItems.map(({ category, collarType, sleeveType, size, quantity }) => ({
+          category, collarType, sleeveType, size, quantity
+        }))
+      });
+    }
+
+    get('openOfflineOrderBtn')?.addEventListener('click', openOfflineOrderModal);
+    get('closeOfflineOrder')?.addEventListener('click', () => get('offlineOrderDialog').close());
+    get('cancelOfflineOrder')?.addEventListener('click', () => get('offlineOrderDialog').close());
+    get('offZone')?.addEventListener('change', offlinePopulateChurches);
+    get('offItemCat')?.addEventListener('change', offlineSyncSizes);
+    get('offDeliveryMethod')?.addEventListener('change', offlineToggleShipping);
+    get('offAddItemBtn')?.addEventListener('click', () => {
+      const category = get('offItemCat').value;
+      const collarType = get('offItemCollar').value;
+      const sleeveType = get('offItemSleeve').value;
+      const size = get('offItemSize').value;
+      const quantity = Math.max(1, parseInt(get('offItemQty').value, 10) || 1);
+      const unitPrice = offlineUnitPriceCents(category, collarType, sleeveType, size);
+      const label = [category === 'KIDS' ? 'Kanak-kanak' : 'Dewasa', collarType === 'POLO' ? 'Polo' : 'Round Neck', sleeveType === 'LONG' ? 'Panjang' : 'Pendek'].join(' · ');
+      const existing = offlineItems.find(it => it.category === category && it.collarType === collarType && it.sleeveType === sleeveType && it.size === size);
+      if (existing) {
+        existing.quantity += quantity;
+        existing.subtotal = existing.quantity * existing.unitPrice;
+      } else {
+        offlineItems.push({ category, collarType, sleeveType, size, quantity, unitPrice, subtotal: unitPrice * quantity, label });
+      }
+      get('offItemQty').value = '1';
+      offlineRenderItems();
+    });
+    get('saveOfflineAddAnother')?.addEventListener('click', () => submitOfflineOrder(true));
+    get('offlineOrderForm')?.addEventListener('submit', e => { e.preventDefault(); submitOfflineOrder(false); });
     let searchDebounceTimer = null;
     get('search').addEventListener('input', () => {
       if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
@@ -3615,6 +4031,7 @@
       get('church').value = '';
       get('status').value = 'Baharu';
       get('paymentMethod').value = '';
+      if (get('channelFilter')) get('channelFilter').value = '';
       refreshChurches();
       renderDashboard();
       page = 0;
