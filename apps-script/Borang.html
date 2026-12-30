@@ -535,37 +535,16 @@
           </div>
 
           <!-- Pilihan Pengambilan / Penghantaran -->
-          <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-sm">
-            <div class="flex flex-col gap-0.5">
+          <div class="flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
               <span class="font-label text-label-lg text-light-on-surface">Pilihan Pengambilan *</span>
-              <span class="font-body text-label-sm text-light-on-surface-variant">Pilih lokasi pengambilan baju atau penghantaran melalui pos.</span>
-            </div>
-
-            <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Pilihan Pengambilan">
-              <label class="delivery-opt flex items-start gap-3 rounded-lg border border-light-outline-variant bg-light-surface-container-low px-4 py-3 cursor-pointer hover:bg-light-surface transition-colors">
-                <input type="radio" name="deliveryMethod" value="Chapel St. Dominic, Tambulion" checked class="mt-0.5 text-light-primary-container focus:ring-light-primary-container">
-                <div class="flex flex-col">
-                  <span class="font-label text-label-lg text-light-on-surface">Chapel St. Dominic, Tambulion</span>
-                  <span class="font-body text-label-sm text-light-on-surface-variant">Ambil sendiri di Chapel St. Dominic, Tambulion.</span>
-                </div>
-              </label>
-
-              <label class="delivery-opt flex items-start gap-3 rounded-lg border border-light-outline-variant bg-light-surface-container-low px-4 py-3 cursor-pointer hover:bg-light-surface transition-colors">
-                <input type="radio" name="deliveryMethod" value="Paroki St. Edmund, Kota Belud" class="mt-0.5 text-light-primary-container focus:ring-light-primary-container">
-                <div class="flex flex-col">
-                  <span class="font-label text-label-lg text-light-on-surface">Paroki St. Edmund, Kota Belud</span>
-                  <span class="font-body text-label-sm text-light-on-surface-variant">Ambil sendiri di Paroki St. Edmund, Kota Belud.</span>
-                </div>
-              </label>
-
-              <label class="delivery-opt flex items-start gap-3 rounded-lg border border-light-outline-variant bg-light-surface-container-low px-4 py-3 cursor-pointer hover:bg-light-surface transition-colors">
-                <input type="radio" name="deliveryMethod" value="Penghantaran melalui Pos (kos ditanggung oleh pembeli)" class="mt-0.5 text-light-primary-container focus:ring-light-primary-container">
-                <div class="flex flex-col">
-                  <span class="font-label text-label-lg text-light-on-surface">Penghantaran melalui Pos (kos ditanggung oleh pembeli)</span>
-                  <span class="font-body text-label-sm text-light-on-surface-variant">Pos Laju atau Box Express (Sabah sahaja). Kos pos ditanggung oleh pembeli.</span>
-                </div>
-              </label>
-            </div>
+              <select id="deliveryMethodSelect" required class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-4 py-3 font-body text-body-md text-light-on-surface focus:bg-light-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container focus:outline-none">
+                <option value="">-- Pilih Cara Pengambilan --</option>
+                <option value="Chapel St. Dominic, Tambulion">Chapel St. Dominic, Tambulion</option>
+                <option value="Paroki St. Edmund, Kota Belud">Paroki St. Edmund, Kota Belud</option>
+                <option value="Penghantaran melalui Pos (kos ditanggung oleh pembeli)">Penghantaran melalui Pos (kos ditanggung oleh pembeli)</option>
+              </select>
+            </label>
 
             <!-- Ruangan Tambahan Penghantaran Pos -->
             <div id="shippingDetailsBox" hidden class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md">
@@ -1801,8 +1780,7 @@
       const parish = isOutside ? $('customParishName').value.trim() : '';
       const church = isOutside ? $('customChurchName').value.trim() : $('selectChurch').value;
 
-      const deliveryInput = document.querySelector('input[name="deliveryMethod"]:checked');
-      const deliveryMethod = deliveryInput ? deliveryInput.value : '';
+      const deliveryMethod = $('deliveryMethodSelect').value;
       const isPos = deliveryMethod === 'Penghantaran melalui Pos (kos ditanggung oleh pembeli)';
       const courier = isPos ? $('shippingCourierSelect').value : '';
       const shippingAddress = isPos ? $('shippingAddressInput').value.trim() : '';
@@ -1815,6 +1793,7 @@
       }
       if (!deliveryMethod) {
         showFeedback('Sila pilih satu Pilihan Pengambilan terlebih dahulu.');
+        $('deliveryMethodSelect').focus();
         return;
       }
       if (isPos) {
@@ -1894,11 +1873,10 @@
         fileInput.value = '';
         updateReceiptUploadUI(null);
         $('paymentRefInput').value = '';
+        $('deliveryMethodSelect').value = '';
         $('shippingCourierSelect').value = '';
         $('shippingAddressInput').value = '';
         $('shippingNoteInput').value = '';
-        const defaultDel = document.querySelector('input[name="deliveryMethod"][value="Chapel St. Dominic, Tambulion"]');
-        if (defaultDel) defaultDel.checked = true;
         updateDeliveryMethodUI();
         appState.cart = [];
         renderCartUI();
@@ -1939,20 +1917,12 @@
     // Pilihan Pengambilan (Ambil sendiri vs Penghantaran Pos)
     const POS_DELIVERY_VALUE = 'Penghantaran melalui Pos (kos ditanggung oleh pembeli)';
     function updateDeliveryMethodUI() {
-      const checked = document.querySelector('input[name="deliveryMethod"]:checked');
-      const isPos = checked?.value === POS_DELIVERY_VALUE;
+      const isPos = $('deliveryMethodSelect')?.value === POS_DELIVERY_VALUE;
       $('shippingDetailsBox').hidden = !isPos;
       $('shippingCourierSelect').required = isPos;
       $('shippingAddressInput').required = isPos;
-      document.querySelectorAll('.delivery-opt').forEach(lbl => {
-        const active = lbl.querySelector('input')?.checked;
-        lbl.classList.toggle('border-light-primary-container', Boolean(active));
-        lbl.classList.toggle('bg-light-surface', Boolean(active));
-        lbl.classList.toggle('border-light-outline-variant', !active);
-        lbl.classList.toggle('bg-light-surface-container-low', !active);
-      });
     }
-    document.querySelectorAll('input[name="deliveryMethod"]').forEach(r => r.addEventListener('change', updateDeliveryMethodUI));
+    $('deliveryMethodSelect')?.addEventListener('change', updateDeliveryMethodUI);
     updateDeliveryMethodUI();
 
     // Event bindings
