@@ -813,7 +813,13 @@
         <p id="public-footerOrganization" class="hidden">Chapel St. Dominic Tambulion</p>
         <p id="public-footerLocation" class="font-body text-label-sm text-light-on-surface-variant"></p>
       </div>
-      <a href="#utama" class="font-label text-label-lg text-light-on-surface hover:text-light-primary">Kembali ke atas</a>
+      <div class="flex items-center gap-4">
+        <span id="publicVisitBadge" hidden class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface-variant tabular-nums">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+          <span>Pelawat: <strong id="publicVisitCount" class="text-light-on-surface">0</strong></span>
+        </span>
+        <a href="#utama" class="font-label text-label-lg text-light-on-surface hover:text-light-primary">Kembali ke atas</a>
+      </div>
     </div>
   </footer>
 
@@ -2534,6 +2540,15 @@
     setPaymentMethod('TRANSFER');
     applyPricingDisplay();
     loadPublicCampaign();
+    window.google?.script?.run
+      ?.withSuccessHandler(res => {
+        if (res && typeof res.count === 'number') {
+          $('publicVisitCount').textContent = res.count.toLocaleString('ms-MY');
+          $('publicVisitBadge').hidden = false;
+        }
+      })
+      ?.withFailureHandler(() => {})
+      ?.recordSiteVisit();
   </script>
 </body>
 </html>

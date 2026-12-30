@@ -18,6 +18,7 @@ const adminGateReady = IS_ADMIN_PAGE
   : Promise.resolve();
 
 let ordersUnsubscribe = null;
+let visitsUnsubscribe = null;
 let subscribedCampaignId = null;
 let lastOrderSuccessHandler = null;
 let latestAdminPayload = null;
@@ -26,7 +27,11 @@ function stopRealtimeOrdersListener() {
   if (typeof ordersUnsubscribe === 'function') {
     try { ordersUnsubscribe(); } catch { /* abaikan */ }
   }
+  if (typeof visitsUnsubscribe === 'function') {
+    try { visitsUnsubscribe(); } catch { /* abaikan */ }
+  }
   ordersUnsubscribe = null;
+  visitsUnsubscribe = null;
   subscribedCampaignId = null;
 }
 
@@ -36,6 +41,7 @@ const METHODS = {
   saveOrder: api.saveOrder,
   createAdminOfflineOrder: api.createAdminOfflineOrder,
   markOrdersHandedToTreasurer: api.markOrdersHandedToTreasurer,
+  recordSiteVisit: api.recordSiteVisit,
   getOrderAvailability: api.getOrderAvailability,
   setOrderAvailability: api.setOrderAvailability,
   getAdminPanelUrl: api.getAdminPanelUrl,
@@ -75,6 +81,10 @@ function startRealtimeOrdersListener(campaignId) {
   if (ordersUnsubscribe && subscribedCampaignId === campaignId) return;
   stopRealtimeOrdersListener();
   subscribedCampaignId = campaignId;
+  visitsUnsubscribe = api.subscribeSiteVisits(count => {
+    const el = document.getElementById('adminVisitCount');
+    if (el) el.textContent = Number(count || 0).toLocaleString('ms-MY');
+  });
   api.subscribeAdminOrders(
     data => {
       latestAdminPayload = data;

@@ -2563,3 +2563,58 @@ export async function importMigrationJson(data, onProgress = () => {}) {
     lastNumber: finalCounter
   };
 }
+
+// ============================================================================
+// Pembilang Pelawat Laman (Website Visitor Counter)
+// ============================================================================
+
+const VISIT_SESSION_KEY = 'dm_site_visit_counted_v1';
+
+export async function recordSiteVisit() {
+  const { db } = ensureFirebase();
+  const visitRef = doc(db, 'counters', 'site_visits');
+  let counted = false;
+  try {
+    counted = sessionStorage.getItem(VISIT_SESSION_KEY) === '1';
+  } catch { /* abaikan jika sessionStorage disekat */ }
+
+  if (!counted) {
+    try {
+      const next = await runTransaction(db, async tx => {
+        const snap = await tx.get(visitRef);
+        const current = snap.exists() && Number.isInteger(snap.data().lastNumber) ? snap.data().lastNumber : 0;
+        const val = current + 1;
+        tx.set(visitRef, { lastNumber: val, updatedAt: serverTimestamp() });
+        return val;
+      });
+      try { sessionStorage.setItem(VISIT_SESSION_KEY, '1'); } catch { /* abaikan */ }
+      return { count: next };
+    } catch {
+      /* jatuh balik ke baca sahaja di bawah */
+    }
+  }
+
+  try {
+    const snap = await getDoc(visitRef);
+    const val = snap.exists() && Number.isInteger(snap.data().lastNumber) ? snap.data().lastNumber : 0;
+    return { count: val };
+  } catch {
+    return { count: 0 };
+  }
+}
+
+export function subscribeSiteVisits(onUpdate) {
+  try {
+    const { db } = ensureFirebase();
+    return onSnapshot(
+      doc(db, 'counters', 'site_visits'),
+      snap => {
+        const val = snap.exists() && Number.isInteger(snap.data().lastNumber) ? snap.data().lastNumber : 0;
+        if (typeof onUpdate === 'function') onUpdate(val);
+      },
+      () => {}
+    );
+  } catch {
+    return () => {};
+  }
+}
