@@ -772,6 +772,14 @@ export async function getOrderAvailability() {
 // Penghantaran Tempahan Pembeli (runTransaction Atomik + Mampatan Resit)
 // ============================================================================
 
+function receiptSlugForBuyer(rawName) {
+  return String(rawName || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 48);
+}
+
 const DELIVERY_METHODS = Object.freeze([
   'Chapel St. Dominic, Tambulion',
   'Paroki St. Edmund, Kota Belud',
@@ -937,7 +945,9 @@ export async function saveOrder(input, receipt) {
   let receiptStoragePath = '';
   let receiptMimeType = '';
   if (preparedReceipt) {
-    receiptStoragePath = `receipts/${campKey}/${year}/${month}/${orderId}.${preparedReceipt.extension}`;
+    const buyerSlug = receiptSlugForBuyer(order.fullName);
+    const receiptFileBase = buyerSlug ? `Resit_${buyerSlug}_${orderId}` : orderId;
+    receiptStoragePath = `receipts/${campKey}/${year}/${month}/${receiptFileBase}.${preparedReceipt.extension}`;
     const storageRef = ref(storage, receiptStoragePath);
     await uploadBytes(storageRef, preparedReceipt.blob, { contentType: preparedReceipt.mimeType });
     receiptMimeType = preparedReceipt.mimeType;
@@ -1113,10 +1123,12 @@ export async function getAdminOrderReceipt(id) {
     const bytes = new Uint8Array(buf);
     const mimeType = order.receiptMimeType || (order.receiptStoragePath.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
     const ext = mimeType === 'application/pdf' ? 'pdf' : mimeType === 'image/png' ? 'png' : 'jpg';
+    const buyerSlug = receiptSlugForBuyer(order.name || order.fullName || '');
+    const downloadName = buyerSlug ? `Resit_${buyerSlug}_${orderReference(id)}.${ext}` : `${orderReference(id)}.${ext}`;
     return {
       mimeType,
       base64: uint8ArrayToBase64(bytes),
-      name: `${orderReference(id)}.${ext}`
+      name: downloadName
     };
   }
 

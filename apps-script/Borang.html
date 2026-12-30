@@ -619,7 +619,7 @@
 
             <div id="paymentInfoCol" class="sm:col-span-7 flex flex-col gap-gutter-sm">
               <p class="font-label text-label-lg text-light-on-surface">Imbas QR atau Pindahan Bank Rasmi</p>
-              <p id="bankHelp" class="font-body text-body-md text-light-on-surface-variant">Selepas membayar, muat naik resit (PDF, JPG atau PNG sehingga 5 MB). Nombor rujukan transaksi adalah pilihan.</p>
+              <p id="bankHelp" class="font-body text-body-md text-light-on-surface-variant">Selepas membayar, muat naik bukti resit pembayaran (PDF, JPG atau PNG sehingga 5 MB). Nama fail resit akan dinamakan automatik mengikut nama pembeli.</p>
 
               <div id="bankDetails" hidden class="rounded-md bg-light-surface border border-light-outline-variant px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <div class="flex flex-col gap-0.5 min-w-0">
@@ -631,11 +631,6 @@
                   <span>Salin</span>
                 </button>
               </div>
-
-              <label class="flex flex-col gap-1">
-                <span class="font-label text-label-sm text-light-on-surface-variant">No. Rujukan Transaksi (Pilihan)</span>
-                <input id="paymentRefInput" type="text" maxlength="100" placeholder="Contoh: RPP20261210XXXX" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-3.5 py-2 font-mono text-mono-sm text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container focus:outline-none">
-              </label>
 
               <div class="flex flex-col gap-1.5 mt-1">
                 <span class="font-label text-label-sm text-light-on-surface">Bukti Resit Pembayaran <span class="text-light-primary">*</span></span>
@@ -688,7 +683,15 @@
 
           <div id="submitFeedback" hidden class="rounded-lg p-3 font-label text-label-sm"></div>
 
-          <button type="submit" id="btnSubmitOrder" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-primary-container text-light-on-primary-container px-6 py-4 font-label text-label-lg hover:bg-light-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-state-change">
+          <div id="submitChecklistNotice" hidden class="rounded-lg bg-warning-container/70 border border-warning/30 p-3 flex flex-col gap-1.5 text-on-warning-container">
+            <div class="flex items-center gap-1.5 font-label text-label-sm">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">info</span>
+              <span>Lengkapkan maklumat wajib berikut sebelum menghantar tempahan:</span>
+            </div>
+            <ul id="submitChecklistItems" class="list-disc pl-5 font-body text-label-sm space-y-0.5"></ul>
+          </div>
+
+          <button type="submit" id="btnSubmitOrder" disabled class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-primary-container text-light-on-primary-container px-6 py-4 font-label text-label-lg hover:bg-light-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">task_alt</span>
             <span id="btnSubmitText">Hantar Tempahan Rasmi</span>
           </button>
@@ -765,15 +768,18 @@
   </footer>
 
   <!-- Mobile Sticky Bottom Checkout Dock -->
-  <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-light-surface border-t border-light-outline-variant px-gutter-md py-3 flex items-center justify-between gap-gutter-md">
-    <div class="flex flex-col">
-      <span id="mobileDockCount" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">0 Helai · Jumlah</span>
-      <span id="mobileDockTotal" class="font-headline text-title-lg text-light-on-surface tabular-nums">RM0.00</span>
+  <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-light-surface border-t border-light-outline-variant px-gutter-md py-2.5 flex flex-col gap-1.5">
+    <p id="mobileDockHint" hidden class="font-label text-label-sm text-light-primary truncate"></p>
+    <div class="flex items-center justify-between gap-gutter-md">
+      <div class="flex flex-col">
+        <span id="mobileDockCount" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">0 Helai · Jumlah</span>
+        <span id="mobileDockTotal" class="font-headline text-title-lg text-light-on-surface tabular-nums">RM0.00</span>
+      </div>
+      <button type="button" id="btnMobileSubmit" disabled class="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-primary-container text-light-on-primary-container px-5 py-3 font-label text-label-lg hover:bg-light-primary disabled:opacity-50 disabled:cursor-not-allowed">
+        <span id="btnMobileSubmitText">Hantar Tempahan</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+      </button>
     </div>
-    <button type="button" id="btnMobileSubmit" class="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-primary-container text-light-on-primary-container px-5 py-3 font-label text-label-lg hover:bg-light-primary disabled:opacity-50">
-      <span id="btnMobileSubmitText">Hantar Tempahan</span>
-      <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
-    </button>
   </div>
 
   <!-- Modal Carta Saiz -->
@@ -1206,6 +1212,7 @@
       $('cart-total').textContent = fmtRM(totalCents);
       $('mobileDockCount').textContent = `${totalPieces} Helai · Jumlah`;
       $('mobileDockTotal').textContent = fmtRM(totalCents);
+      if (typeof updateSubmitReadiness === 'function') updateSubmitReadiness();
 
       if (!appState.cart.length) {
         box.innerHTML = '<div class="rounded-lg bg-light-surface border border-dashed border-light-outline-variant p-gutter-md text-center font-body text-body-md text-light-on-surface-variant">Belum ada baju dipilih. Pilih saiz di Bahagian 1 dan tekan <strong>Tambah Ke Senarai</strong>.</div>';
@@ -1332,6 +1339,7 @@
       });
       $('pay-qr-info').hidden = appState.paymentMethod !== 'TRANSFER';
       $('pay-cash-info').hidden = appState.paymentMethod !== 'CASH';
+      if (typeof updateSubmitReadiness === 'function') updateSubmitReadiness();
     }
 
     let shirtRenderReq = 0;
@@ -1550,9 +1558,8 @@
       appState.acceptOrders = !closed;
       $('orderAvailabilityMessage').hidden = !closed;
       if (notice) $('orderAvailabilityText').textContent = notice;
-      $('btnSubmitOrder').disabled = closed;
-      $('btnMobileSubmit').disabled = closed;
       $('heroStatusDot').className = 'w-2 h-2 rounded-full shrink-0 ' + (closed ? 'bg-light-error' : 'bg-success');
+      if (typeof updateSubmitReadiness === 'function') updateSubmitReadiness();
     }
 
     const PUBLIC_CACHE_KEY = 'dm_public_campaign_v2';
@@ -1690,7 +1697,7 @@
         ...receipt,
         status: 'Baharu',
         paymentMethod: appState.paymentMethod,
-        paymentReference: appState.paymentMethod === 'TRANSFER' ? $('paymentRefInput').value.trim() : '',
+        paymentReference: '',
         total: (Number(receipt.totalAmountCents || 0) / 100).toFixed(2)
       };
       appState.lastReceipt = fullReceipt;
@@ -1830,7 +1837,7 @@
       const payload = {
         campaignId: appState.campaignId,
         paymentMethod: appState.paymentMethod,
-        paymentReference: appState.paymentMethod === 'TRANSFER' ? $('paymentRefInput').value.trim() : '',
+        paymentReference: '',
         requestToken: $('requestTokenInput').value,
         fullName,
         phone,
@@ -1847,10 +1854,10 @@
       };
 
       const setBusy = busy => {
-        $('btnSubmitOrder').disabled = busy || !appState.acceptOrders;
-        $('btnMobileSubmit').disabled = busy || !appState.acceptOrders;
+        appState.isSubmitting = busy;
         $('btnSubmitText').textContent = busy ? 'Menyimpan tempahan…' : 'Hantar Tempahan Rasmi';
         $('btnMobileSubmitText').textContent = busy ? 'Menyimpan…' : 'Hantar Tempahan';
+        updateSubmitReadiness();
       };
 
       setBusy(true);
@@ -1872,7 +1879,6 @@
         await showReceiptModal(receipt);
         fileInput.value = '';
         updateReceiptUploadUI(null);
-        $('paymentRefInput').value = '';
         $('deliveryMethodSelect').value = '';
         $('shippingCourierSelect').value = '';
         $('shippingAddressInput').value = '';
@@ -1921,8 +1927,102 @@
       $('shippingDetailsBox').hidden = !isPos;
       $('shippingCourierSelect').required = isPos;
       $('shippingAddressInput').required = isPos;
+      updateSubmitReadiness();
     }
     $('deliveryMethodSelect')?.addEventListener('change', updateDeliveryMethodUI);
+
+    function buyerSlugForReceipt(rawName) {
+      return String(rawName || '')
+        .trim()
+        .replace(/[^a-zA-Z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 48);
+    }
+
+    function autoRenamedReceiptFilename(file) {
+      if (!file) return '';
+      const ext = file.type === 'application/pdf' ? 'pdf' : file.type === 'image/png' ? 'png' : 'jpg';
+      const slug = buyerSlugForReceipt($('fullNameInput')?.value);
+      return slug ? `Resit_${slug}.${ext}` : `Resit_Pembeli.${ext}`;
+    }
+
+    function getMissingOrderRequirements() {
+      const missing = [];
+      if (!appState.cart.length) {
+        missing.push('Pilih & tambah sekurang-kurangnya 1 helai baju (Bahagian 1)');
+      }
+      const fullName = $('fullNameInput')?.value.trim() || '';
+      const phone = $('phoneInput')?.value.trim() || '';
+      const phoneDigits = phone.replace(/\D/g, '');
+      const zone = $('selectZone')?.value || '';
+      const isOutside = zone === OUTSIDE_ZONE;
+      const parish = isOutside ? ($('customParishName')?.value.trim() || '') : '';
+      const church = isOutside ? ($('customChurchName')?.value.trim() || '') : ($('selectChurch')?.value || '');
+      const deliveryMethod = $('deliveryMethodSelect')?.value || '';
+      const isPos = deliveryMethod === POS_DELIVERY_VALUE;
+
+      if (!fullName) missing.push('Isi Nama Penuh');
+      if (!phone || phoneDigits.length < 7 || phoneDigits.length > 15 || !/^\+?[\d ()-]+$/.test(phone)) {
+        missing.push('Isi No. Telefon WhatsApp yang sah');
+      }
+      if (!zone) {
+        missing.push('Pilih Zon Serahan / Luar Daerah');
+      } else if (isOutside) {
+        if (!parish) missing.push('Isi Nama Paroki Asal');
+        if (!church) missing.push('Isi Nama Gereja / Chapel');
+      } else if (!church) {
+        missing.push('Pilih Chapel / Gereja');
+      }
+      if (!deliveryMethod) {
+        missing.push('Pilih Cara Pengambilan');
+      } else if (isPos) {
+        if (!$('shippingCourierSelect')?.value) missing.push('Pilih Kurier (Pos Laju / Box Express)');
+        if (($('shippingAddressInput')?.value.trim() || '').length < 5) missing.push('Isi Alamat Penghantaran Penuh');
+      }
+      if (appState.paymentMethod === 'TRANSFER') {
+        const file = $('receiptFileInput')?.files?.[0] || null;
+        if (!file) {
+          missing.push('Muat naik resit bayaran QR / Bank (wajib)');
+        } else if (!['image/jpeg', 'image/png', 'application/pdf'].includes(file.type) || file.size < 1 || file.size > 5 * 1024 * 1024) {
+          missing.push('Fail resit mestilah PDF, JPG atau PNG (maks 5 MB)');
+        }
+      }
+      return missing;
+    }
+
+    function updateSubmitReadiness() {
+      const busy = Boolean(appState.isSubmitting);
+      const closed = !appState.acceptOrders;
+      const missing = getMissingOrderRequirements();
+      const canSubmit = !busy && !closed && missing.length === 0;
+      if ($('btnSubmitOrder')) $('btnSubmitOrder').disabled = !canSubmit;
+      if ($('btnMobileSubmit')) $('btnMobileSubmit').disabled = !canSubmit;
+
+      const noticeBox = $('submitChecklistNotice');
+      const listEl = $('submitChecklistItems');
+      const mobHint = $('mobileDockHint');
+      if (noticeBox && listEl) {
+        if (!closed && !busy && missing.length > 0) {
+          listEl.replaceChildren(...missing.map(item => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            return li;
+          }));
+          noticeBox.hidden = false;
+        } else {
+          noticeBox.hidden = true;
+        }
+      }
+      if (mobHint) {
+        if (!closed && !busy && missing.length > 0) {
+          mobHint.textContent = `Belum lengkap: ${missing[0]}` + (missing.length > 1 ? ` (+${missing.length - 1} lagi)` : '');
+          mobHint.hidden = false;
+        } else {
+          mobHint.hidden = true;
+        }
+      }
+    }
+
     updateDeliveryMethodUI();
 
     // Event bindings
@@ -1972,13 +2072,15 @@
         return;
       }
       const kb = (file.size / 1024).toFixed(1);
+      const renamed = autoRenamedReceiptFilename(file);
+      const hasBuyerName = Boolean(buyerSlugForReceipt($('fullNameInput')?.value));
       if (box) box.className = 'group flex items-center justify-between gap-3 rounded-xl bg-success-container/40 border-2 border-solid border-success px-3.5 py-3 cursor-pointer transition-colors duration-state-change';
       if (iconBox) iconBox.className = 'inline-flex items-center justify-center w-10 h-10 rounded-lg bg-success text-on-success shrink-0';
       if (icon) icon.textContent = 'check_circle';
       if (label) label.textContent = 'Resit Berjaya Dilampirkan';
       if (meta) {
         meta.className = 'font-body text-label-sm text-on-success-container font-medium truncate';
-        meta.textContent = `${file.name} (${kb} KB)`;
+        meta.textContent = `${renamed} (${kb} KB)` + (hasBuyerName ? '' : ' · ikut Nama Penuh');
       }
       if (pill) {
         pill.className = 'inline-flex items-center gap-1 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container px-3.5 py-1.5 font-label text-label-sm shrink-0 transition-colors';
@@ -1988,6 +2090,20 @@
 
     $('receiptFileInput').addEventListener('change', e => {
       updateReceiptUploadUI(e.target.files?.[0] || null);
+      updateSubmitReadiness();
+    });
+
+    ['fullNameInput', 'phoneInput', 'customParishName', 'customChurchName', 'shippingAddressInput'].forEach(id => {
+      $(id)?.addEventListener('input', () => {
+        if (id === 'fullNameInput') {
+          const f = $('receiptFileInput')?.files?.[0] || null;
+          if (f) updateReceiptUploadUI(f);
+        }
+        updateSubmitReadiness();
+      });
+    });
+    ['selectZone', 'selectChurch', 'shippingCourierSelect'].forEach(id => {
+      $(id)?.addEventListener('change', updateSubmitReadiness);
     });
 
     $('btnCopyBankAccount').addEventListener('click', async () => {
