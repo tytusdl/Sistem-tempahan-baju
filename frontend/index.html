@@ -138,13 +138,13 @@
   <!-- Sticky Top Navigation Bar (Lapak Style — Desktop + Mobile Responsive) -->
   <header id="buyerHeader" class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
     <div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg py-3 md:py-3.5 flex items-center justify-between gap-gutter-sm md:gap-gutter-lg">
-      <a href="#utama" class="flex items-center gap-gutter-sm min-w-0">
+      <a href="#utama" class="flex items-center gap-gutter-sm flex-1 min-w-0">
         <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-primary-container text-light-on-primary-container shrink-0">
           <span class="material-symbols-outlined text-title-lg" style="font-variation-settings:'FILL' 1;" aria-hidden="true">apparel</span>
         </span>
         <div class="flex flex-col min-w-0">
-          <span id="public-brandName" class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Tempahan Baju</span>
-          <span id="public-brandSubtitle" class="font-label text-label-sm text-light-on-surface-variant truncate hidden sm:block" data-design-text-token="label-sm">Chapel St. Dominic Tambulion</span>
+          <span id="public-brandName" class="font-headline text-label-lg sm:text-title-md leading-tight text-light-on-surface" data-design-text-token="title-md">Tempahan Baju</span>
+          <span id="public-brandSubtitle" class="font-body text-[11px] sm:font-label sm:text-label-sm leading-tight text-light-on-surface-variant" data-design-text-token="label-sm">Chapel St. Dominic Tambulion</span>
         </div>
       </a>
 
@@ -156,16 +156,16 @@
       </nav>
 
       <div class="flex items-center gap-1.5 sm:gap-gutter-sm shrink-0">
-        <button type="button" onclick="window.installPwa ? window.installPwa() : alert('Pilih Tambah ke Skrin Utama pada menu pelayar anda.')" class="inline-flex items-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-3 sm:px-4 py-1.5 sm:py-2 font-label text-label-sm hover:bg-light-on-surface-variant transition-colors duration-state-change">
+        <button type="button" onclick="window.installPwa ? window.installPwa() : alert('Pilih Tambah ke Skrin Utama pada menu pelayar anda.')" class="inline-flex items-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-2.5 sm:px-4 py-1.5 sm:py-2 font-label text-label-sm hover:bg-light-on-surface-variant transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md hidden sm:inline-block" aria-hidden="true">install_desktop</span>
           <span class="material-symbols-outlined text-title-md sm:hidden" aria-hidden="true">install_mobile</span>
           <span class="hidden sm:inline" data-design-text-token="label-sm">Pasang Aplikasi</span>
           <span class="sm:hidden" data-design-text-token="label-sm">Pasang</span>
         </button>
-        <a href="#bantuan" title="Bantuan PIC" aria-label="Bantuan PIC" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface">
+        <a href="#bantuan" title="Bantuan PIC" aria-label="Bantuan PIC" class="md:hidden inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">support_agent</span>
         </a>
-        <a id="adminPanelLink" href="./admin.html" title="Panel Admin" aria-label="Panel Admin" class="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+        <a id="adminPanelLink" href="./admin.html" title="Panel Admin" aria-label="Panel Admin" class="inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
         </a>
       </div>
@@ -312,7 +312,10 @@
     <section id="kain" aria-label="Spesifikasi Kain Baju" class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-md md:p-gutter-lg flex flex-col gap-gutter-md">
       <div class="flex flex-col gap-gutter-xs pb-gutter-md border-b border-light-outline-variant">
         <span class="font-label text-label-sm text-light-primary uppercase tracking-wider">Spesifikasi Kain Baju</span>
-        <h2 class="font-headline text-headline-lg-mobile md:text-headline-md text-light-on-surface" data-design-text-token="headline-md">Kain Diamond (Microfiber Full Sublimation)</h2>
+        <h2 class="font-headline text-headline-lg-mobile md:text-headline-md text-light-on-surface leading-snug" data-design-text-token="headline-md">
+          <span class="block sm:inline">Kain Diamond</span>
+          <span class="block sm:inline text-title-md md:text-headline-md text-light-on-surface-variant md:text-light-on-surface">(Microfiber Full Sublimation)</span>
+        </h2>
         <p class="font-body text-body-md text-light-on-surface-variant max-w-2xl" data-design-text-token="body-md">
           Baju ini menggunakan fabrik <strong>Microfiber Diamond</strong> bercorak tekstur halus yang ringan, lembut pada kulit, dan cepat kering. Cetakan jenis <em>full sublimation</em> menjadikan warna lebih terang, kemas, serta tahan lasak tanpa mudah luntur walaupun kerap dibasuh.
         </p>
