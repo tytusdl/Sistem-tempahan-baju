@@ -142,6 +142,7 @@
         const raw = localStorage.getItem('dm_public_campaign_v2');
         if (!raw) return;
         const c = JSON.parse(raw);
+        if (c && typeof c === 'object') window.__HAS_CAMPAIGN_CACHE__ = true;
         const b = c && c.branding ? c.branding : {};
         const slots = ['front', 'back', 'left', 'right'];
         for (const s of slots) {
@@ -170,6 +171,18 @@
   </script>
 </head>
 <body class="min-h-screen bg-light-background text-light-on-background font-body antialiased pb-28 lg:pb-0">
+
+  <!-- Skrin Muatan Awal (Hanya untuk pelawat pertama supaya tiada teks/kotak kosong sementara) -->
+  <div id="initialPageLoader" class="fixed inset-0 z-50 bg-light-surface flex flex-col items-center justify-center gap-4 px-6 text-center transition-opacity duration-200">
+    <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-light-primary-container text-light-on-primary-container animate-pulse">
+      <svg viewBox="0 0 24 24" class="w-8 h-8 fill-current" aria-hidden="true"><path d="M16.2 3L12 5.4 7.8 3 2 6.5l2.4 4.1 2.6-1.3V21h10V9.3l2.6 1.3L22 6.5 16.2 3z"/></svg>
+    </div>
+    <div class="flex flex-col gap-1">
+      <p class="font-headline text-title-lg text-light-on-surface">Memuatkan borang tempahan…</p>
+      <p class="font-body text-label-sm text-light-on-surface-variant">Chapel St. Dominic, Tambulion</p>
+    </div>
+  </div>
+  <script>if (window.__HAS_CAMPAIGN_CACHE__) { document.getElementById('initialPageLoader').hidden = true; }</script>
 
   <!-- Sticky Top Navigation Bar (Lapak Style — Desktop + Mobile Responsive) -->
   <header id="buyerHeader" class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
@@ -1697,7 +1710,33 @@
       }
 
       setClosedState(!campaign.acceptOrders, campaign.notice);
+      hideInitialPageLoader(true);
     }
+
+    let initialLoaderHidden = false;
+    function hideInitialPageLoader(waitForShirt = false) {
+      if (initialLoaderHidden) return;
+      const el = $('initialPageLoader');
+      if (!el || el.hidden) { initialLoaderHidden = true; return; }
+      const finish = () => {
+        if (initialLoaderHidden) return;
+        initialLoaderHidden = true;
+        el.style.opacity = '0';
+        setTimeout(() => { el.hidden = true; }, 180);
+      };
+      if (waitForShirt) {
+        const img = $('imgRealShirt');
+        if (img && img.src && (!img.complete || img.naturalWidth === 0)) {
+          const t = setTimeout(finish, 900);
+          const done = () => { clearTimeout(t); finish(); };
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+          return;
+        }
+      }
+      finish();
+    }
+    setTimeout(() => hideInitialPageLoader(false), 3500);
 
     function loadPublicCampaign() {
       // 1. Papar data cache LocalStorage serta-merta (< 10ms) supaya tiada skrin kosong/lag
@@ -1713,6 +1752,7 @@
           populateZones();
           applyPricingDisplay();
         }
+        hideInitialPageLoader(false);
         return;
       }
       runner.withSuccessHandler(campaign => {
@@ -1723,6 +1763,7 @@
           populateZones();
           applyPricingDisplay();
         }
+        hideInitialPageLoader(false);
       }).getPublicCampaign();
 
       runner.withSuccessHandler(entry => {
