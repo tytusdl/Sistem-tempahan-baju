@@ -1740,7 +1740,7 @@
       const filtered = orders.filter(order =>
         filters.every(key => !get(key).value || order[key] === get(key).value) &&
         (!paymentMethod || paymentMethod === (order.paymentMethod || 'unrecorded')) &&
-        (!query || [order.id, order.orderRef || order.id, order.name, order.phone, order.zone, order.church].some(v => String(v || '').toLowerCase().includes(query)))
+        (!query || [order.id, order.orderRef || order.id, order.name, order.phone, order.zone, order.church, order.deliveryMethod, order.courier, order.shippingAddress, order.shippingNote].some(v => String(v || '').toLowerCase().includes(query)))
       );
 
       renderStatusChips();
@@ -1803,7 +1803,16 @@
       const zoneCell = tr.insertCell();
       zoneCell.className = 'px-4 py-3.5 align-top';
       const subPlace = [order.parish, order.church].filter(Boolean).join(' · ');
-      zoneCell.innerHTML = `<div class="font-body text-body-md text-light-on-surface">${escHtml(order.zone || '—')}</div>${subPlace ? `<div class="font-body text-label-sm text-light-on-surface-variant">${escHtml(subPlace)}</div>` : ''}`;
+      const isPosOrder = String(order.deliveryMethod || '').toLowerCase().includes('pos');
+      const deliveryBadge = order.deliveryMethod
+        ? (isPosOrder
+          ? `<div class="mt-1.5 inline-flex items-center gap-1 rounded-full bg-light-error-container/60 text-light-primary px-2 py-0.5 font-label text-label-sm"><span class="material-symbols-outlined text-label-md" aria-hidden="true">local_shipping</span><span>Pos · ${escHtml(order.courier || 'Kurier')}</span></div>`
+          : `<div class="mt-1 inline-flex items-center gap-1 rounded-full bg-light-surface-container text-light-on-surface-variant px-2 py-0.5 font-label text-label-sm"><span class="material-symbols-outlined text-label-md" aria-hidden="true">location_on</span><span>${escHtml(order.deliveryMethod)}</span></div>`)
+        : '';
+      const shippingMeta = isPosOrder
+        ? `<div class="mt-1 font-body text-label-sm text-light-on-surface-variant max-w-[240px] whitespace-normal break-words">${escHtml(order.shippingAddress || '')}${order.shippingNote ? `<div class="italic mt-0.5">Nota Pos: ${escHtml(order.shippingNote)}</div>` : ''}</div>`
+        : '';
+      zoneCell.innerHTML = `<div class="font-body text-body-md text-light-on-surface">${escHtml(order.zone || '—')}</div>${subPlace ? `<div class="font-body text-label-sm text-light-on-surface-variant">${escHtml(subPlace)}</div>` : ''}${deliveryBadge}${shippingMeta}`;
 
       const itemsCell = tr.insertCell();
       itemsCell.className = 'px-4 py-3.5 align-top';
@@ -1894,6 +1903,8 @@
             <h2 class="font-headline text-title-md text-light-on-surface truncate">${escHtml(order.name || '—')}</h2>
             <p class="font-body text-body-md text-light-on-surface-variant">${escHtml(order.zone || '—')} · ${escHtml(summarizeItems(order))}</p>
             <p class="font-body text-label-sm text-light-on-surface-variant tabular-nums">${escHtml(order.phone || '')}${order.paymentReference ? ` · Ruj: ${escHtml(order.paymentReference)}` : ''}</p>
+            ${order.deliveryMethod ? `<p class="mt-1 font-label text-label-sm text-light-on-surface">${escHtml(order.deliveryMethod)}${order.courier ? ` (${escHtml(order.courier)})` : ''}</p>` : ''}
+            ${order.shippingAddress ? `<p class="font-body text-label-sm text-light-on-surface-variant">${escHtml(order.shippingAddress)}${order.shippingNote ? ` · Nota: ${escHtml(order.shippingNote)}` : ''}</p>` : ''}
             ${order.picNote ? `<p class="mt-1 rounded bg-warning-container/60 px-2 py-0.5 font-body text-label-sm text-on-warning-container">Nota: ${escHtml(order.picNote)}</p>` : ''}
           </div>
           <span class="font-headline text-title-md text-light-on-surface tabular-nums shrink-0">${totalStr}</span>
@@ -2586,9 +2597,10 @@
       if (!records.length) return;
       const suffix = zone ? '-' + zone.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '';
       downloadCsv('tempahan' + suffix + '.csv', [
-        ['ID Tempahan', 'Tarikh', 'Pembeli', 'Telefon', 'Zon', 'Paroki', 'Gereja', 'Jumlah Helai', 'Jumlah (RM)', 'Kaedah', 'Status'],
+        ['ID Tempahan', 'Tarikh', 'Pembeli', 'Telefon', 'Zon', 'Paroki', 'Gereja', 'Pilihan Pengambilan', 'Kurier', 'Alamat Penghantaran', 'Nota Penghantaran', 'Jumlah Helai', 'Jumlah (RM)', 'Kaedah', 'Status'],
         ...records.map(o => [
           o.orderRef || o.id, o.date, o.name, o.phone, o.zone, o.parish, o.church,
+          o.deliveryMethod || '', o.courier || '', o.shippingAddress || '', o.shippingNote || '',
           countPieces(o), amount(o).toFixed(2), o.paymentMethod || '', o.status
         ])
       ]);

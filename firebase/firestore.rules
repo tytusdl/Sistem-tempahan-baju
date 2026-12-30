@@ -26,12 +26,13 @@ rules_version = '2';
 //   - Admin Aktif boleh mencipta/mengemas kini pembilang untuk cipta kempen baharu & migrasi.
 //
 // Koleksi: orders/{orderId}
-//   - Dokumen tempahan pembeli dengan 26 medan tetap semasa penghantaran awam:
+//   - Dokumen tempahan pembeli dengan 30 medan tetap semasa penghantaran awam:
 //     id, orderRef, serialNumber, campaignId, requestToken, date, timestamp,
-//     name, fullName, phone, zone, parish, church, total, totalAmountCents,
-//     totalPieces, status ('Baharu'), paymentMethod ('CASH'|'TRANSFER'),
-//     paymentReference, receiptUrl (''), receiptStoragePath, receiptMimeType,
-//     picNote (''), items (list 1..64), createdAt, updatedAt.
+//     name, fullName, phone, zone, parish, church, deliveryMethod, courier,
+//     shippingAddress, shippingNote, total, totalAmountCents, totalPieces,
+//     status ('Baharu'), paymentMethod ('CASH'|'TRANSFER'), paymentReference,
+//     receiptUrl (''), receiptStoragePath, receiptMimeType, picNote (''),
+//     items (list 1..64), createdAt, updatedAt.
 //   - Cipta: Admin Aktif atau Pembeli Awam (dengan pengesahan skema ketat).
 //   - Baca & Kemas Kini: Admin Aktif sahaja (PII pembeli dilindungi).
 //   - Padam: Disekat sepenuhnya (audit kekal).
@@ -196,7 +197,8 @@ service cloud.firestore {
       let allowedOrderFields = [
         'id', 'orderRef', 'serialNumber', 'campaignId', 'requestToken',
         'date', 'timestamp', 'name', 'fullName', 'phone',
-        'zone', 'parish', 'church', 'total', 'totalAmountCents',
+        'zone', 'parish', 'church', 'deliveryMethod', 'courier',
+        'shippingAddress', 'shippingNote', 'total', 'totalAmountCents',
         'totalPieces', 'status', 'paymentMethod', 'paymentReference',
         'receiptUrl', 'receiptStoragePath', 'receiptMimeType',
         'picNote', 'items', 'createdAt', 'updatedAt'
@@ -217,6 +219,30 @@ service cloud.firestore {
         data.zone is string && data.zone.size() >= 1 && data.zone.size() <= 80 &&
         data.parish is string && data.parish.size() <= 150 &&
         data.church is string && data.church.size() >= 1 && data.church.size() <= 150 &&
+        data.deliveryMethod is string &&
+        data.deliveryMethod in [
+          'Chapel St. Dominic, Tambulion',
+          'Paroki St. Edmund, Kota Belud',
+          'Penghantaran melalui Pos (kos ditanggung oleh pembeli)'
+        ] &&
+        (
+          (
+            data.deliveryMethod == 'Penghantaran melalui Pos (kos ditanggung oleh pembeli)' &&
+            data.courier is string &&
+            data.courier in ['Pos Laju', 'Box Express (untuk di Sabah sahaja)'] &&
+            data.shippingAddress is string &&
+            data.shippingAddress.size() >= 5 &&
+            data.shippingAddress.size() <= 500 &&
+            data.shippingNote is string &&
+            data.shippingNote.size() <= 300
+          ) ||
+          (
+            data.deliveryMethod != 'Penghantaran melalui Pos (kos ditanggung oleh pembeli)' &&
+            data.courier == '' &&
+            data.shippingAddress == '' &&
+            data.shippingNote == ''
+          )
+        ) &&
         data.total is string && data.total.size() >= 1 && data.total.size() <= 20 && data.total.matches('^[0-9]+\\.[0-9]{2}$') &&
         data.totalAmountCents is int && data.totalAmountCents > 0 && data.totalAmountCents <= 100000000 &&
         data.totalPieces is int && data.totalPieces >= 1 && data.totalPieces <= 10000 &&

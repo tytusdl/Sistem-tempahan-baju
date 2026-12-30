@@ -772,6 +772,17 @@ export async function getOrderAvailability() {
 // Penghantaran Tempahan Pembeli (runTransaction Atomik + Mampatan Resit)
 // ============================================================================
 
+const DELIVERY_METHODS = Object.freeze([
+  'Chapel St. Dominic, Tambulion',
+  'Paroki St. Edmund, Kota Belud',
+  'Penghantaran melalui Pos (kos ditanggung oleh pembeli)'
+]);
+const POS_DELIVERY_METHOD = 'Penghantaran melalui Pos (kos ditanggung oleh pembeli)';
+const COURIER_OPTIONS = Object.freeze([
+  'Pos Laju',
+  'Box Express (untuk di Sabah sahaja)'
+]);
+
 function validateOrderInput(input) {
   if (!input || typeof input.requestToken !== 'string' || !/^[a-f0-9-]{36}$/i.test(input.requestToken)) {
     throw new Error('Sesi borang tidak sah. Muat semula halaman.');
@@ -784,6 +795,28 @@ function validateOrderInput(input) {
   const zone = requiredText(input.zone, 'zon tempahan', 80);
   const parish = zone === OUTSIDE_ZONE ? requiredText(input.parish, 'nama paroki asal', 150) : '';
   const church = requiredText(input.church, 'nama gereja atau chapel', 150);
+
+  const deliveryMethod = typeof input.deliveryMethod === 'string' && DELIVERY_METHODS.includes(input.deliveryMethod.trim())
+    ? input.deliveryMethod.trim()
+    : '';
+  if (!deliveryMethod) {
+    throw new Error('Sila pilih satu Pilihan Pengambilan.');
+  }
+  const isPos = deliveryMethod === POS_DELIVERY_METHOD;
+  const courier = isPos ? String(input.courier || '').trim() : '';
+  const shippingAddress = isPos ? String(input.shippingAddress || '').trim() : '';
+  const shippingNote = isPos ? String(input.shippingNote || '').trim() : '';
+  if (isPos) {
+    if (!COURIER_OPTIONS.includes(courier)) {
+      throw new Error('Sila pilih kurier (Pos Laju atau Box Express untuk di Sabah sahaja).');
+    }
+    if (shippingAddress.length < 5 || shippingAddress.length > 500) {
+      throw new Error('Sila isi alamat penghantaran penuh (minimum 5 aksara, maksimum 500 aksara).');
+    }
+    if (shippingNote.length > 300) {
+      throw new Error('Sila hadkan nota tambahan penghantaran kepada 300 aksara.');
+    }
+  }
   if (!Array.isArray(input.items) || input.items.length < 1 || input.items.length > 64) {
     throw new Error('Sila semak item dalam troli.');
   }
@@ -808,7 +841,19 @@ function validateOrderInput(input) {
     return { type, category, collarType, sleeveType, size, quantity, unitPrice, subtotal: unitPrice * quantity };
   });
 
-  const order = { requestToken: input.requestToken, fullName, phone, zone, parish, church, items };
+  const order = {
+    requestToken: input.requestToken,
+    fullName,
+    phone,
+    zone,
+    parish,
+    church,
+    deliveryMethod,
+    courier,
+    shippingAddress,
+    shippingNote,
+    items
+  };
   if (input.paymentMethod !== undefined) {
     if (!['CASH', 'TRANSFER'].includes(input.paymentMethod)) {
       throw new Error('Sila pilih kaedah pembayaran.');
@@ -917,6 +962,10 @@ export async function saveOrder(input, receipt) {
     zone: order.zone,
     parish: order.parish,
     church: order.church,
+    deliveryMethod: order.deliveryMethod,
+    courier: order.courier,
+    shippingAddress: order.shippingAddress,
+    shippingNote: order.shippingNote,
     total: totalDisplay,
     totalAmountCents,
     totalPieces,
@@ -941,6 +990,10 @@ export async function saveOrder(input, receipt) {
     fullName: order.fullName,
     phone: order.phone,
     parishZone: [order.zone, order.parish, order.church].filter(Boolean).join(' · '),
+    deliveryMethod: order.deliveryMethod,
+    courier: order.courier,
+    shippingAddress: order.shippingAddress,
+    shippingNote: order.shippingNote,
     totalPieces,
     totalAmountCents,
     items: order.items
@@ -961,6 +1014,10 @@ function formatOrderDoc(data) {
     zone: data.zone || '',
     parish: data.parish || '',
     church: data.church || '',
+    deliveryMethod: data.deliveryMethod || '',
+    courier: data.courier || '',
+    shippingAddress: data.shippingAddress || '',
+    shippingNote: data.shippingNote || '',
     total: typeof data.total === 'string' ? data.total : ((data.totalAmountCents || 0) / 100).toFixed(2),
     totalAmountCents: Number.isInteger(data.totalAmountCents) ? data.totalAmountCents : Math.round(Number(data.total || 0) * 100),
     totalPieces: Number.isInteger(data.totalPieces) ? data.totalPieces : (Array.isArray(data.items) ? data.items.reduce((s, it) => s + Number(it.quantity || 0), 0) : 0),

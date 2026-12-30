@@ -482,6 +482,67 @@
               <input id="customChurchName" type="text" maxlength="150" placeholder="Contoh: Chapel St. Paul" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-4 py-3 font-body text-body-md text-light-on-surface focus:bg-light-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container focus:outline-none">
             </label>
           </div>
+
+          <!-- Pilihan Pengambilan / Penghantaran -->
+          <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+            <div class="flex flex-col gap-0.5">
+              <span class="font-label text-label-lg text-light-on-surface">Pilihan Pengambilan *</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant">Pilih lokasi pengambilan baju atau penghantaran melalui pos.</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Pilihan Pengambilan">
+              <label class="delivery-opt flex items-start gap-3 rounded-lg border border-light-outline-variant bg-light-surface-container-low px-4 py-3 cursor-pointer hover:bg-light-surface transition-colors">
+                <input type="radio" name="deliveryMethod" value="Chapel St. Dominic, Tambulion" checked class="mt-0.5 text-light-primary-container focus:ring-light-primary-container">
+                <div class="flex flex-col">
+                  <span class="font-label text-label-lg text-light-on-surface">Chapel St. Dominic, Tambulion</span>
+                  <span class="font-body text-label-sm text-light-on-surface-variant">Ambil sendiri di Chapel St. Dominic, Tambulion.</span>
+                </div>
+              </label>
+
+              <label class="delivery-opt flex items-start gap-3 rounded-lg border border-light-outline-variant bg-light-surface-container-low px-4 py-3 cursor-pointer hover:bg-light-surface transition-colors">
+                <input type="radio" name="deliveryMethod" value="Paroki St. Edmund, Kota Belud" class="mt-0.5 text-light-primary-container focus:ring-light-primary-container">
+                <div class="flex flex-col">
+                  <span class="font-label text-label-lg text-light-on-surface">Paroki St. Edmund, Kota Belud</span>
+                  <span class="font-body text-label-sm text-light-on-surface-variant">Ambil sendiri di Paroki St. Edmund, Kota Belud.</span>
+                </div>
+              </label>
+
+              <label class="delivery-opt flex items-start gap-3 rounded-lg border border-light-outline-variant bg-light-surface-container-low px-4 py-3 cursor-pointer hover:bg-light-surface transition-colors">
+                <input type="radio" name="deliveryMethod" value="Penghantaran melalui Pos (kos ditanggung oleh pembeli)" class="mt-0.5 text-light-primary-container focus:ring-light-primary-container">
+                <div class="flex flex-col">
+                  <span class="font-label text-label-lg text-light-on-surface">Penghantaran melalui Pos (kos ditanggung oleh pembeli)</span>
+                  <span class="font-body text-label-sm text-light-on-surface-variant">Pos Laju atau Box Express (Sabah sahaja). Kos pos ditanggung oleh pembeli.</span>
+                </div>
+              </label>
+            </div>
+
+            <!-- Ruangan Tambahan Penghantaran Pos -->
+            <div id="shippingDetailsBox" hidden class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-2 text-light-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">local_shipping</span>
+                <span class="font-headline text-title-sm">Butiran Penghantaran Pos</span>
+              </div>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface">Pilihan Kurier *</span>
+                <select id="shippingCourierSelect" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-4 py-3 font-body text-body-md text-light-on-surface focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container focus:outline-none">
+                  <option value="">-- Pilih Kurier --</option>
+                  <option value="Pos Laju">Pos Laju</option>
+                  <option value="Box Express (untuk di Sabah sahaja)">Box Express (untuk di Sabah sahaja)</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface">Alamat Penghantaran Penuh *</span>
+                <textarea id="shippingAddressInput" rows="3" maxlength="500" placeholder="No. rumah / lot, kampung / taman, jalan, poskod, bandar, negeri..." class="w-full rounded-md bg-light-surface border border-light-outline-variant px-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container focus:outline-none"></textarea>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface">Nota Tambahan <span class="font-body text-label-sm text-light-on-surface-variant">(Pilihan / Tidak wajib)</span></span>
+                <textarea id="shippingNoteInput" rows="2" maxlength="300" placeholder="Contoh: cawangan Box Express terdekat atau arahan khas" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary-container focus:ring-1 focus:ring-light-primary-container focus:outline-none"></textarea>
+              </label>
+            </div>
+          </div>
         </div>
 
         <!-- Bahagian 3: Kaedah Pembayaran & Bukti Resit -->
@@ -651,9 +712,9 @@
           </div>
 
           <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md">
-            <h3 class="font-headline text-title-md text-light-on-surface">Di manakah lokasi serahan atau ambil baju?</h3>
+            <h3 class="font-headline text-title-md text-light-on-surface">Di manakah lokasi pengambilan atau penghantaran baju?</h3>
             <p id="qnaPickupAnswer" class="mt-2 font-body text-body-md text-light-on-surface-variant">
-              Agihan dibuat melalui penyelaras zon pilihan anda atau terus di Chapel St. Dominic Tambulion. Tunjukkan slip tempahan ber-QR semasa mengambil baju.
+              Anda boleh memilih 3 cara pengambilan: (1) Chapel St. Dominic, Tambulion, (2) Paroki St. Edmund, Kota Belud, atau (3) Penghantaran melalui Pos (Pos Laju atau Box Express untuk Sabah sahaja — kos pos ditanggung oleh pembeli). Tunjukkan slip tempahan ber-QR semasa mengambil baju.
             </p>
           </div>
         </div>
@@ -816,6 +877,16 @@
             <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-1">
               <span class="font-label text-label-sm text-light-on-surface-variant">ZON SERAHAN</span>
               <span id="slipParish" class="font-headline text-title-md text-light-on-surface">-</span>
+            </div>
+          </div>
+
+          <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant">PILIHAN PENGAMBILAN</span>
+            <span id="slipDeliveryMethod" class="font-headline text-title-md text-light-on-surface">-</span>
+            <div id="slipShippingDetails" hidden class="mt-1 pt-2 border-t border-light-outline-variant flex flex-col gap-0.5 font-body text-body-md text-light-on-surface-variant">
+              <span id="slipCourier"></span>
+              <span id="slipShippingAddress"></span>
+              <span id="slipShippingNote" hidden></span>
             </div>
           </div>
 
@@ -1486,7 +1557,6 @@
       if (branding.cashGuideConfirmation) $('public-cashGuideConfirmation').textContent = branding.cashGuideConfirmation;
       if (campaign.pickup) {
         $('pickupLocation').value = campaign.pickup;
-        $('qnaPickupAnswer').textContent = `Agihan dibuat melalui penyelaras zon pilihan anda atau terus di ${campaign.pickup}. Tunjukkan slip tempahan ber-QR semasa mengambil baju.`;
       }
       if (campaign.end) {
         $('campaignClosingDate').textContent = campaign.end.split('-').reverse().join('/');
@@ -1600,6 +1670,19 @@
       $('slipFullName').textContent = receipt.fullName || '';
       $('slipPhone').textContent = receipt.phone || '';
       $('slipParish').textContent = receipt.parishZone || '';
+      $('slipDeliveryMethod').textContent = receipt.deliveryMethod || 'Chapel St. Dominic, Tambulion';
+      const isPosSlip = receipt.deliveryMethod === 'Penghantaran melalui Pos (kos ditanggung oleh pembeli)';
+      $('slipShippingDetails').hidden = !isPosSlip;
+      if (isPosSlip) {
+        $('slipCourier').textContent = `Kurier: ${receipt.courier || '-'}`;
+        $('slipShippingAddress').textContent = `Alamat: ${receipt.shippingAddress || '-'}`;
+        if (receipt.shippingNote) {
+          $('slipShippingNote').textContent = `Nota: ${receipt.shippingNote}`;
+          $('slipShippingNote').hidden = false;
+        } else {
+          $('slipShippingNote').hidden = true;
+        }
+      }
       $('slipPaymentMethod').textContent = payLabel;
       $('slipPaymentDesc').textContent = payLabel + (fullReceipt.paymentReference ? ` · Ruj: ${fullReceipt.paymentReference}` : '');
       $('slipTotalPieces').textContent = `${receipt.totalPieces} Helai`;
@@ -1667,10 +1750,33 @@
       const parish = isOutside ? $('customParishName').value.trim() : '';
       const church = isOutside ? $('customChurchName').value.trim() : $('selectChurch').value;
 
+      const deliveryInput = document.querySelector('input[name="deliveryMethod"]:checked');
+      const deliveryMethod = deliveryInput ? deliveryInput.value : '';
+      const isPos = deliveryMethod === 'Penghantaran melalui Pos (kos ditanggung oleh pembeli)';
+      const courier = isPos ? $('shippingCourierSelect').value : '';
+      const shippingAddress = isPos ? $('shippingAddressInput').value.trim() : '';
+      const shippingNote = isPos ? $('shippingNoteInput').value.trim() : '';
+
       if (!fullName || !phone || !zone || !church || (isOutside && !parish)) {
         showFeedback('Sila lengkapkan Nama Penuh, No. WhatsApp, Zon dan Gereja / Chapel terlebih dahulu.');
         $('fullNameInput').focus();
         return;
+      }
+      if (!deliveryMethod) {
+        showFeedback('Sila pilih satu Pilihan Pengambilan terlebih dahulu.');
+        return;
+      }
+      if (isPos) {
+        if (!courier) {
+          showFeedback('Sila pilih Kurier (Pos Laju atau Box Express) untuk penghantaran melalui pos.');
+          $('shippingCourierSelect').focus();
+          return;
+        }
+        if (shippingAddress.length < 5) {
+          showFeedback('Sila isi Alamat Penghantaran Penuh yang lengkap.');
+          $('shippingAddressInput').focus();
+          return;
+        }
       }
 
       const fileInput = $('receiptFileInput');
@@ -1701,6 +1807,10 @@
         zone,
         parish,
         church,
+        deliveryMethod,
+        courier,
+        shippingAddress,
+        shippingNote,
         items: appState.cart.map(({ category, collarType, sleeveType, size, quantity, unitPrice }) => ({
           category, collarType, sleeveType, size, quantity, quotedUnitPrice: unitPrice
         }))
@@ -1733,6 +1843,12 @@
         fileInput.value = '';
         updateReceiptUploadUI(null);
         $('paymentRefInput').value = '';
+        $('shippingCourierSelect').value = '';
+        $('shippingAddressInput').value = '';
+        $('shippingNoteInput').value = '';
+        const defaultDel = document.querySelector('input[name="deliveryMethod"][value="Chapel St. Dominic, Tambulion"]');
+        if (defaultDel) defaultDel.checked = true;
+        updateDeliveryMethodUI();
         appState.cart = [];
         renderCartUI();
         generateRequestToken();
@@ -1768,6 +1884,25 @@
         return tr;
       }));
     }
+
+    // Pilihan Pengambilan (Ambil sendiri vs Penghantaran Pos)
+    const POS_DELIVERY_VALUE = 'Penghantaran melalui Pos (kos ditanggung oleh pembeli)';
+    function updateDeliveryMethodUI() {
+      const checked = document.querySelector('input[name="deliveryMethod"]:checked');
+      const isPos = checked?.value === POS_DELIVERY_VALUE;
+      $('shippingDetailsBox').hidden = !isPos;
+      $('shippingCourierSelect').required = isPos;
+      $('shippingAddressInput').required = isPos;
+      document.querySelectorAll('.delivery-opt').forEach(lbl => {
+        const active = lbl.querySelector('input')?.checked;
+        lbl.classList.toggle('border-light-primary-container', Boolean(active));
+        lbl.classList.toggle('bg-light-surface', Boolean(active));
+        lbl.classList.toggle('border-light-outline-variant', !active);
+        lbl.classList.toggle('bg-light-surface-container-low', !active);
+      });
+    }
+    document.querySelectorAll('input[name="deliveryMethod"]').forEach(r => r.addEventListener('change', updateDeliveryMethodUI));
+    updateDeliveryMethodUI();
 
     // Event bindings
     document.querySelectorAll('.view-tab').forEach(b => b.addEventListener('click', () => setShirtView(b.dataset.view)));

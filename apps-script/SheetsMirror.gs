@@ -21,7 +21,8 @@
 
 var MIRROR_ORDER_HEADERS = [
   'ID Tempahan', 'Tarikh', 'Nama Pembeli', 'Nombor Telefon', 'Zon',
-  'Paroki Asal', 'Gereja / Chapel', 'Jumlah Helai', 'Jumlah Bayaran (RM)',
+  'Paroki Asal', 'Gereja / Chapel', 'Pilihan Pengambilan', 'Kurier',
+  'Alamat Penghantaran', 'Nota Penghantaran', 'Jumlah Helai', 'Jumlah Bayaran (RM)',
   'Status', 'Kaedah Bayaran', 'Rujukan Bayaran', 'Nota PIC', 'Pautan / Laluan Resit'
 ];
 
@@ -124,6 +125,10 @@ function mirrorHandlePost_(e) {
         zone,
         o.parish || '',
         o.church || '',
+        o.deliveryMethod || '',
+        o.courier || '',
+        o.shippingAddress || '',
+        o.shippingNote || '',
         pieces,
         Number(totalNum.toFixed(2)),
         status,
