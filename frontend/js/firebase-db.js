@@ -261,7 +261,7 @@ export const CAMPAIGN_BRANDING = Object.freeze({
   cashGuideTitle: { max: 100, value: 'Panduan Pembayaran Tunai (Cash to PIC):' },
   cashGuideInstructions: {
     max: 500,
-    value: 'Sila sediakan wang tunai yang secukupnya dan serahkan terus kepada PIC Urusetia Tempahan di Foyer Gereja St. Edmund Kota Belud atau mengikut penyelaras zon masing-masing.'
+    value: 'Sila sediakan wang tunai yang secukupnya dan serahkan terus kepada PIC Tempahan Baju (Urusetia Tempahan).'
   },
   cashGuideConfirmation: { max: 250, value: 'Tempahan akan disemak oleh urus setia selepas bayaran diterima.' },
   buyerNote: {

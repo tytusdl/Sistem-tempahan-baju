@@ -598,8 +598,8 @@
             <button type="button" id="btnPayCash" data-pay="CASH" class="pay-btn rounded-lg border border-light-outline-variant bg-light-surface p-3 md:p-gutter-md flex flex-col sm:flex-row items-start gap-gutter-sm text-left transition-colors duration-state-change">
               <span class="material-symbols-outlined text-light-on-surface-variant text-title-lg shrink-0" aria-hidden="true">payments</span>
               <div>
-                <div class="font-headline text-title-md text-light-on-surface">Tunai (Cash PIC)</div>
-                <div class="font-body text-label-sm md:text-body-md text-light-on-surface-variant">Bayar terus kepada PIC zon</div>
+                <div class="font-headline text-title-md text-light-on-surface">Tunai (Cash to PIC)</div>
+                <div class="font-body text-label-sm md:text-body-md text-light-on-surface-variant">Bayar terus kepada PIC tempahan baju</div>
               </div>
             </button>
           </div>
@@ -655,9 +655,12 @@
 
           <!-- Panel Tunai PIC -->
           <div id="pay-cash-info" hidden class="rounded-lg bg-light-surface-container border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
-            <p id="public-cashGuideTitle" class="font-label text-label-lg text-light-on-surface">Panduan Pembayaran Tunai (Cash PIC)</p>
-            <p id="public-cashGuideInstructions" class="font-body text-body-md text-light-on-surface-variant">Sila sediakan wang tunai secukupnya dan serahkan terus kepada PIC Urusetia Tempahan atau penyelaras zon masing-masing.</p>
-            <p id="public-cashGuideConfirmation" class="font-label text-label-sm text-light-primary">Tempahan akan disemak oleh urusetia selepas bayaran diterima.</p>
+            <p id="public-cashGuideTitle" class="font-label text-label-lg text-light-on-surface">Panduan Pembayaran Tunai (Cash to PIC):</p>
+            <p id="public-cashGuideInstructions" class="font-body text-body-md text-light-on-surface-variant">Sila sediakan wang tunai yang secukupnya dan serahkan terus kepada PIC Tempahan Baju (Urusetia Tempahan).</p>
+            <p id="public-cashGuideConfirmation" class="font-label text-label-sm text-light-primary">Tempahan akan disemak oleh urus setia selepas bayaran diterima.</p>
+            <div class="mt-1 rounded-md bg-warning-container/70 border border-warning/30 px-3 py-2 font-body text-label-sm text-on-warning-container">
+              <strong>Wajib untuk bayaran tunai:</strong> Selepas menekan <em>Hantar Tempahan</em>, anda wajib menghantar mesej WhatsApp catatan pembelian kepada urusetia (<strong>Rujo</strong> atau <strong>Sagi</strong>) menggunakan templat yang disediakan pada slip tempahan.
+            </div>
           </div>
         </div>
       </div>
@@ -901,6 +904,32 @@
 
         <!-- Ticket Body -->
         <div class="p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+          <!-- Tindakan Wajib WhatsApp Urusetia (Khas Bayaran Tunai) -->
+          <div id="slipCashWaBox" hidden class="no-print rounded-xl bg-warning-container/70 border-2 border-light-primary-container p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-light-primary">
+                <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">chat</span>
+                <span class="font-headline text-title-md">Tindakan Wajib · Hantar WhatsApp Kepada Urusetia</span>
+              </div>
+              <span id="slipCashWaStatus" class="inline-flex items-center gap-1 rounded-full bg-light-surface border border-light-outline-variant px-2.5 py-0.5 font-label text-label-sm text-light-primary">Belum dihantar</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface">
+              Bagi bayaran <strong>Tunai (Cash to PIC)</strong>, sila tekan salah satu butang di bawah untuk menghantar catatan pembelian ini terus kepada urusetia (<strong>Rujo</strong> atau <strong>Sagi</strong>) supaya bayaran tunai anda diketahui dan direkodkan.
+            </p>
+            <div id="slipCashWaButtons" class="flex flex-wrap gap-2"></div>
+            <details class="rounded-lg bg-light-surface border border-light-outline-variant p-3">
+              <summary class="cursor-pointer font-label text-label-sm text-light-on-surface-variant flex items-center justify-between">
+                <span>Lihat / Salin Templat Mesej WhatsApp</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+              </summary>
+              <pre id="slipCashWaPreview" class="mt-2 whitespace-pre-wrap font-body text-label-sm text-light-on-surface bg-light-surface-container-low rounded-md p-2.5 border border-light-outline-variant"></pre>
+              <button type="button" id="btnCopyCashWaMsg" class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-3.5 py-1.5 font-label text-label-sm hover:bg-light-on-surface-variant">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+                <span>Salin Mesej</span>
+              </button>
+            </details>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm md:gap-gutter-md">
             <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-1">
               <span class="font-label text-label-sm text-light-on-surface-variant">NAMA PEMBELI</span>
@@ -1523,6 +1552,7 @@
 
     function renderContacts(contacts) {
       const list = Array.isArray(contacts) ? contacts : [];
+      appState.contacts = list;
       const box = $('picContactsList');
       if (!list.length) {
         $('picSummaryLine').textContent = 'Hubungi Urusetia Rasmi Chapel St. Dominic Tambulion.';
@@ -1590,7 +1620,12 @@
       if (branding.footerOrganization) $('public-footerOrganization').textContent = branding.footerOrganization;
       if (branding.footerLocation) $('public-footerLocation').textContent = branding.footerLocation;
       if (branding.cashGuideTitle) $('public-cashGuideTitle').textContent = branding.cashGuideTitle;
-      if (branding.cashGuideInstructions) $('public-cashGuideInstructions').textContent = branding.cashGuideInstructions;
+      if (branding.cashGuideInstructions) {
+        const cleanCashInstr = /penyelaras zon/i.test(branding.cashGuideInstructions)
+          ? 'Sila sediakan wang tunai yang secukupnya dan serahkan terus kepada PIC Tempahan Baju (Urusetia Tempahan).'
+          : branding.cashGuideInstructions;
+        $('public-cashGuideInstructions').textContent = cleanCashInstr;
+      }
       if (branding.cashGuideConfirmation) $('public-cashGuideConfirmation').textContent = branding.cashGuideConfirmation;
       if (campaign.pickup) {
         $('pickupLocation').value = campaign.pickup;
@@ -1724,6 +1759,79 @@
       $('slipPaymentDesc').textContent = payLabel + (fullReceipt.paymentReference ? ` · Ruj: ${fullReceipt.paymentReference}` : '');
       $('slipTotalPieces').textContent = `${receipt.totalPieces} Helai`;
       $('slipTotalAmount').textContent = fmtRM(receipt.totalAmountCents);
+
+      // Khas Bayaran Tunai: papar kotak wajib WhatsApp kepada urusetia (Rujo / Sagi) dengan templat lengkap
+      const cashBox = $('slipCashWaBox');
+      if (cashBox) {
+        const isCash = appState.paymentMethod === 'CASH';
+        cashBox.hidden = !isCash;
+        if (isCash) {
+          const itemLines = (receipt.items || []).map(it =>
+            `- ${it.quantity}x Saiz ${it.size} (${it.type || 'Baju'}) = ${fmtRM(it.subtotal)}`
+          ).join('\n');
+          const delivLine = isPosSlip
+            ? `${receipt.deliveryMethod}\n  Kurier: ${receipt.courier || '-'}\n  Alamat: ${receipt.shippingAddress || '-'}` + (receipt.shippingNote ? `\n  Nota: ${receipt.shippingNote}` : '')
+            : (receipt.deliveryMethod || 'Chapel St. Dominic, Tambulion');
+          const waMsg = [
+            'Shalom Urusetia Tempahan Baju,',
+            '',
+            'Saya telah membuat tempahan baju secara *TUNAI (Cash to PIC)*:',
+            '',
+            `• ID Tempahan: ${receipt.orderRef || receipt.orderId}`,
+            `• Nama: ${receipt.fullName || '-'}`,
+            `• No. Telefon: ${receipt.phone || '-'}`,
+            `• Zon / Gereja: ${receipt.parishZone || '-'}`,
+            `• Pengambilan: ${delivLine}`,
+            '',
+            '*Senarai Baju:*',
+            itemLines || '-',
+            '',
+            `• Jumlah Helai: ${receipt.totalPieces} helai`,
+            `• Jumlah Bayaran Tunai: ${fmtRM(receipt.totalAmountCents)}`,
+            '',
+            'Mohon maklumkan bila saya boleh menyerahkan bayaran tunai ini kepada PIC Tempahan Baju. Terima kasih!'
+          ].join('\n');
+
+          $('slipCashWaPreview').textContent = waMsg;
+          const statusEl = $('slipCashWaStatus');
+          statusEl.textContent = 'Belum dihantar';
+          statusEl.className = 'inline-flex items-center gap-1 rounded-full bg-light-surface border border-light-outline-variant px-2.5 py-0.5 font-label text-label-sm text-light-primary';
+
+          const markSent = () => {
+            statusEl.textContent = 'WhatsApp dibuka ✓';
+            statusEl.className = 'inline-flex items-center gap-1 rounded-full bg-success-container text-on-success-container px-2.5 py-0.5 font-label text-label-sm';
+          };
+
+          const pics = (appState.contacts && appState.contacts.length)
+            ? appState.contacts
+            : [
+                { name: 'Rujo', role: 'Urusetia Tempahan', phone: '+60134882853' },
+                { name: 'Sagi', role: 'Urusetia Tempahan', phone: '+60104660762' }
+              ];
+          $('slipCashWaButtons').replaceChildren(...pics.map((c, idx) => {
+            const digits = String(c.phone || '').replace(/\D/g, '').replace(/^0/, '60');
+            const a = document.createElement('a');
+            a.href = `https://wa.me/${digits}?text=${encodeURIComponent(waMsg)}`;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className = idx === 0
+              ? 'inline-flex items-center gap-2 rounded-full bg-light-primary-container text-light-on-primary-container px-5 py-2.5 font-label text-label-lg hover:bg-light-primary transition-colors'
+              : 'inline-flex items-center gap-2 rounded-full bg-light-secondary text-light-on-secondary px-5 py-2.5 font-label text-label-lg hover:bg-light-on-surface-variant transition-colors';
+            a.innerHTML = `<span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span><span>Hantar ke WhatsApp ${c.name.replace(/</g, '&lt;')}</span>`;
+            a.addEventListener('click', markSent);
+            return a;
+          }));
+
+          $('btnCopyCashWaMsg').onclick = async () => {
+            try { await navigator.clipboard.writeText(waMsg); } catch { /* abaikan */ }
+            const btn = $('btnCopyCashWaMsg');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span><span>Mesej Disalin!</span>';
+            markSent();
+            setTimeout(() => { btn.innerHTML = orig; }, 1800);
+          };
+        }
+      }
 
       const listBox = $('slipItemsList');
       listBox.replaceChildren(...(receipt.items || []).map(it => {
