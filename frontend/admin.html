@@ -716,7 +716,7 @@
             <label class="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-light-on-surface cursor-pointer hover:bg-light-surface-container-high">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_2</span>
               <span>Tukar Gambar QR</span>
-              <input id="settingsQrFile" type="file" class="hidden" accept="image/jpeg,image/png" disabled>
+              <input id="settingsQrFile" type="file" class="hidden" accept="image/jpeg,image/png,image/webp" disabled>
             </label>
           </div>
 
@@ -750,7 +750,7 @@
                 <img id="settingsQrImage" alt="Pratonton QR DuitNow">
               </div>
               <p id="settingsQrEmpty" class="font-body text-label-sm text-light-on-surface-variant py-6">Tiada QR DuitNow disimpan.</p>
-              <span class="font-body text-label-sm text-light-on-surface-variant">JPG atau PNG sehingga 120 KB</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant">JPG, PNG atau WebP (dimampatkan automatik)</span>
             </div>
           </form>
         </div>
@@ -2786,32 +2786,90 @@
       }).getAdminCampaign('payment');
     }
 
-    get('settingsQrFile').addEventListener('change', event => {
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Fail QR gagal dibaca.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function dataUrlByteSize(dataUrl) {
+      const b64 = String(dataUrl || '').split(',', 2)[1] || '';
+      const padding = (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0);
+      return Math.max(0, Math.floor((b64.length * 3) / 4) - padding);
+    }
+
+    async function preparePaymentQrImage(file) {
+      const maxStorageBytes = 450 * 1024;
+      if (['image/jpeg', 'image/png'].includes(file.type) && file.size <= maxStorageBytes) {
+        const dataUrl = await readFileAsDataUrl(file);
+        return { dataUrl, mimeType: file.type, base64: dataUrl.split(',', 2)[1] };
+      }
+
+      const objectUrl = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error('Imej QR tidak dapat diproses.'));
+          el.src = objectUrl;
+        });
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const maxDims = [900, 700];
+        const qualities = [0.90, 0.82, 0.72, 0.60];
+
+        for (const maxDim of maxDims) {
+          const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+          const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+          const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+          canvas.width = w;
+          canvas.height = h;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          for (const q of qualities) {
+            const dataUrl = canvas.toDataURL('image/jpeg', q);
+            if (dataUrlByteSize(dataUrl) <= maxStorageBytes) {
+              return { dataUrl, mimeType: 'image/jpeg', base64: dataUrl.split(',', 2)[1] };
+            }
+          }
+        }
+        throw new Error('Imej QR terlalu besar walaupun selepas dimampatkan. Sila pilih gambar lain.');
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    }
+
+    get('settingsQrFile').addEventListener('change', async event => {
       const file = event.currentTarget.files[0];
       const status = get('paymentSettingsStatus');
       pendingQr = null;
       showPaymentQr(paymentSettings?.qrImage, paymentSettings?.qrCrop);
       if (!file) { updateSettingsActions(); return; }
-      if (!['image/jpeg', 'image/png'].includes(file.type) || file.size < 1 || file.size > 120000) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size < 1 || file.size > 10 * 1024 * 1024) {
         get('settingsQrFile').value = '';
-        status.textContent = 'Pilih imej QR JPG atau PNG sehingga 120 KB.';
+        status.textContent = 'Pilih fail gambar QR (JPG, PNG atau WebP sehingga 10 MB).';
         updateSettingsActions();
         return;
       }
       paymentSettingsBusy(true);
-      const reader = new FileReader();
-      reader.onload = () => {
-        pendingQr = { mimeType: file.type, base64: reader.result.split(',', 2)[1] };
-        showPaymentQr(reader.result, false);
-        status.textContent = 'Pratonton QR baharu siap. Tekan Simpan untuk menggunakannya.';
-        paymentSettingsBusy(false);
-      };
-      reader.onerror = () => {
-        status.textContent = 'Fail QR gagal dibaca.';
+      status.textContent = 'Memproses gambar QR…';
+      try {
+        const prepared = await preparePaymentQrImage(file);
+        pendingQr = { mimeType: prepared.mimeType, base64: prepared.base64 };
+        showPaymentQr(prepared.dataUrl, false);
+        status.textContent = 'Pratonton QR baharu siap. Tekan Simpan Butiran Bayaran untuk menggunakannya.';
+      } catch (err) {
+        status.textContent = err?.message || 'Fail QR gagal dibaca.';
         get('settingsQrFile').value = '';
+      } finally {
         paymentSettingsBusy(false);
-      };
-      reader.readAsDataURL(file);
+      }
     });
 
     function readPaymentDraft() {
