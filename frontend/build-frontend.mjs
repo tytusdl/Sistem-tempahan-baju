@@ -65,9 +65,11 @@ function buildPage(srcRelative, destRelative, pageType) {
   html = html.replace(/<script\s+src="https:\/\/cdn\.tailwindcss\.com[^"]*"[^>]*><\/script>\s*/gi, '<link rel="stylesheet" href="./css/app.css?v=22">\n  ');
   html = html.replace(/<script\s+id="tailwind-config"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
 
-  // Suntik stub + modul Firebase di permulaan <head>
+  // Suntik stub + modul Firebase SELEPAS tag <meta> & Open Graph supaya crawler WhatsApp/FB baca og:image serta-merta
   const stub = makeQueueStub(pageType);
-  if (/<head[^>]*>/i.test(html)) {
+  if (/<link\s+rel="preconnect"/i.test(html)) {
+    html = html.replace(/<link\s+rel="preconnect"/i, match => `${stub}\n  ${match}`);
+  } else if (/<head[^>]*>/i.test(html)) {
     html = html.replace(/<head[^>]*>/i, match => `${match}\n${stub}\n`);
   } else {
     html = `${stub}\n${html}`;
