@@ -265,8 +265,7 @@
               if (u) {
                 const reveal = () => {
                   clearTimeout(window.__SHIRT_LOAD_TIMER__);
-                  const ratio = img.naturalWidth ? (img.naturalHeight / img.naturalWidth) : 1;
-                  img.style.transform = ratio > 1.38 ? 'scale(1.42)' : ratio > 1.22 ? 'scale(1.18)' : '';
+                  img.style.transform = '';
                   img.classList.remove('hidden');
                   if (loadBox) loadBox.hidden = true;
                   if (zoomBtn) zoomBtn.hidden = false;
@@ -1424,9 +1423,7 @@
         }
         const reveal = () => {
           clearTimeout(window.__SHIRT_LOAD_TIMER__);
-          // Jika gambar menegak 9:16 dengan ruang putih atas/bawah, besarkan sedikit supaya baju penuh & jelas
-          const ratio = img.naturalWidth ? (img.naturalHeight / img.naturalWidth) : 1;
-          img.style.transform = ratio > 1.38 ? 'scale(1.42)' : ratio > 1.22 ? 'scale(1.18)' : '';
+          img.style.transform = '';
           img.classList.remove('hidden');
           loadBox.hidden = true;
           if (zoomBtn) zoomBtn.hidden = false;
