@@ -244,8 +244,9 @@
             </div>
           </div>
 
-          <div id="shirtPreviewBox" class="group relative rounded-lg bg-light-surface border border-light-outline-variant overflow-hidden w-full h-[380px] sm:h-[440px] lg:h-[500px] flex items-center justify-center p-1 cursor-zoom-in">
+          <div id="shirtPreviewBox" class="group relative rounded-lg bg-light-surface border border-light-outline-variant overflow-hidden w-full h-[380px] sm:h-[440px] lg:h-[500px] flex items-center justify-center p-1 cursor-zoom-in touch-pan-y select-none">
             <img id="imgRealShirt" alt="Pratonton Reka Bentuk Baju Chapel St. Dominic Tambulion" fetchpriority="high" decoding="sync" class="max-w-full max-h-full w-auto h-auto object-contain hidden transition-transform duration-state-change">
+            <div id="shirtSwipeDots" hidden aria-label="Penunjuk pandangan baju" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1.5 rounded-full bg-light-surface/90 border border-light-outline-variant px-2.5 py-1.5"></div>
             <button type="button" id="btnZoomShirt" hidden aria-label="Zoom gambar baju" class="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-light-surface/95 border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container transition-colors">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">zoom_in</span>
               <span>Zoom</span>
@@ -1397,6 +1398,62 @@
       if (typeof updateSubmitReadiness === 'function') updateSubmitReadiness();
     }
 
+    const SHIRT_VIEW_ORDER = ['front', 'back', 'left', 'right'];
+    const SHIRT_VIEW_LABELS = { front: 'Depan', back: 'Belakang', left: 'Lengan Kiri', right: 'Lengan Kanan' };
+    let shirtJustSwiped = false;
+    let shirtSwipeResetTimer = null;
+
+    function getVisibleShirtViews() {
+      return SHIRT_VIEW_ORDER.filter(v => {
+        const btn = document.querySelector(`.view-tab[data-view="${v}"]`);
+        return btn && !btn.hidden;
+      });
+    }
+
+    function renderShirtSwipeDots() {
+      const dotsWrap = $('shirtSwipeDots');
+      if (!dotsWrap) return;
+      const views = getVisibleShirtViews();
+      if (views.length <= 1) {
+        dotsWrap.hidden = true;
+        dotsWrap.replaceChildren();
+        return;
+      }
+      dotsWrap.hidden = false;
+      dotsWrap.replaceChildren(...views.map(v => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', `Papar pandangan ${SHIRT_VIEW_LABELS[v] || v}`);
+        dot.className = v === appState.shirtView
+          ? 'w-5 h-1.5 rounded-full bg-light-primary-container transition-all'
+          : 'w-1.5 h-1.5 rounded-full bg-light-outline/50 transition-all';
+        dot.addEventListener('click', e => {
+          e.stopPropagation();
+          setShirtView(v);
+        });
+        return dot;
+      }));
+    }
+
+    function syncZoomDialogView() {
+      const dlg = $('shirtZoomDialog');
+      if (!dlg || !dlg.open) return;
+      $('shirtZoomLabel').textContent = SHIRT_VIEW_LABELS[appState.shirtView] || 'Baju';
+      const direct = appState.branding['mockup_' + appState.shirtView];
+      const cached = appState.mockupCache.get(appState.shirtView);
+      const url = (direct && /^https:\/\//i.test(direct)) ? direct : (cached || '');
+      if (url) $('shirtZoomImg').src = url;
+    }
+
+    function stepShirtView(delta) {
+      const views = getVisibleShirtViews();
+      if (views.length <= 1) return;
+      const idx = Math.max(0, views.indexOf(appState.shirtView));
+      const nextView = views[(idx + delta + views.length) % views.length];
+      setShirtView(nextView);
+      syncZoomDialogView();
+    }
+
     let shirtRenderReq = 0;
     function setShirtView(view) {
       appState.shirtView = view || 'front';
@@ -1406,6 +1463,7 @@
           ? 'view-tab rounded-full bg-light-secondary text-light-on-secondary px-3 py-1 font-label text-label-sm transition-colors duration-state-change'
           : 'view-tab rounded-full text-light-on-surface-variant px-3 py-1 font-label text-label-sm hover:text-light-on-surface transition-colors duration-state-change';
       });
+      renderShirtSwipeDots();
       const img = $('imgRealShirt');
       const loadBox = $('shirtLoadingState');
       const fallbackText = $('shirtFallbackText');
@@ -1471,7 +1529,10 @@
       window.google?.script?.run
         ?.withSuccessHandler(url => {
           appState.mockupCache.set(appState.shirtView, url || '');
-          if (req === shirtRenderReq) showUrl(url || '');
+          if (req === shirtRenderReq) {
+            showUrl(url || '');
+            syncZoomDialogView();
+          }
         })
         ?.withFailureHandler(() => {
           if (req === shirtRenderReq) showUrl('');
@@ -1482,12 +1543,78 @@
     function openShirtZoom() {
       const img = $('imgRealShirt');
       if (!img || img.classList.contains('hidden') || !img.src) return;
-      const viewNames = { front: 'Depan', back: 'Belakang', left: 'Lengan Kiri', right: 'Lengan Kanan' };
-      $('shirtZoomLabel').textContent = viewNames[appState.shirtView] || 'Baju';
+      $('shirtZoomLabel').textContent = SHIRT_VIEW_LABELS[appState.shirtView] || 'Baju';
       $('shirtZoomImg').src = img.src;
       $('shirtZoomDialog').showModal();
     }
-    $('shirtPreviewBox')?.addEventListener('click', openShirtZoom);
+
+    function bindHorizontalSwipe(el, animateTarget) {
+      if (!el) return;
+      let startX = 0;
+      let startY = 0;
+      let dx = 0;
+      let dy = 0;
+      let tracking = false;
+      let isHorizontal = false;
+
+      const resetVisual = () => {
+        if (!animateTarget) return;
+        animateTarget.style.transition = '';
+        animateTarget.style.transform = '';
+      };
+
+      el.addEventListener('touchstart', e => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const views = getVisibleShirtViews();
+        if (views.length <= 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        dx = 0;
+        dy = 0;
+        tracking = true;
+        isHorizontal = false;
+      }, { passive: true });
+
+      el.addEventListener('touchmove', e => {
+        if (!tracking || !e.touches || e.touches.length !== 1) return;
+        dx = e.touches[0].clientX - startX;
+        dy = e.touches[0].clientY - startY;
+        if (!isHorizontal && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+          isHorizontal = true;
+        }
+        if (isHorizontal && animateTarget) {
+          const clamped = Math.max(-65, Math.min(65, dx));
+          animateTarget.style.transition = 'none';
+          animateTarget.style.transform = `translateX(${clamped}px)`;
+        }
+      }, { passive: true });
+
+      const finish = cancelled => {
+        if (!tracking) return;
+        tracking = false;
+        resetVisual();
+        if (!cancelled && Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          shirtJustSwiped = true;
+          clearTimeout(shirtSwipeResetTimer);
+          shirtSwipeResetTimer = setTimeout(() => { shirtJustSwiped = false; }, 260);
+          stepShirtView(dx < 0 ? 1 : -1);
+        }
+        dx = 0;
+        dy = 0;
+        isHorizontal = false;
+      };
+
+      el.addEventListener('touchend', () => finish(false), { passive: true });
+      el.addEventListener('touchcancel', () => finish(true), { passive: true });
+    }
+
+    $('shirtPreviewBox')?.addEventListener('click', e => {
+      if (shirtJustSwiped) return;
+      if (e.target && e.target.closest && e.target.closest('#shirtSwipeDots')) return;
+      openShirtZoom();
+    });
+    bindHorizontalSwipe($('shirtPreviewBox'), $('imgRealShirt'));
+    bindHorizontalSwipe($('shirtZoomDialog'), $('shirtZoomImg'));
     $('closeShirtZoom')?.addEventListener('click', () => $('shirtZoomDialog').close());
     $('shirtZoomDialog')?.addEventListener('click', e => { if (e.target === $('shirtZoomDialog')) $('shirtZoomDialog').close(); });
 
@@ -1684,6 +1811,7 @@
       });
       const keepView = activeViews.includes(appState.shirtView) ? appState.shirtView : (activeViews[0] || 'front');
       setShirtView(keepView);
+      renderShirtSwipeDots();
 
       if (campaign.zoneChurches) {
         PARISH_ZONES_DATA = campaign.zoneChurches;
