@@ -67,9 +67,20 @@
     #receiptViewer img { display: block; max-width: 100%; max-height: 65vh; margin: auto; object-fit: contain; border-radius: 12px; }
     #receiptViewer iframe { width: 100%; height: 60vh; border: 1px solid #E4E6EB; border-radius: 12px; }
     .settings-qr-frame { position: relative; width: min(100%, 200px); margin: auto; background: #FFFFFF; border: 1px solid #E4E6EB; border-radius: 12px; overflow: hidden; }
-    .settings-qr-frame img { display: block; width: 100%; }
-    .settings-qr-frame.cropped { aspect-ratio: 1; overflow: hidden; }
-    .settings-qr-frame.cropped img { position: absolute; max-width: none; width: 187.695%; left: -43.945%; top: -58.984%; }
+    .settings-qr-frame img { display: block; width: 100%; height: auto; }
+    .settings-qr-frame.cropped,
+    .settings-qr-frame.cropped-mae { width: 200px; height: 200px; aspect-ratio: 1; overflow: hidden; }
+    .settings-qr-frame.cropped img { position: absolute; max-width: none; width: 187.695%; height: auto; left: -43.945%; top: -58.984%; }
+    .settings-qr-frame.cropped-mae img { position: absolute; max-width: none; width: 240.698%; height: auto; left: -70.349%; top: -59.884%; }
+    .qr-mode-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; margin-top: 2px; }
+    .qr-mode-btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; border: 1px solid #E4E6EB; background: #FFFFFF; color: #3F4451; padding: 5px 10px; font-size: 11px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease; }
+    .qr-mode-btn:hover:not(:disabled) { background: #F1F3F5; }
+    .qr-mode-btn.active { background: #18181B; border-color: #18181B; color: #FFFFFF; }
+    .qr-mode-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .qr-manual-box { width: 100%; margin-top: 4px; padding: 10px; border-radius: 10px; border: 1px solid #E4E6EB; background: #FFFFFF; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+    .qr-manual-row { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 600; color: #3F4451; }
+    .qr-manual-row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .qr-manual-row input[type="range"] { width: 100%; accent-color: #E62200; cursor: pointer; }
     .mockup-frame { position: relative; aspect-ratio: 4 / 5; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #FFFFFF; border: 1px solid #E4E6EB; border-radius: 12px; color: #5B6170; text-align: center; }
     .mockup-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 8px; box-sizing: border-box; }
     .settings-fold > summary::-webkit-details-marker { display: none; }
@@ -757,7 +768,29 @@
                 <img id="settingsQrImage" alt="Pratonton QR DuitNow">
               </div>
               <p id="settingsQrEmpty" class="font-body text-label-sm text-light-on-surface-variant py-6">Tiada QR DuitNow disimpan.</p>
-              <span class="font-body text-label-sm text-light-on-surface-variant">JPG, PNG atau WebP (dimampatkan automatik)</span>
+              <div id="settingsQrModeBar" class="qr-mode-bar" hidden>
+                <button type="button" id="btnQrModeAuto" class="qr-mode-btn">QR Sahaja (Auto)</button>
+                <button type="button" id="btnQrModeManual" class="qr-mode-btn">Laras Potongan</button>
+                <button type="button" id="btnQrModeFull" class="qr-mode-btn">Gambar Penuh</button>
+              </div>
+              <div id="settingsQrManualBox" class="qr-manual-box" hidden>
+                <label class="qr-manual-row">
+                  <span class="qr-manual-row-head"><span>Zum</span><span id="qrCropZoomVal" class="tabular-nums">180%</span></span>
+                  <input id="qrCropZoom" type="range" min="100" max="380" step="2" value="180">
+                </label>
+                <label class="qr-manual-row">
+                  <span class="qr-manual-row-head"><span>Kiri / Kanan</span><span id="qrCropXVal" class="tabular-nums">0%</span></span>
+                  <input id="qrCropX" type="range" min="-50" max="50" step="1" value="0">
+                </label>
+                <label class="qr-manual-row">
+                  <span class="qr-manual-row-head"><span>Atas / Bawah</span><span id="qrCropYVal" class="tabular-nums">0%</span></span>
+                  <input id="qrCropY" type="range" min="-50" max="50" step="1" value="0">
+                </label>
+                <div class="flex justify-end pt-1">
+                  <button type="button" id="btnQrCropReset" class="qr-mode-btn">Set Semula</button>
+                </div>
+              </div>
+              <span class="font-body text-label-sm text-light-on-surface-variant">JPG, PNG atau WebP (auto-potong petak QR sahaja)</span>
             </div>
           </form>
         </div>
@@ -2767,8 +2800,11 @@
     }
 
     // ==================== CAMPAIGN, PAYMENT & ADMIN ACCESS SETTINGS ====================
+    const LEGACY_MAE_QR_TOKEN_RE = /token=9e243187-e8b5-4026-89aa-3b9c5485b5d9/i;
     let paymentSettings;
     let pendingQr = null;
+    let qrUploadState = null;
+    let qrManualTimer = null;
     let bankBusy = false;
     let campaignBusy = false;
     const bankFields = { name: 'settingsBankName', holder: 'settingsBankHolder', account: 'settingsBankAccount' };
@@ -2778,9 +2814,30 @@
       const img = get('settingsQrImage');
       frame.hidden = !source;
       get('settingsQrEmpty').hidden = Boolean(source);
-      frame.classList.toggle('cropped', Boolean(crop));
+      const useLegacyCrop = Boolean(crop);
+      const useMaeCrop = !useLegacyCrop && typeof source === 'string' && LEGACY_MAE_QR_TOKEN_RE.test(source);
+      frame.classList.toggle('cropped', useLegacyCrop);
+      frame.classList.toggle('cropped-mae', useMaeCrop);
       if (source) img.src = source;
       else img.removeAttribute('src');
+    }
+
+    function resetQrManualSliders(zoom = 180, x = 0, y = 0) {
+      const zVal = Math.max(100, Math.min(380, Math.round(zoom)));
+      const xVal = Math.max(-50, Math.min(50, Math.round(x)));
+      const yVal = Math.max(-50, Math.min(50, Math.round(y)));
+      get('qrCropZoom').value = String(zVal);
+      get('qrCropX').value = String(xVal);
+      get('qrCropY').value = String(yVal);
+      get('qrCropZoomVal').textContent = zVal + '%';
+      get('qrCropXVal').textContent = xVal + '%';
+      get('qrCropYVal').textContent = yVal + '%';
+    }
+
+    function setQrModeButtonState(mode) {
+      get('btnQrModeAuto').classList.toggle('active', mode === 'auto');
+      get('btnQrModeManual').classList.toggle('active', mode === 'manual');
+      get('btnQrModeFull').classList.toggle('active', mode === 'full');
     }
 
     function paymentSettingsBusy(busy) {
@@ -2790,13 +2847,23 @@
       get('settingsQrFile').disabled = locked;
       get('savePaymentSettings').disabled = locked;
       get('reloadPaymentSettings').disabled = busy;
+      ['btnQrModeAuto', 'btnQrModeManual', 'btnQrModeFull', 'qrCropZoom', 'qrCropX', 'qrCropY', 'btnQrCropReset'].forEach(id => {
+        const el = get(id);
+        if (el) el.disabled = locked;
+      });
       updateSettingsActions();
     }
 
     function showPaymentSettings(data) {
       paymentSettings = data;
       pendingQr = null;
+      qrUploadState = null;
+      if (qrManualTimer) { clearTimeout(qrManualTimer); qrManualTimer = null; }
       get('settingsQrFile').value = '';
+      get('settingsQrModeBar').hidden = true;
+      get('settingsQrManualBox').hidden = true;
+      resetQrManualSliders();
+      setQrModeButtonState('');
       Object.entries(bankFields).forEach(([k, id]) => { get(id).value = data[k] || ''; });
       showPaymentQr(data.qrImage, data.qrCrop);
       paymentSettingsBusy(false);
@@ -2830,13 +2897,413 @@
       return Math.max(0, Math.floor((b64.length * 3) / 4) - padding);
     }
 
-    async function preparePaymentQrImage(file) {
-      const maxStorageBytes = 450 * 1024;
-      if (['image/jpeg', 'image/png'].includes(file.type) && file.size <= maxStorageBytes) {
-        const dataUrl = await readFileAsDataUrl(file);
-        return { dataUrl, mimeType: file.type, base64: dataUrl.split(',', 2)[1] };
+    function encodeQrCanvas(canvas, preferredMaxBytes = 115 * 1024, hardMaxBytes = 450 * 1024) {
+      const qualities = [0.92, 0.85, 0.78, 0.70, 0.60];
+      for (const q of qualities) {
+        const dataUrl = canvas.toDataURL('image/jpeg', q);
+        if (dataUrlByteSize(dataUrl) <= preferredMaxBytes) {
+          return { dataUrl, mimeType: 'image/jpeg', base64: dataUrl.split(',', 2)[1] };
+        }
+      }
+      for (const q of qualities) {
+        const dataUrl = canvas.toDataURL('image/jpeg', q);
+        if (dataUrlByteSize(dataUrl) <= hardMaxBytes) {
+          return { dataUrl, mimeType: 'image/jpeg', base64: dataUrl.split(',', 2)[1] };
+        }
+      }
+      throw new Error('Imej QR terlalu besar walaupun selepas dimampatkan. Sila pilih gambar lain.');
+    }
+
+    function compressFullCanvas(sourceCanvas, maxStorageBytes = 450 * 1024) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const maxDims = [900, 700];
+      const qualities = [0.90, 0.82, 0.72, 0.60];
+      for (const maxDim of maxDims) {
+        const scale = Math.min(1, maxDim / Math.max(sourceCanvas.width || 1, sourceCanvas.height || 1));
+        const w = Math.max(1, Math.round((sourceCanvas.width || 1) * scale));
+        const h = Math.max(1, Math.round((sourceCanvas.height || 1) * scale));
+        canvas.width = w;
+        canvas.height = h;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(sourceCanvas, 0, 0, w, h);
+        for (const q of qualities) {
+          const dataUrl = canvas.toDataURL('image/jpeg', q);
+          if (dataUrlByteSize(dataUrl) <= maxStorageBytes) {
+            return { dataUrl, mimeType: 'image/jpeg', base64: dataUrl.split(',', 2)[1] };
+          }
+        }
+      }
+      throw new Error('Imej QR terlalu besar walaupun selepas dimampatkan. Sila pilih gambar lain.');
+    }
+
+    function runFinderScan(binary, w, h, step) {
+      const candidates = [];
+
+      function checkRatio(counts) {
+        const total = counts[0] + counts[1] + counts[2] + counts[3] + counts[4];
+        if (total < 7) return false;
+        const u = total / 7;
+        const tol = Math.max(1, u * 0.55);
+        return (
+          Math.abs(counts[0] - u) < tol &&
+          Math.abs(counts[1] - u) < tol &&
+          Math.abs(counts[2] - 3 * u) < tol * 1.35 &&
+          Math.abs(counts[3] - u) < tol &&
+          Math.abs(counts[4] - u) < tol
+        );
       }
 
+      function crossCheckVertical(cx, startY, maxCount, origTotal) {
+        const ix = Math.trunc(cx);
+        if (ix < 0 || ix >= w || !binary[startY * w + ix]) return null;
+        const counts = [0, 0, 0, 0, 0];
+        let y = startY;
+        while (y >= 0 && binary[y * w + ix]) { counts[2]++; y--; }
+        if (y < 0) return null;
+        while (y >= 0 && !binary[y * w + ix] && counts[1] <= maxCount) { counts[1]++; y--; }
+        if (y < 0 || counts[1] > maxCount) return null;
+        while (y >= 0 && binary[y * w + ix] && counts[0] <= maxCount) { counts[0]++; y--; }
+        if (counts[0] === 0 || counts[0] > maxCount) return null;
+
+        y = startY + 1;
+        while (y < h && binary[y * w + ix]) { counts[2]++; y++; }
+        if (y >= h) return null;
+        while (y < h && !binary[y * w + ix] && counts[3] <= maxCount) { counts[3]++; y++; }
+        if (y >= h || counts[3] > maxCount) return null;
+        while (y < h && binary[y * w + ix] && counts[4] <= maxCount) { counts[4]++; y++; }
+        if (counts[4] === 0 || counts[4] > maxCount) return null;
+
+        const total = counts[0] + counts[1] + counts[2] + counts[3] + counts[4];
+        if (Math.abs(total - origTotal) * 5 >= origTotal * 2) return null;
+        if (!checkRatio(counts)) return null;
+        return { cy: y - counts[4] - counts[3] - counts[2] / 2, total };
+      }
+
+      function crossCheckHorizontal(startX, cy, maxCount, origTotal) {
+        const iy = Math.trunc(cy);
+        if (iy < 0 || iy >= h || !binary[iy * w + startX]) return null;
+        const counts = [0, 0, 0, 0, 0];
+        const rowOff = iy * w;
+        let x = startX;
+        while (x >= 0 && binary[rowOff + x]) { counts[2]++; x--; }
+        if (x < 0) return null;
+        while (x >= 0 && !binary[rowOff + x] && counts[1] <= maxCount) { counts[1]++; x--; }
+        if (x < 0 || counts[1] > maxCount) return null;
+        while (x >= 0 && binary[rowOff + x] && counts[0] <= maxCount) { counts[0]++; x--; }
+        if (counts[0] === 0 || counts[0] > maxCount) return null;
+
+        x = startX + 1;
+        while (x < w && binary[rowOff + x]) { counts[2]++; x++; }
+        if (x >= w) return null;
+        while (x < w && !binary[rowOff + x] && counts[3] <= maxCount) { counts[3]++; x++; }
+        if (x >= w || counts[3] > maxCount) return null;
+        while (x < w && binary[rowOff + x] && counts[4] <= maxCount) { counts[4]++; x++; }
+        if (counts[4] === 0 || counts[4] > maxCount) return null;
+
+        const total = counts[0] + counts[1] + counts[2] + counts[3] + counts[4];
+        if (Math.abs(total - origTotal) * 5 >= origTotal * 2) return null;
+        if (!checkRatio(counts)) return null;
+        return { cx: x - counts[4] - counts[3] - counts[2] / 2, total };
+      }
+
+      for (let y = 0; y < h; y += step) {
+        const rowOff = y * w;
+        const counts = [0, 0, 0, 0, 0];
+        let state = 0;
+        for (let x = 0; x < w; x++) {
+          if (binary[rowOff + x]) {
+            if (state & 1) state++;
+            counts[state]++;
+          } else {
+            if ((state & 1) === 0) {
+              if (state === 4) {
+                if (checkRatio(counts)) {
+                  const total = counts[0] + counts[1] + counts[2] + counts[3] + counts[4];
+                  const cx = x - counts[4] - counts[3] - counts[2] / 2;
+                  const v = crossCheckVertical(cx, y, counts[2], total);
+                  if (v) {
+                    const hChk = crossCheckHorizontal(Math.trunc(cx), v.cy, counts[2], v.total);
+                    if (hChk) {
+                      const estSize = (hChk.total + v.total) / 2;
+                      let merged = false;
+                      for (const c of candidates) {
+                        if (Math.abs(c.x - hChk.cx) < estSize * 0.6 &&
+                            Math.abs(c.y - v.cy) < estSize * 0.6 &&
+                            Math.abs(c.size - estSize) < estSize * 0.5) {
+                          const n = c.hits;
+                          c.x = (c.x * n + hChk.cx) / (n + 1);
+                          c.y = (c.y * n + v.cy) / (n + 1);
+                          c.size = (c.size * n + estSize) / (n + 1);
+                          c.hits = n + 1;
+                          merged = true;
+                          break;
+                        }
+                      }
+                      if (!merged) candidates.push({ x: hChk.cx, y: v.cy, size: estSize, hits: 1 });
+                    }
+                  }
+                  counts[0] = 0; counts[1] = 0; counts[2] = 0; counts[3] = 0; counts[4] = 0;
+                  state = 0;
+                } else {
+                  counts[0] = counts[2];
+                  counts[1] = counts[3];
+                  counts[2] = counts[4];
+                  counts[3] = 1;
+                  counts[4] = 0;
+                  state = 3;
+                }
+              } else {
+                state++;
+                counts[state]++;
+              }
+            } else {
+              counts[state]++;
+            }
+          }
+        }
+      }
+
+      const good = candidates.sort((a, b) => (b.hits - a.hits) || (b.size - a.size)).slice(0, 18);
+      let best = null;
+      let bestScore = -1;
+      for (let i = 0; i < good.length; i++) {
+        for (let j = i + 1; j < good.length; j++) {
+          for (let k = j + 1; k < good.length; k++) {
+            const pts = [good[i], good[j], good[k]];
+            const maxS = Math.max(pts[0].size, pts[1].size, pts[2].size);
+            const minS = Math.min(pts[0].size, pts[1].size, pts[2].size);
+            if (minS <= 0 || maxS / minS > 1.35) continue;
+            const avgSize = (pts[0].size + pts[1].size + pts[2].size) / 3;
+            const d01 = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            const d02 = Math.hypot(pts[0].x - pts[2].x, pts[0].y - pts[2].y);
+            const d12 = Math.hypot(pts[1].x - pts[2].x, pts[1].y - pts[2].y);
+            const sides = [
+              { d: d01, tl: 2, a: 0, b: 1 },
+              { d: d02, tl: 1, a: 0, b: 2 },
+              { d: d12, tl: 0, a: 1, b: 2 }
+            ].sort((u, v) => u.d - v.d);
+            const leg1 = sides[0].d;
+            const leg2 = sides[1].d;
+            const hyp = sides[2].d;
+            if (leg1 < avgSize * 1.8) continue;
+            if (Math.abs(leg1 - leg2) / Math.max(leg1, leg2) > 0.14) continue;
+            const expectedHyp = Math.hypot(leg1, leg2);
+            if (expectedHyp <= 0 || Math.abs(hyp - expectedHyp) / expectedHyp > 0.12) continue;
+
+            const tl = pts[sides[2].tl];
+            const a = pts[sides[2].a];
+            const b = pts[sides[2].b];
+            const brX = a.x + b.x - tl.x;
+            const brY = a.y + b.y - tl.y;
+            const halfF = avgSize * 0.5;
+            const left = Math.min(tl.x, a.x, b.x, brX) - halfF;
+            const right = Math.max(tl.x, a.x, b.x, brX) + halfF;
+            const top = Math.min(tl.y, a.y, b.y, brY) - halfF;
+            const bottom = Math.max(tl.y, a.y, b.y, brY) + halfF;
+            if (left < -avgSize || top < -avgSize || right > w + avgSize || bottom > h + avgSize) continue;
+
+            const score = (pts[0].hits + pts[1].hits + pts[2].hits) * avgSize * leg1;
+            if (score > bestScore) {
+              bestScore = score;
+              best = { left, top, right, bottom };
+            }
+          }
+        }
+      }
+      return best;
+    }
+
+    async function detectQrBounds(sourceCanvas) {
+      const origW = sourceCanvas.width || 1;
+      const origH = sourceCanvas.height || 1;
+      const maxDim = 1100;
+      const scale = Math.min(1, maxDim / Math.max(origW, origH));
+      const w = Math.max(1, Math.round(origW * scale));
+      const h = Math.max(1, Math.round(origH * scale));
+      const work = document.createElement('canvas');
+      work.width = w;
+      work.height = h;
+      const wCtx = work.getContext('2d', { willReadFrequently: true });
+      wCtx.fillStyle = '#FFFFFF';
+      wCtx.fillRect(0, 0, w, h);
+      wCtx.drawImage(sourceCanvas, 0, 0, w, h);
+
+      const rgba = wCtx.getImageData(0, 0, w, h).data;
+      const totalPx = w * h;
+      const gray = new Uint8Array(totalPx);
+      for (let i = 0, p = 0; i < totalPx; i++, p += 4) {
+        const r = rgba[p];
+        const g = rgba[p + 1];
+        const b = rgba[p + 2];
+        const luma = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+        const mn = Math.min(r, g, b);
+        gray[i] = (luma + mn) >> 1;
+      }
+
+      const iw = w + 1;
+      const integ = new Int32Array((w + 1) * (h + 1));
+      for (let y = 0; y < h; y++) {
+        let rowSum = 0;
+        const srcOff = y * w;
+        const dstOff = (y + 1) * iw;
+        const prevOff = y * iw;
+        for (let x = 0; x < w; x++) {
+          rowSum += gray[srcOff + x];
+          integ[dstOff + x + 1] = integ[prevOff + x + 1] + rowSum;
+        }
+      }
+
+      const rad = Math.max(10, Math.floor(Math.min(w, h) / 20));
+      const binAdapt = new Uint8Array(totalPx);
+      for (let y = 0; y < h; y++) {
+        const y0 = Math.max(0, y - rad);
+        const y1 = Math.min(h, y + rad + 1);
+        const rowOff = y * w;
+        for (let x = 0; x < w; x++) {
+          const x0 = Math.max(0, x - rad);
+          const x1 = Math.min(w, x + rad + 1);
+          const s = integ[y1 * iw + x1] - integ[y0 * iw + x1] - integ[y1 * iw + x0] + integ[y0 * iw + x0];
+          const mean = s / ((x1 - x0) * (y1 - y0));
+          binAdapt[rowOff + x] = gray[rowOff + x] < mean - 15 ? 1 : 0;
+        }
+      }
+
+      let found = runFinderScan(binAdapt, w, h, 2) || runFinderScan(binAdapt, w, h, 1);
+      if (!found) {
+        const binGlobal = new Uint8Array(totalPx);
+        for (const thresh of [175, 145, 200]) {
+          for (let i = 0; i < totalPx; i++) binGlobal[i] = gray[i] < thresh ? 1 : 0;
+          found = runFinderScan(binGlobal, w, h, 2) || runFinderScan(binGlobal, w, h, 1);
+          if (found) break;
+        }
+      }
+      if (!found) {
+        const binInv = new Uint8Array(totalPx);
+        for (let y = 0; y < h; y++) {
+          const y0 = Math.max(0, y - rad);
+          const y1 = Math.min(h, y + rad + 1);
+          const rowOff = y * w;
+          for (let x = 0; x < w; x++) {
+            const x0 = Math.max(0, x - rad);
+            const x1 = Math.min(w, x + rad + 1);
+            const s = integ[y1 * iw + x1] - integ[y0 * iw + x1] - integ[y1 * iw + x0] + integ[y0 * iw + x0];
+            const mean = s / ((x1 - x0) * (y1 - y0));
+            binInv[rowOff + x] = gray[rowOff + x] > mean + 15 ? 1 : 0;
+          }
+        }
+        found = runFinderScan(binInv, w, h, 2) || runFinderScan(binInv, w, h, 1);
+      }
+
+      if (found) {
+        return {
+          left: Math.max(0, found.left / scale),
+          top: Math.max(0, found.top / scale),
+          right: Math.min(origW, found.right / scale),
+          bottom: Math.min(origH, found.bottom / scale)
+        };
+      }
+
+      if (typeof window.BarcodeDetector === 'function') {
+        try {
+          const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+          const results = await detector.detect(sourceCanvas);
+          if (Array.isArray(results) && results.length && results[0].boundingBox) {
+            const bb = results[0].boundingBox;
+            if (bb.width > 20 && bb.height > 20) {
+              return {
+                left: Math.max(0, bb.x),
+                top: Math.max(0, bb.y),
+                right: Math.min(origW, bb.x + bb.width),
+                bottom: Math.min(origH, bb.y + bb.height)
+              };
+            }
+          }
+        } catch {
+          // Abaikan jika pelayar tidak menyokong BarcodeDetector
+        }
+      }
+      return null;
+    }
+
+    function renderAutoCroppedQr(sourceCanvas, bounds) {
+      const sw = sourceCanvas.width || 1;
+      const sh = sourceCanvas.height || 1;
+      const qrSide = Math.max(bounds.right - bounds.left, bounds.bottom - bounds.top);
+      const cx = (bounds.left + bounds.right) / 2;
+      const cy = (bounds.top + bounds.bottom) / 2;
+      const srcPad = qrSide * 0.025;
+      const halfCrop = qrSide / 2 + srcPad;
+      const sx = Math.max(0, cx - halfCrop);
+      const sy = Math.max(0, cy - halfCrop);
+      const sRight = Math.min(sw, cx + halfCrop);
+      const sBottom = Math.min(sh, cy + halfCrop);
+      const cropW = Math.max(1, sRight - sx);
+      const cropH = Math.max(1, sBottom - sy);
+
+      const outSize = 640;
+      const qz = 52; // ~8% ruang putih bersih setiap sisi
+      const inner = outSize - qz * 2;
+      const drawScale = Math.min(inner / cropW, inner / cropH);
+      const dw = cropW * drawScale;
+      const dh = cropH * drawScale;
+      const dx = (outSize - dw) / 2;
+      const dy = (outSize - dh) / 2;
+
+      const out = document.createElement('canvas');
+      out.width = outSize;
+      out.height = outSize;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, outSize, outSize);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(sourceCanvas, sx, sy, cropW, cropH, dx, dy, dw, dh);
+      return encodeQrCanvas(out);
+    }
+
+    function renderManualCroppedQr(sourceCanvas, zoomPct, offsetXPct, offsetYPct) {
+      const sw = sourceCanvas.width || 1;
+      const sh = sourceCanvas.height || 1;
+      const zoom = Math.max(1, Number(zoomPct || 100) / 100);
+      const baseSide = Math.min(sw, sh);
+      const cropSide = Math.min(baseSide, baseSide / zoom);
+      const rawCx = sw / 2 + (Number(offsetXPct || 0) / 100) * sw;
+      const rawCy = sh / 2 + (Number(offsetYPct || 0) / 100) * sh;
+      const half = cropSide / 2;
+      const sx = Math.max(0, Math.min(sw - cropSide, rawCx - half));
+      const sy = Math.max(0, Math.min(sh - cropSide, rawCy - half));
+
+      const outSize = 640;
+      const qz = 36;
+      const inner = outSize - qz * 2;
+      const out = document.createElement('canvas');
+      out.width = outSize;
+      out.height = outSize;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, outSize, outSize);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(sourceCanvas, sx, sy, cropSide, cropSide, qz, qz, inner, inner);
+      return encodeQrCanvas(out);
+    }
+
+    function manualDefaultsFromBounds(sourceCanvas, bounds) {
+      if (!bounds) return { zoom: 180, x: 0, y: 0 };
+      const sw = sourceCanvas.width || 1;
+      const sh = sourceCanvas.height || 1;
+      const qrSide = Math.max(bounds.right - bounds.left, bounds.bottom - bounds.top) * 1.12;
+      const zoom = Math.min(380, Math.max(100, (Math.min(sw, sh) / Math.max(1, qrSide)) * 100));
+      const cx = (bounds.left + bounds.right) / 2;
+      const cy = (bounds.top + bounds.bottom) / 2;
+      const x = ((cx - sw / 2) / sw) * 100;
+      const y = ((cy - sh / 2) / sh) * 100;
+      return { zoom, x, y };
+    }
+
+    async function preparePaymentQrUpload(file) {
       const objectUrl = URL.createObjectURL(file);
       try {
         const img = await new Promise((resolve, reject) => {
@@ -2846,38 +3313,108 @@
           el.src = objectUrl;
         });
 
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        const maxDims = [900, 700];
-        const qualities = [0.90, 0.82, 0.72, 0.60];
+        const maxSourceDim = 1400;
+        const scale = Math.min(1, maxSourceDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+        const sourceCanvas = document.createElement('canvas');
+        sourceCanvas.width = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+        sourceCanvas.height = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+        const sCtx = sourceCanvas.getContext('2d');
+        sCtx.fillStyle = '#FFFFFF';
+        sCtx.fillRect(0, 0, sourceCanvas.width, sourceCanvas.height);
+        sCtx.drawImage(img, 0, 0, sourceCanvas.width, sourceCanvas.height);
 
-        for (const maxDim of maxDims) {
-          const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
-          const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
-          const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
-          canvas.width = w;
-          canvas.height = h;
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-
-          for (const q of qualities) {
-            const dataUrl = canvas.toDataURL('image/jpeg', q);
-            if (dataUrlByteSize(dataUrl) <= maxStorageBytes) {
-              return { dataUrl, mimeType: 'image/jpeg', base64: dataUrl.split(',', 2)[1] };
-            }
-          }
+        let fullPrepared;
+        if (['image/jpeg', 'image/png'].includes(file.type) && file.size <= 450 * 1024) {
+          const dataUrl = await readFileAsDataUrl(file);
+          fullPrepared = { dataUrl, mimeType: file.type, base64: dataUrl.split(',', 2)[1] };
+        } else {
+          fullPrepared = compressFullCanvas(sourceCanvas, 450 * 1024);
         }
-        throw new Error('Imej QR terlalu besar walaupun selepas dimampatkan. Sila pilih gambar lain.');
+
+        const bounds = await detectQrBounds(sourceCanvas);
+        const autoCropped = bounds ? renderAutoCroppedQr(sourceCanvas, bounds) : null;
+        return { sourceCanvas, bounds, autoCropped, fullPrepared };
       } finally {
         URL.revokeObjectURL(objectUrl);
       }
     }
 
+    function applyManualQrCropNow() {
+      if (!qrUploadState) return;
+      const zoom = Number(get('qrCropZoom').value);
+      const x = Number(get('qrCropX').value);
+      const y = Number(get('qrCropY').value);
+      get('qrCropZoomVal').textContent = zoom + '%';
+      get('qrCropXVal').textContent = x + '%';
+      get('qrCropYVal').textContent = y + '%';
+      try {
+        const cropped = renderManualCroppedQr(qrUploadState.sourceCanvas, zoom, x, y);
+        pendingQr = { mimeType: cropped.mimeType, base64: cropped.base64 };
+        showPaymentQr(cropped.dataUrl, false);
+        get('paymentSettingsStatus').textContent = 'Pratonton potongan manual siap. Tekan Simpan Butiran Bayaran untuk menggunakan.';
+        updateSettingsActions();
+      } catch (err) {
+        get('paymentSettingsStatus').textContent = err?.message || 'Potongan QR gagal diproses.';
+      }
+    }
+
+    function applyQrUploadMode(mode) {
+      if (!qrUploadState) return;
+      if (qrManualTimer) { clearTimeout(qrManualTimer); qrManualTimer = null; }
+      const status = get('paymentSettingsStatus');
+      setQrModeButtonState(mode);
+      if (mode === 'auto' && qrUploadState.autoCropped) {
+        get('settingsQrManualBox').hidden = true;
+        pendingQr = { mimeType: qrUploadState.autoCropped.mimeType, base64: qrUploadState.autoCropped.base64 };
+        showPaymentQr(qrUploadState.autoCropped.dataUrl, false);
+        status.textContent = 'Petak QR dikesan & dipotong automatik. Tekan Simpan Butiran Bayaran untuk menggunakan.';
+        updateSettingsActions();
+      } else if (mode === 'manual') {
+        get('settingsQrManualBox').hidden = false;
+        applyManualQrCropNow();
+      } else {
+        get('settingsQrManualBox').hidden = true;
+        pendingQr = { mimeType: qrUploadState.fullPrepared.mimeType, base64: qrUploadState.fullPrepared.base64 };
+        showPaymentQr(qrUploadState.fullPrepared.dataUrl, false);
+        status.textContent = qrUploadState.autoCropped
+          ? 'Gambar penuh dipilih. Tekan Simpan Butiran Bayaran untuk menggunakan.'
+          : 'QR tidak dapat dikesan automatik. Gunakan Laras Potongan untuk potong petak QR atau simpan gambar penuh.';
+        updateSettingsActions();
+      }
+    }
+
+    get('btnQrModeAuto').addEventListener('click', () => applyQrUploadMode('auto'));
+    get('btnQrModeManual').addEventListener('click', () => applyQrUploadMode('manual'));
+    get('btnQrModeFull').addEventListener('click', () => applyQrUploadMode('full'));
+    get('btnQrCropReset').addEventListener('click', () => {
+      if (!qrUploadState) return;
+      const d = manualDefaultsFromBounds(qrUploadState.sourceCanvas, qrUploadState.bounds);
+      resetQrManualSliders(d.zoom, d.x, d.y);
+      applyManualQrCropNow();
+    });
+    ['qrCropZoom', 'qrCropX', 'qrCropY'].forEach(id => {
+      const el = get(id);
+      el.addEventListener('input', () => {
+        if (!qrUploadState) return;
+        get(id + 'Val').textContent = el.value + '%';
+        if (qrManualTimer) clearTimeout(qrManualTimer);
+        qrManualTimer = setTimeout(applyManualQrCropNow, 60);
+      });
+      el.addEventListener('change', () => {
+        if (!qrUploadState) return;
+        if (qrManualTimer) { clearTimeout(qrManualTimer); qrManualTimer = null; }
+        applyManualQrCropNow();
+      });
+    });
+
     get('settingsQrFile').addEventListener('change', async event => {
       const file = event.currentTarget.files[0];
       const status = get('paymentSettingsStatus');
       pendingQr = null;
+      qrUploadState = null;
+      if (qrManualTimer) { clearTimeout(qrManualTimer); qrManualTimer = null; }
+      get('settingsQrModeBar').hidden = true;
+      get('settingsQrManualBox').hidden = true;
       showPaymentQr(paymentSettings?.qrImage, paymentSettings?.qrCrop);
       if (!file) { updateSettingsActions(); return; }
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size < 1 || file.size > 10 * 1024 * 1024) {
@@ -2887,13 +3424,16 @@
         return;
       }
       paymentSettingsBusy(true);
-      status.textContent = 'Memproses gambar QR…';
+      status.textContent = 'Mengesan & memotong petak QR…';
       try {
-        const prepared = await preparePaymentQrImage(file);
-        pendingQr = { mimeType: prepared.mimeType, base64: prepared.base64 };
-        showPaymentQr(prepared.dataUrl, false);
-        status.textContent = 'Pratonton QR baharu siap. Tekan Simpan Butiran Bayaran untuk menggunakannya.';
+        qrUploadState = await preparePaymentQrUpload(file);
+        const defaults = manualDefaultsFromBounds(qrUploadState.sourceCanvas, qrUploadState.bounds);
+        resetQrManualSliders(defaults.zoom, defaults.x, defaults.y);
+        get('settingsQrModeBar').hidden = false;
+        get('btnQrModeAuto').hidden = !qrUploadState.autoCropped;
+        applyQrUploadMode(qrUploadState.autoCropped ? 'auto' : 'full');
       } catch (err) {
+        qrUploadState = null;
         status.textContent = err?.message || 'Fail QR gagal dibaca.';
         get('settingsQrFile').value = '';
       } finally {
