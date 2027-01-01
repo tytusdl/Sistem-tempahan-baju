@@ -76,14 +76,21 @@
     summary::-webkit-details-marker { display: none; }
     summary { list-style: none; }
     details.qna-fold[open] > summary .qna-chevron { transform: rotate(180deg); }
-    .qr-scan-frame { position: relative; width: 212px; height: 212px; aspect-ratio: 1; background: #FFFFFF; border: 1px solid #E4E6EB; border-radius: 12px; padding: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .qr-scan-frame .qr-scan-img { display: block; width: 100%; height: 100%; object-fit: contain; }
-    .qr-scan-frame.qr-zoom-frame { width: min(76vw, 280px); height: min(76vw, 280px); cursor: default; }
-    .qr-scan-frame.payment-qr-crop,
-    .qr-scan-frame.payment-qr-crop-mae { padding: 0; }
-    .qr-scan-frame.payment-qr-crop .qr-scan-img { position: absolute; max-width: none; width: 187.695%; height: auto; left: -43.945%; top: -58.984%; object-fit: unset; }
-    .qr-scan-frame.payment-qr-crop-mae .qr-scan-img { position: absolute; max-width: none; width: 240.698%; height: auto; left: -70.349%; top: -59.884%; object-fit: unset; }
+    .qr-scan-frame { position: relative; width: min(100%, 240px); min-height: 180px; background: #FFFFFF; border: 1px solid #E4E6EB; border-radius: 12px; padding: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: zoom-in; }
+    .qr-scan-frame .qr-scan-img { display: block; width: 100%; height: auto; max-height: 300px; object-fit: contain; }
+    .qr-zoom-badge { position: absolute; bottom: 8px; right: 8px; z-index: 10; display: inline-flex; align-items: center; gap: 4px; border-radius: 9999px; background: rgba(255, 255, 255, 0.94); border: 1px solid #E4E6EB; padding: 4px 10px; font-size: 12px; font-weight: 600; color: #18181B; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); cursor: pointer; }
+    .qr-zoom-badge:hover { background: #F1F3F5; }
+    #qrZoomModal { width: min(92vw, 560px); max-height: 92vh; padding: 0; overflow: hidden; }
     #qrZoomModal::backdrop { background: rgba(24, 24, 27, 0.6); }
+    .qr-zoom-body { max-height: calc(92vh - 64px); }
+    .qr-zoom-stage { position: relative; width: 100%; max-height: 62vh; display: flex; align-items: center; justify-content: center; overflow: auto; background: #FFFFFF; border: 1px solid #E4E6EB; border-radius: 12px; padding: 8px; }
+    .qr-zoom-stage .qr-scan-img { display: block; max-width: 100%; max-height: 58vh; width: auto; height: auto; object-fit: contain; }
+    .qr-scan-frame.payment-qr-crop,
+    .qr-scan-frame.payment-qr-crop-mae { width: 212px; height: 212px; aspect-ratio: 1; padding: 0; }
+    .qr-zoom-stage.payment-qr-crop,
+    .qr-zoom-stage.payment-qr-crop-mae { width: min(82vw, 340px); height: min(82vw, 340px); aspect-ratio: 1; padding: 0; overflow: hidden; margin: auto; }
+    .payment-qr-crop .qr-scan-img { position: absolute; max-width: none; max-height: none; width: 187.695%; height: auto; left: -43.945%; top: -58.984%; object-fit: unset; }
+    .payment-qr-crop-mae .qr-scan-img { position: absolute; max-width: none; max-height: none; width: 240.698%; height: auto; left: -70.349%; top: -59.884%; object-fit: unset; }
     @media (prefers-reduced-motion: reduce) {
       *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
@@ -604,18 +611,16 @@
               <span class="px-3 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">DUITNOW QR</span>
               <div id="paymentQrFrame" class="qr-scan-frame" role="button" tabindex="0" aria-label="Besarkan kod QR DuitNow">
                 <img id="paymentQrImage" alt="Kod QR DuitNow Rasmi" class="qr-scan-img">
-              </div>
-              <span class="font-body text-label-sm text-light-on-surface-variant">Ketik QR untuk besarkan</span>
-              <div class="w-full flex flex-wrap items-center justify-center gap-2">
-                <button type="button" id="btnZoomQr" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface px-3.5 py-2 font-label text-label-sm hover:bg-light-surface-container-high transition-colors duration-state-change whitespace-nowrap">
+                <button type="button" id="btnZoomQr" aria-label="Zoom gambar QR" class="qr-zoom-badge">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">zoom_in</span>
-                  <span>Besarkan QR</span>
-                </button>
-                <button type="button" id="btnDownloadQr" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-3.5 py-2 font-label text-label-sm hover:bg-light-on-surface-variant transition-colors duration-state-change whitespace-nowrap">
-                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
-                  <span>Muat Turun QR</span>
+                  <span>Zoom</span>
                 </button>
               </div>
+              <span class="font-body text-label-sm text-light-on-surface-variant">Ketik gambar QR untuk besarkan</span>
+              <button type="button" id="btnDownloadQr" class="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-4 py-2 font-label text-label-sm hover:bg-light-on-surface-variant transition-colors duration-state-change whitespace-nowrap">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+                <span>Muat Turun QR</span>
+              </button>
             </div>
 
             <div id="paymentInfoCol" class="sm:col-span-7 flex flex-col gap-gutter-sm">
@@ -874,27 +879,27 @@
   </dialog>
 
   <!-- Modal Zum QR DuitNow -->
-  <dialog id="qrZoomModal" class="rounded-xl border border-light-outline-variant p-0 max-w-sm w-[calc(100%-24px)] bg-light-surface text-light-on-surface">
-    <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-3">
-      <div>
-        <h3 class="font-headline text-title-lg text-light-on-surface">Imbas QR DuitNow</h3>
-        <p class="font-body text-label-sm text-light-on-surface-variant">Halakan kamera atau aplikasi bank pada petak QR</p>
+  <dialog id="qrZoomModal" aria-label="Pratonton Penuh QR" class="rounded-xl border border-light-outline-variant bg-light-surface text-light-on-surface">
+    <div class="px-gutter-md py-3 border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="font-headline text-title-md text-light-on-surface truncate">Pratonton Penuh QR</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm shrink-0">DuitNow QR</span>
       </div>
       <button type="button" id="closeQrZoomBtn" aria-label="Tutup paparan QR" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high shrink-0">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
       </button>
     </div>
-    <div class="p-gutter-lg flex flex-col items-center gap-gutter-md text-center">
-      <div id="qrZoomFrame" class="qr-scan-frame qr-zoom-frame">
+    <div class="p-gutter-md flex flex-col items-center gap-3 text-center overflow-y-auto qr-zoom-body">
+      <div id="qrZoomFrame" class="qr-zoom-stage">
         <img id="qrZoomImage" alt="Kod QR DuitNow Rasmi" class="qr-scan-img">
       </div>
-      <div class="w-full rounded-lg bg-light-surface-container border border-light-outline-variant px-3.5 py-2.5 flex flex-col gap-0.5">
+      <div id="qrZoomBankBox" class="w-full rounded-lg bg-light-surface-container border border-light-outline-variant px-3.5 py-2.5 flex flex-col gap-0.5">
         <span id="qrZoomBankName" class="font-label text-label-sm text-light-on-surface-variant"></span>
         <span id="qrZoomBankHolder" class="font-body text-body-md text-light-on-surface"></span>
         <span id="qrZoomBankAccount" class="font-mono text-title-md text-light-on-surface tabular-nums"></span>
       </div>
       <div class="w-full flex flex-wrap items-center justify-center gap-2">
-        <button type="button" id="btnZoomDownloadQr" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-4 py-2.5 font-label text-label-sm hover:bg-light-on-surface-variant transition-colors">
+        <button type="button" id="btnZoomDownloadQr" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-light-secondary text-light-on-secondary px-4 py-2.5 font-label text-label-sm hover:bg-light-on-surface-variant transition-colors whitespace-nowrap">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
           <span>Muat Turun QR</span>
         </button>
@@ -1900,6 +1905,7 @@
       const LEGACY_MAE_QR_TOKEN_RE = /token=9e243187-e8b5-4026-89aa-3b9c5485b5d9/i;
       appState.bank = campaign.bank || null;
       $('bankDetails').hidden = !appState.bank;
+      $('qrZoomBankBox').hidden = !appState.bank;
       if (appState.bank) {
         $('paymentBankName').textContent = appState.bank.name || '';
         $('paymentBankHolder').textContent = appState.bank.holder || '';
@@ -2475,28 +2481,49 @@
     async function downloadPaymentQr() {
       const src = $('paymentQrImage').src;
       if (!src) return;
+      const filename = 'QR-DuitNow-Chapel-St-Dominic-Tambulion.jpg';
+      const triggerAnchor = (href, asDownload) => {
+        const a = document.createElement('a');
+        a.href = href;
+        if (asDownload) a.download = filename;
+        else { a.target = '_blank'; a.rel = 'noopener'; }
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      };
+      let isSameOriginOrData = src.startsWith('data:') || src.startsWith('blob:');
+      if (!isSameOriginOrData) {
+        try { isSameOriginOrData = new URL(src, window.location.href).origin === window.location.origin; } catch { /* abaikan */ }
+      }
+      if (isSameOriginOrData) {
+        triggerAnchor(src, true);
+        return;
+      }
       try {
         const res = await fetch(src);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'QR-DuitNow-Chapel-St-Dominic-Tambulion.jpg';
-        a.click();
+        triggerAnchor(url, true);
         setTimeout(() => URL.revokeObjectURL(url), 4000);
       } catch {
-        window.open(src, '_blank', 'noopener');
+        const win = window.open(src, '_blank', 'noopener');
+        if (!win) triggerAnchor(src, false);
       }
     }
 
     function openQrZoomModal() {
-      if (!$('qrZoomImage').src) return;
-      $('qrZoomModal').showModal();
+      const dlg = $('qrZoomModal');
+      if (!dlg || dlg.open || !$('qrZoomImage').src) return;
+      dlg.showModal();
     }
 
     $('btnDownloadQr').addEventListener('click', downloadPaymentQr);
     $('btnZoomDownloadQr').addEventListener('click', downloadPaymentQr);
-    $('btnZoomQr').addEventListener('click', openQrZoomModal);
+    $('btnZoomQr').addEventListener('click', event => {
+      event.stopPropagation();
+      openQrZoomModal();
+    });
     $('paymentQrFrame').addEventListener('click', openQrZoomModal);
     $('paymentQrFrame').addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') {
