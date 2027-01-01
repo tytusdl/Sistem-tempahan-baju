@@ -1,11 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Tempahan Baju STDT">
   <rect width="512" height="512" rx="112" fill="#E62200"/>
-  <!-- Modern tailored polo shirt silhouette (symmetric around x=256, inside maskable safe zone) -->
-  <path d="M 206 116 L 164 126 C 142 132 122 146 108 168 L 86 218 C 82 227 85 237 94 242 L 134 264 C 142 269 152 266 157 258 L 170 236 L 170 382 C 170 396 181 406 195 406 L 317 406 C 331 406 342 396 342 382 L 342 236 L 355 258 C 360 266 370 269 378 264 L 418 242 C 427 237 430 227 426 218 L 404 168 C 390 146 370 132 348 126 L 306 116 C 292 144 220 144 206 116 Z" fill="#FFFFFF"/>
-  <!-- Polo collar flaps & placket -->
-  <path d="M 206 116 L 224 158 L 256 144 L 288 158 L 306 116" fill="none" stroke="#E62200" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="256" y1="144" x2="256" y2="174" stroke="#E62200" stroke-width="10" stroke-linecap="round"/>
-  <!-- Large bold Latin Cross on chest -->
-  <rect x="240" y="196" width="32" height="172" rx="10" fill="#E62200"/>
-  <rect x="194" y="238" width="124" height="32" rx="10" fill="#E62200"/>
+  <path d="M174 134 L216 134 C225 162 287 162 296 134 L338 134 L412 186 L374 250 L342 230 L342 382 L170 382 L170 230 L138 250 L100 186 Z" fill="#FFFFFF"/>
+  <circle cx="256" cy="268" r="62" fill="#18181B"/>
+  <path d="M256 224 V312 M222 254 H290" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
 </svg>

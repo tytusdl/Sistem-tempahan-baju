@@ -13,19 +13,19 @@
   "categories": ["shopping", "productivity"],
   "icons": [
     {
-      "src": "./icons/icon-192.png?v=53",
+      "src": "./icons/icon-192.png?v=54",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icons/icon-512.png?v=53",
+      "src": "./icons/icon-512.png?v=54",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icons/icon.svg?v=53",
+      "src": "./icons/icon.svg?v=54",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
@@ -37,14 +37,14 @@
       "short_name": "Tempah Baju",
       "description": "Buka borang tempahan baju rasmi Chapel St. Dominic Tambulion.",
       "url": "./index.html",
-      "icons": [{ "src": "./icons/icon-192.png?v=53", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "./icons/icon-192.png?v=54", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Panel Admin Urusetia",
       "short_name": "Panel Admin",
       "description": "Semak tempahan masa nyata, pesanan kilang & imbas QR serahan.",
       "url": "./admin.html",
-      "icons": [{ "src": "./icons/icon-192.png?v=53", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "./icons/icon-192.png?v=54", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }
