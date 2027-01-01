@@ -292,6 +292,23 @@ function ensureFirebase() {
   return { app: appInstance, db: dbInstance, storage: storageInstance, auth: authInstance };
 }
 
+const TELEGRAM_NOTIFY_URL = 'https://sistem-tempahan-baju.vercel.app/api/notify-telegram';
+
+function notifyNewOrderTelegram(payload) {
+  try {
+    fetch(TELEGRAM_NOTIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(err => {
+      console.warn('[Telegram] Gagal hantar notifikasi latar belakang:', err?.message || err);
+    });
+  } catch (err) {
+    console.warn('[Telegram] Ralat notifikasi latar belakang:', err?.message || err);
+  }
+}
+
 // ============================================================================
 // Utiliti Umum (Tarikh Malaysia, UUID, Hash SHA-256, Validasi)
 // ============================================================================
@@ -991,6 +1008,27 @@ export async function saveOrder(input, receipt) {
     })),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
+  });
+
+  // Notifikasi Telegram latar belakang (tidak pernah sekat atau gagal tempahan pembeli)
+  notifyNewOrderTelegram({
+    orderId,
+    timestamp,
+    fullName: order.fullName,
+    phone: order.phone,
+    zone: order.zone,
+    parish: order.parish,
+    church: order.church,
+    deliveryMethod: order.deliveryMethod,
+    courier: order.courier,
+    shippingAddress: order.shippingAddress,
+    shippingNote: order.shippingNote,
+    totalPieces,
+    totalAmountCents,
+    total: totalDisplay,
+    paymentMethod: order.payment?.method || 'CASH',
+    hasReceipt: Boolean(receiptStoragePath),
+    items: order.items.map(({ type, size, quantity }) => ({ type, size, quantity }))
   });
 
   return {

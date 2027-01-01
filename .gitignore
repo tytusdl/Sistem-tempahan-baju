@@ -3,3 +3,8 @@ firebase/migration/node_modules/
 firebase/migration/*serviceAccount*.json
 firebase/migration/migrasi-*.json
 *.serviceAccountKey.json
+.vercel/
+.env*
+
+.vercel
+.env*
