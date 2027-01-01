@@ -15,12 +15,14 @@ const repoRoot = path.resolve(__dirname, '..');
 
 function makeQueueStub(pageType) {
   return `<!-- PWA & Lapisan Sambungan Firebase (Cloud Firestore + Storage + Modul Fasa 4) -->
-<link rel="manifest" href="./manifest.json">
+<link rel="manifest" href="./manifest.json?v=53">
 <meta name="theme-color" content="#E62200">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tempahan Baju STDT">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-<link rel="apple-touch-icon" href="./icons/icon.svg">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=53">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=53">
+<link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=53">
 <script>
   document.documentElement.dataset.firebasePage = ${JSON.stringify(pageType)};
   (function () {

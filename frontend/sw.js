@@ -5,15 +5,17 @@
  * - Tidak sesekali menyimpan cache bagi API Firebase, Google Auth, atau Apps Script.
  */
 
-const CACHE_NAME = 'dm-tempahan-pwa-v52';
+const CACHE_NAME = 'dm-tempahan-pwa-v53';
 const MEDIA_CACHE = 'dm-tempahan-media-v1';
 const CORE_ASSETS = [
   './',
   './index.html',
   './admin.html',
   './css/app.css?v=22',
-  './manifest.json',
-  './icons/icon.svg',
+  './manifest.json?v=53',
+  './icons/icon.svg?v=53',
+  './icons/icon-192.png?v=53',
+  './icons/icon-512.png?v=53',
   './js/firebase-config.js',
   './js/firebase-db.js',
   './js/gas-firebase-bridge.js',
