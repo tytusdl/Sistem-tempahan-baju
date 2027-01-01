@@ -12,6 +12,7 @@ concurrency:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   deploy:
@@ -25,14 +26,11 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Verify Firebase service account secret
-        env:
-          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: |
-          if [ -z "$FIREBASE_SA" ]; then
-            echo "::error::Secret FIREBASE_SERVICE_ACCOUNT belum ditambah. Sila pergi ke GitHub Settings -> Secrets and variables -> Actions -> New repository secret dan namakan FIREBASE_SERVICE_ACCOUNT."
-            exit 1
-          fi
+      - name: Authenticate to Google Cloud (OIDC)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: 'projects/707009610020/locations/global/workloadIdentityPools/github-pool/providers/github-provider'
+          service_account: 'firebase-adminsdk-fbsvc@sistem-tempahan-baju-5a05a.iam.gserviceaccount.com'
 
       - name: Build Tailwind CSS
         run: |
@@ -44,15 +42,6 @@ jobs:
         run: node frontend/build-frontend.mjs
 
       - name: Deploy to Firebase Hosting (both sites)
-        env:
-          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
-          printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/firebase-sa.json"
-          chmod 600 "$RUNNER_TEMP/firebase-sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
           npx -y firebase-tools@latest deploy --only hosting:tempahan-baju-stdt --project sistem-tempahan-baju-5a05a --non-interactive
           npx -y firebase-tools@latest deploy --only hosting:sistem-tempahan-baju-5a05a --project sistem-tempahan-baju-5a05a --non-interactive
-
-      - name: Clean up temporary credentials
-        if: always()
-        run: rm -f "$RUNNER_TEMP/firebase-sa.json"
