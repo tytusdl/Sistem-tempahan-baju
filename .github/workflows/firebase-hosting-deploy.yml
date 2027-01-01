@@ -1,0 +1,58 @@
+name: Deploy Firebase Hosting
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-hosting-main
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Verify Firebase service account secret
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SA" ]; then
+            echo "::error::Secret FIREBASE_SERVICE_ACCOUNT belum ditambah. Sila pergi ke GitHub Settings -> Secrets and variables -> Actions -> New repository secret dan namakan FIREBASE_SERVICE_ACCOUNT."
+            exit 1
+          fi
+
+      - name: Build Tailwind CSS
+        run: |
+          mkdir -p "$RUNNER_TEMP/tw"
+          npm --prefix "$RUNNER_TEMP/tw" install --no-save tailwindcss@3.4.17 @tailwindcss/forms@0.5.9
+          NODE_PATH="$RUNNER_TEMP/tw/node_modules" "$RUNNER_TEMP/tw/node_modules/.bin/tailwindcss" -c tailwind.config.js -i frontend/css/input.css -o frontend/css/app.css --minify
+
+      - name: Build frontend HTML
+        run: node frontend/build-frontend.mjs
+
+      - name: Deploy to Firebase Hosting (both sites)
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/firebase-sa.json"
+          chmod 600 "$RUNNER_TEMP/firebase-sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+          npx -y firebase-tools@latest deploy --only hosting:tempahan-baju-stdt --project sistem-tempahan-baju-5a05a --non-interactive
+          npx -y firebase-tools@latest deploy --only hosting:sistem-tempahan-baju-5a05a --project sistem-tempahan-baju-5a05a --non-interactive
+
+      - name: Clean up temporary credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-sa.json"
